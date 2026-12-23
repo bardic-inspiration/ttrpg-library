@@ -1,0 +1,4582 @@
+{
+  "method": {
+    "commit": "5e561d8",
+    "criteria": [
+      "One source",
+      "One component",
+      "One helper",
+      "No leftovers"
+    ],
+    "goal": 8,
+    "widths": [
+      390,
+      820,
+      1440
+    ],
+    "browser": "Chromium"
+  },
+  "judged": {
+    "scores": [
+      {
+        "component": "Rules-text editor",
+        "oneSource": 8,
+        "oneComponent": 7,
+        "oneHelper": 7,
+        "noLeftovers": 8,
+        "evidence": "One editor for every text, its menus from one list. Its own title case, and its own strip of dice (C-12). D-13"
+      },
+      {
+        "component": "Objects in text",
+        "oneSource": 8,
+        "oneComponent": 3,
+        "oneHelper": 6,
+        "noLeftovers": 7,
+        "evidence": "The slots read the phrase book. Damage has five controls, a DC three (C-1, C-6). The damage token is read by three patterns. D-13"
+      },
+      {
+        "component": "Creature",
+        "oneSource": 5,
+        "oneComponent": 4,
+        "oneHelper": 6,
+        "noLeftovers": 7,
+        "evidence": "8 lists typed again, and its own Field, Optional, recharge, damage, and spell rows. D-2, D-3"
+      },
+      {
+        "component": "Spell",
+        "oneSource": 4,
+        "oneComponent": 7,
+        "oneHelper": 6,
+        "noLeftovers": 8,
+        "evidence": "8 lists typed again, as many as the creature. D-2"
+      },
+      {
+        "component": "Item",
+        "oneSource": 4,
+        "oneComponent": 5,
+        "oneHelper": 5,
+        "noLeftovers": 8,
+        "evidence": "5 lists typed again, and the words of 4 modifiers. Its own ref list, recharge, and chips. D-2, D-6, D-7, D-11"
+      },
+      {
+        "component": "Equipment",
+        "oneSource": 4,
+        "oneComponent": 6,
+        "oneHelper": 5,
+        "noLeftovers": 8,
+        "evidence": "4 lists typed again, the damage types and weapon properties among them. D-2, D-8"
+      },
+      {
+        "component": "Class and subclass",
+        "oneSource": 6,
+        "oneComponent": 5,
+        "oneHelper": 5,
+        "noLeftovers": 8,
+        "evidence": "Armor and weapon training has two editors on one page. The Features list is copied between the two sheets. D-4, D-15"
+      },
+      {
+        "component": "Species, background, feat, condition",
+        "oneSource": 5,
+        "oneComponent": 6,
+        "oneHelper": 4,
+        "noLeftovers": 8,
+        "evidence": "The four share most of the exact copies. Starting equipment reads “2 Dagger”. D-1, D-5"
+      },
+      {
+        "component": "Margin",
+        "oneSource": 6,
+        "oneComponent": 4,
+        "oneHelper": 6,
+        "noLeftovers": 7,
+        "evidence": "A stat block opens in the older fields; the Rules data editor has its own chips. Two ways to add a panel. D-12, D-16"
+      },
+      {
+        "component": "Header, drafts, and tools",
+        "oneSource": 6,
+        "oneComponent": 4,
+        "oneHelper": 5,
+        "noLeftovers": 5,
+        "evidence": "Two Compares, two ways to take a part, three ways to pick a rating. Most of the unused props. D-10, D-17"
+      }
+    ],
+    "averages": {
+      "oneSource": 5.6,
+      "oneComponent": 5.1,
+      "oneHelper": 5.5,
+      "noLeftovers": 7.4
+    },
+    "overall": 6,
+    "goals": [
+      {
+        "condition": "★ No exact copy of 10 or more lines between form modules",
+        "result": "fail",
+        "number": "21 (24 copies in all)"
+      },
+      {
+        "condition": "★ Every vocabulary list comes from one source",
+        "result": "fail",
+        "number": "34 lists to change: 29 of the 38 the scan finds, and 5 it can’t see. The other 9 have a reason"
+      },
+      {
+        "condition": "★ No unused export, style, or token in the create folders",
+        "result": "fail",
+        "number": "Exports: 3 used by nothing, and 3 by tests alone. Styles: 0 unused. Tokens: 0 of 44 unused"
+      },
+      {
+        "condition": "Every pair has a verdict, and the merges are ordered by risk",
+        "result": "pass",
+        "number": "176 of 176 measured pairs; 20 merges in order, 9 kept"
+      },
+      {
+        "condition": "Every component scores 8 or more on each criterion",
+        "result": "fail",
+        "number": "8 of 40 scores reach 8"
+      }
+    ],
+    "findings": [
+      {
+        "id": "D-1",
+        "severity": "S3",
+        "where": "The ten form modules",
+        "steps": "Run `jscpd` with the issue’s settings",
+        "expected": "No copy of 10 lines or more",
+        "actual": "**Still there.** 24 copies, 286 lines, 1.3% of 152 files; 21 are 10 lines or more between form modules",
+        "evidence": "`measured.exact`, `measured.near`",
+        "cause": "Each form was written from the last one. The entry’s own eight fields are read and written ten times over"
+      },
+      {
+        "id": "D-2",
+        "severity": "S3",
+        "where": "Pickers in eleven files",
+        "steps": "Compare each list in the code with the ruleset’s data",
+        "expected": "Each list held once",
+        "actual": "**Still there, and wider.** 34 lists are typed again: abilities 4 times; damage types, sizes, and creature types twice each. No word differs today, so nothing shows yet",
+        "evidence": "`measured.lists`; no label differs from the phrase book’s",
+        "cause": "`RulesDataEditor` and `slots.ts` already read the phrase book; the sheets don’t"
+      },
+      {
+        "id": "D-3",
+        "severity": "S3",
+        "where": "Every card of the creature form",
+        "steps": "Open Senses on a creature, then Tool on a background",
+        "expected": "One labeled row",
+        "actual": "**Still there.** The creature’s row has its own classes and width, and doesn’t hide its label, so a screen reader meets “Darkvision” twice. The issue had this as S4",
+        "evidence": "Probe “A card’s labels”: 5 of 5 labels exposed, 0 of 3 on a background",
+        "cause": "`Field` in `creature-fields.tsx`"
+      },
+      {
+        "id": "D-4",
+        "severity": "S3",
+        "where": "Class: armor and weapon training",
+        "steps": "Copy Fighter. In the margin, open Training as the starting class and press + Weapon group",
+        "expected": "One place to edit it, with one control",
+        "actual": "Two: chips on the sheet, and a list of rows in the margin. The rows take a group twice, and the sheet then prints “Simple, Martial, and Simple weapons”",
+        "evidence": "Probe “A class’s armor and weapon training”",
+        "cause": "`class-training-sheet.tsx` and `RulesDataEditor` each build the control"
+      },
+      {
+        "id": "D-5",
+        "severity": "S3",
+        "where": "Background and class: starting equipment",
+        "steps": "Copy Criminal and read Equipment",
+        "expected": "“2 Daggers”, as its page prints",
+        "actual": "“2 Dagger”. 12 of the library’s 39 options read differently from their page",
+        "evidence": "`words`; probe “A starting equipment option”",
+        "cause": "`formatStartingOption` words again what `lib/starting-equipment.ts` does"
+      },
+      {
+        "id": "D-6",
+        "severity": "S4",
+        "where": "Item: Spells",
+        "steps": "Copy Acorn Purse and read Spells",
+        "expected": "“Faerie Gold, 1 charge; save DC 13”, as its page has it",
+        "actual": "“Faerie Gold, 1 charge”. 130 of 245 spells leave out a save DC, an attack bonus, or a note",
+        "evidence": "`words`",
+        "cause": "`itemSpellLine` beside `spellLine`"
+      },
+      {
+        "id": "D-7",
+        "severity": "S4",
+        "where": "Signed numbers",
+        "steps": "Give an item’s modifier a value of -1",
+        "expected": "“−1”, as on a creature",
+        "actual": "“-1”, with a hyphen. The same helper is written five more times",
+        "evidence": "`words.minus`",
+        "cause": "`signed` in `derive.ts` isn’t used"
+      },
+      {
+        "id": "D-8",
+        "severity": "S3",
+        "where": "Chips for a set",
+        "steps": "Pick Survival, then Arcana, on a background and on a class",
+        "expected": "One order",
+        "actual": "“Survival and Arcana” on the background, “Arcana, Survival” on the class",
+        "evidence": "Probe “Chips for the same skills”",
+        "cause": "Two `ChipSet`s and 10 groups built by hand"
+      },
+      {
+        "id": "D-9",
+        "severity": "S4",
+        "where": "Seven form modules",
+        "steps": "Add an optional property to `equipment.schema.json` that no entry uses",
+        "expected": "A test fails until the form copies it",
+        "actual": "The tests stay green. Only the creature, item, spell, and stat block lists are compared with their schema. An entry that uses the property does show “lost on save” when opened",
+        "evidence": "Tried: a new property in the equipment schema fails nothing in its form’s, the round trip’s, or the problems’ tests; in the creature schema it fails one. Every list matches its schema today",
+        "cause": "The check was written per form"
+      },
+      {
+        "id": "D-10",
+        "severity": "S3",
+        "where": "Compare",
+        "steps": "Copy Troll. Compare from Nearest, then from More",
+        "expected": "One Compare",
+        "actual": "From More, 58 lines are marked as different; from Nearest, none, and the other side can’t be changed",
+        "evidence": "Probe “The two Compares”; also C-21",
+        "cause": "`Neighbours` draws its own"
+      },
+      {
+        "id": "D-11",
+        "severity": "S3",
+        "where": "Lists of links",
+        "steps": "As C-17",
+        "expected": "One list",
+        "actual": "Four components, and SpellRows over one of them",
+        "evidence": "C-17",
+        "cause": "`RefList` and `EquipmentRefs` are private to their files"
+      },
+      {
+        "id": "D-12",
+        "severity": "S3",
+        "where": "Embedded stat blocks",
+        "steps": "As C-16",
+        "expected": "The page form’s controls",
+        "actual": "`fields.tsx`, `RepeatList`, and `NumberField` stay for this editor; `SelectField` and a plain select stay for two dialogs",
+        "evidence": "C-16",
+        "cause": "Left from the previous layout. A list inside a card needs somewhere to open: `EntryList` opens a second card, and only one can be open"
+      },
+      {
+        "id": "D-13",
+        "severity": "S4",
+        "where": "Small helpers",
+        "steps": "Search for each by what it does",
+        "expected": "One of each",
+        "actual": "11 jobs are done by 2 to 11 copies each: a challenge rating’s text 3 times, a dice pattern 4 times, a ref’s fallback name 11 times",
+        "evidence": "M-4; `measured.patterns`",
+        "cause": "The shared one is in `lib/` or the ruleset, and wasn’t looked for"
+      },
+      {
+        "id": "D-14",
+        "severity": "S4",
+        "where": "Links from a problem to its control",
+        "steps": "Compare the ten `controlOf`s",
+        "expected": "One reader of paths",
+        "actual": "Ten, of 10 to 60 lines each. The starting equipment part is copied from the background to the class",
+        "evidence": "M-15",
+        "cause": "The creature’s converts a path; the others match one pattern after another"
+      },
+      {
+        "id": "D-15",
+        "severity": "S4",
+        "where": "Class, subclass, species",
+        "steps": "Compare their features and traits",
+        "expected": "One features list, one way to set rules data",
+        "actual": "The Features list and `setFeatures` are copied; modifiers and grants are set by five functions",
+        "evidence": "M-6; three of the exact copies",
+        "cause": ""
+      },
+      {
+        "id": "D-16",
+        "severity": "S4",
+        "where": "The margin’s panels",
+        "steps": "Compare how the forms add one",
+        "expected": "One way",
+        "actual": "Two: `margin` with `marginTitle`, or `marginPanels`",
+        "evidence": "M-5",
+        "cause": ""
+      },
+      {
+        "id": "D-17",
+        "severity": "S4",
+        "where": "Leftovers",
+        "steps": "See the list below",
+        "expected": "None",
+        "actual": "3 exports nothing uses, 3 only tests use, 18 props nothing gives, `layout: 'page'` in ten modules, and two phrases",
+        "evidence": "`measured.leftovers`",
+        "cause": "Most came with the page forms (#919, #920)"
+      }
+    ]
+  },
+  "coverage": {
+    "pairs": 176,
+    "without": [],
+    "unmatched": []
+  },
+  "verdicts": [
+    {
+      "id": "M-1",
+      "what": "Reading an entry into a draft and writing it back",
+      "places": "toDraft, toEntry, and OWN in all 10 form modules; the same three for a feature, an option, and a trait",
+      "verdict": "merge",
+      "keep": "One pair for the entry’s own fields, from condition.ts, and one for a component, from class-option.ts. Each form passes only its stats",
+      "risk": "low",
+      "order": 1
+    },
+    {
+      "id": "M-2",
+      "what": "Copying named properties",
+      "places": "pick in class, creature, item, and stat-block; pickObject in background and equipment; pickRequires, pickEffects, pickBenefits, pickSizes, pickTraitRefs, and two pickRefs",
+      "verdict": "merge",
+      "keep": "item.ts’s pick and each, in a file of their own. The copies differ on a value that isn’t an object: {} in three files, nothing in the others",
+      "risk": "low",
+      "order": 2
+    },
+    {
+      "id": "M-3",
+      "what": "Lists the ruleset holds, typed again",
+      "places": "29 lists the scan finds and 5 it can’t (Range, Duration, spell levels, challenge ratings, an item modifier’s effects)",
+      "verdict": "merge",
+      "keep": "phrases.json’s vocabulary through wording.ts, as RulesDataEditor reads it; tables.json for the ratings; the rules entries’ names for weapon properties and masteries; SPEED_ORDER and SENSE_ORDER in lib/creature.ts; rules-fields.ts for the words only it has",
+      "risk": "low",
+      "order": 3
+    },
+    {
+      "id": "M-4",
+      "what": "Small helpers written again",
+      "places": "A challenge rating as text (3), a level’s number (2), a component’s first level (2), a pattern’s escape (3), capitals (6), dice patterns (4), a sum of dice (2), a group’s top group (3), a ref’s name when none is known (11), the last level (3), and a creature’s four lists (7)",
+      "verdict": "merge",
+      "keep": "formatCr, levelOf, titleCase and capitalize, diceAverage’s reader and tokens.ts’s DICE, categoryOf, and class-training-sheet’s useRefName; ACTION_LISTS for the four lists",
+      "risk": "low",
+      "order": 4
+    },
+    {
+      "id": "M-5",
+      "what": "Two ways to give the margin its panels",
+      "places": "margin with marginTitle (class, feat, spell); marginPanels (creature, item). SpellMargin and ItemStatBlocksMargin are one component",
+      "verdict": "merge",
+      "keep": "marginPanels",
+      "risk": "low",
+      "order": 5
+    },
+    {
+      "id": "M-6",
+      "what": "A class’s and a subclass’s features, and what a component carries",
+      "places": "The Features list and setFeatures in both sheets; componentAt ×3; links ×2; setting modifiers or grants ×5; a species trait’s fields beside FeatureCard’s",
+      "verdict": "merge",
+      "keep": "subclass-sheet.tsx’s list and FeatureCard’s setRules, each a shared part; one componentAt by list path and type",
+      "risk": "low",
+      "order": 6
+    },
+    {
+      "id": "M-7",
+      "what": "Lines the detail page already words",
+      "places": "formatStartingOption beside startingEquipment; itemSpellLine beside spellLine; signed ×5 beside derive.ts’s",
+      "verdict": "merge",
+      "keep": "The page’s own: lib/starting-equipment.ts, lib/item.ts, and derive.ts’s signed. slots.ts keeps a plain hyphen in the text it stores",
+      "risk": "low",
+      "order": 7
+    },
+    {
+      "id": "M-8",
+      "what": "A card’s labeled row",
+      "places": "Field in creature-fields.tsx beside Field and Fields in page/Field.tsx, with their own classes and width",
+      "verdict": "merge",
+      "keep": "page/Field.tsx: it hides the label from a screen reader, whose control already says it",
+      "risk": "low",
+      "order": 8
+    },
+    {
+      "id": "M-9",
+      "what": "A group of chips over a list",
+      "places": "ChipSet twice, and 10 groups built by hand (skills ×2, classes, weapon properties ×3, While, armor, weapon groups, kinds of tool)",
+      "verdict": "merge",
+      "keep": "Chips.tsx’s ChipSet (C’s standard), with a most, and picks kept in the list’s order as RulesDataEditor’s does",
+      "risk": "low",
+      "order": 9
+    },
+    {
+      "id": "M-10",
+      "what": "A class’s armor and weapon training",
+      "places": "The sheet’s Armor and Weapons cards, and the margin’s Training as the starting class",
+      "verdict": "merge",
+      "keep": "The sheet’s chips. The margin keeps the multiclass’s, built from the same part",
+      "risk": "low",
+      "order": 10,
+      "after": "M-9; the owner, since create.md describes both"
+    },
+    {
+      "id": "M-11",
+      "what": "A list of links",
+      "places": "RefList, EquipmentRefs, the rows of StartingEquipmentCard, RefRows with SpellRows, and a class’s tools",
+      "verdict": "merge",
+      "keep": "RefList (C’s standard) in a file of its own, with an optional count and plain-text rows",
+      "risk": "medium",
+      "order": 11
+    },
+    {
+      "id": "M-12",
+      "what": "An optional value",
+      "places": "Optional in page/Field.tsx; Optional and Feet in creature-fields.tsx; the other ways lens C lists (C-10)",
+      "verdict": "merge",
+      "keep": "page/Field.tsx’s (C’s standard), with a stacked form for prose",
+      "risk": "medium",
+      "order": 12,
+      "after": "M-8"
+    },
+    {
+      "id": "M-13",
+      "what": "Comparing, and taking a part",
+      "places": "CompareDialog and the Compare in Neighbours; Parts and Borrow; three ways to pick a challenge rating",
+      "verdict": "merge",
+      "keep": "CompareDialog opened with the neighbor as its other side; the parts list of PartsBin for both; a ListPick for the rating",
+      "risk": "medium",
+      "order": 13
+    },
+    {
+      "id": "M-14",
+      "what": "The older fields",
+      "places": "fields.tsx, RepeatList, and NumberField in StatBlockEditor; SelectField in ArchetypeDialog; the select in CompareDialog",
+      "verdict": "merge",
+      "keep": "EditText, EntryList, Scrub, and ListPick. TextField’s check for an SRD name moves to EditText",
+      "risk": "medium",
+      "order": 14,
+      "after": "A way to edit a list inside a card: EntryList opens a card of its own, and only one can be open"
+    },
+    {
+      "id": "M-15",
+      "what": "Leading a problem to its control",
+      "places": "controlOf in all 10 modules, with the entry’s own fields ×10, starting equipment ×2, stat blocks ×2, and a component’s ×3",
+      "verdict": "merge",
+      "keep": "creature.ts’s, which turns a path into a control path, with each form’s exceptions as a table",
+      "risk": "medium",
+      "order": 15
+    },
+    {
+      "id": "M-16",
+      "what": "A search with a list under it",
+      "places": "RefSearch’s keys and rows beside Combobox’s and OptionList’s",
+      "verdict": "merge",
+      "keep": "Combobox’s list and keys; RefSearch keeps what it adds and offers",
+      "risk": "medium",
+      "order": 16
+    },
+    {
+      "id": "M-17",
+      "what": "Whole numbers",
+      "places": "Scrub, DiceField’s box, the slot form’s number box, NumberField",
+      "verdict": "merge",
+      "keep": "Scrub (C’s standard, C-3). The calculator keeps NumberField",
+      "risk": "medium",
+      "order": 17,
+      "after": "M-14"
+    },
+    {
+      "id": "M-18",
+      "what": "How a thing recharges",
+      "places": "RechargeField in creature-fields.tsx and in item-sheet.tsx",
+      "verdict": "merge",
+      "keep": "The creature’s order, with an item’s amount (C’s standard, C-4)",
+      "risk": "medium",
+      "order": 18,
+      "contract": true
+    },
+    {
+      "id": "M-19",
+      "what": "Damage",
+      "places": "DamageRow, the slot form’s damage fields, a weapon’s two fields, the box of code",
+      "verdict": "merge",
+      "keep": "The slot form’s damage fields (C’s standard, C-1), reading and writing each place’s own data",
+      "risk": "high",
+      "order": 19,
+      "contract": true,
+      "after": "M-17"
+    },
+    {
+      "id": "M-20",
+      "what": "A DC, an attack bonus, an area, and a condition",
+      "places": "Adjusted with a ListPick, the box of code, and the slot lists; SlotForm’s area and the Range line’s; the condition list and RefRows",
+      "verdict": "merge",
+      "keep": "C’s standard for each (C-6, C-14, C-19)",
+      "risk": "high",
+      "order": 20,
+      "contract": true,
+      "after": "M-19"
+    },
+    {
+      "id": "K-1",
+      "what": "CostField, twice",
+      "places": "page/CostField.tsx; equipment-sheet.tsx",
+      "verdict": "keep",
+      "keep": "One is a price in coins, the other a number of what the class counts. Rename the class’s (C’s census says the same)"
+    },
+    {
+      "id": "K-2",
+      "what": "An item’s modifiers and the Rules data editor",
+      "places": "ModifierEditor in item-sheet.tsx; RulesDataEditor.tsx",
+      "verdict": "keep",
+      "keep": "Two shapes in the schema: ItemModifier has a value for each variant and no value by level. They should share their words (M-3) and their chips (M-9)"
+    },
+    {
+      "id": "K-3",
+      "what": "Each form’s list of the properties it copies",
+      "places": "28 lists in the scan, such as SPELL_FIELDS",
+      "verdict": "keep",
+      "keep": "Naming each property is how the round trip finds one the form drops. But only creature, item, spell, and the stat block are compared with the schema (D-9)"
+    },
+    {
+      "id": "K-4",
+      "what": "Lists that hold the form’s own words or order",
+      "places": "WHILE_WORDS, WEAPON_WORDS, ARMOR_GROUPS, and SPEED_MODES in rules-fields.ts; ARMOR_WORDS; KIND_LABELS, LIST_KINDS, and OTHER_KINDS of an action; HEIGHTS",
+      "verdict": "keep",
+      "keep": "The phrase book has no such words, or the order is the point. A test holds the rules-fields.ts ones to the schema"
+    },
+    {
+      "id": "K-5",
+      "what": "ARMOR in creature-options.ts",
+      "places": "The rules’ armor names, in lower case",
+      "verdict": "keep",
+      "keep": "A test compares it with the rules data, and lens B’s options for AC (B-1) decide what it becomes"
+    },
+    {
+      "id": "K-6",
+      "what": "LevelTrack, and the class page’s tracks",
+      "places": "page/LevelTrack.tsx; ClassProgression, SubclassLevelTrack",
+      "verdict": "keep",
+      "keep": "components.md lists the page’s two as separate on purpose; the form’s holds buttons"
+    },
+    {
+      "id": "K-7",
+      "what": "FeatureCard and OptionCard",
+      "places": "page/FeatureCard.tsx; page/OptionCard.tsx",
+      "verdict": "keep",
+      "keep": "A feature has levels and rules data, an option a cost and a prerequisite; they share their parts already"
+    },
+    {
+      "id": "K-8",
+      "what": "DiceField and DiePick; ListPick and RefPick; Combobox and SuggestText",
+      "places": "page/",
+      "verdict": "keep",
+      "keep": "Each pair is one built on the other, or a short fixed list beside a search of the library"
+    },
+    {
+      "id": "K-9",
+      "what": "The same name for different things",
+      "places": "Row, words, plain, span, middle, Variant, OTHER, ROLL, EditorProps, KIND_LABELS, CATEGORIES, withKind, module",
+      "verdict": "keep",
+      "keep": "Private to their files. Only Row and KIND_LABELS are worth a clearer name"
+    }
+  ],
+  "measured": {
+    "exact": {
+      "files": 152,
+      "lines": 21769,
+      "copies": 24,
+      "duplicatedLines": 286,
+      "percentage": 1.31,
+      "betweenFormsOf10": 21,
+      "pairs": [
+        {
+          "lines": 26,
+          "tokens": 257,
+          "a": "forms/condition.ts:38-63",
+          "b": "forms/subclass.ts:45-61",
+          "betweenForms": true
+        },
+        {
+          "lines": 20,
+          "tokens": 190,
+          "a": "forms/creature.ts:81-100",
+          "b": "forms/subclass.ts:45-55",
+          "betweenForms": true
+        },
+        {
+          "lines": 17,
+          "tokens": 155,
+          "a": "forms/background.ts:86-102",
+          "b": "forms/equipment.ts:160-78",
+          "betweenForms": true
+        },
+        {
+          "lines": 17,
+          "tokens": 127,
+          "a": "forms/feat.ts:79-95",
+          "b": "forms/species.ts:146-78",
+          "betweenForms": true
+        },
+        {
+          "lines": 16,
+          "tokens": 124,
+          "a": "forms/class.ts:219-234",
+          "b": "forms/subclass.ts:63-78",
+          "betweenForms": true
+        },
+        {
+          "lines": 16,
+          "tokens": 124,
+          "a": "forms/equipment.ts:161-176",
+          "b": "forms/subclass.ts:63-78",
+          "betweenForms": true
+        },
+        {
+          "lines": 15,
+          "tokens": 121,
+          "a": "forms/species.ts:148-162",
+          "b": "forms/subclass.ts:64-78",
+          "betweenForms": true
+        },
+        {
+          "lines": 14,
+          "tokens": 134,
+          "a": "forms/item.ts:104-117",
+          "b": "forms/spell.ts:43-56",
+          "betweenForms": true
+        },
+        {
+          "lines": 12,
+          "tokens": 144,
+          "a": "forms/background.ts:34-45",
+          "b": "forms/equipment.ts:95-106",
+          "betweenForms": true
+        },
+        {
+          "lines": 12,
+          "tokens": 142,
+          "a": "forms/background.ts:75-86",
+          "b": "forms/subclass.ts:45-75",
+          "betweenForms": true
+        },
+        {
+          "lines": 12,
+          "tokens": 142,
+          "a": "forms/equipment.ts:149-160",
+          "b": "forms/subclass.ts:45-75",
+          "betweenForms": true
+        },
+        {
+          "lines": 12,
+          "tokens": 136,
+          "a": "forms/feat.ts:64-75",
+          "b": "forms/subclass.ts:45-56",
+          "betweenForms": true
+        },
+        {
+          "lines": 12,
+          "tokens": 136,
+          "a": "forms/species.ts:123-134",
+          "b": "forms/subclass.ts:45-56",
+          "betweenForms": true
+        },
+        {
+          "lines": 12,
+          "tokens": 122,
+          "a": "forms/spell.ts:36-47",
+          "b": "forms/subclass.ts:45-56",
+          "betweenForms": true
+        },
+        {
+          "lines": 11,
+          "tokens": 98,
+          "a": "forms/class.ts:138-148",
+          "b": "forms/subclass.ts:45-55",
+          "betweenForms": true
+        },
+        {
+          "lines": 11,
+          "tokens": 107,
+          "a": "forms/equipment.ts:210-220",
+          "b": "forms/spell.ts:88-98",
+          "betweenForms": true
+        },
+        {
+          "lines": 11,
+          "tokens": 107,
+          "a": "forms/item.ts:142-152",
+          "b": "forms/spell.ts:88-98",
+          "betweenForms": true
+        },
+        {
+          "lines": 10,
+          "tokens": 106,
+          "a": "forms/background.ts:128-137",
+          "b": "forms/spell.ts:88-98",
+          "betweenForms": true
+        },
+        {
+          "lines": 10,
+          "tokens": 96,
+          "a": "forms/class-sheet.tsx:496-505",
+          "b": "forms/subclass-sheet.tsx:127-136",
+          "betweenForms": true
+        },
+        {
+          "lines": 10,
+          "tokens": 106,
+          "a": "forms/feat.ts:107-116",
+          "b": "forms/spell.ts:88-98",
+          "betweenForms": true
+        },
+        {
+          "lines": 10,
+          "tokens": 103,
+          "a": "forms/spell.ts:47-56",
+          "b": "forms/subclass.ts:64-73",
+          "betweenForms": true
+        },
+        {
+          "lines": 9,
+          "tokens": 110,
+          "a": "forms/class-sheet.tsx:210-218",
+          "b": "forms/subclass-sheet.tsx:60-68",
+          "betweenForms": true
+        },
+        {
+          "lines": 8,
+          "tokens": 93,
+          "a": "forms/class-sheet.tsx:510-517",
+          "b": "forms/subclass-sheet.tsx:141-148",
+          "betweenForms": true
+        },
+        {
+          "lines": 7,
+          "tokens": 124,
+          "a": "forms/item.ts:24-30",
+          "b": "forms/stat-block.ts:17-24",
+          "betweenForms": true
+        }
+      ]
+    },
+    "near": [
+      [
+        {
+          "at": "forms/background.ts:66-83",
+          "name": "toDraft",
+          "tokens": 202,
+          "likeness": 0.84
+        },
+        {
+          "at": "forms/feat.ts:56-72",
+          "name": "toDraft",
+          "tokens": 179,
+          "likeness": 1
+        },
+        {
+          "at": "forms/species.ts:115-131",
+          "name": "toDraft",
+          "tokens": 179,
+          "likeness": 1
+        },
+        {
+          "at": "forms/subclass.ts:37-53",
+          "name": "toDraft",
+          "tokens": 198,
+          "likeness": 0.82
+        }
+      ],
+      [
+        {
+          "at": "forms/condition.ts:48-61",
+          "name": "toEntry",
+          "tokens": 102,
+          "likeness": 1
+        },
+        {
+          "at": "forms/creature.ts:91-104",
+          "name": "toEntry",
+          "tokens": 98,
+          "likeness": 0.74
+        },
+        {
+          "at": "forms/item.ts:107-120",
+          "name": "toEntry",
+          "tokens": 101,
+          "likeness": 0.84
+        },
+        {
+          "at": "forms/spell.ts:46-59",
+          "name": "toEntry",
+          "tokens": 102,
+          "likeness": 1
+        }
+      ],
+      [
+        {
+          "at": "forms/background.ts:85-100",
+          "name": "toEntry",
+          "tokens": 121,
+          "likeness": 1
+        },
+        {
+          "at": "forms/equipment.ts:159-174",
+          "name": "toEntry",
+          "tokens": 121,
+          "likeness": 1
+        },
+        {
+          "at": "forms/feat.ts:74-93",
+          "name": "toEntry",
+          "tokens": 145,
+          "likeness": 0.77
+        }
+      ],
+      [
+        {
+          "at": "forms/condition.ts:24-32",
+          "name": "pickEffects",
+          "tokens": 91,
+          "likeness": 1
+        },
+        {
+          "at": "forms/feat.ts:38-46",
+          "name": "pickBenefits",
+          "tokens": 90,
+          "likeness": 0.86
+        },
+        {
+          "at": "forms/species.ts:59-67",
+          "name": "pickSizes",
+          "tokens": 91,
+          "likeness": 1
+        },
+        {
+          "at": "forms/species.ts:69-77",
+          "name": "pickTraitRefs",
+          "tokens": 93,
+          "likeness": 0.89
+        }
+      ],
+      [
+        {
+          "at": "forms/class-feature.ts:43-54",
+          "name": "featureToDraft",
+          "tokens": 119,
+          "likeness": 1
+        },
+        {
+          "at": "forms/class-option.ts:37-48",
+          "name": "optionToDraft",
+          "tokens": 119,
+          "likeness": 1
+        },
+        {
+          "at": "forms/species.ts:79-90",
+          "name": "traitToDraft",
+          "tokens": 119,
+          "likeness": 1
+        }
+      ],
+      [
+        {
+          "at": "forms/background.ts:37-43",
+          "name": "pickObject",
+          "tokens": 79,
+          "likeness": 1
+        },
+        {
+          "at": "forms/class.ts:112-116",
+          "name": "pick",
+          "tokens": 79,
+          "likeness": 0.7
+        },
+        {
+          "at": "forms/equipment.ts:98-104",
+          "name": "pickObject",
+          "tokens": 79,
+          "likeness": 1
+        },
+        {
+          "at": "forms/feat.ts:48-54",
+          "name": "pickRequires",
+          "tokens": 72,
+          "likeness": 0.76
+        }
+      ],
+      [
+        {
+          "at": "forms/condition.ts:34-46",
+          "name": "toDraft",
+          "tokens": 149,
+          "likeness": 1
+        },
+        {
+          "at": "forms/spell.ts:32-44",
+          "name": "toDraft",
+          "tokens": 149,
+          "likeness": 1
+        }
+      ],
+      [
+        {
+          "at": "forms/class-feature.ts:56-73",
+          "name": "featureToEntry",
+          "tokens": 154,
+          "likeness": 0.73
+        },
+        {
+          "at": "forms/species.ts:92-107",
+          "name": "traitToEntry",
+          "tokens": 126,
+          "likeness": 0.73
+        }
+      ],
+      [
+        {
+          "at": "forms/creature.ts:53-54",
+          "name": "pick",
+          "tokens": 74,
+          "likeness": 0.81
+        },
+        {
+          "at": "forms/item.ts:26-29",
+          "name": "pick",
+          "tokens": 68,
+          "likeness": 1
+        },
+        {
+          "at": "forms/stat-block.ts:19-22",
+          "name": "pick",
+          "tokens": 68,
+          "likeness": 1
+        }
+      ],
+      [
+        {
+          "at": "forms/item-sheet.tsx:707-710",
+          "name": "ItemStatBlocksMargin",
+          "tokens": 61,
+          "likeness": 0.98
+        },
+        {
+          "at": "forms/spell-sheet.tsx:465-468",
+          "name": "SpellMargin",
+          "tokens": 60,
+          "likeness": 0.98
+        }
+      ],
+      [
+        {
+          "at": "forms/species.ts:191-195",
+          "name": "componentAt",
+          "tokens": 60,
+          "likeness": 0.96
+        },
+        {
+          "at": "forms/subclass.ts:97-101",
+          "name": "componentAt",
+          "tokens": 60,
+          "likeness": 0.96
+        }
+      ],
+      [
+        {
+          "at": "create/CreatePage.tsx:537-543",
+          "name": "stepBack",
+          "tokens": 58,
+          "likeness": 1
+        },
+        {
+          "at": "create/CreatePage.tsx:544-550",
+          "name": "stepForward",
+          "tokens": 58,
+          "likeness": 1
+        }
+      ],
+      [
+        {
+          "at": "forms/feat-sheet.tsx:250-255",
+          "name": "setModifiers",
+          "tokens": 56,
+          "likeness": 1
+        },
+        {
+          "at": "forms/feat-sheet.tsx:257-262",
+          "name": "setGrants",
+          "tokens": 56,
+          "likeness": 1
+        }
+      ],
+      [
+        {
+          "at": "forms/background.ts:106-109",
+          "name": "links",
+          "tokens": 45,
+          "likeness": 0.95
+        },
+        {
+          "at": "forms/subclass.ts:79-82",
+          "name": "links",
+          "tokens": 45,
+          "likeness": 0.95
+        }
+      ],
+      [
+        {
+          "at": "forms/class-sheet.tsx:211-216",
+          "name": "setFeatures",
+          "tokens": 45,
+          "likeness": 1
+        },
+        {
+          "at": "forms/subclass-sheet.tsx:61-66",
+          "name": "setFeatures",
+          "tokens": 45,
+          "likeness": 1
+        }
+      ]
+    ],
+    "sameNames": {
+      "controlOf": [
+        "forms/background.ts:112",
+        "forms/class.ts:263",
+        "forms/condition.ts:64",
+        "forms/creature.ts:121",
+        "forms/equipment.ts:177",
+        "forms/feat.ts:96",
+        "forms/item.ts:123",
+        "forms/species.ts:163",
+        "forms/spell.ts:62",
+        "forms/subclass.ts:85"
+      ],
+      "module": [
+        "forms/background.ts:135",
+        "forms/class.ts:331",
+        "forms/condition.ts:75",
+        "forms/creature.ts:139",
+        "forms/equipment.ts:218",
+        "forms/feat.ts:114",
+        "forms/item.ts:150",
+        "forms/species.ts:197",
+        "forms/spell.ts:96",
+        "forms/subclass.ts:103"
+      ],
+      "OWN": [
+        "forms/background.ts:26",
+        "forms/class.ts:59",
+        "forms/condition.ts:17",
+        "forms/creature.ts:27",
+        "forms/equipment.ts:55",
+        "forms/feat.ts:30",
+        "forms/item.ts:24",
+        "forms/species.ts:30",
+        "forms/spell.ts:17",
+        "forms/subclass.ts:19"
+      ],
+      "toDraft": [
+        "forms/background.ts:66",
+        "forms/class.ts:118",
+        "forms/condition.ts:34",
+        "forms/creature.ts:78",
+        "forms/equipment.ts:136",
+        "forms/feat.ts:56",
+        "forms/item.ts:76",
+        "forms/species.ts:115",
+        "forms/spell.ts:32",
+        "forms/subclass.ts:37"
+      ],
+      "toEntry": [
+        "forms/background.ts:85",
+        "forms/class.ts:210",
+        "forms/condition.ts:48",
+        "forms/creature.ts:91",
+        "forms/equipment.ts:159",
+        "forms/feat.ts:74",
+        "forms/item.ts:107",
+        "forms/species.ts:133",
+        "forms/spell.ts:46",
+        "forms/subclass.ts:55"
+      ],
+      "ABILITIES": [
+        "create/StatBlockEditor.tsx:10",
+        "create/page/Chips.tsx:82",
+        "lib/create/editor-support.ts:173",
+        "lib/create/slots.ts:48",
+        "forms/item-sheet.tsx:57"
+      ],
+      "DICE": [
+        "create/page/DiePick.tsx:9",
+        "lib/create/rescale.ts:52",
+        "lib/create/rules-text-schema.ts:101",
+        "forms/creature.ts:106"
+      ],
+      "pick": [
+        "forms/class.ts:112",
+        "forms/creature.ts:53",
+        "forms/item.ts:26",
+        "forms/stat-block.ts:19"
+      ],
+      "REF_FIELDS": [
+        "forms/class.ts:53",
+        "forms/equipment.ts:33",
+        "forms/item.ts:16",
+        "forms/subclass.ts:16"
+      ],
+      "SKILLS": [
+        "create/page/RulesDataEditor.tsx:83",
+        "forms/background-sheet.tsx:19",
+        "forms/class-sheet.tsx:46",
+        "forms/creature-options.ts:9"
+      ],
+      "ABILITY_OPTIONS": [
+        "forms/class-sheet.tsx:55",
+        "forms/creature-options.ts:27",
+        "forms/equipment-sheet.tsx:82"
+      ],
+      "CATEGORIES": [
+        "create/page/RulesDataEditor.tsx:84",
+        "forms/feat-sheet.tsx:20",
+        "forms/item-sheet.tsx:30"
+      ],
+      "componentAt": [
+        "forms/class.ts:321",
+        "forms/species.ts:191",
+        "forms/subclass.ts:97"
+      ],
+      "DAMAGE_TYPES": [
+        "lib/create/slots.ts:47",
+        "forms/creature-options.ts:8",
+        "forms/equipment-sheet.tsx:36"
+      ],
+      "Field": [
+        "create/SlotEditor.tsx:23",
+        "create/page/Field.tsx:19",
+        "forms/creature-fields.tsx:19"
+      ],
+      "links": [
+        "forms/background.ts:106",
+        "forms/class.ts:260",
+        "forms/subclass.ts:79"
+      ],
+      "SIZES": [
+        "lib/create/rescale.ts:53",
+        "forms/creature-options.ts:5",
+        "forms/species-sheet.tsx:39"
+      ],
+      "ABILITY_IDS": [
+        "create/page/RulesDataEditor.tsx:85",
+        "forms/creature-options.ts:7"
+      ],
+      "ChipSet": [
+        "create/page/Chips.tsx:173",
+        "create/page/RulesDataEditor.tsx:106"
+      ],
+      "clamp": [
+        "create/page/Scrub.tsx:32",
+        "lib/create/rescale.ts:26"
+      ],
+      "CostField": [
+        "create/page/CostField.tsx:19",
+        "forms/equipment-sheet.tsx:98"
+      ],
+      "CREATURE_LISTS": [
+        "lib/create/tools.ts:93",
+        "forms/targets.ts:6"
+      ],
+      "CREATURE_TYPES": [
+        "forms/creature-options.ts:6",
+        "forms/species-sheet.tsx:22"
+      ],
+      "EditorProps": [
+        "create/StatBlockEditor.tsx:29",
+        "create/page/RulesDataEditor.tsx:515"
+      ],
+      "firstLevel": [
+        "lib/create/components.ts:32",
+        "forms/class-feature.ts:38"
+      ],
+      "ITEM_FIELDS": [
+        "forms/item.ts:12",
+        "forms/stat-block.ts:17"
+      ],
+      "KIND_LABELS": [
+        "forms/creature-action.tsx:14",
+        "forms/item-sheet.tsx:61"
+      ],
+      "LEVELS": [
+        "create/page/FeatureCard.tsx:22",
+        "forms/class.ts:62"
+      ],
+      "MAX_LEVEL": [
+        "create/page/FeatureCard.tsx:21",
+        "create/page/RulesDataEditor.tsx:87"
+      ],
+      "middle": [
+        "lib/create/archetype.ts:36",
+        "lib/create/rescale.ts:27"
+      ],
+      "Optional": [
+        "create/page/Field.tsx:76",
+        "forms/creature-fields.tsx:27"
+      ],
+      "optionOf": [
+        "create/page/ListPick.tsx:28",
+        "create/page/RefPick.tsx:32"
+      ],
+      "OTHER": [
+        "forms/creature-fields.tsx:72",
+        "forms/item-sheet.tsx:216"
+      ],
+      "pickObject": [
+        "forms/background.ts:37",
+        "forms/equipment.ts:98"
+      ],
+      "pickRef": [
+        "forms/equipment.ts:106",
+        "forms/subclass.ts:32"
+      ],
+      "plain": [
+        "create/suggestion-text.ts:5",
+        "lib/create/slots.ts:44"
+      ],
+      "RechargeField": [
+        "forms/creature-fields.tsx:106",
+        "forms/item-sheet.tsx:219"
+      ],
+      "ROLL": [
+        "create/page/DiceField.tsx:13",
+        "forms/creature-fields.tsx:103"
+      ],
+      "Row": [
+        "create/page/Field.tsx:55",
+        "lib/create/suggestions.ts:20"
+      ],
+      "RULESET": [
+        "forms/class-sheet.tsx:44",
+        "forms/subclass-sheet.tsx:21"
+      ],
+      "signed": [
+        "create/page/rules-line.ts:9",
+        "forms/item-sheet.tsx:75"
+      ],
+      "signedText": [
+        "create/page/RulesDataEditor.tsx:80",
+        "forms/creature-options.ts:29"
+      ],
+      "span": [
+        "create/page/rules-line.ts:14",
+        "lib/create/suggestions.ts:36"
+      ],
+      "toggled": [
+        "create/page/RulesDataEditor.tsx:101",
+        "forms/class-training.ts:24"
+      ],
+      "Variant": [
+        "forms/equipment-sheet.tsx:26",
+        "forms/item-sheet.tsx:73"
+      ],
+      "VARIANT_FIELDS": [
+        "forms/equipment.ts:29",
+        "forms/item.ts:17"
+      ],
+      "vocabulary": [
+        "create/page/RulesDataEditor.tsx:82",
+        "lib/create/slots.ts:41"
+      ],
+      "WEAPON_WORDS": [
+        "create/page/rules-fields.ts:81",
+        "forms/class-training.ts:18"
+      ],
+      "withKind": [
+        "forms/creature-action.tsx:42",
+        "forms/item-sheet.tsx:98"
+      ],
+      "words": [
+        "lib/create/slots.ts:42",
+        "forms/item-sheet.tsx:54"
+      ]
+    },
+    "lists": [
+      {
+        "at": "create/StatBlockEditor.tsx:10",
+        "name": "ABILITIES",
+        "values": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "repeats": "phrases.json ability",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "create/StatBlockEditor.tsx:12",
+        "name": "LINE_LABELS",
+        "values": [
+          "ac",
+          "initiative",
+          "hp",
+          "speed",
+          "skills",
+          "vulnerabilities",
+          "resistances",
+          "immunities",
+          "gear",
+          "senses",
+          "languages",
+          "cr"
+        ],
+        "repeats": "common.schema.json $defs.StatBlock properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "create/StatBlockEditor.tsx:27",
+        "name": "LIST_LABELS",
+        "values": [
+          "traits",
+          "actions",
+          "bonusActions",
+          "reactions"
+        ],
+        "repeats": "common.schema.json $defs.StatBlock properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/Chips.tsx:82",
+        "name": "ABILITIES",
+        "values": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "repeats": "phrases.json ability",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/OptionCard.tsx:21",
+        "name": "OWN_PARTS",
+        "values": [
+          "prerequisite",
+          "cost",
+          "repeatable"
+        ],
+        "repeats": "class-option.schema.json  properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/rules-fields.ts:62",
+        "name": "ARMOR_GROUPS",
+        "values": [
+          "light-armor",
+          "medium-armor",
+          "heavy-armor",
+          "shields"
+        ],
+        "repeats": "common.schema.json $defs.Training.properties.armor.items",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/rules-fields.ts:75",
+        "name": "WHILE_WORDS",
+        "values": [
+          "unarmored",
+          "armored",
+          "no-heavy-armor",
+          "no-shield"
+        ],
+        "repeats": "common.schema.json $defs.ModifierWhile.items",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/rules-fields.ts:81",
+        "name": "WEAPON_WORDS",
+        "values": [
+          "ranged",
+          "melee",
+          "one-handed-melee",
+          "monk"
+        ],
+        "repeats": "common.schema.json $defs.ModifierWeapon",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/rules-fields.ts:93",
+        "name": "SPEED_MODES",
+        "values": [
+          "climb",
+          "swim",
+          "fly"
+        ],
+        "repeats": "common.schema.json $defs.Modifier.oneOf.11.properties.modes.items",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/rules-fields.ts:216",
+        "name": "GRANT_TABLE",
+        "values": [
+          "cantrips",
+          "level1",
+          "count",
+          "levels",
+          "pickByLevel"
+        ],
+        "repeats": "common.schema.json $defs.Grant.oneOf.6 properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "create/page/rules-fields.ts:218",
+        "name": "GRANT_TABLE",
+        "values": [
+          "cantrips",
+          "level1",
+          "count",
+          "levels",
+          "pickByLevel",
+          "from"
+        ],
+        "repeats": "common.schema.json $defs.Grant.oneOf.6 properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/background.ts:11",
+        "name": "BACKGROUND_FIELDS",
+        "values": [
+          "abilities",
+          "feat",
+          "skills",
+          "tool",
+          "equipment"
+        ],
+        "repeats": "background.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/background.ts:17",
+        "name": "BACKGROUND_TOOL_FIELDS",
+        "values": [
+          "ref",
+          "note",
+          "choose"
+        ],
+        "repeats": "background.schema.json properties.tool properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/background.ts:23",
+        "name": "STARTING_ITEM_FIELDS",
+        "values": [
+          "ref",
+          "count",
+          "note"
+        ],
+        "repeats": "common.schema.json $defs.StartingEquipment.items.properties.items.items.anyOf.0 properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-feature.ts:10",
+        "name": "CLASS_FEATURE_FIELDS",
+        "values": [
+          "levels",
+          "text",
+          "modifiers",
+          "grants"
+        ],
+        "repeats": "class-feature.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-option.ts:10",
+        "name": "CLASS_OPTION_FIELDS",
+        "values": [
+          "prerequisite",
+          "cost",
+          "text",
+          "repeatable"
+        ],
+        "repeats": "class-option.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-option.ts:13",
+        "name": "OPTION_LIST_FIELDS",
+        "values": [
+          "name",
+          "text",
+          "options"
+        ],
+        "repeats": "class.schema.json properties.optionLists.items properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-sheet.tsx:48",
+        "name": "HIT_DICE",
+        "values": [
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "repeats": "phrases.json hitDie",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-sheet.tsx:50",
+        "name": "PROGRESSIONS",
+        "values": [
+          "full",
+          "half",
+          "pact"
+        ],
+        "repeats": "phrases.json spellcastingProgression",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-training.ts:15",
+        "name": "ARMOR_ORDER",
+        "values": [
+          "light-armor",
+          "medium-armor",
+          "heavy-armor",
+          "shields"
+        ],
+        "repeats": "common.schema.json $defs.Training.properties.armor.items",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class-training.ts:16",
+        "name": "ARMOR_WORDS",
+        "values": [
+          "light-armor",
+          "medium-armor",
+          "heavy-armor"
+        ],
+        "repeats": "common.schema.json $defs.Training.properties.armor.items",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class.ts:20",
+        "name": "CLASS_FIELDS",
+        "values": [
+          "primaryAbility",
+          "hitDie",
+          "savingThrows",
+          "skills",
+          "weapons",
+          "tools",
+          "armor",
+          "equipment",
+          "multiclass",
+          "features",
+          "subclassLevels",
+          "columns",
+          "spellcasting",
+          "optionLists",
+          "grants",
+          "training",
+          "spells"
+        ],
+        "repeats": "class.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class.ts:50",
+        "name": "SPELLCASTING_FIELDS",
+        "values": [
+          "ability",
+          "progression",
+          "cantrips",
+          "prepared"
+        ],
+        "repeats": "class.schema.json properties.spellcasting properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/class.ts:56",
+        "name": "REQUIRED",
+        "values": [
+          "primaryAbility",
+          "hitDie",
+          "savingThrows",
+          "skills",
+          "weapons",
+          "armor",
+          "equipment",
+          "multiclass",
+          "features",
+          "subclassLevels",
+          "training"
+        ],
+        "repeats": "class.schema.json  properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:14",
+        "name": "KIND_LABELS",
+        "values": [
+          "other",
+          "melee-attack",
+          "ranged-attack",
+          "melee-or-ranged-attack",
+          "save"
+        ],
+        "repeats": "creature.schema.json $defs.Action.properties.kind",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:25",
+        "name": "LIST_KINDS",
+        "values": [
+          "melee-attack",
+          "ranged-attack",
+          "melee-or-ranged-attack",
+          "save",
+          "other"
+        ],
+        "repeats": "creature.schema.json $defs.Action.properties.kind",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:27",
+        "name": "OTHER_KINDS",
+        "values": [
+          "other",
+          "save",
+          "melee-attack",
+          "ranged-attack",
+          "melee-or-ranged-attack"
+        ],
+        "repeats": "creature.schema.json $defs.Action.properties.kind",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:34",
+        "name": "KIND_FIELDS",
+        "values": [
+          "ability",
+          "adjust",
+          "reach",
+          "attackNote",
+          "damage",
+          "onHit"
+        ],
+        "repeats": "creature.schema.json $defs.Action.allOf.4.then properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:35",
+        "name": "KIND_FIELDS",
+        "values": [
+          "ability",
+          "adjust",
+          "range",
+          "attackNote",
+          "damage",
+          "onHit"
+        ],
+        "repeats": "creature.schema.json $defs.Action.allOf.4.then properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:36",
+        "name": "KIND_FIELDS",
+        "values": [
+          "ability",
+          "adjust",
+          "reach",
+          "range",
+          "attackNote",
+          "damage",
+          "onHit"
+        ],
+        "repeats": "creature.schema.json $defs.Action.allOf.4.then properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:37",
+        "name": "KIND_FIELDS",
+        "values": [
+          "ability",
+          "adjust",
+          "save",
+          "damage",
+          "onFailure",
+          "onSuccess",
+          "onFailureOrSuccess"
+        ],
+        "repeats": "creature.schema.json $defs.Action.allOf.4.then properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:45",
+        "name": "kept",
+        "values": [
+          "name",
+          "recharge",
+          "uses"
+        ],
+        "repeats": "creature.schema.json $defs.Action properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-action.tsx:58",
+        "name": "PROSE_LABELS",
+        "values": [
+          "attackNote",
+          "onHit",
+          "onFailure",
+          "onSuccess",
+          "onFailureOrSuccess"
+        ],
+        "repeats": "creature.schema.json $defs.Action.allOf.4.then properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-options.ts:5",
+        "name": "SIZES",
+        "values": [
+          "tiny",
+          "small",
+          "medium",
+          "large",
+          "huge",
+          "gargantuan"
+        ],
+        "repeats": "phrases.json size",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-options.ts:6",
+        "name": "CREATURE_TYPES",
+        "values": [
+          "aberration",
+          "beast",
+          "celestial",
+          "construct",
+          "dragon",
+          "elemental",
+          "fey",
+          "fiend",
+          "giant",
+          "humanoid",
+          "monstrosity",
+          "ooze",
+          "plant",
+          "undead"
+        ],
+        "repeats": "phrases.json creatureType",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-options.ts:7",
+        "name": "ABILITY_IDS",
+        "values": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "repeats": "phrases.json ability",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-options.ts:8",
+        "name": "DAMAGE_TYPES",
+        "values": [
+          "acid",
+          "bludgeoning",
+          "cold",
+          "fire",
+          "force",
+          "lightning",
+          "necrotic",
+          "piercing",
+          "poison",
+          "psychic",
+          "radiant",
+          "slashing",
+          "thunder"
+        ],
+        "repeats": "phrases.json damageType",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-options.ts:9",
+        "name": "SKILLS",
+        "values": [
+          "acrobatics",
+          "animal-handling",
+          "arcana",
+          "athletics",
+          "deception",
+          "history",
+          "insight",
+          "intimidation",
+          "investigation",
+          "medicine",
+          "nature",
+          "perception",
+          "performance",
+          "persuasion",
+          "religion",
+          "sleight-of-hand",
+          "stealth",
+          "survival"
+        ],
+        "repeats": "phrases.json skill",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-sheet.tsx:70",
+        "name": "PROSE",
+        "values": [
+          "text",
+          "onHit",
+          "onFailure",
+          "onSuccess",
+          "onFailureOrSuccess"
+        ],
+        "repeats": "creature.schema.json $defs.Action properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-sheet.tsx:335",
+        "name": "CreatureSheet",
+        "values": [
+          "fly",
+          "swim",
+          "climb",
+          "burrow"
+        ],
+        "repeats": "phrases.json speedMode",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature-sheet.tsx:448",
+        "name": "CreatureSheet",
+        "values": [
+          "darkvision",
+          "blindsight",
+          "tremorsense",
+          "truesight"
+        ],
+        "repeats": "phrases.json sense",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:11",
+        "name": "CREATURE_FIELDS",
+        "values": [
+          "size",
+          "creatureType",
+          "shortName",
+          "swarm",
+          "descriptors",
+          "alignment",
+          "ac",
+          "initiative",
+          "hitDice",
+          "speed",
+          "abilities",
+          "saveProficiencies",
+          "skills",
+          "vulnerabilities",
+          "resistances",
+          "immunities",
+          "gear",
+          "senses",
+          "languages",
+          "cr",
+          "lair",
+          "traits",
+          "actions",
+          "bonusActions",
+          "reactions",
+          "legendaryActions",
+          "spellcasting"
+        ],
+        "repeats": "creature.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:18",
+        "name": "ACTION_FIELDS",
+        "values": [
+          "name",
+          "kind",
+          "ability",
+          "adjust",
+          "reach",
+          "range",
+          "attackNote",
+          "save",
+          "damage",
+          "onHit",
+          "onFailure",
+          "onSuccess",
+          "onFailureOrSuccess",
+          "text",
+          "recharge",
+          "uses"
+        ],
+        "repeats": "creature.schema.json $defs.Action properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:24",
+        "name": "ACTION_LISTS",
+        "values": [
+          "traits",
+          "actions",
+          "bonusActions",
+          "reactions"
+        ],
+        "repeats": "common.schema.json $defs.StatBlock properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:71",
+        "name": "blankAction",
+        "values": [
+          "dice",
+          "ability",
+          "type"
+        ],
+        "repeats": "common.schema.json $defs.Damage properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:72",
+        "name": "blankAction",
+        "values": [
+          "dice",
+          "ability",
+          "type"
+        ],
+        "repeats": "common.schema.json $defs.Damage properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:73",
+        "name": "blankAction",
+        "values": [
+          "dice",
+          "ability",
+          "type"
+        ],
+        "repeats": "common.schema.json $defs.Damage properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/creature.ts:75",
+        "name": "blankAction",
+        "values": [
+          "name",
+          "kind",
+          "text"
+        ],
+        "repeats": "creature.schema.json $defs.Action properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment-sheet.tsx:28",
+        "name": "COST_UNITS",
+        "values": [
+          "cp",
+          "sp",
+          "ep",
+          "gp",
+          "pp"
+        ],
+        "repeats": "phrases.json coin",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment-sheet.tsx:36",
+        "name": "DAMAGE_TYPES",
+        "values": [
+          "acid",
+          "bludgeoning",
+          "cold",
+          "fire",
+          "force",
+          "lightning",
+          "necrotic",
+          "piercing",
+          "poison",
+          "psychic",
+          "radiant",
+          "slashing",
+          "thunder"
+        ],
+        "repeats": "phrases.json damageType",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment-sheet.tsx:52",
+        "name": "WEAPON_PROPERTIES",
+        "values": [
+          "ammunition",
+          "finesse",
+          "heavy",
+          "light",
+          "loading",
+          "range",
+          "reach",
+          "thrown",
+          "two-handed",
+          "versatile"
+        ],
+        "repeats": "rules/weapon-property",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment-sheet.tsx:67",
+        "name": "MASTERY_OPTIONS",
+        "values": [
+          "cleave",
+          "graze",
+          "nick",
+          "push",
+          "sap",
+          "slow",
+          "topple",
+          "vex"
+        ],
+        "repeats": "rules/mastery-property",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:14",
+        "name": "EQUIPMENT_FIELDS",
+        "values": [
+          "group",
+          "cost",
+          "weight",
+          "weightNote",
+          "text",
+          "variants",
+          "weapon",
+          "armor",
+          "tool",
+          "mount",
+          "vehicle"
+        ],
+        "repeats": "equipment.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:29",
+        "name": "VARIANT_FIELDS",
+        "values": [
+          "name",
+          "cost",
+          "weight",
+          "amount",
+          "storage"
+        ],
+        "repeats": "equipment.schema.json properties.variants.items properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:30",
+        "name": "WEAPON_FIELDS",
+        "values": [
+          "damage",
+          "properties",
+          "mastery",
+          "range",
+          "ammunition",
+          "versatile"
+        ],
+        "repeats": "equipment.schema.json properties.weapon properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:31",
+        "name": "WEAPON_DAMAGE_FIELDS",
+        "values": [
+          "dice",
+          "flat",
+          "type"
+        ],
+        "repeats": "equipment.schema.json properties.weapon.properties.damage properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:34",
+        "name": "ARMOR_FIELDS",
+        "values": [
+          "ac",
+          "dex",
+          "dexMax",
+          "strength",
+          "stealthDisadvantage"
+        ],
+        "repeats": "equipment.schema.json properties.armor properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:35",
+        "name": "TOOL_FIELDS",
+        "values": [
+          "ability",
+          "utilize",
+          "craft"
+        ],
+        "repeats": "equipment.schema.json properties.tool properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:37",
+        "name": "VEHICLE_FIELDS",
+        "values": [
+          "speedMph",
+          "crew",
+          "passengers",
+          "cargoTons",
+          "ac",
+          "hp",
+          "damageThreshold"
+        ],
+        "repeats": "equipment.schema.json properties.vehicle properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/equipment.ts:39",
+        "name": "BLOCK_KEYS",
+        "values": [
+          "weapon",
+          "armor",
+          "tool",
+          "mount",
+          "vehicle"
+        ],
+        "repeats": "equipment.schema.json  properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/feat-sheet.tsx:20",
+        "name": "CATEGORIES",
+        "values": [
+          "origin",
+          "general",
+          "fighting-style",
+          "epic-boon"
+        ],
+        "repeats": "phrases.json featCategory",
+        "whole": true,
+        "otherWords": [
+          "origin: Origin Feat, not Origin",
+          "general: General Feat, not General",
+          "fighting-style: Fighting Style Feat, not Fighting Style",
+          "epic-boon: Epic Boon Feat, not Epic Boon"
+        ]
+      },
+      {
+        "at": "forms/feat.ts:11",
+        "name": "FEAT_FIELDS",
+        "values": [
+          "category",
+          "level",
+          "prerequisite",
+          "benefits",
+          "text",
+          "repeatable",
+          "modifiers",
+          "grants",
+          "requires"
+        ],
+        "repeats": "feat.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/feat.ts:27",
+        "name": "FEAT_REQUIRES_FIELDS",
+        "values": [
+          "abilities",
+          "min",
+          "join"
+        ],
+        "repeats": "feat.schema.json properties.requires properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item-sheet.tsx:30",
+        "name": "CATEGORIES",
+        "values": [
+          "armor",
+          "potion",
+          "ring",
+          "rod",
+          "scroll",
+          "staff",
+          "wand",
+          "weapon",
+          "wondrous-item"
+        ],
+        "repeats": "phrases.json itemCategory",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item-sheet.tsx:42",
+        "name": "RARITIES",
+        "values": [
+          "common",
+          "uncommon",
+          "rare",
+          "very-rare",
+          "legendary",
+          "artifact"
+        ],
+        "repeats": "item.schema.json properties.rarityVariants.items.properties.rarity",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item-sheet.tsx:57",
+        "name": "ABILITIES",
+        "values": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "repeats": "phrases.json ability",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item-sheet.tsx:59",
+        "name": "WEAPONS",
+        "values": [
+          "ranged",
+          "melee",
+          "one-handed-melee",
+          "monk"
+        ],
+        "repeats": "common.schema.json $defs.ModifierWeapon",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item-sheet.tsx:60",
+        "name": "WHILES",
+        "values": [
+          "unarmored",
+          "armored",
+          "no-heavy-armor",
+          "no-shield"
+        ],
+        "repeats": "common.schema.json $defs.ModifierWhile.items",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item.ts:12",
+        "name": "ITEM_FIELDS",
+        "values": [
+          "category",
+          "baseItem",
+          "rarity",
+          "rarityVariants",
+          "attunement",
+          "charges",
+          "spells",
+          "cursed",
+          "effect",
+          "modifiers",
+          "statBlocks"
+        ],
+        "repeats": "item.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item.ts:15",
+        "name": "BASE_ITEM_FIELDS",
+        "values": [
+          "oneOf",
+          "any",
+          "except"
+        ],
+        "repeats": "item.schema.json properties.baseItem properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item.ts:19",
+        "name": "CHARGES_FIELDS",
+        "values": [
+          "max",
+          "recharge",
+          "depletion"
+        ],
+        "repeats": "item.schema.json properties.charges properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/item.ts:20",
+        "name": "ITEM_SPELL_FIELDS",
+        "values": [
+          "spell",
+          "chargeCost",
+          "maxChargeCost",
+          "saveDc",
+          "attackBonus"
+        ],
+        "repeats": "item.schema.json properties.spells.items properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/species-sheet.tsx:22",
+        "name": "CREATURE_TYPES",
+        "values": [
+          "aberration",
+          "beast",
+          "celestial",
+          "construct",
+          "dragon",
+          "elemental",
+          "fey",
+          "fiend",
+          "giant",
+          "humanoid",
+          "monstrosity",
+          "ooze",
+          "plant",
+          "undead"
+        ],
+        "repeats": "phrases.json creatureType",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/species-sheet.tsx:39",
+        "name": "SIZES",
+        "values": [
+          "tiny",
+          "small",
+          "medium",
+          "large",
+          "huge",
+          "gargantuan"
+        ],
+        "repeats": "phrases.json size",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/species-sheet.tsx:53",
+        "name": "HEIGHTS",
+        "values": [
+          "tiny",
+          "small",
+          "medium",
+          "large",
+          "huge",
+          "gargantuan"
+        ],
+        "repeats": "phrases.json size",
+        "whole": true,
+        "otherWords": [
+          "tiny: about 1–2 feet tall, not Tiny",
+          "small: about 3–4 feet tall, not Small",
+          "medium: about 4–7 feet tall, not Medium",
+          "large: about 8–12 feet tall, not Large",
+          "huge: about 16–25 feet tall, not Huge",
+          "gargantuan: about 32–40 feet tall, not Gargantuan"
+        ]
+      },
+      {
+        "at": "forms/species.ts:12",
+        "name": "SPECIES_FIELDS",
+        "values": [
+          "creatureType",
+          "sizes",
+          "speed",
+          "traits",
+          "intro"
+        ],
+        "repeats": "species.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/species.ts:27",
+        "name": "SPECIES_TRAIT_FIELDS",
+        "values": [
+          "text",
+          "modifiers",
+          "grants"
+        ],
+        "repeats": "species-trait.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/spell-sheet.tsx:29",
+        "name": "SCHOOLS",
+        "values": [
+          "abjuration",
+          "conjuration",
+          "divination",
+          "enchantment",
+          "evocation",
+          "illusion",
+          "necromancy",
+          "transmutation"
+        ],
+        "repeats": "phrases.json school",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/spell-sheet.tsx:40",
+        "name": "CASTING_UNITS",
+        "values": [
+          "action",
+          "bonus-action",
+          "reaction",
+          "minute",
+          "hour"
+        ],
+        "repeats": "phrases.json castingUnit",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/spell-sheet.tsx:58",
+        "name": "AREA_SHAPES",
+        "values": [
+          "cone",
+          "cube",
+          "cylinder",
+          "emanation",
+          "line",
+          "sphere"
+        ],
+        "repeats": "phrases.json areaShape",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/spell-sheet.tsx:67",
+        "name": "DURATION_UNITS",
+        "values": [
+          "round",
+          "minute",
+          "hour",
+          "day"
+        ],
+        "repeats": "phrases.json durationUnit",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/spell-sheet.tsx:71",
+        "name": "counted",
+        "values": [
+          "round",
+          "minute",
+          "hour",
+          "day"
+        ],
+        "repeats": "phrases.json durationUnit",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/spell.ts:12",
+        "name": "SPELL_FIELDS",
+        "values": [
+          "level",
+          "school",
+          "classes",
+          "castingTime",
+          "ritual",
+          "range",
+          "components",
+          "duration",
+          "effect",
+          "higherLevels",
+          "cantripUpgrade",
+          "statBlocks"
+        ],
+        "repeats": "spell.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/stat-block.ts:6",
+        "name": "STAT_BLOCK_FIELDS",
+        "values": [
+          "name",
+          "typeLine",
+          "ac",
+          "initiative",
+          "hp",
+          "speed",
+          "abilities",
+          "skills",
+          "vulnerabilities",
+          "resistances",
+          "immunities",
+          "gear",
+          "senses",
+          "languages",
+          "cr",
+          "traits",
+          "actions",
+          "bonusActions",
+          "reactions"
+        ],
+        "repeats": "common.schema.json $defs.StatBlock properties",
+        "whole": true,
+        "otherWords": []
+      },
+      {
+        "at": "forms/stat-block.ts:12",
+        "name": "STAT_BLOCK_LISTS",
+        "values": [
+          "traits",
+          "actions",
+          "bonusActions",
+          "reactions"
+        ],
+        "repeats": "common.schema.json $defs.StatBlock properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/stat-block.ts:15",
+        "name": "STAT_BLOCK_LINES",
+        "values": [
+          "ac",
+          "initiative",
+          "hp",
+          "speed",
+          "skills",
+          "vulnerabilities",
+          "resistances",
+          "immunities",
+          "gear",
+          "senses",
+          "languages",
+          "cr"
+        ],
+        "repeats": "common.schema.json $defs.StatBlock properties",
+        "whole": false,
+        "otherWords": []
+      },
+      {
+        "at": "forms/subclass.ts:13",
+        "name": "SUBCLASS_FIELDS",
+        "values": [
+          "class",
+          "tagline",
+          "text",
+          "features"
+        ],
+        "repeats": "subclass.schema.json  properties",
+        "whole": true,
+        "otherWords": []
+      }
+    ],
+    "patterns": [
+      {
+        "at": "create/RulesField.tsx:32",
+        "reads": "a ref",
+        "pattern": "/\\{((?!ref:)[^{}]*)\\}/g"
+      },
+      {
+        "at": "create/page/StartingEquipmentCard.tsx:34",
+        "reads": "a ref",
+        "pattern": "/\\{ref:([^\\s}]+)(?:\\s+([^}]+))?\\}/g"
+      },
+      {
+        "at": "create/problem-text.ts:46",
+        "reads": "a ref",
+        "pattern": "/(?<![:/\\w-])[a-z-]+\\/[a-z0-9-]+/g"
+      },
+      {
+        "at": "components/shared/RulesTextEditor.tsx:213",
+        "reads": "DC",
+        "pattern": "/(^|\\s)DC (\\d{1,2}) $/"
+      },
+      {
+        "at": "lib/create/components.ts:64",
+        "reads": "a ref",
+        "pattern": "/\\{ref:([a-z-]+\\/[a-z0-9-]+)/g"
+      },
+      {
+        "at": "lib/create/editor-support.ts:45",
+        "reads": "a ref",
+        "pattern": "/^ref:/"
+      },
+      {
+        "at": "lib/create/editor-support.ts:70",
+        "reads": "a ref",
+        "pattern": "/^(?:ref:)?(\\S*)(?:\\s+(.*))?$/"
+      },
+      {
+        "at": "lib/create/editor-support.ts:178",
+        "reads": "DC",
+        "pattern": "/^DC\\s*(\\d+)$/i"
+      },
+      {
+        "at": "lib/create/editor-support.ts:190",
+        "reads": "dice",
+        "pattern": "/^\\d+\\s*\\(\\s*(\\d+d\\d+)/i"
+      },
+      {
+        "at": "lib/create/problems.ts:78",
+        "reads": "a ref",
+        "pattern": "/^[a-z-]+\\/[a-z0-9-]+$/"
+      },
+      {
+        "at": "lib/create/rescale.ts:52",
+        "reads": "dice",
+        "pattern": "/^(\\d+)d(\\d+)$/"
+      },
+      {
+        "at": "forms/background.ts:103",
+        "reads": "a ref",
+        "pattern": "/^feat\\/[a-z0-9]+(-[a-z0-9]+)*$/"
+      },
+      {
+        "at": "forms/class-training.ts:86",
+        "reads": "a ref",
+        "pattern": "/\\{ref:(equipment\\/[a-z0-9-]+)\\}/g"
+      },
+      {
+        "at": "forms/creature-fields.tsx:103",
+        "reads": "recharge or uses",
+        "pattern": "/^([2-6])(?:-6)?$/"
+      },
+      {
+        "at": "forms/creature-fields.tsx:129",
+        "reads": "recharge or uses",
+        "pattern": "/^([1-9]\\d*)\\/day(?:, or ([1-9]\\d*)\\/day in lair)?$/i"
+      },
+      {
+        "at": "forms/creature.ts:106",
+        "reads": "dice",
+        "pattern": "/^[1-9]\\d*d(4|6|8|10|12|20|100)$/"
+      },
+      {
+        "at": "forms/item-sheet.tsx:214",
+        "reads": "recharge or uses",
+        "pattern": "/^(all|\\d+(?:d\\d+(?: \\+ \\d+)?)?) (daily at (?:dawn|dusk))$/"
+      },
+      {
+        "at": "forms/subclass.ts:22",
+        "reads": "a ref",
+        "pattern": "/^class\\/[a-z0-9]+(-[a-z0-9]+)*$/"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/campaigns.ts:80",
+        "reads": "a ref",
+        "pattern": "/\\bmap\\/[a-z0-9]+(?:-[a-z0-9]+)*/g"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/checks.ts:39",
+        "reads": "DC",
+        "pattern": "/\\bDC\\s*\\d+/i"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/derive.ts:56",
+        "reads": "dice",
+        "pattern": "/^(\\d+)d(\\d+)$/"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/encounters.ts:14",
+        "reads": "dice",
+        "pattern": "/^(\\d+)d(\\d+)([+-]\\d+)?$/"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/hints.ts:9",
+        "reads": "a ref",
+        "pattern": "/\\b(?:Prone|Restrained|Frightened|Blinded|Poisoned|Stunned|Paralyzed|Incapacitated|Charmed|Grappled|Speed|Deafened)\\b|\\{ref:condition\\/[a-z]+\\}/g"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/hints.ts:14",
+        "reads": "dice",
+        "pattern": "/(\\d+d\\d+) (?:[A-Z][a-z]+(?:,? (?:or |and )?[A-Z][a-z]+)*) damage/g"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/hints.ts:15",
+        "reads": "dice",
+        "pattern": "/\\{dmg:(\\d+d\\d+)(?:\\+[a-z]+)?(?::[a-z]+)?\\}/g"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/hints.ts:37",
+        "reads": "dice",
+        "pattern": "/extra (\\d+d\\d+)/i"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/hints.ts:37",
+        "reads": "dice",
+        "pattern": "/\\{dmg:(\\d+d\\d+)(?:\\+[a-z]+)?(?::[a-z]+)?\\}/"
+      },
+      {
+        "at": "rulesets/dnd-5e-2024/tokens.ts:26",
+        "reads": "dice",
+        "pattern": "/^[1-9]\\d*d(4|6|8|10|12|20|100)$/"
+      }
+    ],
+    "leftovers": {
+      "exports": [
+        {
+          "name": "ArchetypeDialogProps",
+          "at": "site/src/components/create/ArchetypeDialog.tsx:9",
+          "used": "its own file"
+        },
+        {
+          "name": "CompareDialogProps",
+          "at": "site/src/components/create/CompareDialog.tsx:21",
+          "used": "its own file"
+        },
+        {
+          "name": "CreatePageProps",
+          "at": "site/src/components/create/CreatePage.tsx:77",
+          "used": "its own file"
+        },
+        {
+          "name": "AUTOSAVE_MS",
+          "at": "site/src/components/create/CreatePage.tsx:175",
+          "used": "its own file"
+        },
+        {
+          "name": "NeighboursProps",
+          "at": "site/src/components/create/Neighbours.tsx:19",
+          "used": "its own file"
+        },
+        {
+          "name": "BinRecord",
+          "at": "site/src/components/create/PartsBin.tsx:13",
+          "used": "its own file"
+        },
+        {
+          "name": "PartsBinProps",
+          "at": "site/src/components/create/PartsBin.tsx:19",
+          "used": "its own file"
+        },
+        {
+          "name": "RescaleDialogProps",
+          "at": "site/src/components/create/RescaleDialog.tsx:9",
+          "used": "its own file"
+        },
+        {
+          "name": "RulesFieldProps",
+          "at": "site/src/components/create/RulesField.tsx:11",
+          "used": "its own file"
+        },
+        {
+          "name": "SlotEditorProps",
+          "at": "site/src/components/create/SlotEditor.tsx:13",
+          "used": "its own file"
+        },
+        {
+          "name": "PercentileStrip",
+          "at": "site/src/components/create/Suggest.tsx:12",
+          "used": "its own file"
+        },
+        {
+          "name": "TextFieldProps",
+          "at": "site/src/components/create/fields.tsx:9",
+          "used": "its own file"
+        },
+        {
+          "name": "SelectFieldProps",
+          "at": "site/src/components/create/fields.tsx:46",
+          "used": "its own file"
+        },
+        {
+          "name": "ToggleChipProps",
+          "at": "site/src/components/create/page/Chips.tsx:7",
+          "used": "its own file"
+        },
+        {
+          "name": "CycleOption",
+          "at": "site/src/components/create/page/Chips.tsx:32",
+          "used": "its own file"
+        },
+        {
+          "name": "CycleChipProps",
+          "at": "site/src/components/create/page/Chips.tsx:37",
+          "used": "its own file"
+        },
+        {
+          "name": "AbilityId",
+          "at": "site/src/components/create/page/Chips.tsx:91",
+          "used": "nowhere"
+        },
+        {
+          "name": "AbilityChipsProps",
+          "at": "site/src/components/create/page/Chips.tsx:93",
+          "used": "its own file"
+        },
+        {
+          "name": "AbilityJoinProps",
+          "at": "site/src/components/create/page/Chips.tsx:140",
+          "used": "its own file"
+        },
+        {
+          "name": "ChipSetProps",
+          "at": "site/src/components/create/page/Chips.tsx:161",
+          "used": "its own file"
+        },
+        {
+          "name": "costText",
+          "at": "site/src/components/create/page/CostField.tsx:15",
+          "used": "its own file"
+        },
+        {
+          "name": "Dice",
+          "at": "site/src/components/create/page/DiceField.tsx:6",
+          "used": "its own file"
+        },
+        {
+          "name": "readDice",
+          "at": "site/src/components/create/page/DiceField.tsx:16",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "writeDice",
+          "at": "site/src/components/create/page/DiceField.tsx:23",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "DiceFieldProps",
+          "at": "site/src/components/create/page/DiceField.tsx:26",
+          "used": "its own file"
+        },
+        {
+          "name": "DiePickProps",
+          "at": "site/src/components/create/page/DiePick.tsx:11",
+          "used": "its own file"
+        },
+        {
+          "name": "EditTextProps",
+          "at": "site/src/components/create/page/EditText.tsx:6",
+          "used": "its own file"
+        },
+        {
+          "name": "EditListProps",
+          "at": "site/src/components/create/page/EditText.tsx:71",
+          "used": "its own file"
+        },
+        {
+          "name": "EditorCardProps",
+          "at": "site/src/components/create/page/EditableLine.tsx:13",
+          "used": "its own file"
+        },
+        {
+          "name": "EditorCard",
+          "at": "site/src/components/create/page/EditableLine.tsx:31",
+          "used": "its own file"
+        },
+        {
+          "name": "EditableLineProps",
+          "at": "site/src/components/create/page/EditableLine.tsx:75",
+          "used": "its own file"
+        },
+        {
+          "name": "EntryListProps",
+          "at": "site/src/components/create/page/EntryList.tsx:12",
+          "used": "its own file"
+        },
+        {
+          "name": "FeatureCardProps",
+          "at": "site/src/components/create/page/FeatureCard.tsx:12",
+          "used": "its own file"
+        },
+        {
+          "name": "FieldProps",
+          "at": "site/src/components/create/page/Field.tsx:9",
+          "used": "its own file"
+        },
+        {
+          "name": "RowProps",
+          "at": "site/src/components/create/page/Field.tsx:44",
+          "used": "its own file"
+        },
+        {
+          "name": "OptionalProps",
+          "at": "site/src/components/create/page/Field.tsx:64",
+          "used": "its own file"
+        },
+        {
+          "name": "GhostAddProps",
+          "at": "site/src/components/create/page/GhostAdd.tsx:7",
+          "used": "its own file"
+        },
+        {
+          "name": "LevelTrackLabel",
+          "at": "site/src/components/create/page/LevelTrack.tsx:23",
+          "used": "its own file"
+        },
+        {
+          "name": "LevelTrackProps",
+          "at": "site/src/components/create/page/LevelTrack.tsx:32",
+          "used": "its own file"
+        },
+        {
+          "name": "ListPickProps",
+          "at": "site/src/components/create/page/ListPick.tsx:17",
+          "used": "its own file"
+        },
+        {
+          "name": "MarginProps",
+          "at": "site/src/components/create/page/Margin.tsx:12",
+          "used": "its own file"
+        },
+        {
+          "name": "OptionCardProps",
+          "at": "site/src/components/create/page/OptionCard.tsx:11",
+          "used": "its own file"
+        },
+        {
+          "name": "PageFormProps",
+          "at": "site/src/components/create/page/PageForm.tsx:15",
+          "used": "its own file"
+        },
+        {
+          "name": "RangeFieldProps",
+          "at": "site/src/components/create/page/RangeField.tsx:5",
+          "used": "its own file"
+        },
+        {
+          "name": "RefPickProps",
+          "at": "site/src/components/create/page/RefPick.tsx:12",
+          "used": "its own file"
+        },
+        {
+          "name": "RefRowsProps",
+          "at": "site/src/components/create/page/RefRows.tsx:37",
+          "used": "its own file"
+        },
+        {
+          "name": "RefSearchProps",
+          "at": "site/src/components/create/page/RefSearch.tsx:14",
+          "used": "its own file"
+        },
+        {
+          "name": "RulesDataEditorProps",
+          "at": "site/src/components/create/page/RulesDataEditor.tsx:51",
+          "used": "its own file"
+        },
+        {
+          "name": "ScrubStep",
+          "at": "site/src/components/create/page/Scrub.tsx:6",
+          "used": "its own file"
+        },
+        {
+          "name": "ScrubProps",
+          "at": "site/src/components/create/page/Scrub.tsx:11",
+          "used": "its own file"
+        },
+        {
+          "name": "StartingEquipmentCardProps",
+          "at": "site/src/components/create/page/StartingEquipmentCard.tsx:13",
+          "used": "its own file"
+        },
+        {
+          "name": "formatStartingOption",
+          "at": "site/src/components/create/page/StartingEquipmentCard.tsx:47",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "StatBlocksPanelProps",
+          "at": "site/src/components/create/page/StatBlocksPanel.tsx:10",
+          "used": "its own file"
+        },
+        {
+          "name": "SuggestTextProps",
+          "at": "site/src/components/create/page/SuggestText.tsx:5",
+          "used": "its own file"
+        },
+        {
+          "name": "RuleControl",
+          "at": "site/src/components/create/page/rules-fields.ts:5",
+          "used": "its own file"
+        },
+        {
+          "name": "RuleSide",
+          "at": "site/src/components/create/page/rules-fields.ts:43",
+          "used": "its own file"
+        },
+        {
+          "name": "pathWords",
+          "at": "site/src/components/create/problem-text.ts:38",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "RulesTextEditorProps",
+          "at": "site/src/components/shared/RulesTextEditor.tsx:58",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ROLES",
+          "at": "site/src/lib/create/archetype.ts:10",
+          "used": "its own file"
+        },
+        {
+          "name": "roleOf",
+          "at": "site/src/lib/create/archetype.ts:43",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "changedFields",
+          "at": "site/src/lib/create/changes.ts:14",
+          "used": "its own file"
+        },
+        {
+          "name": "changedParts",
+          "at": "site/src/lib/create/changes.ts:21",
+          "used": "its own file"
+        },
+        {
+          "name": "rewriteTokens",
+          "at": "site/src/lib/create/components.ts:62",
+          "used": "its own file"
+        },
+        {
+          "name": "draftFiles",
+          "at": "site/src/lib/create/components.ts:120",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "DRAFTS_STORAGE_KEY",
+          "at": "site/src/lib/create/drafts.ts:13",
+          "used": "tests"
+        },
+        {
+          "name": "DraftStore",
+          "at": "site/src/lib/create/drafts.ts:16",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "SavedDraft",
+          "at": "site/src/lib/create/drafts.ts:18",
+          "used": "its own file"
+        },
+        {
+          "name": "isSavedDraft",
+          "at": "site/src/lib/create/drafts.ts:71",
+          "used": "nowhere"
+        },
+        {
+          "name": "resetPageDrafts",
+          "at": "site/src/lib/create/drafts.ts:131",
+          "used": "tests"
+        },
+        {
+          "name": "LibraryName",
+          "at": "site/src/lib/create/editor-support.ts:18",
+          "used": "its own file"
+        },
+        {
+          "name": "refInsertable",
+          "at": "site/src/lib/create/editor-support.ts:44",
+          "used": "tests"
+        },
+        {
+          "name": "MentionTerm",
+          "at": "site/src/lib/create/editor-support.ts:105",
+          "used": "its own file"
+        },
+        {
+          "name": "Mention",
+          "at": "site/src/lib/create/editor-support.ts:113",
+          "used": "its own file"
+        },
+        {
+          "name": "Literal",
+          "at": "site/src/lib/create/editor-support.ts:163",
+          "used": "its own file"
+        },
+        {
+          "name": "HISTORY_LIMIT",
+          "at": "site/src/lib/create/history.ts:4",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "COALESCE_MS",
+          "at": "site/src/lib/create/history.ts:6",
+          "used": "its own file"
+        },
+        {
+          "name": "loadLookups",
+          "at": "site/src/lib/create/lookups.ts:23",
+          "used": "tests"
+        },
+        {
+          "name": "DocMark",
+          "at": "site/src/lib/create/markdown-subset.ts:7",
+          "used": "its own file"
+        },
+        {
+          "name": "MetaInput",
+          "at": "site/src/lib/create/meta.ts:10",
+          "used": "its own file"
+        },
+        {
+          "name": "RescaleChange",
+          "at": "site/src/lib/create/rescale.ts:9",
+          "used": "its own file"
+        },
+        {
+          "name": "MenuTrigger",
+          "at": "site/src/lib/create/rules-text-schema.ts:74",
+          "used": "its own file"
+        },
+        {
+          "name": "filled",
+          "at": "site/src/lib/create/skeletons.ts:15",
+          "used": "tests"
+        },
+        {
+          "name": "SlotOption",
+          "at": "site/src/lib/create/slots.ts:9",
+          "used": "its own file"
+        },
+        {
+          "name": "SlotContext",
+          "at": "site/src/lib/create/slots.ts:32",
+          "used": "its own file"
+        },
+        {
+          "name": "areaText",
+          "at": "site/src/lib/create/slots.ts:51",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "cantripText",
+          "at": "site/src/lib/create/slots.ts:65",
+          "used": "its own file"
+        },
+        {
+          "name": "crLabel",
+          "at": "site/src/lib/create/suggestions.ts:35",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "creatureNumbers",
+          "at": "site/src/lib/create/suggestions.ts:39",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "creatureChips",
+          "at": "site/src/lib/create/suggestions.ts:51",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "levelChips",
+          "at": "site/src/lib/create/suggestions.ts:65",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "rarityChips",
+          "at": "site/src/lib/create/suggestions.ts:81",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "MIN_PEERS",
+          "at": "site/src/lib/create/suggestions.ts:106",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "percentileOf",
+          "at": "site/src/lib/create/suggestions.ts:109",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "percentileText",
+          "at": "site/src/lib/create/suggestions.ts:128",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "Distance",
+          "at": "site/src/lib/create/suggestions.ts:137",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "nearest",
+          "at": "site/src/lib/create/suggestions.ts:140",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "Draftful",
+          "at": "site/src/lib/create/suggestions.ts:149",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "neighbour",
+          "at": "site/src/lib/create/suggestions.ts:158",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "creatureNeighbourhood",
+          "at": "site/src/lib/create/suggestions.ts:171",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "spellNeighbourhood",
+          "at": "site/src/lib/create/suggestions.ts:187",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "itemNeighbourhood",
+          "at": "site/src/lib/create/suggestions.ts:200",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "spellRowDamage",
+          "at": "site/src/lib/create/suggestions.ts:215",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "spellDamage",
+          "at": "site/src/lib/create/suggestions.ts:222",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "SuggestionContext",
+          "at": "site/src/lib/create/suggestions.ts:230",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "Suggestions",
+          "at": "site/src/lib/create/suggestions.ts:239",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "locksOf",
+          "at": "site/src/lib/create/tools.ts:10",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "PartKind",
+          "at": "site/src/lib/create/tools.ts:80",
+          "used": "its own file"
+        },
+        {
+          "name": "BACKGROUND_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:11",
+          "used": "its own file"
+        },
+        {
+          "name": "BACKGROUND_FEAT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:14",
+          "used": "its own file"
+        },
+        {
+          "name": "BACKGROUND_TOOL_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:17",
+          "used": "its own file"
+        },
+        {
+          "name": "STARTING_OPTION_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:20",
+          "used": "its own file"
+        },
+        {
+          "name": "STARTING_ITEM_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:23",
+          "used": "its own file"
+        },
+        {
+          "name": "blankBackground",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:29",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:66",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:85",
+          "used": "its own file"
+        },
+        {
+          "name": "links",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:106",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background.ts:112",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "CLASS_FEATURE_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-feature.ts:10",
+          "used": "its own file"
+        },
+        {
+          "name": "CLASS_OPTION_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-option.ts:10",
+          "used": "its own file"
+        },
+        {
+          "name": "optionRefs",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-option.ts:84",
+          "used": "its own file"
+        },
+        {
+          "name": "ArmorGroup",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-training.ts:9",
+          "used": "its own file"
+        },
+        {
+          "name": "WeaponGroup",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-training.ts:11",
+          "used": "its own file"
+        },
+        {
+          "name": "armorText",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-training.ts:28",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "weaponsText",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-training.ts:35",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "CLASS_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:20",
+          "used": "its own file"
+        },
+        {
+          "name": "PRIMARY_ABILITY_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:41",
+          "used": "its own file"
+        },
+        {
+          "name": "SKILLS_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:44",
+          "used": "its own file"
+        },
+        {
+          "name": "COLUMN_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:47",
+          "used": "its own file"
+        },
+        {
+          "name": "SPELLCASTING_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:50",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:118",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:210",
+          "used": "its own file"
+        },
+        {
+          "name": "SPELL_ROWS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:235",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "copy",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:251",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "links",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:260",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:263",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "componentAt",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class.ts:321",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "CONDITION_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition.ts:11",
+          "used": "its own file"
+        },
+        {
+          "name": "CONDITION_EFFECT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition.ts:14",
+          "used": "its own file"
+        },
+        {
+          "name": "blankCondition",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition.ts:20",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition.ts:34",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition.ts:48",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition.ts:64",
+          "used": "its own file"
+        },
+        {
+          "name": "LIST_KINDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-action.tsx:23",
+          "used": "its own file"
+        },
+        {
+          "name": "KIND_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-action.tsx:33",
+          "used": "its own file"
+        },
+        {
+          "name": "withKind",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-action.tsx:42",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "withAbility",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-action.tsx:51",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ActionFieldsProps",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-action.tsx:60",
+          "used": "its own file"
+        },
+        {
+          "name": "AdjustedProps",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-fields.tsx:40",
+          "used": "its own file"
+        },
+        {
+          "name": "SpellRow",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-fields.tsx:211",
+          "used": "its own file"
+        },
+        {
+          "name": "spellRows",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-fields.tsx:220",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "spellLists",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-fields.tsx:226",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "CREATURE_TYPES",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-options.ts:6",
+          "used": "its own file"
+        },
+        {
+          "name": "DAMAGE_TYPES",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-options.ts:8",
+          "used": "its own file"
+        },
+        {
+          "name": "ALIGNMENTS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-options.ts:13",
+          "used": "its own file"
+        },
+        {
+          "name": "signedText",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature-options.ts:29",
+          "used": "nowhere"
+        },
+        {
+          "name": "CREATURE_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:11",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ACTION_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:18",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ACTION_LISTS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:24",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:78",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:91",
+          "used": "its own file"
+        },
+        {
+          "name": "derivable",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:109",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/creature.ts:121",
+          "used": "its own file"
+        },
+        {
+          "name": "EQUIPMENT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:14",
+          "used": "its own file"
+        },
+        {
+          "name": "COST_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:28",
+          "used": "its own file"
+        },
+        {
+          "name": "VARIANT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:29",
+          "used": "its own file"
+        },
+        {
+          "name": "WEAPON_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:30",
+          "used": "its own file"
+        },
+        {
+          "name": "WEAPON_DAMAGE_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:31",
+          "used": "its own file"
+        },
+        {
+          "name": "WEAPON_RANGE_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:32",
+          "used": "its own file"
+        },
+        {
+          "name": "REF_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:33",
+          "used": "its own file"
+        },
+        {
+          "name": "ARMOR_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:34",
+          "used": "its own file"
+        },
+        {
+          "name": "TOOL_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:35",
+          "used": "its own file"
+        },
+        {
+          "name": "MOUNT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:36",
+          "used": "its own file"
+        },
+        {
+          "name": "VEHICLE_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:37",
+          "used": "its own file"
+        },
+        {
+          "name": "equipmentBlockForGroup",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:52",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "starterBlock",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:58",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:136",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:159",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/equipment.ts:177",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "FEAT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:11",
+          "used": "its own file"
+        },
+        {
+          "name": "FEAT_BENEFIT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:24",
+          "used": "its own file"
+        },
+        {
+          "name": "FEAT_REQUIRES_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:27",
+          "used": "its own file"
+        },
+        {
+          "name": "blankFeat",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:33",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:56",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:74",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat.ts:96",
+          "used": "its own file"
+        },
+        {
+          "name": "forms",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/index.ts:14",
+          "used": "tests"
+        },
+        {
+          "name": "rarityLabel",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item-sheet.tsx:55",
+          "used": "its own file"
+        },
+        {
+          "name": "itemSpellLine",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item-sheet.tsx:78",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "modifierLine",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item-sheet.tsx:86",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ITEM_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:12",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "BASE_ITEM_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:15",
+          "used": "its own file"
+        },
+        {
+          "name": "REF_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:16",
+          "used": "its own file"
+        },
+        {
+          "name": "VARIANT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:17",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ATTUNEMENT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:18",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "CHARGES_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:19",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "ITEM_SPELL_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:20",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "MODIFIER_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:21",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "blankItem",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:33",
+          "used": "its own file"
+        },
+        {
+          "name": "pickModifier",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:41",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:76",
+          "used": "its own file"
+        },
+        {
+          "name": "toStats",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:91",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:107",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/item.ts:123",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "SPECIES_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:12",
+          "used": "its own file"
+        },
+        {
+          "name": "SPECIES_SIZE_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:21",
+          "used": "its own file"
+        },
+        {
+          "name": "SPECIES_TRAIT_REF_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:24",
+          "used": "its own file"
+        },
+        {
+          "name": "SPECIES_TRAIT_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:27",
+          "used": "its own file"
+        },
+        {
+          "name": "speciesTraitComponent",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:109",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:115",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:133",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:163",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "componentAt",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species.ts:191",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "withRangeKind",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell-sheet.tsx:91",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "withDurationKind",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell-sheet.tsx:100",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "SPELL_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell.ts:12",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "blankSpell",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell.ts:20",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell.ts:32",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell.ts:46",
+          "used": "its own file"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/spell.ts:62",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "STAT_BLOCK_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/stat-block.ts:6",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "pickStatBlock",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/stat-block.ts:25",
+          "used": "its own file"
+        },
+        {
+          "name": "SUBCLASS_FIELDS",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/subclass.ts:13",
+          "used": "its own file"
+        },
+        {
+          "name": "toDraft",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/subclass.ts:37",
+          "used": "its own file"
+        },
+        {
+          "name": "toEntry",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/subclass.ts:55",
+          "used": "its own file"
+        },
+        {
+          "name": "links",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/subclass.ts:79",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "controlOf",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/subclass.ts:85",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "componentAt",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/subclass.ts:97",
+          "used": "its own file, tests"
+        },
+        {
+          "name": "FormProps",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/types.ts:31",
+          "used": "its own file"
+        },
+        {
+          "name": "MarginPanel",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/types.ts:75",
+          "used": "its own file"
+        }
+      ],
+      "props": [
+        {
+          "name": "PartsBin.returnFocus",
+          "at": "site/src/components/create/PartsBin.tsx:39",
+          "used": "nowhere"
+        },
+        {
+          "name": "RescaleDialog.returnFocus",
+          "at": "site/src/components/create/RescaleDialog.tsx:21",
+          "used": "nowhere"
+        },
+        {
+          "name": "PercentileStrip.text",
+          "at": "site/src/components/create/Suggest.tsx:12",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "PercentileStrip.value",
+          "at": "site/src/components/create/Suggest.tsx:12",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "PercentileStrip.result",
+          "at": "site/src/components/create/Suggest.tsx:12",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "TextField.lore",
+          "at": "site/src/components/create/fields.tsx:17",
+          "used": "nowhere"
+        },
+        {
+          "name": "TextField.isName",
+          "at": "site/src/components/create/fields.tsx:19",
+          "used": "nowhere"
+        },
+        {
+          "name": "TextField.maxLength",
+          "at": "site/src/components/create/fields.tsx:20",
+          "used": "nowhere"
+        },
+        {
+          "name": "SelectField.none",
+          "at": "site/src/components/create/fields.tsx:51",
+          "used": "nowhere"
+        },
+        {
+          "name": "ToggleChip.class",
+          "at": "site/src/components/create/page/Chips.tsx:13",
+          "used": "nowhere"
+        },
+        {
+          "name": "CycleChip.class",
+          "at": "site/src/components/create/page/Chips.tsx:44",
+          "used": "nowhere"
+        },
+        {
+          "name": "AbilityChips.join",
+          "at": "site/src/components/create/page/Chips.tsx:101",
+          "used": "the style guide"
+        },
+        {
+          "name": "AbilityChips.class",
+          "at": "site/src/components/create/page/Chips.tsx:103",
+          "used": "nowhere"
+        },
+        {
+          "name": "EditText.hint",
+          "at": "site/src/components/create/page/EditText.tsx:18",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "EditList.class",
+          "at": "site/src/components/create/page/EditText.tsx:77",
+          "used": "nowhere"
+        },
+        {
+          "name": "EditableLine.class",
+          "at": "site/src/components/create/page/EditableLine.tsx:90",
+          "used": "nowhere"
+        },
+        {
+          "name": "EntryList.class",
+          "at": "site/src/components/create/page/EntryList.tsx:33",
+          "used": "nowhere"
+        },
+        {
+          "name": "Row.path",
+          "at": "site/src/components/create/page/Field.tsx:49",
+          "used": "nowhere"
+        },
+        {
+          "name": "Row.label",
+          "at": "site/src/components/create/page/Field.tsx:51",
+          "used": "nowhere"
+        },
+        {
+          "name": "GhostAdd.class",
+          "at": "site/src/components/create/page/GhostAdd.tsx:17",
+          "used": "nowhere"
+        },
+        {
+          "name": "Option.value",
+          "at": "site/src/components/create/page/ListPick.tsx:5",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "Option.label",
+          "at": "site/src/components/create/page/ListPick.tsx:6",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "Option.disabled",
+          "at": "site/src/components/create/page/ListPick.tsx:8",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "ListPick.class",
+          "at": "site/src/components/create/page/ListPick.tsx:25",
+          "used": "nowhere"
+        },
+        {
+          "name": "RulesDataRows.kind",
+          "at": "site/src/components/create/page/RulesDataEditor.tsx:67",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesDataRows.label",
+          "at": "site/src/components/create/page/RulesDataEditor.tsx:68",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesDataRows.path",
+          "at": "site/src/components/create/page/RulesDataEditor.tsx:69",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesDataRows.value",
+          "at": "site/src/components/create/page/RulesDataEditor.tsx:70",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesDataRows.onChange",
+          "at": "site/src/components/create/page/RulesDataEditor.tsx:71",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesTextEditor.tokenText",
+          "at": "site/src/components/shared/RulesTextEditor.tsx:66",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesTextEditor.tokens",
+          "at": "site/src/components/shared/RulesTextEditor.tsx:72",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesTextEditor.class",
+          "at": "site/src/components/shared/RulesTextEditor.tsx:79",
+          "used": "given by no name, but the component takes a spread"
+        },
+        {
+          "name": "RulesTextEditor.viewRef",
+          "at": "site/src/components/shared/RulesTextEditor.tsx:81",
+          "used": "given by no name, but the component takes a spread"
+        }
+      ],
+      "locals": [],
+      "classes": [],
+      "unstyled": [
+        {
+          "name": ".archetype",
+          "at": "site/src/components/create/ArchetypeDialog.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".create-compare__side",
+          "at": "site/src/components/create/CompareDialog.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".create-preview__failed",
+          "at": "site/src/components/create/CreatePage.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".create-header__save",
+          "at": "site/src/components/create/CreatePage.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".create-header__problems",
+          "at": "site/src/components/create/CreatePage.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".neighbours",
+          "at": "site/src/components/create/Neighbours.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".parts-bin__entry",
+          "at": "site/src/components/create/PartsBin.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".parts-bin__part",
+          "at": "site/src/components/create/PartsBin.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".parts-bin__block",
+          "at": "site/src/components/create/PartsBin.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".create-chips",
+          "at": "site/src/components/create/RescaleDialog.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".suggest-strip__text",
+          "at": "site/src/components/create/Suggest.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".suggest__item",
+          "at": "site/src/components/create/Suggest.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".page-chip",
+          "at": "site/src/components/create/page/Chips.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".page-die-pick__menu",
+          "at": "site/src/components/create/page/DiePick.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".page-feature-card",
+          "at": "site/src/components/create/page/FeatureCard.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".page-option-card",
+          "at": "site/src/components/create/page/OptionCard.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".page-ref-rows__name",
+          "at": "site/src/components/create/page/RefRows.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".ref-search__list",
+          "at": "site/src/components/create/page/RefSearch.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".rte-menu--chip",
+          "at": "site/src/components/shared/RulesTextEditor.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".background-body",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/background-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".class-sheet__spells",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".class-sheet__option",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".class-sheet__spellcasting",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".class-sheet__feature",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/class-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".condition-effects",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/condition-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".feat-body",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/feat-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".species-traits",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species-sheet.tsx",
+          "used": "by no stylesheet"
+        },
+        {
+          "name": ".species-trait",
+          "at": "site/src/rulesets/dnd-5e-2024/forms/species-sheet.tsx",
+          "used": "by no stylesheet"
+        }
+      ],
+      "properties": [],
+      "checkedProperties": 44,
+      "phrases": [
+        {
+          "name": "list.noneYet",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "class.progressionPbValue",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.creature",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.spell",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.item",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.item.rarity.varies",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.equipment",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.feat",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.subclass",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.class",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "cardLine.class",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "cardLine.encounter",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "cardLine.creature",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.encounter",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.campaign",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "cardLine.campaign",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.module",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.character",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.variant-rule",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.variant-rule.complexity.light",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.variant-rule.complexity.moderate",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        },
+        {
+          "name": "keyLine.variant-rule.complexity.crunchy",
+          "at": "rulesets/dnd-5e-2024/phrases.json",
+          "used": "nowhere"
+        }
+      ],
+      "checkedPhrases": 234
+    }
+  },
+  "probes": {
+    "a starting equipment option, on the sheet and on the page": {
+      "sheet": "(A) 2 Dagger, Thieves' Tools, Crowbar, 2 Pouch, Traveler's Clothes, and 16 GP",
+      "page": "(A) 2 Daggers, Thieves' Tools, Crowbar, 2 Pouchs, Traveler's Clothes, and 16 GP"
+    },
+    "the two Compares": {
+      "fromNearest": {
+        "marked": 0,
+        "pickers": 0
+      },
+      "fromMore": {
+        "marked": 58,
+        "pickers": 2
+      }
+    },
+    "a class’s armor and weapon training, on the sheet and in the margin": {
+      "before": {
+        "sheetArmor": "Light, Medium, and Heavy armor and Shields",
+        "sheetWeapons": "Simple and Martial weapons",
+        "margin": "Light armor, Medium armor, Heavy armor, Shields; Simple weapons, Martial weapons"
+      },
+      "sheet": {
+        "armor": [
+          "chip: Light armor",
+          "chip: Medium armor",
+          "chip: Heavy armor",
+          "chip: Shields"
+        ],
+        "weapons": [
+          "chip: Simple weapons",
+          "chip: Martial weapons",
+          "chip: Ammunition",
+          "chip: Finesse",
+          "chip: Heavy",
+          "chip: Light",
+          "chip: Loading",
+          "chip: Range",
+          "chip: Reach",
+          "chip: Thrown",
+          "chip: Two-Handed",
+          "chip: Versatile",
+          "chip: Ammunition",
+          "chip: Finesse",
+          "chip: Heavy",
+          "chip: Light",
+          "chip: Loading",
+          "chip: Range",
+          "chip: Reach",
+          "chip: Thrown",
+          "chip: Two-Handed",
+          "chip: Versatile"
+        ]
+      },
+      "afterSheet": {
+        "sheetArmor": "Light, Medium, and Heavy armor",
+        "sheetWeapons": "Simple and Martial weapons",
+        "margin": "Light armor, Medium armor, Heavy armor; Simple weapons, Martial weapons"
+      },
+      "marginControls": [
+        "chip: Light armor",
+        "chip: Medium armor",
+        "chip: Heavy armor",
+        "chip: Shields",
+        "list: Weapon group 1",
+        "chip: Ammunition",
+        "chip: Finesse",
+        "chip: Heavy",
+        "chip: Light",
+        "chip: Loading",
+        "chip: Range",
+        "chip: Reach",
+        "chip: Thrown",
+        "chip: Two-Handed",
+        "chip: Versatile",
+        "list: Weapon group 2",
+        "chip: Ammunition",
+        "chip: Finesse",
+        "chip: Heavy",
+        "chip: Light",
+        "chip: Loading",
+        "chip: Range",
+        "chip: Reach",
+        "chip: Thrown",
+        "chip: Two-Handed",
+        "chip: Versatile"
+      ],
+      "afterMargin": {
+        "sheetArmor": "Light, Medium, and Heavy armor and Shields",
+        "sheetWeapons": "Simple, Martial, and Simple weapons",
+        "margin": "Light armor, Medium armor, Heavy armor, Shields; Simple weapons, Martial weapons, Simple weapons"
+      }
+    },
+    "a card’s labels, in a creature and in the other forms": {
+      "creature": [
+        {
+          "label": "Darkvision",
+          "class": "page-card-label",
+          "hidden": false,
+          "width": 72
+        },
+        {
+          "label": "Blindsight",
+          "class": "page-card-label",
+          "hidden": false,
+          "width": 72
+        },
+        {
+          "label": "Tremorsense",
+          "class": "page-card-label",
+          "hidden": false,
+          "width": 72
+        },
+        {
+          "label": "Truesight",
+          "class": "page-card-label",
+          "hidden": false,
+          "width": 72
+        },
+        {
+          "label": "Note",
+          "class": "page-card-label",
+          "hidden": false,
+          "width": 72
+        }
+      ],
+      "background": [
+        {
+          "label": "Tool",
+          "class": "page-field__label",
+          "hidden": true,
+          "width": 30
+        },
+        {
+          "label": "Note",
+          "class": "page-field__label",
+          "hidden": true,
+          "width": 30
+        },
+        {
+          "label": "Pick",
+          "class": "page-field__label",
+          "hidden": true,
+          "width": 30
+        }
+      ]
+    },
+    "chips for the same skills, in the order they are pressed": {
+      "background": "Survival and Arcana",
+      "class": "Arcana, Survival"
+    }
+  },
+  "words": {
+    "a starting equipment option": {
+      "lines": 39,
+      "differ": 12,
+      "examples": [
+        {
+          "entry": "background/criminal",
+          "sheet": "(A) 2 Dagger, Thieves' Tools, Crowbar, 2 Pouch, Traveler's Clothes, and 16 GP",
+          "page": "(A) 2 Daggers, Thieves' Tools, Crowbar, 2 Pouchs, Traveler's Clothes, and 16 GP"
+        },
+        {
+          "entry": "background/feychild",
+          "sheet": "(A) Musical Instrument (same as above), Costume, Traveler's Clothes, 2 Pouch, and 11 GP",
+          "page": "(A) Musical Instrument (same as above), Costume, Traveler's Clothes, 2 Pouchs, and 11 GP"
+        },
+        {
+          "entry": "background/shadow-soul",
+          "sheet": "(A) Disguise Kit, 2 Dagger, Lantern, Hooded, Tinderbox, Traveler's Clothes, Pouch, and 12 GP",
+          "page": "(A) Disguise Kit, 2 Daggers, Lantern, Hooded, Tinderbox, Traveler's Clothes, Pouch, and 12 GP"
+        }
+      ]
+    },
+    "a background's feat": {
+      "lines": 7,
+      "differ": 0,
+      "examples": []
+    },
+    "a background's skills": {
+      "lines": 7,
+      "differ": 0,
+      "examples": []
+    },
+    "a background's tool": {
+      "lines": 7,
+      "differ": 0,
+      "examples": []
+    },
+    "a weapon's properties": {
+      "lines": 4,
+      "differ": 0,
+      "examples": []
+    },
+    "an item's spell": {
+      "lines": 245,
+      "differ": 130,
+      "examples": [
+        {
+          "entry": "item/acorn-purse",
+          "sheet": "Faerie Gold, 1 charge",
+          "page": "Faerie Gold, 1 charge; save DC 13"
+        },
+        {
+          "entry": "item/armor-of-woven-bark",
+          "sheet": "Entangle",
+          "page": "Entangle, save DC 15"
+        },
+        {
+          "entry": "item/bloodglass-scrying-bowl",
+          "sheet": "Scrying",
+          "page": "Scrying, save DC 15"
+        }
+      ]
+    },
+    "minus": {
+      "a creature, or an item on its page": "−1",
+      "an item's modifier on its sheet": "-1"
+    }
+  }
+}
