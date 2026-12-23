@@ -1,7 +1,7 @@
-// The landing page's wide search field (docs/site/landing.md#landing-page): once hydrated, it replaces the
-// page's search form (which opens the defaultType page without JavaScript) with the search field
-// (docs/site/search.md#search), which rests on "Look up anything:" and the official entries' names, one at
-// a time in random order, none twice before the rest, fading each in and out.
+// The landing page's wide search (docs/site/landing.md#landing-page): the search field
+// (docs/site/search.md#search), which without JavaScript is a form that opens the defaultType page, and which
+// rests on "Look up anything:" and the official entries' names, one at a time in random order, none twice
+// before the rest, fading each in and out.
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
@@ -12,6 +12,8 @@ import './landing-search.css';
 export interface LandingSearchProps {
   base: string;
   ruleset: string;
+  /** The page a plain submit opens with the query, without JavaScript. */
+  action: string;
   /** Official entries' names the resting field cycles through. */
   suggestions: string[];
 }
@@ -69,24 +71,15 @@ function useCycle(names: string[]): { name: string | undefined; visible: boolean
   return { name, visible };
 }
 
-export default function LandingSearch({ base, ruleset, suggestions }: LandingSearchProps) {
+export default function LandingSearch({ base, ruleset, action, suggestions }: LandingSearchProps) {
   const { name, visible } = useCycle(suggestions);
-  const [ready, setReady] = useState(false);
   const loadEntries = useCallback(() => loadLibrary(base), [base]);
-
-  // The form serves readers without JavaScript; once hydrated, the field takes its place.
-  useEffect(() => {
-    const form = document.querySelector<HTMLFormElement>('[data-landing-form]');
-    if (form) form.hidden = true;
-    setReady(true);
-  }, []);
-
-  if (!ready) return null;
 
   return (
     <SearchBox
       id="landing-search"
       class="landing__search"
+      action={action}
       base={base}
       ruleset={ruleset}
       registry={registry}

@@ -187,7 +187,6 @@
     & .page-hero__summary {
       margin-block-start: var(--space-xs);
       max-inline-size: var(--display-hero-summary-width);
-      font-size: var(--display-hero-summary-size);
       color: var(--color-text);
     }
   }

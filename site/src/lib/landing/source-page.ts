@@ -1,16 +1,12 @@
 // A source's page (docs/site/landing.md#source-pages): a section per type with entries in it,
-// each with what its entries are as a set, and the link that opens the type's page on this source alone.
+// each with the link that opens the type's page on this source alone.
 // Pure functions over the sidebar's data and the landing page's records, so the page and its tests
 // read the same rules.
 
 import type { Link } from '#lib/refs.ts';
 import { collectionKey } from '../collection/store.ts';
 import type { ChapterGroup, SourceItem } from '../shell/sidebar.ts';
-import type { DigestConfig } from '#lib/registry.ts';
-import { list } from '#lib/wording/grammar.ts';
-import { toPlain } from '#lib/wording/phrase.ts';
-import type { FilterDef, Registry } from '../gallery/config.ts';
-import { displayValue } from '../gallery/values.ts';
+import type { Registry } from '../gallery/config.ts';
 import { typePath } from '../gallery/library-url.ts';
 import type { LandingRecord } from './landing.ts';
 
@@ -64,48 +60,6 @@ export function browseQuery(source: SourceItem): string {
   if (source.official) return `f.author=${PUBLISHER}`;
   if (source.source !== undefined) return `f.source=${encodeURIComponent(source.source)}`;
   return `f.author=${encodeURIComponent(source.author)}`;
-}
-
-/** The share of a section's entries its two most common values must cover for its digest to name them. */
-const MOSTLY = 0.6;
-
-/**
- * What a section's entries are as a set, from its type's registry `digest`: the least and greatest
- * value of its `range` facet, the facet's label before a number ("CR 1/8 to 17", "Cantrip to Level
- * 6", "Uncommon to Legendary"), then its `common` facet's values: both when there are one or two,
- * "mostly" the top two when they cover most entries, else none. Undefined for a single entry, or
- * when the range holds fewer than two values.
- */
-export function sectionDigest(digest: DigestConfig | undefined, fields: FilterDef[], entries: Record<string, unknown>[]): string | undefined {
-  if (!digest || entries.length < 2) return undefined;
-  const field = (path: string): FilterDef => {
-    const def = fields.find((d) => d.path === path);
-    if (!def) throw new Error(`config/types.json: digest path "${path}" is not one of its type's facets`);
-    return def;
-  };
-  const range = field(digest.range);
-  const rank = (value: unknown): number => (typeof value === 'number' ? value : (range.order ?? []).indexOf(String(value)));
-  const values = [...new Set(entries.map((e) => e[range.path]).filter((v) => v !== undefined && v !== null))].sort((a, b) => rank(a) - rank(b));
-  if (values.length < 2) return undefined;
-  const ends = [values[0], values.at(-1)].map((value) => displayValue(range, value));
-  const numeric = ends.map((end) => /^\d/.test(end));
-  const low = numeric[0] ? `${range.label} ${ends[0]}` : ends[0]!;
-  const high = numeric[1] && !numeric[0] ? `${range.label} ${ends[1]}` : ends[1]!;
-  const span = `${low} to ${high}`;
-  if (digest.common === undefined) return span;
-
-  const common = field(digest.common);
-  const counts = new Map<string, number>();
-  for (const entry of entries) {
-    const value = entry[common.path];
-    if (value === undefined || value === null) continue;
-    const name = displayValue(common, value);
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
-  const top = [...counts].sort(([a, m], [b, n]) => n - m || a.localeCompare(b, 'en')).slice(0, 2);
-  if (top.length === 0 || top.reduce((n, [, count]) => n + count, 0) < entries.length * MOSTLY) return span;
-  const names = toPlain(list(top.map(([name]) => name), 'and'));
-  return `${span}, ${counts.size > 2 ? 'mostly ' : ''}${names}`;
 }
 
 /**

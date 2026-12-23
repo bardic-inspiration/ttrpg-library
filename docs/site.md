@@ -53,7 +53,6 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `textDirectives` | Optional `{ "allow": [names], "lists": [part types] }`: the directives the type's `stats` text may use, and the part types whose lists show as a timeline ([content-model.md](content-model.md#directives)). Names are checked against `config/directives.json` |
 | `form` | Optional: `"creature"`, `"spell"`, or `"item"`, naming a form module of the ruleset's `forms/` folder ([Create page](site/create.md#form-modules)). A type with it gets a create page at `<ruleset>/create/<type>/`; an unknown name fails the registry test |
 | `spine` | Optional: the type's book on its landing page's shelf ([The shelf](site/landing.md#the-shelf)): a `width` (`xs`, `s`, `m`, `l`, or `xl`; else `m`), and optional `series` and `number`, words in place of its chapter group's label and its volume number. An unknown width fails the build |
-| `digest` | Optional `{ "range": path, "common"?: path }`: what a source page says of its entries of the type as a set ([Source pages](site/landing.md#source-pages)): the least and greatest value of `range`, then the values of `common` most of them share. Each path names one of the type's `facets`; another fails the build |
 | `card` | Optional card layout: `abilityStrip` (`primary` and `saves` facet paths for a 6-cell ability strip) and `footer` (facet paths shown in the card's metadata footer) |
 | `formerly` | The type's earlier keys, whose URLs redirect ([Redirects](#redirects)) |
 

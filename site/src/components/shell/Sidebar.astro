@@ -41,7 +41,7 @@ const here = (link: string) => (link === current ? 'page' : undefined);
     <li>
       <a class="contents__link" href={url('your-library/')} aria-current={path === 'your-library/' ? 'page' : undefined}>
         <span class="contents__label">Your library</span>
-        <LibraryCount client:idle />
+        <LibraryCount client:load />
       </a>
     </li>
   </ul>
