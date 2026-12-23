@@ -3,6 +3,7 @@
 // of an effect name with a trailing period, and margin problem-link focus into the effect's card.
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, render, type ComponentChildren } from 'preact';
+import { act } from 'preact/test-utils';
 import { useState } from 'preact/hooks';
 import { contextFromBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
@@ -85,14 +86,14 @@ describe('condition page form', () => {
       });
     }
 
-    const el = mount(h(Harness, {}));
-    await flush();
+    // `act` runs the effects that register the card and move focus, which otherwise wait for the next frame.
+    await act(() => void mount(h(Harness, {})));
+    const el = root!;
     const buttons = [...el.querySelectorAll<HTMLButtonElement>('.page-margin__problem')];
     const problemButton = buttons.find((btn) => btn.textContent?.startsWith('Effects 2 name:'));
     expect(problemButton).toBeDefined();
 
-    problemButton!.click();
-    await flush();
+    await act(() => problemButton!.click());
 
     expect(el.querySelector('[data-card-body="effects.1"]')).not.toBeNull();
     const nameInput = el.querySelector<HTMLInputElement>('[data-control-path="effects.1.name"]');
