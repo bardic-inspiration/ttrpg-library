@@ -1,0 +1,29 @@
+# Create form evaluation aids
+
+Scripts for the `/evaluate` rounds on the create forms. None is an npm script, and `npm test` runs none of them: known bugs make
+some fail. Build first with `npm run build`. Browser scripts serve `site/dist` and use Chromium.
+
+| Script | What it does |
+|---|---|
+| `driver.ts` | Opens a create page and works it as an author would: `openLab()`, then `lab.form('spell')`, `form.fill`, `form.number`, `form.pick`, `form.write` (prose, by keyboard and menus), `form.entry()`. Import it for a new check. |
+| `random.ts` | The random edits of a seed, how a failure is shrunk, and what a break in stored text is down to. |
+| `random-browser.ts` | 200 random sequences in Chromium, in a creature's trait. |
+| `slash-menu.ts` | Every `/` item in every form, put in at five places and taken out six ways. |
+| `rebuild.ts` | Two set-1 fixtures per form, made from a blank page and compared with the original. |
+| `grid.ts` | Eleven actions in all ten forms. |
+| `sweep.ts` | Odd values in every control, then Undo. |
+| `probes.ts`, `tools.ts` | One case per bug found by hand, and the header's tools on an unfinished draft. |
+| `bugs-round.ts` | Puts the outputs into one results file. |
+| `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
+
+The other scripts here are the rule-coverage and standardization rounds' own; each says how to run it in its first lines.
+
+The random edits in the editor itself run under vitest. Four at once cover 2,000 sequences in about two minutes; keep each to 250, since
+a run holds on to memory:
+
+```text
+SEED=1 COUNT=250 OUT=plain-1.json npx vitest run --config tests/evaluate-create/vitest.config.ts random-editor
+```
+
+To replay a failure, give its seed: `SEED=<seed> COUNT=1`. `WITHOUT=Shift+Enter` leaves an edit out, so one known bug doesn't hide the
+rest. `ALPHABET=odd` types Markdown's own characters. The browser scripts take `ONLY`, `WORKERS`, and `OUT`.
