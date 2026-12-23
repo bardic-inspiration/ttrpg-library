@@ -10,6 +10,61 @@
     color: var(--color-text-muted);
   }
 
+  /* The list's shape while library.json loads (GalleryPlaceholder.tsx): still blocks, no shimmer. */
+  .gallery-placeholder__block {
+    display: block;
+    border-radius: var(--radius-control);
+    background: var(--color-rule);
+    opacity: var(--gallery-placeholder-opacity);
+  }
+
+  .gallery-placeholder__block--corner {
+    inline-size: min(var(--gallery-placeholder-corner-width), 22vw);
+    block-size: var(--hero-button-height);
+  }
+
+  .gallery-placeholder__toolbar {
+    position: static;
+
+    & .gallery-placeholder__block--field {
+      flex: 1 1 var(--toolbar-name-width);
+      block-size: var(--size-touch);
+    }
+  }
+
+  .gallery-placeholder__filters {
+    display: flex;
+    flex: 1 1 100%;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    overflow: hidden;
+
+    & .gallery-placeholder__block--filter {
+      flex: none;
+      inline-size: var(--gallery-placeholder-filter-width);
+      block-size: var(--size-touch);
+    }
+  }
+
+  .gallery-placeholder__block--sort {
+    inline-size: var(--gallery-placeholder-filter-width);
+    block-size: var(--size-touch);
+  }
+
+  .gallery-placeholder__rows {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-xs);
+    background: var(--sheet-bg);
+    border: var(--sheet-border);
+    border-block-start: 0;
+    border-radius: 0 0 var(--list-sheet-radius) var(--list-sheet-radius);
+
+    & .gallery-placeholder__block--row {
+      block-size: var(--gallery-placeholder-row-height);
+    }
+  }
+
   .type-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

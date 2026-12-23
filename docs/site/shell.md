@@ -124,11 +124,11 @@ The top bar's controls ([The frame](#the-frame)): search, and the Collection
 button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
-- **Search** becomes the [search field](search.md#search) once hydrated, "Search
+- **Search** is the [search field](search.md#search), "Search
   creatures, spells, items, rules…", with a `/` keyboard hint (hidden below
   `35rem`) while out of focus, up to `40rem` wide and `2.5rem` high, shown on
-  every page except the landing page. Without JavaScript, it stays a form,
-  labeled "Search", whose field opens a ruleset's `defaultType` page with the
+  every page except the landing page. Without JavaScript, it's a plain
+  form, labeled "Search", whose field opens a ruleset's `defaultType` page with the
   query, `/<ruleset>/<defaultType>/?q=<query>`: on one of a ruleset's entries'
   or rules pages, that ruleset's; on every other page, the home ruleset's
   (`pageRuleset` and `defaultType` in `site/src/lib/gallery/library-url.ts`).
@@ -136,13 +136,17 @@ Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
   ([The Collection](collection.md#the-collection)), whose foot holds export, the one
   export control on every page ([Controls](../export.md#controls)). Off a type's
   page, the drawer loads `library.json` when it first needs the Collection's
-  entries, so entries the library no longer has drop out of it. It needs
-  JavaScript, so it renders once the island hydrates.
+  entries, so entries the library no longer has drop out of it.
 - **The Account control** ([Accounts and Profiles](auth.md#shell-controls-and-profile-page))
   sits beside the Collection button in the top bar from `56rem` up (`AccountMenu`)
   and moves into the contents hamburger drawer below `56rem` (`DrawerAccount`) so
-  the mobile top bar stays uncrowded. It needs JavaScript, so it renders once its
-  island hydrates.
+  the mobile top bar stays uncrowded.
+- **First paint.** The build draws the search field and both controls, so they hold their
+  place on load. What the browser stores (the Collection's count, the signed-in
+  profile) fills in once the island mounts. Without JavaScript the Collection and
+  Account controls are hidden.
+- Where the browser can, one page cross-fades into the next
+  (`site/src/styles/layout.css`), unless the reader asks for less motion.
 - The gallery and the header talk through a window event
   (`site/src/lib/data/library-view.ts`): the gallery publishes the records it
   loaded, and the header reads the Collection's entries from them.

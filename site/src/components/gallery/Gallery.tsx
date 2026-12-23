@@ -19,6 +19,7 @@ import type { SourceBandData } from '#site/lib/shared/source-band.ts';
 import { keyLine } from '#site/lib/entries/key-line.ts';
 import { phraseBook } from '#site/lib/data/phrases.ts';
 import PageHero from '../shared/PageHero.tsx';
+import GalleryPlaceholder from './GalleryPlaceholder.tsx';
 import SearchField from '../shared/SearchField.tsx';
 import TableIcon from '#site/icons/Table.tsx';
 import CardsIcon from '#site/icons/Cards.tsx';
@@ -197,14 +198,15 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   const page = fixed !== undefined && ruleset !== undefined ? own[ruleset]?.types[fixed] : undefined;
   const hero = (summary: ComponentChildren, corner?: ComponentChildren) =>
     page && <PageHero size="tool" class="type-list__hero" eyebrow={chapter} name={page.plural} summary={summary} corner={corner} />;
-  if (failed || !records || !info) {
+  if (failed) {
     return (
       <div class="gallery type-list" data-type={fixed}>
         {hero(<>&nbsp;</>)}
-        <p class="gallery__status">{failed ? 'The library couldn’t be loaded. Try reloading the page.' : 'Loading the library…'}</p>
+        <p class="gallery__status">The library couldn’t be loaded. Try reloading the page.</p>
       </div>
     );
   }
+  if (!records || !info) return <GalleryPlaceholder type={fixed} hero={hero} />;
 
   const update = (change: (next: GalleryState) => GalleryState | void) =>
     setState((current) => {

@@ -109,6 +109,17 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
       </>
     )}
     <title>{title}</title>
+    {/* The build draws the controls that only work with JavaScript, to hold their place; without it they go. */}
+    <noscript>
+      <style is:inline>
+        .header-actions__collection,
+        .header-actions__account,
+        .drawer-account button,
+        .gallery-placeholder {
+          display: none !important;
+        }
+      </style>
+    </noscript>
     {og && (
       <>
         <meta name="description" content={og.description} />
