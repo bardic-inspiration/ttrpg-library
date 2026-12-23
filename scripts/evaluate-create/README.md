@@ -13,6 +13,12 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `grid.ts` | Eleven actions in all ten forms. |
 | `sweep.ts` | Odd values in every control, then Undo. |
 | `probes.ts`, `tools.ts` | One case per bug found by hand, and the header's tools on an unfinished draft. |
+| `tasks.ts` | The ten tasks of a first visit, from blank at 1440 and 390px: what each took, then the validator and the rule list on the result. |
+| `keyboard.ts` | Tasks 1 and 4 with no pointer, and how many Tabs each step took. |
+| `reach.ts` | Every line in ten blank forms and set 1: does one press open its card? |
+| `ux-probes.ts` | One check per UI/UX finding a count can show. |
+| `walk.ts` | The walker those use: one interaction at a time, each counted. |
+| `ux-round.ts` | Puts the UI/UX outputs into one results file. |
 | `bugs-round.ts` | Puts the outputs into one results file. |
 | `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
 
