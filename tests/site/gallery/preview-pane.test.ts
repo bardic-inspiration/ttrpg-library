@@ -75,6 +75,8 @@ describe('the rows', () => {
     expect(paneName()).toBe('Ogre');
     expect(row('Ogre').getAttribute('aria-selected')).toBe('true');
     expect(root.querySelector('.type-list__body')!.getAttribute('data-preview')).toBe('pane');
+    // Only the results share a row with the pane, so opening it doesn't narrow the hero or toolbar.
+    expect(root.querySelector('.type-list__body')!.querySelector('.page-hero, .toolbar, .active-filters')).toBeNull();
     expect(pane()!.tagName).toBe('SECTION');
     expect(pane()!.querySelector('.preview-pane__summary')?.textContent).toBe('A hungry giant.');
     expect(pane()!.querySelector('.preview-pane__fragment')?.innerHTML).toContain('data-url="/ttrpg-library/preview/dnd-5e-2024/creature/ogre/"');

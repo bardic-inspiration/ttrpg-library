@@ -1,7 +1,8 @@
 // One card in a type's cards view (docs/site/gallery.md#gallery "Cards"): its key line as an eyebrow beside
 // its bookmark, its art or a map's diagram, its name linking to its page, its subtitle when it says
-// more than the type's label, its summary up to three lines, and a footer with its source, and the
-// Homebrew tag and author for homebrew. The whole card opens its entry through the shared card link,
+// more than the type's label, its summary up to three lines, and, pinned to the card's foot so a row
+// of cards lines up, its ability strip, its figures, and its source, with the Homebrew tag and author
+// for homebrew. The whole card opens its entry through the shared card link,
 // and the bookmark sits above that link (docs/site/components.md#component-reference "Click targets"). Accents
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
@@ -16,6 +17,7 @@ import CardLink, { linkedCard } from './CardLink.tsx';
 import Media from './Media.tsx';
 import Tag from './Tag.tsx';
 import Rating from './Rating.tsx';
+import Die, { dieOf } from '#site/icons/Die.tsx';
 import { ratingOf } from '#site/lib/gallery/ratings.ts';
 import Bookmark from './Bookmark.tsx';
 import { rowProps, type RowHandlers } from './DataTable.tsx';
@@ -45,6 +47,13 @@ function formatFooterItem(path: string, value: unknown, book: PhraseBook | undef
   if (format) return format(value, book);
   return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 }
+
+/** A subtitle with each die it names, as a class's hit die, drawn as the tables draw it. */
+const subtitleDice = (text: string): ComponentChildren =>
+  text.split(/(?<![\w-])(d\d+)(?![\w-])/i).map((part, index) => {
+    const die = index % 2 === 1 ? dieOf(part) : undefined;
+    return die ? <Die key={index} die={die} label={die.toUpperCase()} /> : part;
+  });
 
 export interface LibraryCardProps {
   record: LibraryRecord;
@@ -93,6 +102,7 @@ function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collec
         .join('. ')
     : '';
   const rating = ratingOf(record);
+  const hasFoot = source !== undefined || note !== undefined || rating !== undefined;
   const footerItems = (card?.footer ?? [])
     .map((path) => formatFooterItem(path, record.facets[path], book))
     .filter((item): item is string => item !== undefined);
@@ -109,42 +119,46 @@ function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collec
           {record.name}
         </CardLink>
       </Name>
-      {subtitle && <p class="card__subtitle">{subtitle}</p>}
+      {subtitle && <p class="card__subtitle">{subtitleDice(subtitle)}</p>}
       {record.summary && <p class="card__summary">{record.summary}</p>}
-      {strip && (
-        <div class="card__abilities">
-          <div class="card__ability-strip" aria-hidden="true">
-            {ABILITIES.map((ability) => (
-              <span
-                key={ability}
-                class="card__ability"
-                data-primary={primarySet.has(ability) || undefined}
-                data-save={saveSet.has(ability) || undefined}
-              >
-                {ability.toUpperCase()}
-                {saveSet.has(ability) && <span class="card__ability-dot" />}
-              </span>
-            ))}
-          </div>
-          {stripSummary && <span class="visually-hidden">{stripSummary}</span>}
+      {(strip || footerItems.length > 0 || hasFoot) && (
+        <div class="card__footer">
+          {strip && (
+            <div class="card__abilities">
+              <div class="card__ability-strip" aria-hidden="true">
+                {ABILITIES.map((ability) => (
+                  <span
+                    key={ability}
+                    class="card__ability"
+                    data-primary={primarySet.has(ability) || undefined}
+                    data-save={saveSet.has(ability) || undefined}
+                  >
+                    {ability.toUpperCase()}
+                    {saveSet.has(ability) && <span class="card__ability-dot" />}
+                  </span>
+                ))}
+              </div>
+              {stripSummary && <span class="visually-hidden">{stripSummary}</span>}
+            </div>
+          )}
+          {footerItems.length > 0 && (
+            <p class="card__meta">
+              {footerItems.map((item, index) => (
+                <span key={index} class="card__meta-item">
+                  {item}
+                </span>
+              ))}
+            </p>
+          )}
+          {hasFoot && (
+            <p class="card__foot">
+              {source !== undefined && homebrew && <Tag official={false} class="card__tag" />}
+              {source !== undefined && <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>}
+              {note !== undefined && <span class="card__note">{note}</span>}
+              {rating && <Rating mean={rating.mean} count={rating.count} />}
+            </p>
+          )}
         </div>
-      )}
-      {footerItems.length > 0 && (
-        <p class="card__meta">
-          {footerItems.map((item, index) => (
-            <span key={index} class="card__meta-item">
-              {item}
-            </span>
-          ))}
-        </p>
-      )}
-      {(source !== undefined || note !== undefined || rating) && (
-        <p class="card__foot">
-          {source !== undefined && homebrew && <Tag official={false} class="card__tag" />}
-          {source !== undefined && <span class="card__source">{homebrew ? `${source} · by ${record.author}` : source}</span>}
-          {note !== undefined && <span class="card__note">{note}</span>}
-          {rating && <Rating mean={rating.mean} count={rating.count} />}
-        </p>
       )}
     </article>
   );
@@ -214,18 +228,20 @@ function RuleCard({ href, name, keyLine, type, subtitle, summaryHtml, meta = [],
       </Name>
       {subtitle && <p class="card__subtitle">{subtitle}</p>}
       {summaryHtml && <p class="card__summary" dangerouslySetInnerHTML={{ __html: summaryHtml }} />}
-      {meta.length > 0 && (
-        <p class="card__meta">
-          {meta.map((item, index) => (
-            <span key={index} class="card__meta-item">
-              {item}
-            </span>
-          ))}
+      <div class="card__footer">
+        {meta.length > 0 && (
+          <p class="card__meta">
+            {meta.map((item, index) => (
+              <span key={index} class="card__meta-item">
+                {item}
+              </span>
+            ))}
+          </p>
+        )}
+        <p class="card__foot">
+          <span class="card__source">{source}</span>
         </p>
-      )}
-      <p class="card__foot">
-        <span class="card__source">{source}</span>
-      </p>
+      </div>
     </article>
   );
 }

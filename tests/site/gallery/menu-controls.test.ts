@@ -167,12 +167,12 @@ describe('the active filters bar', () => {
     expect(names()).toContain('Lich');
   });
 
-  it('Clear all returns to a fresh list: no search or filters, every entry, the hint showing', () => {
+  it('Clear all returns to a fresh list: no search or filters, every entry, the bar empty', () => {
     mount('?q=o&f.ruleset=dnd-5e-2024&f.stats.creatureType=giant');
     act(() => button('Clear all').click());
     expect(root.querySelector<HTMLInputElement>('#gallery-q')!.value).toBe('');
     expect(names()).toEqual(['Scree Pika', 'Goblin', 'Ogre', 'Troll', 'Chimera', 'Lich']);
-    expect(root.querySelector('.active-filters')!.hasAttribute('data-hint')).toBe(true);
+    expect(root.querySelector('.active-filters')!.hasAttribute('data-empty')).toBe(true);
   });
 
   it('Add <n> to collection adds the list’s entries in its order, skipping those already in, and says so', () => {
@@ -335,7 +335,7 @@ describe('class segmented filter, ability strip, and legend', () => {
 
   it('renders the ability-strip legend in cards view and each class card’s 6-cell ability strip, accessible text, and footer metadata', () => {
     mountClasses('');
-    const legend = root.querySelector('.ability-legend');
+    const legend = root.querySelector('.page-hero .ability-legend');
     expect(legend).not.toBeNull();
     expect(legend!.textContent).toContain('Primary ability');
     expect(legend!.textContent).toContain('Saving throw');
@@ -348,6 +348,9 @@ describe('class segmented filter, ability strip, and legend', () => {
     expect(wizard.querySelector('.card__abilities .visually-hidden')?.textContent).toBe('Primary ability: Intelligence. Saving throws: Intelligence and Wisdom');
     expect(wizard.querySelector('.card__meta')?.textContent).toContain('Full caster · slots to level 9');
     expect(wizard.querySelector('.card__meta')?.textContent).toContain('2 subclasses');
+
+    // The strip and both footer lines share the footer pinned to the card's foot.
+    expect([...wizard.querySelector('.card__footer')!.children].map((c) => c.className)).toEqual(['card__abilities', 'card__meta', 'card__foot']);
 
     const warlock = [...root.querySelectorAll('article.card')].find((c) => c.textContent?.includes('Warlock'))!;
     expect(warlock.querySelector('.card__meta')?.textContent).toContain('Pact Magic · slots to level 5');

@@ -1,5 +1,5 @@
 // What a list shows until library.json arrives (docs/site/gallery.md#gallery "Loading"): its hero,
-// then blank blocks the size of the toolbar, the hint line, and the rows, so the page doesn't jump.
+// then blank blocks the size of the toolbar, the empty active filters bar, and the rows, so the page doesn't jump.
 import type { ComponentChildren, VNode } from 'preact';
 
 export interface GalleryPlaceholderProps {
@@ -20,15 +20,14 @@ export default function GalleryPlaceholder({ type, hero }: GalleryPlaceholderPro
     <div class="gallery type-list" data-type={type}>
       <div class="type-list__sheet">
         {hero(<>&nbsp;</>, corner)}
-        <p class="visually-hidden" role="status">Loading the library…</p>
-        <div class="gallery-placeholder" aria-hidden="true">
-          <div class="toolbar gallery-placeholder__toolbar">
-            {blocks(1, 'field')}
-            {blocks(1, 'sort')}
-            <div class="gallery-placeholder__filters">{blocks(6, 'filter')}</div>
-          </div>
-          <div class="gallery-placeholder__rows">{blocks(8, 'row')}</div>
+        <div class="toolbar gallery-placeholder__toolbar" aria-hidden="true">
+          {blocks(1, 'field')}
+          {blocks(1, 'sort')}
+          <div class="gallery-placeholder__filters">{blocks(6, 'filter')}</div>
         </div>
+        <div class="active-filters" data-empty="" aria-hidden="true" />
+        <div class="gallery-placeholder__rows" aria-hidden="true">{blocks(8, 'row')}</div>
+        <p class="visually-hidden" role="status">Loading the library…</p>
       </div>
     </div>
   );

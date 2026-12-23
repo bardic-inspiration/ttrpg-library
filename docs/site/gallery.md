@@ -47,7 +47,7 @@ Sort, and Collection need JavaScript.
    from every source, and the sources are counted as the Source column names
    them. Its corner holds a **Table | Cards** switch, the shared segmented
    control ([Components](components.md#component-reference)), and, for a type whose registry entry has a
-   `form`, a primary **Create** button, linking to its [create page](create.md#entry-points). The list opens
+   `form`, a primary **Create** button, linking to its [create page](create.md#entry-points), and at its foot, in the cards view of a type with an ability strip, the strip's legend. The list opens
    in the reader's last choice of view, which holds site-wide in local storage, or
    in the type's registry `view` before any choice; the switch isn't kept in
    the URL. The build draws the hero, before the library loads.
@@ -55,10 +55,13 @@ Sort, and Collection need JavaScript.
    (`role="search"`, placeholder "Filter creatures by name") with a search
    icon, **Sort**, a popover of radios for the
    sort choices with a Ghost button that reverses the direction ("Sort"
-   below), and the filter buttons ("Filters" below).
+   below), and the filter buttons ("Filters" below) in a row of their own, so
+   every type's toolbar has the same rows.
 3. **The active filters bar** ("Active filters" below).
 4. **The results:** the table or the cards, with the preview pane beside them
-   from `69rem` ("The preview pane").
+   from `69rem` ("The preview pane"). The hero, toolbar, and bar stay across
+   the full width, so opening a preview, filtering, or switching view doesn't
+   move the results.
 
 The hero, the toolbar, the active filters bar, and the table are one joined sheet: the
 hero with a radius at its top, the bar on the raised sheet, and the results
@@ -69,8 +72,8 @@ rules pages in the contents sidebar ([Contents sidebar](shell.md#contents-sideba
 
 **Phones (below `40rem`).** The name field takes the toolbar's full width; Sort
 sits under it with the Table | Cards switch as icons at its end, then the filter buttons in one row that scrolls sideways without a
-scrollbar. The active filters bar hides while it holds
-only its hint. A row or card opens its entry's page rather than the preview. The breakpoint and the toolbar's knobs are tokens in
+scrollbar. The active filters bar wraps, and hides while it's
+empty. A row or card opens its entry's page rather than the preview. The breakpoint and the toolbar's knobs are tokens in
 `tokens/components.css` ([styling.md](../styling.md#tokens)).
 
 **The table** (`components/shared/DataTable.tsx`, layout `list`). One row per entry. Its
@@ -123,15 +126,16 @@ type's registry `columns`, **Rating** for a type with a homebrew entry
 on phones. A card shows its type's label as an eyebrow
 in the type's accent beside its bookmark; its art, when the entry has it, or a
 map's diagram; its name in the display face, linking to its page; its subtext: the type's
-`cardLine.<type>` sentence in the phrase book, read like a key line ("Hit die: d10",
+`cardLine.<type>` sentence in the phrase book, read like a key line ("Hit Die: d10", the die drawn as in the table,
 "CR 10"), then the entry's subtitle when it says more than the type's label and isn't
 its summary, joined with " · "; its summary,
 up to three lines; when configured in `card`, a 6-cell ability strip
 (`STR DEX CON INT WIS CHA`, with primary abilities filled in the accent, saving
-throws dotted, a legend above the cards, and a screen-reader summary) and
+throws dotted, a legend in the hero, and a screen-reader summary) and
 a metadata footer line; and a footer over a thin rule with its source, as the
 Source column names it, and for homebrew a "Homebrew" tag and "· by
-<author>", then a compact rating at its end for an entry with reviews. A map's diagram is a thumbnail from its record's `diagram` in an
+<author>", then a compact rating at its end for an entry with reviews. The strip
+and the footer lines are pinned to the card's foot, so they line up across a row. A map's diagram is a thumbnail from its record's `diagram` in an
 inset box: the shapes colored as on its page, without the labels, which are
 too small to read, and hidden from assistive technology, since the card's
 name says what it is. Its name links to its page; a click elsewhere on it
@@ -151,7 +155,7 @@ is.
 or Enter on a focused row, opens its entry in the pane:
 
 - **From `69rem`:** a region beside the results, named by the entry's name,
-  sticky under the top bar and scrolling on its own. The results narrow
+  sticky under the toolbar and scrolling on its own. The results narrow
   beside it, hiding columns by priority ("The table"). Focus stays on the
   row, so ↑ and ↓ keep stepping.
 - **Below `69rem`:** a sheet over the page, the shared Dialog risen from the
@@ -227,9 +231,8 @@ default. Then **Clear all**, a link button, which clears the search and the
 filters and returns Sources to the default, keeping the type and the sort.
 While the list shows 1 to 150 entries (`ADD_LIMIT` in
 `site/src/lib/collection/view.ts`), **Add <n> to collection**, a secondary button
-with a plus, sits at the bar's end. A fresh list's bar holds a hint instead:
-"Click a row to preview it. Open the name for the full page. ↑ ↓ step
-through.", the arrows as keyboard hints.
+with a plus, sits at the bar's end. A fresh list's bar is empty and keeps its
+height. Chips that don't fit its one row scroll sideways.
 
 **Adding many.** Add to collection adds every entry the list shows at once:
 each goes to the end of the Collection in the list's order, skipping those

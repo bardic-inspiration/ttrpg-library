@@ -223,7 +223,7 @@
     "keyLine.feat": "{category} feat",
     "keyLine.subclass": "{class} subclass",
     "keyLine.class": "{hitDie:lower} hit die",
-    "cardLine.class": "Hit die: {hitDie:lower}",
+    "cardLine.class": "Hit Die: {hitDie:lower}",
     "cardLine.encounter": "{xp} XP",
     "cardLine.creature": "CR {cr}",
     "keyLine.encounter": "{xp} XP",

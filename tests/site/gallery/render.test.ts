@@ -119,12 +119,11 @@ describe('the list', () => {
     expect(cards(html)).toBe(2);
   });
 
-  it('starts a fresh list on the official content alone, with the hint in the active filters bar', () => {
+  it('starts a fresh list on the official content alone, with an empty active filters bar', () => {
     const html = renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', records, initialQuery: '?f.type=class' }));
     expect(cards(html)).toBe(2);
     expect(html).not.toContain('Cinder Hound');
-    expect(html).toContain('<div class="active-filters" data-hint>');
-    expect(html).toMatch(/Click a row to preview it\. Open the name for the full page\. <kbd class="kbd">↑<\/kbd> <kbd class="kbd">↓<\/kbd> step through\./);
+    expect(html).toContain('<div class="active-filters" data-empty></div>');
   });
 
   it('reads “No <plural> match” with a Clear filters button when nothing matches', () => {
@@ -308,11 +307,11 @@ describe('cards (docs/site/gallery.md#gallery "Cards")', () => {
   it('name the type in the eyebrow and read a subtitle that only names the type as the card line', () => {
     const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'Class'])) });
     expect(html).toContain('<p class="card__key">Class</p>');
-    expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+<\/p>/);
+    expect(html).toMatch(/<p class="card__subtitle">Hit Die: <span class="die" data-die="d\d+".*?<\/span><\/p>/);
   });
 
   it('put the card line before a subtitle that says more than the type', () => {
     const html = render({ initialQuery: '?f.type=class', subtitles: Object.fromEntries(records.filter((r) => r.type === 'class').map((r) => [r.url, 'A martial class'])) });
-    expect(html).toMatch(/<p class="card__subtitle">Hit die: d\d+ · A martial class<\/p>/);
+    expect(html).toMatch(/<p class="card__subtitle">Hit Die: <span class="die" data-die="d\d+".*?<\/span> · A martial class<\/p>/);
   });
 });

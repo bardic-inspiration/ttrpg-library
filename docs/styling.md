@@ -68,7 +68,7 @@ on one page, and tests catch accessibility regressions.
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
   button's display, and the top bar's grid; [The frame](site/shell.md#the-frame)),
   the phone breakpoint (`40rem`) switches the toolbar's, the hero's, and the
-  detail pager's knobs (`--toolbar-*`, `--active-hint-display`, `--hero-*`,
+  detail pager's knobs (`--toolbar-*`, `--active-*`, `--hero-*`,
   `--detail-pager-*`), and the detail page's (`74rem`) switches the sheet
   and sticky margin (`--detail-columns`, `--detail-margin-*`), since a media
   query can't read a custom property. The list's table hides its priority
@@ -175,7 +175,7 @@ on one page, and tests catch accessibility regressions.
   `site/src/icons/`, colored with `currentColor`. Entry types have no icons.
 - **Dice:** a die value shown as the die's shape with its number on it
   (`site/src/icons/Die.tsx`), in the type's accent, where a hit die is shown
-  (a class table's column and a class page's at-a-glance strip), and as the
+  (a class table's column, a class card, and a class page's at-a-glance strip), and as the
   header of any table column that names a die (`d8`, or `1d8`), whether a
   pipe table in text or a spawn table's roll, in a piece of equipment's
   lines (a weapon's damage and versatile die), and in pipe-table body cells on
