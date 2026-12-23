@@ -869,6 +869,10 @@
 
     /* Top bar search field and the Recent Searches modal (docs/site/search.md#search, docs/site/search.md#recent-searches). */
     --header-search-height: var(--size-header-search-height);
+    --gallery-placeholder-corner-width: 15rem;
+    --gallery-placeholder-filter-width: 6rem;
+    --gallery-placeholder-row-height: 3.5rem;
+    --gallery-placeholder-opacity: 0.35;
     --header-search-kbd-display: none;
     --search-width: 100%;
     --search-max-height: 100dvb;

@@ -1,7 +1,7 @@
 // The page header's controls (docs/site/shell.md#page-header): search, then, right-justified, the
-// Collection button, whose drawer holds export. Without JavaScript, search is a form that opens a
-// type's page with the query (`?q=`). Once hydrated, it becomes the search field (docs/site/search.md#search),
-// which `/` or Ctrl/⌘ K focuses on every page. The header hosts the Recent Searches modal, which a
+// Collection button, whose drawer holds export. The build draws all of it, so nothing pops in on load.
+// Without JavaScript, search is a form that opens a type's page with the query (`?q=`); once hydrated,
+// the same field suggests (docs/site/search.md#search), and `/` or Ctrl/⌘ K focuses it on every page. The header hosts the Recent Searches modal, which a
 // search field opens, and rule and entry hover/click previews (docs/site/search.md#rule-and-entry-previews).
 // A landing page has its own search field, so the top bar leaves search out there.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
@@ -16,7 +16,6 @@ import { collectionTarget, setTarget, type TargetEntry } from '#site/lib/collect
 import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '#site/lib/data/library-view.ts';
 import { OPEN_AUTH_DIALOG_EVENT, type AuthDialogMode, type OpenAuthDialogDetail } from '#site/lib/auth/dialog-event.ts';
 import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '#site/lib/search/search.ts';
-import SearchIcon from '#site/icons/Search.tsx';
 import AccountMenu from '../auth/AccountMenu.tsx';
 import AuthDialog from '../auth/AuthDialog.tsx';
 import CollectionDrawer, { type CollectionEntry } from '../collection/CollectionDrawer.tsx';
@@ -136,39 +135,31 @@ export default function HeaderActions({
 
   return (
     <div class="header-actions">
-      {search !== undefined &&
-        (ready ? (
-          <SearchBox
-            id="header-search"
-            class="header-search"
-            base={base}
-            ruleset={ruleset}
-            registry={registry}
-            loadEntries={loadScope}
-            withRules={filtered === undefined}
-            placeholder="Search…"
-            hint={<Kbd>/</Kbd>}
-          />
-        ) : (
-          <form class="header-search" role="search" action={search} method="get">
-            <label for="site-q">
-              <SearchIcon /> Search
-            </label>
-            <input id="site-q" name="q" type="search" placeholder="Name" />
-          </form>
-        ))}
-      {ready && (
-        <div class="header-actions__collection">
-          <CollectionDrawer
-            collection={collection}
-            describe={describe}
-            plural={typePlural}
-            base={base}
-            foot={(cleared) => <SetActions target={target} base={base} resolve={resolve} pageTypes={pageTypes} onClear={cleared} />}
-          />
-        </div>
+      {search !== undefined && (
+        <SearchBox
+          id="header-search"
+          class="header-search"
+          action={search}
+          base={base}
+          ruleset={ruleset}
+          registry={registry}
+          loadEntries={loadScope}
+          withRules={filtered === undefined}
+          placeholder="Search…"
+          hint={<Kbd>/</Kbd>}
+        />
       )}
-      {ready && <AccountMenu base={base} />}
+      {/* Both are drawn by the build, so they hold their place from the first paint; what the browser stores fills in once mounted. */}
+      <div class="header-actions__collection" data-pending={ready ? undefined : ''}>
+        <CollectionDrawer
+          collection={collection}
+          describe={describe}
+          plural={typePlural}
+          base={base}
+          foot={(cleared) => <SetActions target={target} base={base} resolve={resolve} pageTypes={pageTypes} onClear={cleared} />}
+        />
+      </div>
+      <AccountMenu base={base} />
       {ready && (
         <>
           <AuthDialog

@@ -139,8 +139,8 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
 
   it('heads the page with the site name and the ruleset, then a search that opens the defaultType page', () => {
     expect(main).toMatch(/<h1 class="page-hero__name"[^>]*><img class="landing__logo"[^>]*alt="Library 5e"[^>]*><\/h1>/);
-    expect(main).toMatch(/<form class="landing__search"[^>]*role="search"[^>]*action="\/dnd-5e-2024\/creature\/"[^>]*method="get"/);
-    expect(main).toMatch(/<input id="landing-q" name="q" type="search"/);
+    expect(main).toMatch(/<form action="\/dnd-5e-2024\/creature\/" method="get" class="site-search landing__search" role="search"/);
+    expect(main).toMatch(/<input type="search"[^>]*name="q"/);
   });
 
   it('opens each section with a section head, in order, with the rules pages at #rules and Sources at #sources', () => {
