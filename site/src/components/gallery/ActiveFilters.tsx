@@ -1,11 +1,11 @@
 // The active filters bar (docs/site/gallery.md#gallery "Active filters"): with filters beyond a fresh list's,
 // "Showing", a chip per active value that removes it, Clear all, and, while the results number
-// ADD_LIMIT or fewer, Add <n> to collection; otherwise a short hint with keyboard hints.
+// ADD_LIMIT or fewer, Add <n> to collection; otherwise empty, holding its height so filtering never
+// moves the results.
 import type { ActiveChip } from '#site/lib/gallery/list.ts';
 import { ADD_LIMIT, addAllLabel } from '#site/lib/collection/view.ts';
 import PlusIcon from '#site/icons/Plus.tsx';
 import Button from '../shared/Button.tsx';
-import Kbd from '../shared/Kbd.tsx';
 import { Chip } from '../shared/Controls.tsx';
 
 export interface ActiveFiltersProps {
@@ -20,15 +20,7 @@ export interface ActiveFiltersProps {
 }
 
 export default function ActiveFilters({ chips, narrowed, count, onRemove, onClear, onAddAll }: ActiveFiltersProps) {
-  if (!narrowed) {
-    return (
-      <div class="active-filters" data-hint="">
-        <p class="active-filters__hint">
-          Click a row to preview it. Open the name for the full page. <Kbd>↑</Kbd> <Kbd>↓</Kbd> step through.
-        </p>
-      </div>
-    );
-  }
+  if (!narrowed) return <div class="active-filters" data-empty="" />;
   return (
     <div class="active-filters">
       <span class="active-filters__label" id="active-filters-label">

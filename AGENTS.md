@@ -44,6 +44,9 @@ before every push. Routines never enable auto-merge or merge content PRs.
    requested. Otherwise leave the PR open for review. Fix red CI and conflicts
    on the same branch.
 
+Avoid help text in the UI: no line that explains how to use a control or a page.
+If something needs explaining, change its label or layout.
+
 Build UI from the standard components in `site/src/components/shared/`:
 reuse one, extend it with a named layout, or create a general one only when
 none does the job ([`docs/site/components.md`](docs/site/components.md#reuse-extend-or-create)).

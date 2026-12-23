@@ -2,7 +2,7 @@
 // library.json once, then filters, searches, and sorts the type's entries in memory, keeping the
 // view in the query string. Top to bottom, on one sheet: the page's hero with the count, the Table |
 // Cards switch, and Create; the toolbar (name field, Sort, filter buttons), which is the hero's foot; the active filters bar; and the results, as a table or cards,
-// with the preview pane beside them or over them. The logic lives in lib/gallery/; this file is the view.
+// with the preview pane beside them or over them, so opening it never moves what's above them. The logic lives in lib/gallery/; this file is the view.
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
@@ -329,9 +329,8 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
 
   return (
     <div class="gallery type-list" data-type={info.type}>
-      <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
       <div ref={sheet} class="type-list__sheet" data-view={view}>
-        {hero(count, <div class="page-hero__buttons">{layout('wide')}{create}</div>) ?? (
+        {hero(count, <><div class="page-hero__buttons">{layout('wide')}{create}</div>{legend}</>) ?? (
           <div class="type-list__bar">{count}{layout('wide')}</div>
         )}
         <div ref={toolbar} class="toolbar">
@@ -389,31 +388,30 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
           onAddAll={() => collectAll(shown.map(collectionKey))}
         />
 
-        <section ref={results} class="type-list__results" aria-label="Results">
-          {shown.length === 0 ? (
-            <div class="no-results">
-              <p class="no-results__title">No {plural.toLowerCase()} match</p>
-              <p>Try removing a filter.</p>
-              <Button onClick={() => update((next) => clearAll(next))}>Clear filters</Button>
-            </div>
-          ) : view === 'table' ? (
-            <DataTable
-              layout="list"
-              records={shown}
-              columns={info.columns}
-              subtitles={tableSubtitles}
-              sources={sources}
-              sort={state.sort}
-              groupBy={info.groupBy}
-              groupNoun={{ label: info.label, plural: info.plural }}
-              onSort={(sort) => update((next) => ({ ...next, sort }))}
-              collected={collected}
-              onCollect={onCollect}
-              rows={rows}
-            />
-          ) : (
-            <>
-              {legend}
+        <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
+          <section ref={results} class="type-list__results" aria-label="Results">
+            {shown.length === 0 ? (
+              <div class="no-results">
+                <p class="no-results__title">No {plural.toLowerCase()} match</p>
+                <p>Try removing a filter.</p>
+                <Button onClick={() => update((next) => clearAll(next))}>Clear filters</Button>
+              </div>
+            ) : view === 'table' ? (
+              <DataTable
+                layout="list"
+                records={shown}
+                columns={info.columns}
+                subtitles={tableSubtitles}
+                sources={sources}
+                sort={state.sort}
+                groupBy={info.groupBy}
+                groupNoun={{ label: info.label, plural: info.plural }}
+                onSort={(sort) => update((next) => ({ ...next, sort }))}
+                collected={collected}
+                onCollect={onCollect}
+                rows={rows}
+              />
+            ) : (
               <CardGallery>
                 {shown.map((record, index) => (
                   <li key={record.url}>
@@ -433,23 +431,22 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                   </li>
                 ))}
               </CardGallery>
-            </>
+            )}
+          </section>
+          {preview && (
+            <PreviewPane
+              record={preview}
+              base={base}
+              keyLine={keyLine(book, info, preview.facets)}
+              subtitle={subtitles[preview.url]}
+              band={bands[preview.url]}
+              source={sources.get(preview.url) ?? ''}
+              modal={!pane}
+              onClose={closePreview}
+              onOpen={handOff}
+            />
           )}
-        </section>
-      </div>
-      {preview && (
-        <PreviewPane
-          record={preview}
-          base={base}
-          keyLine={keyLine(book, info, preview.facets)}
-          subtitle={subtitles[preview.url]}
-          band={bands[preview.url]}
-          source={sources.get(preview.url) ?? ''}
-          modal={!pane}
-          onClose={closePreview}
-          onOpen={handOff}
-        />
-      )}
+        </div>
       </div>
     </div>
   );

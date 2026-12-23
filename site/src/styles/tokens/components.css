@@ -819,12 +819,15 @@
     --popover-height: var(--size-popover-height);
     --popover-radius: var(--radius-filter-popover);
     --popover-border: var(--border-width) solid var(--color-rule-strong);
-    /* On phones, the filter buttons are one row that scrolls sideways; the hint alone hides. */
+    /* On phones, the filter buttons are one row that scrolls sideways; the active filters bar wraps, and hides while it's empty. */
     --toolbar-name-width: 100%;
     --toolbar-filters-wrap: nowrap;
     --toolbar-sort-flex: 1 0 100%;
     --toolbar-filters-overflow: auto;
-    --active-hint-display: none;
+    --active-empty-display: none;
+    --active-filters-wrap: wrap;
+    --active-chips-display: contents;
+    --active-filters-height: calc(var(--button-height) + 2 * var(--space-3xs));
     --list-card-diagram-height: var(--size-card-diagram);
 
     /*
@@ -855,6 +858,8 @@
     --class-ability-dot-color: var(--color-save-dot);
     --class-legend-swatch-size: var(--space-xs);
     --class-legend-dot-size: var(--space-2xs);
+    --class-legend-flow: column;
+    --class-legend-align: start;
     --class-subclass-highlight: var(--color-save-dot);
     --class-table-level-width: var(--size-class-table-level);
     --class-table-pb-width: var(--size-class-table-pb);
@@ -1027,8 +1032,8 @@
 
 /*
  * A type list's and detail hero's phone breakpoint (docs/site/gallery.md#gallery "Phones",
- * docs/site/detail.md#detail-page): from 40rem up, the name field sits beside the filter buttons, which
- * wrap, the active filters bar shows its hint, and detail hero actions size to their labels.
+ * docs/site/detail.md#detail-page): from 40rem up, the name field sits beside Sort over the filter
+ * buttons, which wrap, the active filters bar holds one row, and detail hero actions size to their labels.
  */
 @layer tokens {
   @media (width >= 40rem) {
@@ -1037,7 +1042,11 @@
       --toolbar-filters-wrap: wrap;
       --toolbar-sort-flex: none;
       --toolbar-filters-overflow: visible;
-      --active-hint-display: flex;
+      --active-empty-display: flex;
+      --active-filters-wrap: nowrap;
+      --active-chips-display: flex;
+      --class-legend-flow: row wrap;
+      --class-legend-align: center;
       --hero-columns: minmax(0, 1fr) auto;
       --hero-areas: 'eyebrow corner' 'intro corner';
       --hero-inset-columns: auto minmax(0, 1fr);

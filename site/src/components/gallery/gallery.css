@@ -31,7 +31,7 @@
     color: var(--color-text-muted);
   }
 
-  /* The sheet, and from the pane breakpoint the preview pane beside it, which narrows the results. */
+  /* The results, and from the pane breakpoint the preview pane beside them, which narrows them alone. */
   .type-list__body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -79,9 +79,27 @@
     }
   }
 
-  .type-list__results > .ability-legend {
-    justify-content: flex-end;
-    margin-block-end: var(--space-xs);
+  /* The pane sticks under the toolbar, which stays across the whole sheet. */
+  .type-list__body > .preview-pane--pane {
+    inset-block-start: calc(var(--top-bar-block-size) + var(--toolbar-block-size) + var(--space-2xs));
+    max-block-size: calc(100dvb - var(--top-bar-block-size) - var(--toolbar-block-size) - var(--space-s));
+    margin-block-start: var(--space-s);
+  }
+
+  /* The corner's buttons sit at its top and a legend at its foot, level with the count line. */
+  .type-list__hero .page-hero__corner:has(> .ability-legend) {
+    align-content: space-between;
+    align-self: stretch;
+    row-gap: 0;
+  }
+
+  /* A phone stacks the legend's two items, tight enough to leave the hero its height. */
+  .type-list__hero .ability-legend {
+    flex-flow: var(--class-legend-flow);
+    align-items: var(--class-legend-align);
+    gap: 0 var(--space-xs);
+    margin: 0;
+    line-height: var(--leading-tight);
   }
 
   .segmented.type-list__layout--wide {
@@ -119,6 +137,7 @@
   .toolbar__filters {
     position: relative;
     display: flex;
+    flex: 1 0 100%;
     flex-wrap: var(--toolbar-filters-wrap);
     align-items: center;
     gap: var(--space-2xs);
@@ -281,35 +300,50 @@
     }
   }
 
-  /* The active filters bar, on the raised sheet under the toolbar. */
+  /* The active filters bar, on the raised sheet under the toolbar: one row, the same height with filters or without. */
   .active-filters {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: var(--active-filters-wrap);
     align-items: center;
     gap: var(--space-2xs);
-    padding: var(--space-2xs) var(--space-xs);
+    min-block-size: var(--active-filters-height);
+    padding: var(--space-3xs) var(--space-xs);
     background: var(--list-raised-bg);
     border-inline: var(--sheet-border);
     font-family: var(--font-ui);
     font-size: var(--list-cell-size);
 
-    /* On phones it hides while it holds only the hint. */
-    &[data-hint] {
-      display: var(--active-hint-display);
+    /* On phones it hides while it's empty. */
+    &[data-empty] {
+      display: var(--active-empty-display);
     }
   }
 
-  .active-filters__label,
-  .active-filters__hint {
+  .active-filters__label {
     color: var(--color-text-muted);
   }
 
   .active-filters__chips {
-    display: contents;
+    display: var(--active-chips-display);
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
     list-style: none;
+
+    & > li {
+      flex: none;
+    }
+  }
+
+  .active-filters__clear {
+    flex: none;
   }
 
   .active-filters__add {
+    flex: none;
     margin-inline-start: auto;
   }
 
