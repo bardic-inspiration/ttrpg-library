@@ -11,7 +11,6 @@ import { defaultType, typePath } from '#site/lib/gallery/library-url.ts';
 import { url } from '#site/lib/url.ts';
 import logo from '#site/assets/logo.webp';
 import { recentLine } from '#site/lib/landing/landing.ts';
-import SearchIcon from '#site/icons/Search.tsx';
 import PageHero from '../shared/PageHero.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
 import SectionHeading from '../shared/SectionHeading.astro';
@@ -29,21 +28,15 @@ interface Props {
 }
 
 const { registry, ruleset } = Astro.props;
-const config = registry[ruleset]!;
 const landing = loadLanding(registry, ruleset);
 const searchType = defaultType(registry, ruleset);
-const searchPlural = config.types[searchType]?.plural ?? '';
 const count = (n: number, one: string, many: string) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 ---
 <div class="landing" data-shelf-scope>
   <PageHero size="cover" gilt name="Library 5e">
     <img slot="title" class="landing__logo" src={logo.src} width={logo.width} height={logo.height} alt="Library 5e" />
     <Fragment slot="intro">
-      <form class="landing__search" data-landing-form role="search" action={url(typePath(ruleset, searchType))} method="get">
-      <label for="landing-q"><SearchIcon /><span class="visually-hidden">Search</span></label>
-      <input id="landing-q" name="q" type="search" placeholder={`Search ${searchPlural.toLowerCase()} by name`} />
-    </form>
-    <LandingSearch client:load base={url()} ruleset={ruleset} suggestions={landing.suggestions} />
+      <LandingSearch client:load base={url()} ruleset={ruleset} action={url(typePath(ruleset, searchType))} suggestions={landing.suggestions} />
     </Fragment>
   </PageHero>
 

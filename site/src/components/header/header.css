@@ -26,8 +26,10 @@
     justify-self: start;
     display: var(--menu-button-display);
 
+    /* Holds its place until the drawer script shows it, so the bar doesn't shift. */
     &[hidden] {
-      display: none;
+      display: var(--menu-button-display);
+      visibility: hidden;
     }
   }
 
@@ -47,7 +49,12 @@
     }
   }
 
-  /* The hydrated search field (components/search/search.css) at the top bar's height. */
+  /* Until the Collection is read, its count's pill stands empty. */
+  .header-actions__collection[data-pending] .count {
+    color: transparent;
+  }
+
+  /* The search field (components/search/search.css) at the top bar's height. */
   .header-search.site-search {
     block-size: var(--header-search-height);
   }

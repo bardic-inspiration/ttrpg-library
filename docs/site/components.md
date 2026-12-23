@@ -239,11 +239,8 @@ caller styles it.
 - **Carousel** (`Carousel.tsx`). One row of items (its children, each an
   `<li>`) that scrolls sideways, snapping to each item's start and swiped on
   touch, at `--carousel-item-width` per item and `--carousel-gap` apart. It's
-  a region named by its `label`, described as a carousel. While the row
-  overflows, Previous and Next icon buttons under it step it one item and
-  wrap around at either end; with a `head`, the row's section heading, they end
-  the heading's line instead, and a narrow screen leaves them out; without script, or while everything fits, it's
-  the row alone. A swipe or an arrow key in the row doesn't page the detail
+  a region named by its `label`, described as a carousel. It has no scrollbar
+  and no buttons. A swipe or an arrow key in the row doesn't page the detail
   page's set. A module's preset characters use it
   ([Parts](../site/templates.md#parts)).
 - **Buttons** (`Button.tsx`). A fixed set
@@ -463,7 +460,7 @@ caller styles it.
   over a plank ([The shelf](landing.md#the-shelf)).
 - **SectionHeading** (`SectionHeading.astro`), the one section title, at the
   `level` the page gives it. `page`: a small-caps title at
-  `--section-title-size`, a muted description beside it ("329"), an
+  `--section-title-size`, linking somewhere with `href`, a muted description beside it ("329"), an
   optional action at the far end (a link such as "Browse in the Library →",
   with a hidden context naming its section, or a CopyLinkButton in the
   `action` slot), and a strong rule under them all; on a narrow screen the
