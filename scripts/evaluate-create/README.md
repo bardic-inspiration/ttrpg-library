@@ -16,6 +16,8 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `bugs-round.ts` | Puts the outputs into one results file. |
 | `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
 
+The other scripts here are the rule-coverage and standardization rounds' own; each says how to run it in its first lines.
+
 The random edits in the editor itself run under vitest. Four at once cover 2,000 sequences in about two minutes; keep each to 250, since
 a run holds on to memory:
 
