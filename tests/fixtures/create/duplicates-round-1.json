@@ -146,10 +146,10 @@
       {
         "id": "D-2",
         "severity": "S3",
-        "where": "Pickers in eight files",
+        "where": "Pickers in eleven files",
         "steps": "Compare each list in the code with the ruleset’s data",
         "expected": "Each list held once",
-        "actual": "**Still there, and wider.** 34 lists are typed again: abilities 4 times; damage types, sizes, creature types, and skills twice or more. No word differs today, so nothing shows yet",
+        "actual": "**Still there, and wider.** 34 lists are typed again: abilities 4 times; damage types, sizes, and creature types twice each. No word differs today, so nothing shows yet",
         "evidence": "`measured.lists`; no label differs from the phrase book’s",
         "cause": "`RulesDataEditor` and `slots.ts` already read the phrase book; the sheets don’t"
       },
