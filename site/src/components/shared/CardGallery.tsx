@@ -19,8 +19,6 @@ export interface CardGalleryProps {
   layout?: 'grid' | 'carousel';
   /** What the cards are: a carousel's region name, and a grid's list name for assistive technology. */
   label?: string;
-  /** With `carousel`, the row's section heading, which holds its Previous and Next. */
-  head?: ComponentChildren;
   /** The cards' name heading level, with `cards`. */
   level?: number;
   /** The Library's card data to show as Library cards. */
@@ -60,12 +58,12 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
   );
 }
 
-export default function CardGallery({ layout = 'grid', label, head, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
+export default function CardGallery({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
   if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} align={align} class={extra} />;
   const items = cards ? <LibraryItems cards={cards} level={level} bookmarks={bookmarks} /> : children;
   if (layout === 'carousel') {
     return (
-      <Carousel label={label ?? 'Entries'} class={extra} head={head}>
+      <Carousel label={label ?? 'Entries'} class={extra}>
         {items}
       </Carousel>
     );

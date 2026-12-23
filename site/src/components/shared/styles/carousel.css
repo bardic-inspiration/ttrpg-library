@@ -5,7 +5,6 @@
    */
   .carousel {
     display: grid;
-    gap: var(--space-xs);
   }
 
   .carousel__track {
@@ -17,30 +16,12 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
+    scrollbar-width: none;
     list-style: none;
 
     & > li {
       flex: 0 0 min(100%, var(--carousel-item-width));
       scroll-snap-align: start;
-    }
-  }
-
-  .carousel__controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-xs);
-  }
-
-  /* A row with a heading: Previous and Next end the heading's line, under the same rule. A narrow row is swiped, so it leaves them out. */
-  .carousel__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-
-    & > .carousel__controls {
-      display: var(--carousel-head-controls-display);
-      align-items: center;
-      padding-inline-start: var(--space-xs);
-      border-block-start: var(--section-heading-rule);
     }
   }
 }
