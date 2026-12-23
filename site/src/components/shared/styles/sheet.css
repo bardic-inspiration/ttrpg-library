@@ -8,4 +8,23 @@
     background: var(--sheet-bg);
     box-shadow: var(--sheet-shadow);
   }
+
+  /* A page of plain text, such as a policy: a readable measure and the text's rhythm under its hero. */
+  .sheet--text {
+    & > :not(.page-hero) {
+      max-inline-size: var(--measure);
+    }
+
+    & > :not(.page-hero) + * {
+      margin-block-start: var(--flow-text);
+    }
+
+    & > h2 {
+      font-size: var(--section-title-size);
+    }
+
+    & > * + h2 {
+      margin-block-start: var(--flow-block);
+    }
+  }
 }

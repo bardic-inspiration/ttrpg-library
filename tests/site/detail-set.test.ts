@@ -266,6 +266,8 @@ describe('detailBreadcrumb', () => {
       href,
       label: 'Creatures',
       setLine: '1 of 2 creatures · Official, Dragon',
+      place: '1 of 2',
+      narrowedBy: 'Official, Dragon',
       set: { keys: [], href, label: 'Creatures' },
     }, BASE);
     expect(crumbs).toEqual([
@@ -285,6 +287,8 @@ describe('detailBreadcrumb', () => {
       href,
       label: "Bardic's Compendium of Test Fixtures",
       setLine: "2 of 73 creatures in Bardic's Compendium of Test Fixtures",
+      place: '2 of 73',
+      narrowedBy: "Bardic's Compendium of Test Fixtures",
       set: { keys: [], href, label: "Bardic's Compendium of Test Fixtures", kind: 'source' },
     }, BASE);
     expect(crumbs).toEqual([
@@ -437,11 +441,18 @@ describe('EntrySetNav interaction', () => {
 
     await act(() => resetBtn.click());
     expect(root.querySelector('.entry-pager')).not.toBeNull();
-    const link = root.querySelector<HTMLAnchorElement>('.entry-set-line__link')!;
-    expect(link.textContent).toContain('of 9 creatures');
+    const link = root.querySelector<HTMLAnchorElement>('.entry-pager__place')!;
+    expect(link.textContent).toMatch(/^\d of 9$/);
+    expect(link.getAttribute('aria-label')).toContain('of 9 creatures');
     expect(toast.textContent).toBe('Creatures filters reset');
     expect(toast.classList.contains(TOAST_SHOWN)).toBe(true);
     expect(document.activeElement).toBe(link);
+  });
+
+  it('gives an entry alone in its type’s whole list no pager', async () => {
+    const only = [RECORDS[0]!];
+    await act(() => render(h(EntrySetNav, { base: BASE, entry: detailOf(only[0]!), records: only, facetData }), root));
+    expect(root.querySelector('.entry-pager')).toBeNull();
   });
 
   it('updates the breadcrumb for a source set, navigates on ←/→, and clears the set on a margin link click', async () => {
@@ -461,6 +472,8 @@ describe('EntrySetNav interaction', () => {
     const next = root.querySelector<HTMLAnchorElement>('.entry-pager__next')!;
     expect(prev.title).toBe('Previous: Ash Fox');
     expect(next.title).toBe('Next: Cinder Hound');
+    // Between them, the entry's place in the set and what the set is.
+    expect(root.querySelector('.entry-pager__place')!.textContent).toMatch(/^\d of \d · Bardic's Compendium of Test Fixtures$/);
 
     await act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));

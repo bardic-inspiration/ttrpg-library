@@ -10,6 +10,7 @@ import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { chaosBand, movement, resolveHex, riskLevel, TERRAIN } from '#site/rulesets/dnd-5e-2024/lib/hex-crawl.ts';
 import { validateLibrary } from '#scripts/validate/index.ts';
 import { loadRuleset, PROJECT_ROOT } from '#scripts/validate/schema.ts';
+import { campaignPlace } from '#site/rulesets/dnd-5e-2024/lib/module.ts';
 import { campaignCharacterItems, campaignLines, campaignLoreItems, campaignMapItems, chapterLine } from '#site/rulesets/dnd-5e-2024/lib/campaign.ts';
 import { campaignVariants } from '#site/rulesets/dnd-5e-2024/lib/campaign-variants.ts';
 import { chapterMarks } from '#site/rulesets/dnd-5e-2024/lib/chapter-marks.ts';
@@ -67,8 +68,8 @@ describe('campaigns', () => {
   it('gives the module navigation in first-appearance order even if a chapter revisits it', () => {
     const first = all.find((e) => e.entry.id === 'outer')!;
     const last = all.find((e) => e.entry.id === 'inner')!;
-    expect(first.derived.campaigns).toEqual([{ ref: 'campaign/siege', number: 1, next: 'module/inner', travel: true }]);
-    expect(last.derived.campaigns).toEqual([{ ref: 'campaign/siege', number: 2, previous: 'module/outer', travel: true }]);
+    expect(first.derived.campaigns).toEqual([{ ref: 'campaign/siege', number: 1, count: 2, next: 'module/inner', travel: true }]);
+    expect(last.derived.campaigns).toEqual([{ ref: 'campaign/siege', number: 2, count: 2, previous: 'module/outer', travel: true }]);
   });
 
   it('rejects a local map root and repeated uses of just one adventure', () => {
@@ -91,9 +92,16 @@ describe('campaigns', () => {
     expect(chapters.has('map/village')).toBe(false);
   });
 
+  it('gives a module its place in its one campaign, and none in several', () => {
+    const place = { ref: 'campaign/siege', number: 1, count: 2, travel: true };
+    expect(campaignPlace({ campaigns: [place] })).toEqual([{ label: 'In this campaign', value: '1 of 2' }]);
+    expect(campaignPlace({ campaigns: [place, { ...place, ref: 'campaign/other' }] })).toEqual([]);
+    expect(campaignPlace({})).toEqual([]);
+  });
+
   it('shows the levels it derives and the players, length and complexity it names', () => {
     expect(campaignLines(stats, campaign.derived)).toEqual([
-      { label: 'Levels', value: '2–6' }, { label: 'Players', value: '3–5' },
+      { label: 'Levels', value: '2–6' }, { label: 'Modules', value: '2' }, { label: 'Players', value: '3–5' },
       { label: 'Length', value: 'Medium' }, { label: 'Complexity', value: 'Beginner' },
     ]);
     expect(campaignLines({ ...stats, players: { min: 4, max: 4 } }, {})[0]).toEqual({ label: 'Players', value: '4' });

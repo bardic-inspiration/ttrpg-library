@@ -312,7 +312,7 @@
         "gapBuckets": [{ "path": "stats.category", "enum": ["origin", "general", "fighting-style", "epic-boon"] }]
       },
       "item": {
-        "label": "Item",
+        "label": "Magic Item",
         "form": "item",
         "formerly": ["magic-item"],
         "plural": "Magic Items",

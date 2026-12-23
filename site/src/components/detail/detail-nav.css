@@ -1,42 +1,76 @@
 /*
- * Detail page set navigation (docs/site/detail.md#detail-page): breadcrumb beside previous/next pager
- * buttons, and the set line under the breadcrumb. Breakpoint knobs live in tokens/components.css.
+ * Detail page set navigation (docs/site/detail.md#detail-page): one row, the breadcrumb and then the pager: the
+ * previous entry, this one's place in the set, and the next. On a phone the breadcrumb is a link back to the
+ * list and the pager's links are their chevrons. Breakpoint knobs live in tokens/components.css.
  */
 @layer components {
   .detail-nav {
-    display: grid;
-    grid-template-columns: var(--detail-nav-columns);
-    grid-template-areas: var(--detail-nav-areas);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2xs) var(--space-m);
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-m);
+    min-block-size: var(--detail-pager-height);
+    /* Taller than its text to press, but no lower on the page than any other page's breadcrumb. */
+    margin-block: calc((var(--breadcrumb-size) * var(--leading-ui) - var(--detail-pager-height)) / 2);
   }
 
   .detail-nav > .breadcrumb {
-    grid-area: breadcrumb;
     min-inline-size: 0;
   }
 
-  /* Let the hydrated island's pager and set line participate directly in .detail-nav's grid. */
+  .detail-nav .breadcrumb__list {
+    align-items: center;
+  }
+
+  /* On a phone, only the list the entry is in, as a way back. */
+  .detail-nav .breadcrumb__item:not(:nth-last-child(2)) {
+    display: var(--detail-nav-crumb-display);
+  }
+
+  .detail-nav .breadcrumb__item:nth-last-child(2) {
+    & > .breadcrumb__separator {
+      display: var(--detail-nav-crumb-display);
+    }
+
+    & > a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--detail-pager-height);
+    }
+
+    & > a::before {
+      content: '‹' / '';
+      margin-inline-end: var(--space-3xs);
+      display: var(--detail-nav-back-display);
+    }
+  }
+
+  /* Let the hydrated island's pager take its place in .detail-nav's row. */
   .detail-nav > astro-island {
     display: contents;
   }
 
   .entry-pager {
-    grid-area: pager;
-    display: var(--detail-pager-display);
-    grid-template-columns: var(--detail-pager-columns);
+    display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-2xs);
+    gap: var(--space-2xs) var(--space-s);
+    min-inline-size: 0;
+    margin-inline-start: auto;
+    font-family: var(--font-ui);
+    font-size: var(--breadcrumb-size);
+    line-height: var(--leading-ui);
   }
 
-  /* A pager button is a secondary Button; here only its width and height are the pager's. */
-  .entry-pager__button {
-    box-sizing: border-box;
+  .entry-pager__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: var(--space-3xs);
-    inline-size: var(--detail-pager-width);
+    min-inline-size: var(--detail-pager-min-width);
     max-inline-size: var(--detail-pager-max-width);
-    block-size: var(--detail-pager-height);
+    min-block-size: var(--detail-pager-height);
+    font-weight: var(--font-weight-label);
 
     & .icon {
       flex: none;
@@ -44,25 +78,25 @@
     }
   }
 
-  .entry-pager__prev {
-    grid-column: var(--detail-pager-prev-col);
-    justify-content: flex-start;
-  }
-
-  .entry-pager__next {
-    grid-column: var(--detail-pager-next-col);
-    justify-content: flex-end;
-  }
-
   .entry-pager__name {
+    display: var(--detail-pager-name-display);
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .entry-pager__place {
+    min-inline-size: 0;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entry-pager__narrowed {
+    display: var(--detail-pager-name-display);
+  }
+
   .entry-set-line {
-    grid-area: set-line;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -72,18 +106,6 @@
     font-size: var(--meta-size);
     line-height: var(--leading-ui);
     color: var(--color-text-muted);
-  }
-
-  .entry-set-line__link {
-    color: var(--color-text-secondary);
-    text-decoration: underline;
-    text-decoration-color: var(--color-text-secondary);
-    text-underline-offset: var(--space-3xs);
-
-    &:hover {
-      color: var(--color-text);
-      text-decoration-color: var(--color-text);
-    }
   }
 
   .entry-set-line__note {

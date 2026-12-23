@@ -178,39 +178,59 @@
     --detail-subtitle-size: var(--font-size-lede);
     --entry-summary-size: var(--font-size-summary-text);
     --detail-summary-width: var(--size-detail-summary-width);
-    --detail-hero-bar-width: var(--size-hero-bar);
-    --detail-hero-bar-height: var(--stroke-thick);
-    --detail-action-flex: 1 1 auto;
     /* Detail page set navigation: breadcrumb, pager, and set line (docs/site/detail.md#detail-page). */
-    --detail-nav-columns: minmax(0, 1fr);
-    --detail-nav-areas: 'breadcrumb' 'set-line' 'pager';
-    --detail-pager-display: grid;
-    --detail-pager-columns: repeat(2, minmax(0, 1fr));
-    --detail-pager-max-width: none;
-    --detail-pager-width: 100%;
-    --detail-pager-prev-col: 1;
-    --detail-pager-next-col: 2;
-    --detail-pager-height: var(--size-button-small);
+    --detail-ghost-border: var(--color-rule-strong);
+    --detail-ghost-padding: 0;
+    --detail-ghost-label-position: absolute;
+    --detail-ghost-label-size: 1px;
+    --detail-ghost-label-clip: inset(50%);
+    --detail-nav-crumb-display: none;
+    --detail-nav-back-display: inline;
+    --detail-pager-name-display: none;
+    --detail-pager-min-width: var(--size-touch);
+    --detail-pager-max-width: var(--size-pager-max);
+    --detail-pager-height: var(--size-touch);
     --detail-column-gap: var(--size-detail-column-gap);
     --creature-columns: 1;
     --creature-column-rule: none;
-    --detail-wide-hero-padding: var(--space-m) var(--detail-sheet-padding-inline);
-    --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
-    --detail-hero-aside-width: var(--size-hero-aside);
-    --detail-hero-aside-columns: minmax(0, 1fr);
     --lore-dropcap-size: var(--font-size-dropcap);
     --lore-dropcap-leading: var(--leading-dropcap);
     --lore-dropcap-pad-top: var(--size-dropcap-pad-top);
     --lore-dropcap-pad-end: var(--size-dropcap-pad-end);
 
-    /* A detail hero's glance strip (docs/site/detail.md#detail-page). */
+    /* The hero (docs/site/components.md#component-reference "PageHero"): on a phone, one column, the corner under the buttons. */
+    --hero-tint: 9%;
+    --hero-columns: minmax(0, 1fr);
+    --hero-areas: 'eyebrow' 'intro' 'corner';
+    --hero-inset-columns: minmax(0, 1fr);
+    --hero-inset-areas: 'eyebrow' 'intro' 'corner';
+    --hero-padding-block: var(--space-m);
+    --hero-padding-inline: var(--detail-sheet-padding-inline);
+    --hero-tool-padding-block: var(--space-s);
+    --hero-tool-corner-place: end;
+    --hero-corner-width: none;
+    --hero-corner-gap: var(--space-s);
+    --hero-corner-justify: start;
+    --hero-corner-align: start;
+    --hero-button-height: var(--size-touch);
+    --hero-link-pad: var(--space-2xs);
+    --hero-art-width: var(--size-detail-summary-width);
+    --hero-wide-display: none;
+    --hero-narrow-display: inline-flex;
+
+    /* A hero's strip of facts, and a preview's (docs/site/detail.md#detail-page). A text cell is wider than a figure's. */
     --glance-min-width: var(--size-glance-col);
+    --glance-text-min-width: 100%;
+    --glance-cell-block: var(--space-xs);
+    --glance-cell-inline: var(--hero-padding-inline);
+    --glance-cell-end: var(--space-3xs);
     --glance-cell-padding: var(--space-s) var(--space-m);
     --glance-value-size: var(--text-h4);
-    --character-glance-columns: 3;
-    --character-glance-cell-padding: var(--space-xs) var(--space-s);
+    --glance-text-size: var(--font-size-control);
+    --character-glance-basis: 30%;
 
     /* Class detail hero strip and progression panel (docs/site/detail.md#detail-page). */
+    --class-glance-text-basis: var(--glance-min-width);
     --class-glance-die-size: var(--size-die-large);
     /* An ability badge's height, which the hit die centers on so it lines up with the badges. */
     --class-glance-badge-block: calc(var(--tag-badge-size) * var(--leading-tight) + 2 * var(--space-3xs));
@@ -514,10 +534,9 @@
     --review-bar-height: 0.5rem;
     --review-bar-radius: 0.25rem;
     --review-summary-width: 24rem;
-    --detail-rating-basis: 100%;
 
     /* A display hero (docs/site/components.md#component-reference "PageHero"), and a source page's cards, four to a row where they fit. */
-    --display-hero-padding: clamp(1.75rem, 4.4vw, 3.5rem) var(--detail-sheet-padding-inline);
+    --display-hero-padding-block: clamp(1.75rem, 4.4vw, 3.5rem);
     --display-hero-leading: 1;
     --display-hero-summary-size: clamp(1.2rem, 1.75vw, 1.4rem);
     --display-hero-summary-width: 42rem;
@@ -526,6 +545,7 @@
 
     /* Source bands (docs/site/components.md#component-reference "Source band"). */
     --source-band-radius: var(--radius-control);
+    --source-credit-by-display: none;
 
     /* The toast: paper on ink with the float shadow, lifted off the bottom edge above the safe area. */
     --toast-bg: var(--color-text);
@@ -729,9 +749,8 @@
      * Type lists (docs/site/gallery.md#gallery): the head, the toolbar, the active filters bar, and the
      * table, joined as one sheet, and the cards on the desk.
      */
-    --list-title-size: var(--title-page);
     --list-count-size: var(--font-size-control);
-    --list-sheet-radius: var(--radius-6);
+    --list-sheet-radius: var(--sheet-radius);
     --list-raised-bg: var(--color-sheet-raised);
     --list-name-size: var(--font-size-row-name);
     --list-cell-size: var(--font-size-cell);
@@ -803,6 +822,7 @@
     /* On phones, the filter buttons are one row that scrolls sideways; the hint alone hides. */
     --toolbar-name-width: 100%;
     --toolbar-filters-wrap: nowrap;
+    --toolbar-sort-flex: 1 0 100%;
     --toolbar-filters-overflow: auto;
     --active-hint-display: none;
     --list-card-diagram-height: var(--size-card-diagram);
@@ -900,7 +920,6 @@
     --chapter-mark-on-text: var(--accent);
     --hex-crawl-band-on-bg: color-mix(in srgb, var(--accent) 14%, transparent);
     --slider-accent: var(--accent);
-    --detail-wide-hero-bg: linear-gradient(120deg, color-mix(in srgb, var(--accent) 8%, var(--sheet-bg)) 0%, var(--sheet-bg) 60%);
     --die-color: var(--accent);
     --subclass-track-subclass-bg: var(--accent);
     --feature-medal-bg: var(--accent);
@@ -1016,18 +1035,38 @@
     :root {
       --toolbar-name-width: var(--size-filters);
       --toolbar-filters-wrap: wrap;
+      --toolbar-sort-flex: none;
       --toolbar-filters-overflow: visible;
       --active-hint-display: flex;
-      --detail-action-flex: 0 1 auto;
-      --detail-rating-basis: auto;
-      --detail-nav-columns: minmax(0, 1fr) auto;
-      --detail-nav-areas: 'breadcrumb pager' 'set-line set-line';
-      --detail-pager-display: flex;
-      --detail-pager-columns: none;
-      --detail-pager-max-width: var(--size-pager-max);
-      --detail-pager-width: auto;
-      --detail-pager-prev-col: auto;
-      --detail-pager-next-col: auto;
+      --hero-columns: minmax(0, 1fr) auto;
+      --hero-areas: 'eyebrow corner' 'intro corner';
+      --hero-inset-columns: auto minmax(0, 1fr);
+      --hero-inset-areas: 'eyebrow corner' 'intro intro';
+      --hero-tool-corner-place: start;
+      --hero-corner-width: var(--size-hero-corner);
+      --hero-corner-gap: 0;
+      --hero-corner-justify: end;
+      --hero-corner-align: end;
+      --hero-button-height: var(--size-button);
+      --hero-link-pad: 0;
+      --hero-wide-display: inline-flex;
+      --source-credit-by-display: block;
+      --hero-narrow-display: none;
+      --glance-text-min-width: var(--size-glance-text);
+      --class-glance-text-basis: var(--size-glance-text);
+      --glance-cell-block: var(--space-s);
+      --glance-cell-inline: var(--space-m);
+      --glance-cell-end: var(--space-m);
+      --detail-ghost-border: transparent;
+      --detail-ghost-padding: var(--space-xs);
+      --detail-ghost-label-position: static;
+      --detail-ghost-label-size: auto;
+      --detail-ghost-label-clip: none;
+      --detail-nav-crumb-display: inline-block;
+      --detail-nav-back-display: none;
+      --detail-pager-name-display: inline;
+      --detail-pager-min-width: 0;
+      --detail-pager-height: var(--size-button-small);
     }
   }
 }
@@ -1090,12 +1129,10 @@
 @layer tokens {
   @media (width >= 48rem) {
     :root {
-      --detail-hero-aside-columns: minmax(0, 1fr) var(--detail-hero-aside-width);
       --carousel-head-controls-display: flex;
       --section-heading-ribbon-description-order: 0;
       --section-heading-ribbon-description-basis: auto;
-      --character-glance-columns: 6;
-      --character-glance-cell-padding: var(--glance-cell-padding);
+      --character-glance-basis: 14%;
     }
   }
 }
@@ -1125,20 +1162,19 @@
   :root {
     --create-page-margin-width: 18rem;
     --create-page-columns: minmax(0, 1fr) var(--create-page-margin-width);
-    --create-header-wrap: wrap;
+    --create-hero-columns: minmax(0, 1fr) auto;
+    --create-hero-areas: 'eyebrow corner' 'intro corner';
+    --create-hero-corner-gap: 0;
     --create-neighbours-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
     --create-neighbours-flow: row;
     --create-label-width: 7rem;
     --create-label-align: start;
     --slot-number-width: 5rem;
-    --create-name-basis: 20rem;
-    --create-name-size: var(--title-page);
     --create-gap: var(--space-m);
     --create-json-height: 20rem;
     --create-dialog-width: 40rem;
-    /* The page forms (docs/site/create.md#page-forms): the sheet's rule in the type's accent, a printed line's hover and open
+    /* The page forms (docs/site/create.md#page-forms): a printed line's hover and open
        states, an open card's width and its labels', a die to choose, a lock, and a value typed into a table cell. */
-    --create-sheet-rule-width: var(--stroke-thick);
     --create-line-radius: var(--radius-tag);
     --create-line-pad: var(--space-3xs);
     --create-line-open-tint: 7%;
@@ -1172,11 +1208,20 @@
       --create-field-display: flex;
       --create-row-display: flex;
       --create-row-controls: flex;
-      --create-name-basis: 6rem;
-      --create-name-size: var(--font-size-2);
       --create-gap: var(--space-xs);
       --create-neighbours-columns: none;
       --create-neighbours-flow: column;
+    }
+  }
+}
+
+/* Below the phone breakpoint the create page's buttons sit under its title. */
+@layer tokens {
+  @media (width < 40rem) {
+    :root {
+      --create-hero-columns: minmax(0, 1fr);
+      --create-hero-areas: 'eyebrow' 'intro' 'corner';
+      --create-hero-corner-gap: var(--space-xs);
     }
   }
 }

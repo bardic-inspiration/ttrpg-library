@@ -71,7 +71,7 @@ describe('a blank spell on the create page', () => {
     const el = await openBlankSpell();
     const before = count(el);
     await typeName(el, 'Mossfire');
-    expect(el.querySelector('.create-header__name')!.textContent).toBe('New Spell');
+    expect(el.querySelector('h1')!.textContent).toBe('New Spell');
     expect(count(el)).toBeLessThan(before);
   });
 

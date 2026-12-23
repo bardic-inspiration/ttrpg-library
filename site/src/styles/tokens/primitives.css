@@ -153,7 +153,7 @@
 
     /* Title sizes: the landing page's, a list, source, or rules page's, and a detail page's name. */
     --font-size-title-landing: clamp(2.3rem, 4.5vw, 3.4rem);
-    --font-size-title-page: clamp(2rem, 3.6vw, 2.75rem);
+    --font-size-title-page: clamp(1.75rem, 1.6rem + 0.9vw, 2.25rem);
     --font-size-title-display: clamp(2.7rem, 6.4vw, 5rem);
     --font-size-title-detail: clamp(2.2rem, 4.6vw, 3.25rem);
 
@@ -239,8 +239,9 @@
     --size-detail-margin: 17.5rem;
     --size-detail-margin-min: 15rem;
     --size-detail-summary-width: 44rem;
-    --size-hero-bar: 4.5rem;
-    --size-hero-aside: 18rem;
+    --size-hero-corner: 22rem;
+    --size-glance-text: 14rem;
+    --size-touch: 2.75rem;
     --size-sheet-pad-top: clamp(1.25rem, 3.5vw, 2.75rem);
     --size-sheet-pad-inline: clamp(1.1rem, 4vw, 3.25rem);
     --size-sheet-pad-bottom: 2.5rem;

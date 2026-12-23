@@ -10,35 +10,13 @@
     color: var(--color-text-muted);
   }
 
-  /* The head: the chapter as an eyebrow in the type's accent, and the type's plural as the h1. */
-  .type-list__head {
-    display: grid;
-    gap: var(--space-3xs);
-    margin-block-end: var(--space-2xs);
-  }
-
-  .type-list__eyebrow {
-    font-family: var(--font-ui);
-    font-size: var(--label-size);
-    font-weight: var(--label-weight);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .type-list__title {
-    font-family: var(--font-display);
-    font-size: var(--list-title-size);
-    line-height: var(--leading-heading);
-  }
-
   .type-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
   }
 
-  /* The count line, and the Table | Cards switch at its right. */
+  /* The style guide's list has no hero: a bar holds the count line and the Table | Cards switch. */
   .type-list__bar {
     display: flex;
     flex-wrap: wrap;
@@ -66,13 +44,57 @@
   }
 
   /*
-   * The joined sheet: the toolbar with a radius at its top, the active filters bar on the raised sheet,
+   * The joined sheet: the hero, the toolbar as its foot, the active filters bar on the raised sheet,
    * and the results with a radius at its bottom and the sheet shadow. In the cards view the results
    * drop the sheet, and the cards sit on the desk.
    */
   .type-list__sheet {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .type-list__sheet > .type-list__bar {
+    margin-block-end: var(--space-s);
+  }
+
+  /* The hero is the top of the list's sheet; the toolbar under it stays its own element, to stick. */
+  .type-list__sheet > .type-list__hero {
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+
+    & > :last-child {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    & + .toolbar {
+      border-radius: 0;
+      padding: var(--space-xs) var(--hero-padding-inline);
+
+      & ~ .active-filters {
+        padding-inline: var(--hero-padding-inline);
+      }
+    }
+  }
+
+  .type-list__results > .ability-legend {
+    justify-content: flex-end;
+    margin-block-end: var(--space-xs);
+  }
+
+  .segmented.type-list__layout--wide {
+    display: var(--hero-wide-display);
+  }
+
+  .segmented.type-list__layout--narrow {
+    display: var(--hero-narrow-display);
+    margin-inline-start: auto;
+  }
+
+  .type-list__create {
+    text-decoration-line: none;
   }
 
   .toolbar {
@@ -106,15 +128,12 @@
     scrollbar-width: none;
   }
 
-  .toolbar__create {
-    text-decoration-line: none;
-  }
-
   .toolbar__sort {
     display: flex;
     align-items: center;
     gap: var(--space-3xs);
-    margin-inline-start: auto;
+    flex: var(--toolbar-sort-flex);
+    flex-wrap: wrap;
 
     & label {
       display: inline-flex;

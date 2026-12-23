@@ -8,6 +8,7 @@ import Base from '#site/layouts/Base.astro';
 import EntryDetail from '#site/components/detail/EntryDetail.astro';
 import ReviewsSection from '#site/components/reviews/ReviewsSection.tsx';
 import { isReviewable } from '#site/lib/reviews/rules.ts';
+import RatingLink from '#site/components/reviews/RatingLink.tsx';
 import EntryActions from '#site/components/detail/EntryActions.tsx';
 import EntrySetNav from '#site/components/detail/EntrySetNav.tsx';
 import EncounterDifficulty from '#site/rulesets/dnd-5e-2024/encounter/EncounterDifficulty.astro';
@@ -99,9 +100,11 @@ const props = Astro.props;
         slot="actions"
         client:load
         entry={{ ruleset: props.loaded.entry.ruleset, type: props.loaded.entry.type, id: props.loaded.entry.id, name: props.loaded.entry.name }}
-        reviewable={isReviewable(props.loaded.entry)}
         copyHref={typeof (registry as unknown as Registry)[props.loaded.entry.ruleset]?.types[props.loaded.entry.type]?.form === 'string' ? url(createPath(props.loaded.entry.ruleset, props.loaded.entry.type, props.loaded.entry.id)) : undefined}
       />
+      {isReviewable(props.loaded.entry) && (
+        <RatingLink slot="rating" client:load entryKey={`${props.loaded.entry.ruleset}/${props.loaded.entry.type}/${props.loaded.entry.id}`} />
+      )}
       {isReviewable(props.loaded.entry) && (
         <ReviewsSection
           slot="reviews"

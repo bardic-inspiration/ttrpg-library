@@ -1,6 +1,6 @@
 ---
-// A type's page (docs/site.md#pages-and-navigation, docs/site/gallery.md#gallery): its chapter as an eyebrow,
-// its plural as the h1, then the ruleset's list fixed to the type. One page per registered type; a former key of a renamed type builds a
+// A type's page (docs/site.md#pages-and-navigation, docs/site/gallery.md#gallery): the ruleset's list
+// fixed to the type, opening with its hero: its chapter as an eyebrow and its plural as the h1. One page per registered type; a former key of a renamed type builds a
 // redirect page to the current type's (docs/site.md#redirects).
 import type { GetStaticPaths } from 'astro';
 import Base from '#site/layouts/Base.astro';
@@ -39,10 +39,6 @@ const { type, plural, chapter, moved } = Astro.props;
   </Base>
 ) : (
   <Base title={plural} crumb={plural}>
-    <header class="type-list__head" data-type={type}>
-      <p class="type-list__eyebrow">{chapter}</p>
-      <h1 class="type-list__title">{plural}</h1>
-    </header>
-    <GalleryIsland ruleset={ruleset} type={type} />
+    <div class="type-page"><GalleryIsland ruleset={ruleset} type={type} chapter={chapter} /></div>
   </Base>
 )}

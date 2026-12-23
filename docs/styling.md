@@ -67,11 +67,9 @@ on one page, and tests catch accessibility regressions.
   media query in `tokens/components.css` that switches the frame's knobs
   (`--shell-columns`, the contents sidebar's and drawer's position, the menu
   button's display, and the top bar's grid; [The frame](site/shell.md#the-frame)),
-  the type list's (`40rem`) switches the toolbar's and
-  detail hero actions' knobs (`--toolbar-name-width`, `--toolbar-filters-wrap`,
-  `--toolbar-filters-overflow`, `--active-hint-display`, and
-  `--detail-action-flex`), the wide hero aside breakpoint (`48rem`) sets
-  `--detail-hero-aside-columns`, and the detail page's (`74rem`) switches the sheet
+  the phone breakpoint (`40rem`) switches the toolbar's, the hero's, and the
+  detail pager's knobs (`--toolbar-*`, `--active-hint-display`, `--hero-*`,
+  `--detail-pager-*`), and the detail page's (`74rem`) switches the sheet
   and sticky margin (`--detail-columns`, `--detail-margin-*`), since a media
   query can't read a custom property. The list's table hides its priority
   columns by two container queries on its results (`46rem`, then `34rem`),
@@ -152,9 +150,11 @@ on one page, and tests catch accessibility regressions.
   Alegreya Sans at the small step, letter-spaced (`--label-tracking`). Only
   weights 400, 500, 700, and 400 italic load. Self-hosting keeps PNG captures
   faithful.
-- **Title sizes** are tokens: the landing page's title (`--title-landing`), a
-  list, source, or rules page's (`--title-page`, which `--text-h1` reads), and
-  a detail page's name (`--title-detail`).
+- **Title sizes** are tokens, one for each size of hero
+  ([PageHero](site/components.md#component-reference)): a tool's (`--title-page`,
+  which `--text-h1` reads) for lists, the create page, and account pages; an entry's or a rules
+  page's (`--title-detail`); and a cover's (`--title-display`) for a source.
+  The landing page's logo is sized from `--title-landing`.
 - **Label:** the `label` utility, a small uppercase label (a card's type key, a
   margin heading, a hero strip's name, a filter popover's title, a sidebar
   group, a table head) in Alegreya Sans 700, letter-spaced. One recipe, three

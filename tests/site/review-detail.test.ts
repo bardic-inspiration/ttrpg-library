@@ -4,7 +4,7 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import EntryActions from '#site/components/detail/EntryActions.tsx';
+import RatingLink from '#site/components/reviews/RatingLink.tsx';
 import ReviewsSection from '#site/components/reviews/ReviewsSection.tsx';
 import { OPEN_AUTH_DIALOG_EVENT } from '#site/lib/auth/dialog-event.ts';
 import { getAuthProvider, resetAuthProvider } from '#site/lib/auth/provider.ts';
@@ -25,7 +25,7 @@ async function signIn(username: string | null) {
 }
 async function mount(props: Record<string, unknown> = {}) {
   await act(async () => {
-    render(h('div', null, h(EntryActions, { entry, reviewable: true, ready: true }), h(ReviewsSection, { entry, ready: true, ...props })), root);
+    render(h('div', null, h(RatingLink, { entryKey: key }), h(ReviewsSection, { entry, ready: true, ...props })), root);
   });
   await flush();
 }
@@ -59,10 +59,8 @@ afterEach(() => {
 });
 
 describe('rating link', () => {
-  it('shows only on a reviewable entry, and links to the section', async () => {
-    await act(async () => render(h(EntryActions, { entry, ready: true }), root));
-    expect(root.querySelector('.entry-detail__rating')).toBeNull();
-    await act(async () => render(h(EntryActions, { entry, reviewable: true, ready: true }), root));
+  it('links to the section', async () => {
+    await act(async () => render(h(RatingLink, { entryKey: key }), root));
     await flush();
     expect(root.querySelector('a.entry-detail__rating')!.getAttribute('href')).toBe('#reviews');
   });

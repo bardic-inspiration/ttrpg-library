@@ -1,38 +1,14 @@
 /* The Your library page (docs/site/user-library.md#the-page): drafts as plain links and the entries ledger, in the design system's tokens. */
 @layer components {
-  .user-library-sheet {
-    max-inline-size: var(--profile-max-width);
-    margin-inline: auto;
-  }
-
   .user-library {
     display: grid;
     gap: var(--flow-text);
     font-family: var(--font-ui);
   }
 
-  .user-library__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-s);
-
-    & h1 {
-      margin: 0;
-      font-family: var(--font-display);
-    }
-
-    & .meta {
-      margin: 0;
-    }
-  }
-
-  .user-library__links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
+  /* Three across at every width. */
+  .user-library__counts {
+    --glance-min-width: 30%;
   }
 
   .user-library__heading {

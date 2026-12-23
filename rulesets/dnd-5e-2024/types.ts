@@ -834,7 +834,8 @@ export interface ModuleContent {
 
 /** A module's derived contents: what it contains, and its distinct encounters and maps, through its contained arrangements. */
 export interface DerivedModule {
-  campaigns?: { ref: string; number: number; previous?: string; next?: string; travel: boolean }[];
+  /** Each campaign it's in: its place in the reading order, and how many modules that has. */
+  campaigns?: { ref: string; number: number; count: number; previous?: string; next?: string; travel: boolean }[];
   encounters: number;
   maps: number;
   contents: ModuleContent[];

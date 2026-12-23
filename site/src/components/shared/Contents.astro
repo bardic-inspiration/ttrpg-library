@@ -8,6 +8,7 @@
 //         list) is a run of chips. A group's heading links to its section when it has an id; a
 //         label without an id groups lines and links nowhere; one with an `href` links to that
 //         page. Its columns follow its own width, so it fits any container. Screen only.
+//   foot  a page's sections as one run of links across its hero's foot.
 //   rail  the list of links down a rule that the detail margin's "On this page" and a rules
 //         page's side list share: nested items indent, and an item marked `current` carries
 //         `aria-current="location"`.
@@ -19,7 +20,7 @@ import { countOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 interface Props {
   items: TocItem[];
-  layout?: 'box' | 'rail';
+  layout?: 'box' | 'foot' | 'rail';
   /** The rail's accessible name, or the id of the heading that names it. */
   label?: string;
   labelledby?: string;
@@ -80,6 +81,14 @@ const blocks = layout === 'box' ? tocBlocks(items) : [];
       ))}
     </nav>
   </div>
+)}
+{items.length > 0 && layout === 'foot' && (
+  <nav class="page-hero__links" aria-label="Contents">
+    <span class="label label--sm page-hero__links-label" aria-hidden="true">Contents</span>
+    <ul>
+      {items.map((item) => <li>{href(item) ? <a href={href(item)}>{item.label}</a> : item.label}</li>)}
+    </ul>
+  </nav>
 )}
 {items.length > 0 && layout === 'rail' && (
   <nav class="page-contents page-contents--rail" aria-label={label} aria-labelledby={labelledby}>

@@ -3,9 +3,9 @@
  * Uses the site's Sheet surface and semantic tokens (docs/styling.md).
  */
 @layer components {
-  .profile-sheet {
+  /* The hero spans the sheet; the forms under it keep a readable width. */
+  .profile-page > :not(.page-hero) {
     max-inline-size: var(--profile-max-width);
-    margin-inline: auto;
   }
 
   .profile-page {
@@ -13,16 +13,7 @@
     gap: var(--flow-section);
   }
 
-  .profile-hero {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
-    padding-block-end: var(--space-s);
-    border-block-end: var(--border-width) solid var(--color-rule-strong);
-  }
-
-  .profile-hero__avatar {
+  .profile-avatar {
     display: inline-grid;
     place-items: center;
     inline-size: var(--profile-avatar-size);
@@ -36,27 +27,8 @@
     flex-shrink: 0;
   }
 
-  .profile-hero__text {
-    display: grid;
-    gap: var(--space-3xs);
-    min-inline-size: 0;
-    flex: 1;
-  }
-
-  .profile-hero__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--title-page);
-    font-weight: var(--font-weight-display);
-    letter-spacing: var(--display-tracking);
-    line-height: var(--leading-heading);
-  }
-
-  .profile-hero__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2xs);
+  .profile-page .page-hero__summary .tag {
+    margin-inline-start: var(--space-2xs);
   }
 
   .profile-section {

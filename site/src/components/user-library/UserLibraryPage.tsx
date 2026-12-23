@@ -19,7 +19,6 @@ import type { UserEntry } from '#site/lib/user-library/types.ts';
 import { useUserLibrary } from '#site/lib/user-library/use-user-library.ts';
 import {
   ago,
-  countLine,
   displayName,
   draftRows,
   FILTER_LABELS,
@@ -37,6 +36,8 @@ import { Checkbox, Segmented } from '../shared/Controls.tsx';
 import { DisclosureButton } from '../shared/Disclosure.tsx';
 import Count from '../shared/Count.tsx';
 import EntryRow from '../shared/EntryRow.tsx';
+import Facts from '../shared/Facts.tsx';
+import PageHero from '../shared/PageHero.tsx';
 import Menu, { type MenuItem } from '../shared/Menu.tsx';
 import Tag from '../shared/Tag.tsx';
 import SubmissionThread, { threadOf } from '../submissions/SubmissionThread.tsx';
@@ -136,9 +137,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
   if (!user) {
     return (
       <div class="user-library">
-        <header class="user-library__head">
-          <h1>Your library</h1>
-        </header>
+        <PageHero size="tool" gilt inset eyebrow="Account" name="Your library" />
         <div class="user-library__notice" role="status">
           <p>Sign in to keep a library.</p>
           <Button variant="primary" onClick={(e) => openAuthDialog({ mode: 'signin', trigger: e.currentTarget as HTMLElement })}>
@@ -347,18 +346,19 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
     );
   };
 
+  const totals = libraryCounts(records);
   return (
     <div class="user-library">
-      <header class="user-library__head">
-        <div>
-          <h1>Your library</h1>
-          <p class="meta">{countLine(libraryCounts(records))}</p>
-        </div>
-        <div class="user-library__links">
-          <Menu id="user-library-new" label="New" items={newItems} />
-          {published && <a href={`${base}${typePath(published.ruleset, published.type)}?f.author=${encodeURIComponent(user.username)}`}>Your published entries in the Library →</a>}
-        </div>
-      </header>
+      <PageHero
+        size="tool"
+        gilt
+        inset
+        eyebrow="Account"
+        name="Your library"
+        summary={published && <a href={`${base}${typePath(published.ruleset, published.type)}?f.author=${encodeURIComponent(user.username)}`}>Your published entries in the Library →</a>}
+        corner={<Menu id="user-library-new" label="New" buttonClass="button button--primary" items={newItems} />}
+        footer={<Facts layout="tiles" class="user-library__counts" lines={[{ label: 'Drafts', value: String(totals.drafts) }, { label: 'Entries', value: String(totals.entries) }, { label: 'Published', value: String(totals.published) }]} />}
+      />
       {draftList}
       <div class="user-library__heading-row">
         <h2 class="user-library__heading">

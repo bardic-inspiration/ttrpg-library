@@ -1,18 +1,27 @@
 /*
- * Detail page island styles (docs/site/detail.md#detail-page): hero actions (Collection and Copy link),
- * sharing the row's width on phones.
+ * Detail page island styles (docs/site/detail.md#detail-page): hero actions (Collection, Copy link, and
+ * Make a copy). On phones the ghosts are icons with their labels hidden from sight alone.
  */
 @layer components {
   .entry-detail__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
     margin-block-start: var(--space-xs);
 
-    & > .button {
-      flex: var(--detail-action-flex);
-      justify-content: center;
+    & .button {
       text-decoration-line: none;
+    }
+
+    & .button--ghost {
+      border: var(--border-width) solid var(--detail-ghost-border);
+      min-inline-size: var(--hero-button-height);
+      justify-content: center;
+      padding-inline: var(--detail-ghost-padding);
+    }
+
+    & .button__label {
+      position: var(--detail-ghost-label-position);
+      inline-size: var(--detail-ghost-label-size);
+      overflow: hidden;
+      clip-path: var(--detail-ghost-label-clip);
     }
   }
 }

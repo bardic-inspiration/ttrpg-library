@@ -1,4 +1,4 @@
-// The create page (docs/site/create.md#the-create-page): a header with the draft's name, its problems, Save, and More, over
+// The create page (docs/site/create.md#the-create-page): the hero, with Undo, Redo, Save, and More and what the draft still needs, over
 // the form module's page form (the entry's sheet, edited in place, beside the margin). The form module, the check bundle,
 // the lookups, and the library's names load here, so only the create pages carry them.
 import { Component, type ComponentChildren } from 'preact';
@@ -17,7 +17,7 @@ import { srdNamesOf } from '#lib/check/names.ts';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { slotSpecs } from '#site/lib/create/slots.ts';
-import { problemText } from '#site/components/create/problem-text.ts';
+import { firstProblems, problemText } from '#site/components/create/problem-text.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
@@ -55,6 +55,7 @@ import type { Draft, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.t
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
+import PageHero from '#site/components/shared/PageHero.tsx';
 import UndoIcon from '#site/icons/Undo.tsx';
 import RedoIcon from '#site/icons/Redo.tsx';
 import Menu, { type MenuItem } from '#site/components/shared/Menu.tsx';
@@ -252,6 +253,8 @@ export default function CreatePage(props: CreatePageProps) {
   const [phone, setPhone] = useState(isPhone);
   const [history, setHistory] = useState<History<Draft>>(emptyHistory);
   const [dialog, setDialog] = useState(false);
+  /** Opens the control a problem names, which the page form fills in. */
+  const goToProblem = useRef<((issue: Issue) => void) | undefined>(undefined);
   const [menu, setMenu] = useState(false);
   const [, bump] = useState(0);
   const [bin, setBin] = useState(false);
@@ -669,19 +672,35 @@ export default function CreatePage(props: CreatePageProps) {
 
   return (
     <div class="create-page" data-type={type}>
-      <header class="create-header">
-        <h1 class="create-header__name">New {label}</h1>
-        <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
-        <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
-          {problems.length === 0 ? 'No problems' : 'Problems'}
-        </Button>
-        <div class="create-header__actions">
-          <Button variant="icon" label="Undo" onClick={stepBack} disabled={history.past.length === 0}><UndoIcon /></Button>
-          <Button variant="icon" label="Redo" onClick={stepForward} disabled={history.future.length === 0}><RedoIcon /></Button>
-          <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
-          <Menu id="create-more" label="More" items={moreItems} />
-        </div>
-      </header>
+      <PageHero
+        size="tool"
+        class="create-header"
+        eyebrow="Create"
+        name={`New ${label}`}
+        corner={
+          <div class="page-hero__buttons">
+            <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
+            <Button variant="icon" label="Undo" onClick={stepBack} disabled={history.past.length === 0}><UndoIcon /></Button>
+            <Button variant="icon" label="Redo" onClick={stepForward} disabled={history.future.length === 0}><RedoIcon /></Button>
+            <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
+            <Menu id="create-more" label="More" items={moreItems} />
+          </div>
+        }
+        footer={
+          <div class="page-hero__links">
+            <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
+              {problems.length === 0 ? 'No problems' : 'Problems'}
+            </Button>
+            <ul aria-label="First problems">
+              {firstProblems(problems).map(({ label: field, issue }) => (
+                <li key={field}>
+                  <Button variant="link" onClick={() => goToProblem.current?.(issue)}>{field}</Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        }
+      />
       <LockContext.Provider value={lockEnv}>
         <SuggestContext.Provider value={suggestEnv}>
           <EditorEnvContext.Provider value={env}>
@@ -699,6 +718,7 @@ export default function CreatePage(props: CreatePageProps) {
               user={user}
               onAuthorChange={setAuthorText}
               problems={problems}
+              goToProblem={goToProblem}
               phone={phone}
               onOpenChange={setOpenCard}
               {...(neighboursNode && { neighbours: neighboursNode })}

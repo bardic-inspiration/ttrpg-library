@@ -62,10 +62,6 @@ export function libraryCounts(records: readonly UserEntry[]): { drafts: number; 
   };
 }
 
-/** "3 drafts · 7 entries · 2 published". */
-export const countLine = ({ drafts, entries, published }: ReturnType<typeof libraryCounts>): string =>
-  `${drafts} ${drafts === 1 ? 'draft' : 'drafts'} · ${entries} ${entries === 1 ? 'entry' : 'entries'} · ${published} published`;
-
 /** The ruleset and type with the most published entries (the first such, in record order, on a tie), or undefined with none. */
 export function mostPublished(records: readonly UserEntry[]): { ruleset: string; type: string } | undefined {
   const counts = new Map<string, { ruleset: string; type: string; n: number }>();

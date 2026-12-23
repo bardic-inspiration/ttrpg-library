@@ -1,16 +1,7 @@
 @layer components {
-  .moderation-sheet {
-    max-inline-size: var(--profile-max-width);
-    margin-inline: auto;
-  }
-
   .moderation {
     display: grid;
     gap: var(--flow-text);
-  }
-
-  .moderation__head h1 {
-    margin: 0;
   }
 
   .moderation__notice {

@@ -39,7 +39,7 @@ import MenuIcon from '../icons/Menu.tsx';
 import Button from '../components/shared/Button.tsx';
 import Toast from '../components/shared/Toast.astro';
 import { isPageType } from '../lib/data/library.ts';
-import { breadcrumbTrail, isDetailPage } from '../lib/shell/breadcrumb.ts';
+import { breadcrumbTrail, isDetailPage, siteTrail } from '../lib/shell/breadcrumb.ts';
 import { redirectScript } from '../lib/data/redirects.ts';
 import { defaultType, homeRuleset, libraryPath, pageRuleset, pageType, typePath } from '../lib/gallery/library-url.ts';
 import type { Registry } from '../lib/gallery/config.ts';
@@ -60,7 +60,7 @@ interface Props {
   redirectWith?: string;
   /** An inline script that runs first, on a page that isn't a redirect: a landing page's, which sends an old Library link on (docs/site.md#redirects). */
   headScript?: string;
-  /** The page's own name as the last item of its breadcrumb (docs/site/shell.md#breadcrumbs); every page below a landing page that isn't a redirect gives one. */
+  /** The page's own name as the last item of its breadcrumb (docs/site/shell.md#breadcrumbs); every page below a landing page that isn't a redirect gives one, and an account or policy page may. */
   crumb?: string;
 }
 
@@ -80,8 +80,9 @@ const detail = !redirect && isDetailPage(registry, path);
 const search = landing ? undefined : url(typePath(ruleset, defaultType(registry, ruleset)));
 const detailKey = detail ? path.replace(/\/$/, '') : undefined;
 // Every page below a landing page opens with its breadcrumb, so a page without its crumb fails the build.
-const trail = redirect ? undefined : breadcrumbTrail(registry, path, crumb ?? '');
-if (trail && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site/shell.md#breadcrumbs)`);
+const placed = redirect ? undefined : breadcrumbTrail(registry, path, crumb ?? '');
+if (placed && crumb === undefined) throw new Error(`${path} is below its landing page: give Base its crumb (docs/site/shell.md#breadcrumbs)`);
+const trail = placed ?? (crumb !== undefined && !redirect ? siteTrail(registry, crumb) : undefined);
 const hasPager = Astro.slots.has('pager');
 // Imported for its styles, and its templates', which a capture fragment relies on.
 void CaptureSource;

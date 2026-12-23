@@ -15,8 +15,9 @@ Each section after the hero opens with a section head
 ([Components](components.md#component-reference) "SectionHeading"). Top to
 bottom:
 
-1. **The logo** as the `h1`, `--logo-landing-height` high.
-2. **Search**, a wide [search field](search.md#search) (`--landing-search-height` high
+1. **The hero**, a `cover` [PageHero](components.md#component-reference) in gilt: **the logo** as the
+   `h1`, `--logo-landing-height` high, over the search.
+2. **Search**, in the hero, a wide [search field](search.md#search) (`--landing-search-height` high
    and up to `--landing-search-width` wide, with a search icon and the sheet
    shadow; `components/landing/LandingSearch.tsx`) that, empty and out of focus,
    reads "Look up anything:" followed by an official entry's name, one at a time
@@ -147,13 +148,13 @@ hyphen: `srd-5-2`); the Uncollected group's is `uncollected-<author>`. A slug a
 source earlier in the sidebar's order took gains `-2`, `-3`, and so on, so
 every source has its own page. Top to bottom, after the breadcrumb:
 
-1. **The hero**, a `display` PageHero
+1. **The hero**, a `cover` PageHero
    ([Components](components.md#component-reference) "PageHero"): "Official
    source" or "Homebrew source" as its eyebrow, in that status's color, which
    also tints its ground; the source's name as the `h1`; "by <author>"; and
    its description, from the registry's `sources`
    ([Type registry](../site.md#type-registry)). A source with none there shows
-   no description.
+   no description. Its foot links to each section below, with its type's swatch and count.
 2. **A section per type** the source has entries of, in chapter order, each a
    full-width row on the desk. Its section head
    ([Components](components.md#component-reference) "SectionHeading",

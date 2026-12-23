@@ -1,8 +1,8 @@
-// The breadcrumb that opens every page below a ruleset's landing page (docs/site/shell.md#breadcrumbs):
+// The breadcrumb that opens every page below a ruleset's landing page, and every page that gives its crumb (docs/site/shell.md#breadcrumbs):
 // Library, then the page's place, then the page itself. Every item but the page is a link.
 
 import type { Registry } from '../gallery/config.ts';
-import { libraryPath, typePath } from '../gallery/library-url.ts';
+import { homeRuleset, libraryPath, typePath } from '../gallery/library-url.ts';
 
 export interface Crumb {
   label: string;
@@ -36,6 +36,9 @@ export function breadcrumbTrail(registry: Registry, path: string, current: strin
   if (!type) return undefined;
   return third === undefined ? [library, here] : [library, { label: type.plural, path: typePath(ruleset, second) }, here];
 }
+
+/** The breadcrumb of a page outside any ruleset, such as the profile: the home ruleset's Library, then the page. */
+export const siteTrail = (registry: Registry, current: string): Crumb[] => [{ label: LIBRARY, path: libraryPath(homeRuleset(registry)) }, { label: current }];
 
 /** Whether `path` under the site base is a registered type's detail page (`<ruleset>/<type>/<id>/`). */
 export function isDetailPage(registry: Registry, path: string): boolean {

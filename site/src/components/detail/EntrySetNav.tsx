@@ -1,6 +1,6 @@
 // Detail page set navigation (docs/site/detail.md#detail-page, docs/site/shell.md#breadcrumbs): resolves the
-// reader's set from session storage or the type's saved/default filters, renders the previous and
-// next pager buttons beside the breadcrumb and the set line under it, updates the breadcrumb's
+// reader's set from session storage or the type's saved/default filters, renders the pager beside the
+// breadcrumb (the previous entry, this one's place in the set, and the next), updates the breadcrumb's
 // middle item, handles Reset filters when outside the set, and wires swipe and ←/→ navigation.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
@@ -26,7 +26,7 @@ import { loadLibrary } from '#site/lib/data/library-view.ts';
 import { getReviewsProvider } from '#site/lib/reviews/provider.ts';
 import { withRatings } from '#site/lib/gallery/ratings.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
-import Button, { LinkButton } from '../shared/Button.tsx';
+import Button from '../shared/Button.tsx';
 import './detail-nav.css';
 
 export interface EntrySetNavProps {
@@ -81,7 +81,7 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
     if (trail) syncBreadcrumb(detailBreadcrumb(trail, resolved, base));
   }, [resolved, entry, base]);
 
-  // After Reset filters, move focus to the newly rendered set line link.
+  // After Reset filters, move focus to the entry's place in the set.
   useEffect(() => {
     if (!focusSetLink.current || resolved?.kind !== 'in') return;
     focusSetLink.current = false;
@@ -182,41 +182,27 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
     );
   }
 
+  // Alone in an unfiltered list, an entry has no place worth giving.
+  if (resolved.total === 1 && !resolved.narrowedBy) return null;
+  const { prev, next } = resolved;
   return (
-    <>
-      {(resolved.prev || resolved.next) && (
-        <nav class="entry-pager" aria-label="In this set">
-          {resolved.prev && (
-            <LinkButton
-              class="entry-pager__button entry-pager__prev"
-              href={resolved.prev.url}
-              rel="prev"
-              title={`Previous: ${resolved.prev.name}`}
-              aria-label={`Previous: ${resolved.prev.name}`}
-            >
-              <ChevronLeftIcon />
-              <span class="entry-pager__name">{resolved.prev.name}</span>
-            </LinkButton>
-          )}
-          {resolved.next && (
-            <LinkButton
-              class="entry-pager__button entry-pager__next"
-              href={resolved.next.url}
-              rel="next"
-              title={`Next: ${resolved.next.name}`}
-              aria-label={`Next: ${resolved.next.name}`}
-            >
-              <span class="entry-pager__name">{resolved.next.name}</span>
-              <ChevronRightIcon />
-            </LinkButton>
-          )}
-        </nav>
-      )}
-      <p class="entry-set-line">
-        <a ref={setLinkRef} class="entry-set-line__link" href={resolved.href}>
-          {resolved.setLine}
+    <nav class="entry-pager" aria-label="In this set">
+      {prev && (
+        <a class="entry-pager__link entry-pager__prev" href={prev.url} rel="prev" title={`Previous: ${prev.name}`} aria-label={`Previous: ${prev.name}`}>
+          <ChevronLeftIcon />
+          <span class="entry-pager__name">{prev.name}</span>
         </a>
-      </p>
-    </>
+      )}
+      <a ref={setLinkRef} class="entry-pager__place" href={resolved.href} title={resolved.setLine} aria-label={resolved.setLine}>
+        {resolved.place}
+        {resolved.narrowedBy && <span class="entry-pager__narrowed"> · {resolved.narrowedBy}</span>}
+      </a>
+      {next && (
+        <a class="entry-pager__link entry-pager__next" href={next.url} rel="next" title={`Next: ${next.name}`} aria-label={`Next: ${next.name}`}>
+          <span class="entry-pager__name">{next.name}</span>
+          <ChevronRightIcon />
+        </a>
+      )}
+    </nav>
   );
 }

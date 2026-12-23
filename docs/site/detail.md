@@ -10,32 +10,27 @@ An entry's page: the sheet, hero, margin, pager, and Collection button. The over
 
 From `74rem`, a detail page (`components/detail/EntryDetail.astro`,
 `components/detail/EntryFrame.astro`, `components/detail/EntrySheet.astro`,
-`components/detail/EntryMargin.astro`) lays out **the source band**
-([Components](components.md#component-reference) "Source band") across the
-top, naming the source the entry counts under in the contents sidebar, with its
-status and who it's by, and linking to the source's page
-([Source and author](../content-model.md#source-and-author),
-[Source pages](landing.md#source-pages); an author of `"publisher"` reads as the
-ruleset's publisher, "Official SRD 5.2 by Wizards of the Coast"), above two
+`components/detail/EntryMargin.astro`) lays out two
 columns: the **sheet** (the entry, on `--sheet-bg` with `--sheet-border`,
 `--sheet-radius`, and `--sheet-shadow`, padded `--detail-sheet-padding-top`
 above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
 **margin** that sticks under the top bar and scrolls on its own. Below `74rem`,
 the margin follows the sheet, its sections flowing in columns.
 
-- **The hero**, at the top of the sheet (or spanning full width above the sheet
-  and margin on a class, subclass, campaign, module, or character page or when `hero-top`, `hero-aside`, or
-  `hero-footer` slots are given), ends in a strong rule with a `4.5rem`
-  by `3px` bar in the type's accent at its start when inline:
+- **The hero** (`EntryHero.astro`, the shared
+  [PageHero](components.md#component-reference)), tinted in the type's accent, at the head of the sheet, or
+  on a sheet of its own across the sheet and margin on a class, subclass,
+  campaign, module, character, or variant rule page or when `hero-top`,
+  `hero-corner`, or `hero-footer` slots are given. It says each fact once:
   1. **Parent-class band** (`SubclassParentBand.astro`, in `hero-top` on a
      subclass page when its parent class resolves): full-bleed `--accent-class`
      link to the parent class with text-only primary abilities, saving throws,
      and hit die.
   2. Art, only when the entry has it.
-  3. **An eyebrow** in the type's accent: the type's label and its key line
-     ([Key lines](gallery.md#key-lines)), "Creature · CR 14 · Dragon", without repeating
-     the type's label when the key line is the type's label alone
-     (`entryEyebrow` in `site/src/lib/detail/detail.ts`).
+  3. **An eyebrow** in the type's accent: the type's label, then the parts of
+     its key line ([Key lines](gallery.md#key-lines)) that the subtitle, band, and foot
+     don't already say, "Creature · CR 14" over "Huge Dragon (Chromatic), Chaotic Evil"
+     (`heroEyebrow` in `site/src/lib/detail/detail.ts`).
   4. **The name**, the page's only `h1`, in the display face at the detail size
      (`--title-detail`).
   5. **The subtitle** (the stat block's header subtitle, keeping any inline
@@ -52,25 +47,30 @@ the margin follows the sheet, its sections flowing in columns.
      a link icon, which copies the page's URL and confirms in the toast
      ([Components](components.md#component-reference) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
-     (`copyLink` in `site/src/lib/shared/copy-link.ts`). A homebrew entry adds the
-     **rating link** ("★ 3.4 · 5 reviews ↓", or "No reviews yet ↓") to the Reviews section
-     ([Reviews](reviews.md#on-the-detail-page)). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` the buttons share the
-     row's width and the rating link takes its own row. The page has no export controls of its own: the Collection's
+     (`copyLink` in `site/src/lib/shared/copy-link.ts`). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` the two Ghost buttons show
+     their icons alone, keeping their labels as accessible names. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](../export.md#controls)).
-  8. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
-     `RulesText` inside the hero and omitted from `.entry-body`.
-  9. **Siblings** (`SubclassSiblings.astro`, in `hero-aside` on a subclass page
-     when other subclasses share its parent class): linked cards with
-     `Tag` and italic tagline.
+  8. **The corner:** the entry's source, the one it counts under in the contents
+     sidebar, with its status and who it's by, linking to the source's page
+     ([Components](components.md#component-reference) "Source band", `credit`;
+     [Source and author](../content-model.md#source-and-author),
+     [Source pages](landing.md#source-pages); an author of `"publisher"` reads as the
+     ruleset's publisher, "Official SRD 5.2 by Wizards of the Coast"), and on a homebrew entry the
+     **rating link** ("★ 3.4 · 5 reviews ↓", or "No reviews yet ↓") to the Reviews section
+     ([Reviews](reviews.md#on-the-detail-page)). In a hero at the head of the sheet it's one line beside
+     the eyebrow, without the author; below `40rem` it follows the actions. A subclass's also lists its
+     **siblings** (`SubclassSiblings.astro`), the other subclasses of its parent class, each a link with its status.
+  9. **Intro** (in `hero-intro` on a subclass page): its `text` rendered via
+     `RulesText` in place of the summary, before the actions, and omitted from `.entry-body`.
   10. **At-a-glance strip** (`Facts` `tiles`, in `hero-footer`), cells across
       the hero's foot, each a small caps label over its content. On a class page (`ClassGlanceStrip.astro`),
       five columns: primary ability, saving throws, the hit die drawn as its
       die, training (armor, weapons, and optional tools with inline links), and
-      skills. On a campaign page, Levels, Players, Length and Complexity.
+      skills. On a campaign page, Levels, Modules, Players, Length and Complexity.
       On a module page (`ModuleGlanceStrip.astro`), the module's
-      [lines](templates.md#parts), Length, Levels, Encounters, and Maps, each value set
-      large in the display face; the template then leaves its lines out of the
-      body (`omitIntro`). On a character page (`CharacterGlanceStrip.astro`),
+      [lines](templates.md#parts), Length, Levels, Encounters, and Maps, and its
+      place in its campaign ("6 of 10") when it's in one; the template then leaves
+      its lines out of the body (`omitIntro`). On a character page (`CharacterGlanceStrip.astro`),
       its six combat lines (Armor Class, Hit Points, Initiative, Speed,
       Proficiency Bonus, Passive Perception) in one row, three across below
       `48rem`. On a variant rule page (`VariantRuleGlanceStrip.astro`),
@@ -203,25 +203,25 @@ the margin follows the sheet, its sections flowing in columns.
     query for the type, else the defaults).
   - The set is kept in session storage (`ttrpg-library:set`): its keys, the
     href of its list or source page, its label, and its kind. It needs
-    JavaScript; without it the page has no pager or set line.
-  - **The pager**, beside the breadcrumb: **previous** and **next** links, each
-    with a chevron and the neighbor's name, ellipsized, titled and labelled
-    "Previous: <name>" or "Next: <name>"; either end leaves its button out.
-    Each is a small bordered button on the sheet, up to `14rem` wide. From
-    `40rem` they sit at the breadcrumb's right; below `40rem` they fill a row
-    of two equal columns, a lone button keeping its own column (next on the
-    right).
-  - **The set line**, on its own line under the breadcrumb, wrapping, in
-    Alegreya Sans at `0.92rem` in the muted ink: a link back to the set,
-    underlined in the secondary ink, "27 of 45 creatures · SRD 5.2, Dragon"
-    for a list (its active filters, the first two then "+n") or "2 of 73
-    creatures in Bardic's Compendium of Test Fixtures" for a source.
+    JavaScript; without it the page has no pager.
+  - **The pager**, at the end of the breadcrumb's row: a link to the
+    **previous** entry, this one's **place** in the set, and a link to the
+    **next**. The previous and next links have a chevron and the neighbor's
+    name, ellipsized at `14rem`, titled and labelled "Previous: <name>" or
+    "Next: <name>"; either end leaves its link out. The place links back to
+    the set and reads "27 of 45" and what narrowed the set, "· SRD 5.2,
+    Dragon" for a list's active filters (the first two then "+n") or the
+    source's name; its accessible name is the whole line, "27 of 45 creatures · SRD
+    5.2, Dragon" or "2 of 73 creatures in Bardic's Compendium of Test
+    Fixtures". The only entry of its type has no pager. Below `40rem` the names
+    and what narrowed the set are left out, and the breadcrumb is a link back to the
+    type's list.
   - **Outside the set:** when the entry isn't in the type's current filters,
-    the page has no pager, and the set line reads "Not in your current filters
+    a line in the pager's place reads "Not in your current filters
     (<the filters>)" in italic with a small secondary **Reset filters** button.
     Reset clears the type's saved filters to the defaults, which hold every
     entry. The page then shows its pager in the new set, the toast says
-    "<Plural> filters reset", and focus moves to the set line's link. An
+    "<Plural> filters reset", and focus moves to the entry's place. An
     entry missing from `library.json` can't join a set, so Reset leaves it
     outside and saves nothing.
   - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as

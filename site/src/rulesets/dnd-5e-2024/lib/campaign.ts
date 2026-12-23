@@ -5,14 +5,15 @@ import { escapeHtml, renderMarkdown, type TextRefs } from '#site/lib/entries/mar
 import { firstSentence, type RulesListItem } from '#site/lib/rules/list.ts';
 import { chapterMarks } from './chapter-marks.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
-import { levelsText, partIds, partLabel } from './module.ts';
+import { levelsLine, levelsText, partIds, partLabel } from './module.ts';
 import { name, nounFor } from './wording.ts';
 
 /** The campaign's at-a-glance facts: its derived levels, and the players, length and complexity it names. */
 export function campaignLines(stats: CampaignStats, derived: Partial<DerivedCampaign>): PropertyLine[] {
   const { min, max } = stats.players;
   return [
-    ...(derived.levels ? [{ label: 'Levels', value: levelsText(derived.levels) }] : []),
+    ...(derived.levels ? [levelsLine(derived.levels)] : []),
+    ...(derived.modules ? [{ label: 'Modules', value: String(derived.modules) }] : []),
     { label: 'Players', value: min === max ? String(min) : `${min}–${max}` },
     { label: 'Length', value: name('campaignLength', stats.length) },
     { label: 'Complexity', value: name('campaignComplexity', stats.complexity) },

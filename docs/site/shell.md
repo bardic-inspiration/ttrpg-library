@@ -104,6 +104,7 @@ items that assistive technology skips. It reads in Alegreya Sans at
 | A detail page | Library / <Plural> / <name>, or Library / <source> / <Plural> / <name> from a source |
 | A rules page | Library / Rules / <page> |
 | A source page | Library / Sources / <source> |
+| An account or policy page | Library / <page> |
 
 Library links to the landing page, a type's `plural` to its page (or, on a
 detail page, to the active list set's URL), Rules to the
@@ -112,8 +113,9 @@ from a source inserts the source's name, linked to its page, before the type
 ([Detail page](detail.md#detail-page)). `layouts/Base.astro`
 draws the trail from the page's path and the name the page gives it (its
 `crumb`), and fails the build of a page below a landing page that gives none,
-so a new route can't leave one out. The landing page, pages outside a ruleset
-(`/print/`, the style guide), and redirect pages have none. The breadcrumb is
+so a new route can't leave one out. A page outside a ruleset has one when it gives a
+`crumb` (Your library, the profile, Moderation, the review guidelines, the content policy), whose Library is the home
+ruleset's; the landing page, `/print/`, the style guide, and redirect pages have none. The breadcrumb is
 hidden in print.
 
 ### Page header

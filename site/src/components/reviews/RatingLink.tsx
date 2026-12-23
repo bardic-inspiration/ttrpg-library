@@ -1,4 +1,4 @@
-// The hero's rating link (docs/site/reviews.md#on-the-detail-page): "★ 3.4 · 5 reviews ↓", or "No reviews yet ↓",
+// The rating link in a hero's corner (docs/site/reviews.md#on-the-detail-page): "★ 3.4 · 5 reviews ↓", or "No reviews yet ↓",
 // which scrolls to the Reviews section.
 import { summarize } from '#site/lib/reviews/summary.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';

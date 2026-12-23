@@ -57,8 +57,7 @@ logic in `site/src/lib/rules/page.ts`):
   `16rem` high that scrolls on its own.
 - **The hero** opens the sheet, as a detail page's does
   ([Detail page](detail.md#detail-page)): "Rules" as an eyebrow in the rules accent, the
-  page's title as the `h1`, "<n> sections" as its summary, and the accent bar
-  on its strong bottom rule. The contents list in the left column replaces the
+  page's title as the `h1`, and "<n> sections" as its summary. The contents list in the left column replaces the
   sheet's own "Contents" block.
 - **Look:** each section's heading reads in small caps at `1.4rem` in the rules
   accent, with thin rules between sections. The contents list reads in Alegreya
@@ -125,7 +124,8 @@ stand above the list. The list is configured, not coded per type
 (`rulesListConfig`, `rulesListItems` in `site/src/lib/rules/list.ts`, with the
 Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 
-- **The hero** sits above the list sheet, with no left-column contents list.
+- **The hero** is a sheet of its own above the list sheet, with no left-column contents list. A
+  collapsible page's titled sections are links across its foot, in place of its summary.
   A block's `title` and `text` head the list sheet above its search field.
 - **The list sheet** holds a search field ("Find a condition…", matching names
   and summaries ignoring case and accents) and a row per primitive: its name

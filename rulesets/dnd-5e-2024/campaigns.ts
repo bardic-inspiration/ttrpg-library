@@ -17,7 +17,7 @@ export function campaignNavigation(key: string, library: LinkedLibrary): Pick<De
     const index = modules.indexOf(key);
     if (index < 0) return [];
     return [{
-      ref: `campaign/${entry.id}`, number: index + 1,
+      ref: `campaign/${entry.id}`, number: index + 1, count: modules.length,
       previous: modules[index - 1], next: modules[index + 1], travel: !!stats.hexCrawl,
     }];
   });

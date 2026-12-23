@@ -254,8 +254,8 @@ sequence's fields never do.
   target's own parts and cards below it.
 - **The module page** (`ModulePage.astro`, `site/src/rulesets/dnd-5e-2024/lib/module.ts`):
   - **Lines:** Length (the phrase book's `moduleLength` vocabulary), Levels
-    ("2–4", or "3" for one level), and the counts it derives, Encounters and
-    Maps ([Modules](../rulesets/dnd-5e-2024.md#modules)).
+    ("2–4", or Level "3" for one level), and the counts it derives, Encounters and
+    Maps, each left out at zero ([Modules](../rulesets/dnd-5e-2024.md#modules)).
   - **The structured summary** (`Contents`,
     [Accordion pages](rules.md#accordion-pages)) lists its parts in order, each
     linked to its section: by its heading, a table by its title, and an

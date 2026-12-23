@@ -6,7 +6,7 @@ import Sheet from '../components/shared/Sheet.tsx';
 import UserLibraryPage from '../components/user-library/UserLibraryPage.tsx';
 import { url } from '../lib/url.ts';
 ---
-<Base title="Your library" noindex>
+<Base title="Your library" crumb="Your library" noindex>
   <Sheet class="user-library-sheet" label="Your library">
     <UserLibraryPage client:load base={url()} />
   </Sheet>

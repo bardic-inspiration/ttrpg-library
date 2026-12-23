@@ -11,7 +11,7 @@ import type { Registry } from '#site/lib/gallery/config.ts';
 import { TOAST_ID } from '#site/lib/shared/toast.ts';
 import { getUserLibraryProvider, resetUserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import type { Slot, UserEntry } from '#site/lib/user-library/types.ts';
-import { ago, countLine, draftRows, filterCounts, ledgerRows, libraryCounts, mostPublished } from '#site/lib/user-library/view.ts';
+import { ago, draftRows, filterCounts, ledgerRows, libraryCounts, mostPublished } from '#site/lib/user-library/view.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fixtures } from '../create/helpers.ts';
 
@@ -80,7 +80,7 @@ describe('what the page shows', () => {
   });
 
   it('counts drafts, entries, and published entries, and each filter over a type', () => {
-    expect(countLine(libraryCounts(records))).toBe('3 drafts · 3 entries · 1 published');
+    expect(libraryCounts(records)).toEqual({ drafts: 3, entries: 3, published: 1 });
     expect(filterCounts(ledgerRows(records), [])).toEqual({ all: 3, progress: 2, review: 0, published: 1 });
     expect(filterCounts(ledgerRows(records), [], 'spell')).toEqual({ all: 1, progress: 0, review: 0, published: 1 });
   });
@@ -117,7 +117,7 @@ describe('the page', () => {
     await put([rec('drafty', { working: '2026-06-01T11:56:00Z' }), rec('kept', { saved: '2026-05-31T12:00:00Z' })]);
     await mount();
     expect(root.querySelector('h1')!.textContent).toBe('Your library');
-    expect(text()).toContain('1 draft · 1 entry · 0 published');
+    expect([...root.querySelectorAll('.page-hero .facts__cell')].map((cell) => cell.textContent)).toEqual(['Drafts1', 'Entries1', 'Published0']);
     expect(root.querySelector('a[href="/dnd-5e-2024/create/creature/?draft=dnd-5e-2024%2Fcreature%2Fdrafty"]')).not.toBeNull();
     expect(text()).toContain('autosaved 4 min ago');
     const row = root.querySelector('.entry-row--ledger')!;

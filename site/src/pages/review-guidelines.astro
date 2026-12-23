@@ -1,16 +1,15 @@
 ---
 // The review guidelines (docs/site/reviews.md#moderation): the one home of the policy text.
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/shared/PageHero.tsx';
 import Sheet from '../components/shared/Sheet.tsx';
-import Callout from '../components/shared/Callout.tsx';
+import { url } from '../lib/url.ts';
 ---
-<Base title="Review guidelines">
-  <Sheet class="moderation-sheet" label="Review guidelines">
-    <h1>Review guidelines</h1>
-    <Callout title="Draft">
-      These guidelines are a pre-release draft and may change before reviews are hosted.
-    </Callout>
-
+<Base title="Review guidelines" crumb="Review guidelines">
+  <Sheet class="sheet--text" label="Review guidelines">
+    <PageHero size="tool" gilt inset eyebrow="Policy" name="Review guidelines">
+      <Fragment slot="summary">A pre-release draft, which may change before reviews are hosted. See also the <a href={url('content-policy/')}>content policy</a>.</Fragment>
+    </PageHero>
     <h2>What to review</h2>
     <p>Review the entry itself: how it plays, how clear it is, and whether it fits the ruleset. Official (SRD) entries aren't reviewed.</p>
 

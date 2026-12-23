@@ -55,6 +55,8 @@ const anchored = mode === 'screen' && !embedded;
 const labels = s.parts.map((part) => partLabel(part, names));
 const ids = anchored ? partIds(labels) : [];
 const summary = anchored ? moduleSummary(s.parts, d.contents ?? [], ids, labels, entry.ruleset, names) : [];
+// The hero gives the place of a module in one campaign; in more, each campaign's links do.
+const inCampaigns = d.campaigns?.length ?? 0;
 const start = timelineStart(s.parts);
 const timeline = s.parts.slice(start);
 const medals = partMedals(timeline);
@@ -67,7 +69,7 @@ const cardContext: ArrangementContext = { ...context, nested: true };
   {anchored && d.campaigns?.map(({ ref, number, previous, next, travel }) => (
     <nav class="campaign-links" aria-label={names.get(ref)}>
       <a class="ref-link" href={url(`${entry.ruleset}/${ref}/`)}>{names.get(ref)}</a>
-      <span class="label">Module {number}</span>
+      {inCampaigns > 1 && <span class="label">Module {number}</span>}
       {previous && <Chip as="link" href={url(`${entry.ruleset}/${previous}/`)} text={`← ${names.get(previous)}`} />}
       {next && <Chip as="link" href={url(`${entry.ruleset}/${next}/`)} text={`${names.get(next)} →`} />}
       {travel && <Chip as="link" tone="type" href={url(`${entry.ruleset}/${ref}/#hex-crawl`)} text="Overland travel" />}
