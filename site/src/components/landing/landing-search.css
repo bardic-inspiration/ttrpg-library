@@ -1,5 +1,5 @@
 /*
- * The landing page's wide search (docs/site/landing.md#landing-page): its form without JavaScript, then the
+ * The landing page's wide search (docs/site/landing.md#landing-page): the
  * search field (search/search.css), resting on "Look up anything:" and a fading entry name.
  */
 @layer components {
@@ -21,24 +21,6 @@
     font-family: var(--control-font);
     font-size: var(--text-body);
     color: var(--color-text-muted);
-
-    &[hidden] {
-      display: none;
-    }
-
-    & label {
-      display: flex;
-      color: var(--color-text-muted);
-    }
-
-    & input {
-      flex: 1;
-      min-inline-size: 0;
-      padding-inline: 0;
-      border: 0;
-      background: transparent;
-      font-size: var(--text-body);
-    }
   }
 
   .landing__search.site-search {
