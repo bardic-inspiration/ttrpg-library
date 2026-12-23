@@ -1,0 +1,4527 @@
+{
+  "lens": "A (Bugs)",
+  "round": 1,
+  "issue": 925,
+  "commit": "5e561d8",
+  "set": "tests/fixtures/create/set-1.json",
+  "scores": [
+    {
+      "component": "Rules-text editor",
+      "reliable": 4,
+      "lossless": 3,
+      "recoverable": 6,
+      "consistent": 4,
+      "evidence": "1,438 of 2,000 sequences broke a rule, but undo then redo was exact in all 2,000. A-1, A-5 to A-8, A-2"
+    },
+    {
+      "component": "Objects in text",
+      "reliable": 5,
+      "lossless": 5,
+      "recoverable": 6,
+      "consistent": 3,
+      "evidence": "340 of 366 slash-menu cases clean. One item leaves both menus dead. A-13, A-14, A-20"
+    },
+    {
+      "component": "Creature",
+      "reliable": 6,
+      "lossless": 7,
+      "recoverable": 7,
+      "consistent": 6,
+      "evidence": "Both rebuilds the same. Raw slot code on the sheet. A-21, A-22"
+    },
+    {
+      "component": "Spell",
+      "reliable": 7,
+      "lossless": 8,
+      "recoverable": 7,
+      "consistent": 6,
+      "evidence": "Both rebuilds the same but for the order of its classes. A-30"
+    },
+    {
+      "component": "Item",
+      "reliable": 7,
+      "lossless": 8,
+      "recoverable": 7,
+      "consistent": 6,
+      "evidence": "Both rebuilds the same. A-30"
+    },
+    {
+      "component": "Equipment",
+      "reliable": 7,
+      "lossless": 5,
+      "recoverable": 6,
+      "consistent": 6,
+      "evidence": "Both rebuilds the same. Variants drop the cost and weight. A-12"
+    },
+    {
+      "component": "Class and subclass",
+      "reliable": 6,
+      "lossless": 7,
+      "recoverable": 6,
+      "consistent": 6,
+      "evidence": "All four rebuilds the same but for one list’s order. A-17, A-27, A-30"
+    },
+    {
+      "component": "Species, background, feat, condition",
+      "reliable": 7,
+      "lossless": 8,
+      "recoverable": 8,
+      "consistent": 6,
+      "evidence": "All eight rebuilds the same. A-23, A-25"
+    },
+    {
+      "component": "Margin",
+      "reliable": 5,
+      "lossless": 8,
+      "recoverable": 7,
+      "consistent": 6,
+      "evidence": "Every problem link on a blank form reaches its control, but most problems are hidden without an author. A-11, A-25"
+    },
+    {
+      "component": "Header, drafts, and tools",
+      "reliable": 6,
+      "lossless": 4,
+      "recoverable": 4,
+      "consistent": 5,
+      "evidence": "Rescale, Fork, Borrow, and Parts held on an unfinished draft. A-9, A-10, A-15, A-16"
+    }
+  ],
+  "findings": [
+    {
+      "id": "A-1",
+      "severity": "S1",
+      "where": "Any prose",
+      "steps": "Type a line, press Shift+Enter, save",
+      "expected": "Nothing extra",
+      "actual": "**Still there, and wider.** A stray `\\` prints. It also comes from a break at the end of a list item, and doubles on the next edit after a reopen",
+      "evidence": "877 of 2,000 sequences; probe",
+      "cause": "`serialize` strips the line break and leaves its backslash (`markdown-subset.ts`)"
+    },
+    {
+      "id": "A-5",
+      "severity": "S1",
+      "where": "Any prose",
+      "steps": "Ctrl+B, “Advantage ”, Ctrl+B, “on it.” Or press Run-in heading on a selection that ends in a space",
+      "expected": "Bold, no asterisks",
+      "actual": "Stores `**Advantage **on it.` The sheet prints the asterisks, and they come back as typed characters",
+      "evidence": "553 of 2,000; 3 probes",
+      "cause": "`serializeInline` puts the marks around the space. Ctrl+B on a selection is safe, since ProseMirror trims it"
+    },
+    {
+      "id": "A-6",
+      "severity": "S1",
+      "where": "Any prose",
+      "steps": "Start a paragraph with “2. ” and undo the list, type “1) a”, or paste numbered lines from a PDF",
+      "expected": "Prints as typed",
+      "actual": "Prints `\\2.`",
+      "evidence": "Probe, 2 pastes, seed 605",
+      "cause": "`LEADING` escapes the digit; Markdown only reads `2\\.`"
+    },
+    {
+      "id": "A-7",
+      "severity": "S1",
+      "where": "A table cell",
+      "steps": "`/table`, type, Shift+Enter, type, save, reopen",
+      "expected": "The table as it was",
+      "actual": "The header row splits: “One” leaves the table with its `|` and `\\`",
+      "evidence": "115 of 2,000; probe",
+      "cause": "A line break in a cell is stored as a real one"
+    },
+    {
+      "id": "A-8",
+      "severity": "S1",
+      "where": "Any prose",
+      "steps": "Shift+Enter, then “- fire”. Or put the caret before a sentence and type “ + ”",
+      "expected": "Stays a line",
+      "actual": "Reopens as a list, and the typed “-”, “+”, or “2.” is gone. A line that is only “2.” or “-” prints nothing",
+      "evidence": "255 of 2,000; probe",
+      "cause": "Only a paragraph’s first character is escaped, and only with no space before it"
+    },
+    {
+      "id": "A-9",
+      "severity": "S1",
+      "where": "Drafts",
+      "steps": "Write in a new form without naming it, leave the page",
+      "expected": "Kept, or a warning",
+      "actual": "All of it is lost, with no warning. Save does keep it, as “untitled”",
+      "evidence": "Tools case",
+      "cause": "Autosave waits for a name (`docs/site/create.md`, Saving)"
+    },
+    {
+      "id": "A-10",
+      "severity": "S1",
+      "where": "Drafts",
+      "steps": "Open one draft in two tabs, edit both",
+      "expected": "Both edits, or a warning",
+      "actual": "The later autosave replaces the other tab’s work",
+      "evidence": "Tools case",
+      "cause": "Each tab writes the whole entry"
+    },
+    {
+      "id": "A-11",
+      "severity": "S1",
+      "where": "Problems, all forms",
+      "steps": "On a first visit, copy the Troll, set Hit dice to 2.7",
+      "expected": "A problem",
+      "actual": "The sheet prints “HP 27.5 (2.7d10 + 13.5)” and the only problem is “Author: still empty”. With an author typed, the hit dice problem shows",
+      "evidence": "2 probes",
+      "cause": "`runChecks` stops at the envelope, and a guest’s Author starts empty, so every check on the stats is hidden"
+    },
+    {
+      "id": "A-12",
+      "severity": "S1",
+      "where": "Equipment",
+      "steps": "Copy the Hooked Glaive, + Variants, Remove variants",
+      "expected": "25 GP and 6 lb.",
+      "actual": "1 GP and no weight. Undo brings them back",
+      "evidence": "Grid; tools case",
+      "cause": "`startVariants` drops both, as documented; nothing says so"
+    },
+    {
+      "id": "A-2",
+      "severity": "S2",
+      "where": "Any prose",
+      "steps": "Type `/` or `@` after a word, `(`, `—`, a period, or an unused `/`",
+      "expected": "The menu",
+      "actual": "**Still there** in all six places",
+      "evidence": "6 probes",
+      "cause": "`menuTrigger` wants a line start, a space, or a chip"
+    },
+    {
+      "id": "A-13",
+      "severity": "S2",
+      "where": "A spell’s prose",
+      "steps": "`/` Cantrip upgrade, Escape, select all, delete, type `/` or `@`",
+      "expected": "The menu",
+      "actual": "**The second cause of A-2.** Neither menu opens again in that field, even after clicking away and back. The panel also ignores Escape",
+      "evidence": "4 of 4 slash-menu deletions; 3 probes",
+      "cause": "The editor thinks the chip’s panel is still open (`chip` is never cleared). This slot has no box to focus, so the text keeps the keyboard and Escape never reaches the panel"
+    },
+    {
+      "id": "A-14",
+      "severity": "S2",
+      "where": "Any prose",
+      "steps": "`/` Condition, Shift+Tab, delete the chip, type `/`",
+      "expected": "The menu",
+      "actual": "**A third way into A-13.** Neither menu opens",
+      "evidence": "3 probes",
+      "cause": "Leaving the panel by keyboard doesn’t close it"
+    },
+    {
+      "id": "A-15",
+      "severity": "S2",
+      "where": "Drafts",
+      "steps": "Save a new draft, reload the page",
+      "expected": "The draft",
+      "actual": "A blank form, or the original again for a copy. The draft is only in More › Drafts",
+      "evidence": "2 tools cases",
+      "cause": "A new draft’s key never reaches the address"
+    },
+    {
+      "id": "A-16",
+      "severity": "S2",
+      "where": "Drafts dialog",
+      "steps": "Press Delete",
+      "expected": "It asks, or can be undone",
+      "actual": "Gone at once, for good",
+      "evidence": "Tools case",
+      "cause": "`deleteDraft` on the first press"
+    },
+    {
+      "id": "A-17",
+      "severity": "S2",
+      "where": "Class, subclass, species",
+      "steps": "Add two options, type `@` and the first one’s name in the second",
+      "expected": "It’s offered",
+      "actual": "Not offered until the draft is saved and opened again",
+      "evidence": "Probe; the Warlock rebuild",
+      "cause": "A new part has no id, and `ownParts` skips those"
+    },
+    {
+      "id": "A-3",
+      "severity": "S3",
+      "where": "A creature’s prose",
+      "steps": "`/damage`, then type",
+      "expected": "A space, or no gap",
+      "actual": "**Still there.** “Slashing damageto the attacker”",
+      "evidence": "Probe",
+      "cause": "The chip’s margin looks like a space"
+    },
+    {
+      "id": "A-4",
+      "severity": "S3",
+      "where": "Any prose",
+      "steps": "Backspace over a table",
+      "expected": "It goes",
+      "actual": "**Still there**, and Delete can’t remove one either",
+      "evidence": "22 slash-menu cases; probe",
+      "cause": "The grid is never selected by a key"
+    },
+    {
+      "id": "A-18",
+      "severity": "S3",
+      "where": "Any prose",
+      "steps": "Type `/x`, then ` /`, Escape, delete it, type ` /` again",
+      "expected": "The menu",
+      "actual": "It stays shut while the `/x` is on the line. A `/` left behind by clicking away doesn’t reopen either",
+      "evidence": "2 probes; seeds 107 and 132 in the browser",
+      "cause": "`dismissed` clears only once the line has no trigger at all"
+    },
+    {
+      "id": "A-19",
+      "severity": "S3",
+      "where": "Any card with prose",
+      "steps": "With the caret in a table, press + Grant, Remove, or any button below",
+      "expected": "It works",
+      "actual": "The first press does nothing",
+      "evidence": "Probe; the Fiend Patron rebuild; 9 of 200 browser sequences",
+      "cause": "The table strip closes on the press, and the button moves from under it"
+    },
+    {
+      "id": "A-20",
+      "severity": "S3",
+      "where": "Any prose",
+      "steps": "Ctrl+I, take a link from `@`, Ctrl+I",
+      "expected": "An italic link",
+      "actual": "The link is plain and italic turns off, so the second Ctrl+I turns it on and the rest is italic",
+      "evidence": "Probe; 5 rebuilds needed a way around it",
+      "cause": "The chip goes in without the marks in force"
+    },
+    {
+      "id": "A-21",
+      "severity": "S3",
+      "where": "Creature sheet",
+      "steps": "`/` Save or condition",
+      "expected": "“‹Ability›”, as other forms print",
+      "actual": "“slot:ability:Ability saving throw” until it’s filled",
+      "evidence": "145 of 200 browser sequences; captures at 390, 820, 1440px",
+      "cause": "`settled` in `creature-sheet.tsx` takes the braces off slots too"
+    },
+    {
+      "id": "A-22",
+      "severity": "S3",
+      "where": "Creature traits and actions",
+      "steps": "Start the text with a list",
+      "expected": "A list",
+      "actual": "The first item prints as “- One”, run into the name",
+      "evidence": "Probe; 43 of 200 browser sequences",
+      "cause": "The name is put in front of the text before it’s read as Markdown"
+    },
+    {
+      "id": "A-23",
+      "severity": "S3",
+      "where": "All ten forms",
+      "steps": "Remove an item",
+      "expected": "Focus on the next item or the add",
+      "actual": "Focus falls to the page, so a keyboard user starts again from the top",
+      "evidence": "10 of 10 grid cells",
+      "cause": "The line that would take focus is gone"
+    },
+    {
+      "id": "A-24",
+      "severity": "S3",
+      "where": "28 whole-number controls",
+      "steps": "Type 2.7",
+      "expected": "Refused or rounded",
+      "actual": "Stored and printed, such as “2.7d10”. A problem names it only once there’s an author (A-11)",
+      "evidence": "Sweep",
+      "cause": "`Scrub` checks the range, not whether it’s whole"
+    },
+    {
+      "id": "A-25",
+      "severity": "S3",
+      "where": "Condition, and by the code any form’s list",
+      "steps": "Leave a new effect blank above others, empty a later one’s text, follow its problem",
+      "expected": "That effect opens",
+      "actual": "The one before it opens",
+      "evidence": "Probe",
+      "cause": "`prune` leaves blank items out of the entry, so its numbers no longer match the page’s"
+    },
+    {
+      "id": "A-26",
+      "severity": "S3",
+      "where": "Paste",
+      "steps": "Paste bold, italic, or a table cell with two paragraphs from a web page",
+      "expected": "Kept",
+      "actual": "Bold and italic are dropped, and the cell’s second paragraph becomes another column",
+      "evidence": "2 paste cases",
+      "cause": "The editor reads only `strong` and `em`, not `b`, `i`, or styles"
+    },
+    {
+      "id": "A-27",
+      "severity": "S3",
+      "where": "Class features, grants",
+      "steps": "+ Grant, change Skill picks to Spells",
+      "expected": "An empty Spells grant",
+      "actual": "It carries “Cantrip or slot-level picks 1” along",
+      "evidence": "2 rebuilds",
+      "cause": "Both kinds have a `count`, which means different things"
+    },
+    {
+      "id": "A-28",
+      "severity": "S3",
+      "where": "Compare",
+      "steps": "Compare a class or a species",
+      "expected": "Names and tables",
+      "actual": "“equipment/greataxe”, and a table as raw `**` and `|`",
+      "evidence": "2 tools cases",
+      "cause": "`EntryWithParts` draws them as the generic block"
+    },
+    {
+      "id": "A-29",
+      "severity": "S3",
+      "where": "Creature, Start from",
+      "steps": "Write a trait, then Start from",
+      "expected": "A warning",
+      "actual": "The trait and action are replaced without a word. One Undo restores them",
+      "evidence": "Tools case",
+      "cause": "The dialog says what it fills, not what it replaces"
+    },
+    {
+      "id": "A-30",
+      "severity": "S3",
+      "where": "Class, spell, item",
+      "steps": "Turn Cantrips, M, Costs GP, or Requires attunement off and on",
+      "expected": "What was there",
+      "actual": "The defaults. Undo restores it",
+      "evidence": "Sweep; tools case",
+      "cause": "Turning a part off drops its values"
+    },
+    {
+      "id": "A-31",
+      "severity": "S4",
+      "where": "Any prose",
+      "steps": "Type `{b}`, `‹a›`, or `~~x~~`",
+      "expected": "As typed",
+      "actual": "They come back as a chip, a slot to fill, and struck text",
+      "evidence": "Tools case; odd run",
+      "cause": "None is escaped"
+    },
+    {
+      "id": "A-32",
+      "severity": "S4",
+      "where": "Any prose",
+      "steps": "Start with a blank line, make two lists in a row, or two paragraphs in one list item",
+      "expected": "The same after a reopen",
+      "actual": "Blank lines go, the lists join, and the paragraphs print as one",
+      "evidence": "1,503 of 2,000 for blank space",
+      "cause": "Markdown has no way to hold them"
+    }
+  ],
+  "random": {
+    "editor": {
+      "type": "creature",
+      "alphabet": "plain",
+      "without": [],
+      "seeds": [
+        1,
+        2000
+      ],
+      "sequences": 2000,
+      "broken": 1438,
+      "brokenOrSpacing": 1849,
+      "rules": {
+        "resave-moves-space": {
+          "sequences": 1503,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "example": {
+            "seed": 251,
+            "edits": [
+              "insert /bulleted"
+            ],
+            "saw": "\"-  \" → \"- \""
+          }
+        },
+        "prints-raw-syntax/break-at-end": {
+          "sequences": 882,
+          "seeds": [
+            2,
+            3,
+            7,
+            12,
+            16
+          ],
+          "example": {
+            "seed": 2,
+            "edits": [
+              "Shift+Enter"
+            ],
+            "saw": "\"\\\\\" in [\"\\\\\"], stored \"\\\\\""
+          }
+        },
+        "prints-other-text/break-at-end": {
+          "sequences": 877,
+          "seeds": [
+            2,
+            3,
+            7,
+            12,
+            16
+          ],
+          "example": {
+            "seed": 2,
+            "edits": [
+              "Shift+Enter"
+            ],
+            "saw": "shows [], prints [\"\\\\\"], stored \"\\\\\""
+          }
+        },
+        "resave-changes-text/break-at-end": {
+          "sequences": 877,
+          "seeds": [
+            2,
+            3,
+            7,
+            12,
+            16
+          ],
+          "example": {
+            "seed": 2,
+            "edits": [
+              "Shift+Enter"
+            ],
+            "saw": "\"\\\\\" → \"\\\\\\\\\""
+          }
+        },
+        "reopens-as-other-text/break-at-end": {
+          "sequences": 877,
+          "seeds": [
+            2,
+            3,
+            7,
+            12,
+            16
+          ],
+          "example": {
+            "seed": 2,
+            "edits": [
+              "Shift+Enter"
+            ],
+            "saw": "shows [], reopens as [\"\\\\\"]"
+          }
+        },
+        "prints-other-text/emphasis-at-edge": {
+          "sequences": 553,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "shows [\"<bi>/</>\"], prints [\"*** /***\"], stored \" *** /***\""
+          }
+        },
+        "resave-changes-text/emphasis-at-edge": {
+          "sequences": 553,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "\" *** /***\" → \" \\\\*\\\\*\\\\* /\\\\*\\\\*\\\\*\""
+          }
+        },
+        "reopens-as-other-text/emphasis-at-edge": {
+          "sequences": 553,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "shows [\"<bi>/</>\"], reopens as [\"*** /***\"]"
+          }
+        },
+        "prints-raw-syntax/emphasis-at-edge": {
+          "sequences": 553,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "\"*\" in [\"*** /***\"], stored \" *** /***\""
+          }
+        },
+        "reopens-as-other-text/other": {
+          "sequences": 182,
+          "seeds": [
+            7,
+            12,
+            28,
+            45,
+            50
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\""
+            ],
+            "saw": "shows [\"2.\"], reopens as []"
+          }
+        },
+        "prints-other-text/other": {
+          "sequences": 172,
+          "seeds": [
+            7,
+            12,
+            28,
+            45,
+            50
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\""
+            ],
+            "saw": "shows [\"2.\"], prints [], stored \" 2.\""
+          }
+        },
+        "prints-other-text/marker-alone": {
+          "sequences": 143,
+          "seeds": [
+            28,
+            50,
+            57,
+            73,
+            74
+          ],
+          "example": {
+            "seed": 57,
+            "edits": [
+              "type \"-\""
+            ],
+            "saw": "shows [\"-\"], prints [], stored \"-\""
+          }
+        },
+        "reopens-as-other-text/marker-alone": {
+          "sequences": 143,
+          "seeds": [
+            28,
+            50,
+            57,
+            73,
+            74
+          ],
+          "example": {
+            "seed": 57,
+            "edits": [
+              "type \"-\""
+            ],
+            "saw": "shows [\"-\"], reopens as []"
+          }
+        },
+        "prints-other-text/cell-break": {
+          "sequences": 115,
+          "seeds": [
+            5,
+            15,
+            54,
+            72,
+            80
+          ],
+          "example": {
+            "seed": 5,
+            "edits": [
+              "insert /table",
+              "Shift+Enter"
+            ],
+            "saw": "shows [\"Column 1\",\"Column 2\"], prints [\"| \\\\\",\"Column 1\",\"Column 2\"], stored \" \\n\\n| \\\\\\nColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+          }
+        },
+        "reopens-as-other-text/cell-break": {
+          "sequences": 115,
+          "seeds": [
+            5,
+            15,
+            54,
+            72,
+            80
+          ],
+          "example": {
+            "seed": 5,
+            "edits": [
+              "insert /table",
+              "Shift+Enter"
+            ],
+            "saw": "shows [\"Column 1\",\"Column 2\"], reopens as [\"| \\\\\",\"Column 1\",\"Column 2\"]"
+          }
+        },
+        "resave-changes-text/cell-break": {
+          "sequences": 110,
+          "seeds": [
+            5,
+            15,
+            54,
+            72,
+            80
+          ],
+          "example": {
+            "seed": 5,
+            "edits": [
+              "insert /table",
+              "Shift+Enter"
+            ],
+            "saw": "\" \\n\\n| \\\\\\nColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\" → \"| \\\\\\\\\\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+          }
+        },
+        "prints-raw-syntax/cell-break": {
+          "sequences": 110,
+          "seeds": [
+            5,
+            15,
+            54,
+            72,
+            80
+          ],
+          "example": {
+            "seed": 5,
+            "edits": [
+              "insert /table",
+              "Shift+Enter"
+            ],
+            "saw": "\"\\\\\" in [\"| \\\\\",\"Column 1\",\"Column 2\"], stored \" \\n\\n| \\\\\\nColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+          }
+        },
+        "reopens-as-other-text/marker-after-space": {
+          "sequences": 102,
+          "seeds": [
+            7,
+            8,
+            12,
+            50,
+            56
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\"",
+              "insert /condition"
+            ],
+            "saw": "shows [\"2. ‹Condition›\"], reopens as [\"‹Condition›\"]"
+          }
+        },
+        "prints-other-text/marker-after-space": {
+          "sequences": 101,
+          "seeds": [
+            7,
+            8,
+            12,
+            50,
+            56
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\"",
+              "insert /condition"
+            ],
+            "saw": "shows [\"2. ‹Condition›\"], prints [\"‹Condition›\"], stored \" 2. {slot:condition:Condition}\""
+          }
+        },
+        "saved-differs/break-at-end": {
+          "sequences": 99,
+          "seeds": [
+            34,
+            44,
+            90,
+            93,
+            130
+          ],
+          "example": {
+            "seed": 34,
+            "edits": [
+              "Shift+Enter",
+              "reopen"
+            ],
+            "saw": "saved \"\\\\\", editor holds \"\\\\\\\\\""
+          }
+        },
+        "saved-differs/emphasis-at-edge": {
+          "sequences": 64,
+          "seeds": [
+            66,
+            91,
+            145,
+            163,
+            182
+          ],
+          "example": {
+            "seed": 66,
+            "edits": [
+              "insert /run-in",
+              "insert /duration",
+              "reopen"
+            ],
+            "saw": "saved \" *** ***{slot:duration:Duration}\", editor holds \" \\\\*\\\\*\\\\* \\\\*\\\\*\\\\*{slot:duration:Duration}\""
+          }
+        },
+        "resave-changes-text/other": {
+          "sequences": 43,
+          "seeds": [
+            7,
+            107,
+            196,
+            199,
+            212
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "Shift+Enter",
+              "type \" -\""
+            ],
+            "saw": "\"\\\\\\n -\" → \"\\\\\\\\\\n -\""
+          }
+        },
+        "prints-raw-syntax/other": {
+          "sequences": 29,
+          "seeds": [
+            7,
+            107,
+            196,
+            199,
+            212
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "Shift+Enter",
+              "type \" -\""
+            ],
+            "saw": "\"\\\\\" in [\"\\\\\"], stored \"\\\\\\n -\""
+          }
+        },
+        "resave-changes-text/marker-alone": {
+          "sequences": 20,
+          "seeds": [
+            57,
+            236,
+            328,
+            605,
+            627
+          ],
+          "example": {
+            "seed": 57,
+            "edits": [
+              "Shift+Enter",
+              "type \"-\""
+            ],
+            "saw": "\"\\\\\\n-\" → \"\\\\\\\\\\n-\""
+          }
+        },
+        "prints-raw-syntax/marker-alone": {
+          "sequences": 20,
+          "seeds": [
+            57,
+            236,
+            291,
+            328,
+            605
+          ],
+          "example": {
+            "seed": 57,
+            "edits": [
+              "Shift+Enter",
+              "type \"-\""
+            ],
+            "saw": "\"\\\\\" in [\"\\\\\"], stored \"\\\\\\n-\""
+          }
+        },
+        "saved-differs/cell-break": {
+          "sequences": 12,
+          "seeds": [
+            302,
+            320,
+            385,
+            688,
+            1156
+          ],
+          "example": {
+            "seed": 302,
+            "edits": [
+              "insert /table",
+              "Shift+Enter",
+              "reopen"
+            ],
+            "saw": "saved \" \\n\\n| \\\\\\nColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\", editor holds \"| \\\\\\\\\\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+          }
+        },
+        "prints-other-text/marker-after-break": {
+          "sequences": 11,
+          "seeds": [
+            57,
+            623,
+            644,
+            690,
+            695
+          ],
+          "example": {
+            "seed": 1902,
+            "edits": [
+              "Control+i",
+              "Shift+Enter",
+              "insert /numbered"
+            ],
+            "saw": "shows [], prints [\"\\\\\"], stored \"1. \\\\\\n* *\""
+          }
+        },
+        "resave-changes-text/marker-after-break": {
+          "sequences": 11,
+          "seeds": [
+            57,
+            623,
+            644,
+            690,
+            695
+          ],
+          "example": {
+            "seed": 1902,
+            "edits": [
+              "Control+i",
+              "Shift+Enter",
+              "insert /numbered"
+            ],
+            "saw": "\"1. \\\\\\n* *\" → \"1. \\\\\\\\\\n\\n- - \""
+          }
+        },
+        "reopens-as-other-text/marker-after-break": {
+          "sequences": 11,
+          "seeds": [
+            57,
+            623,
+            644,
+            690,
+            695
+          ],
+          "example": {
+            "seed": 1902,
+            "edits": [
+              "Control+i",
+              "Shift+Enter",
+              "insert /numbered"
+            ],
+            "saw": "shows [], reopens as [\"\\\\\"]"
+          }
+        },
+        "prints-raw-syntax/marker-after-break": {
+          "sequences": 11,
+          "seeds": [
+            57,
+            623,
+            644,
+            690,
+            695
+          ],
+          "example": {
+            "seed": 1902,
+            "edits": [
+              "Control+i",
+              "Shift+Enter",
+              "insert /numbered"
+            ],
+            "saw": "\"\\\\\" in [\"\\\\\"], stored \"1. \\\\\\n* *\""
+          }
+        },
+        "prints-other-text/escaped-number": {
+          "sequences": 9,
+          "seeds": [
+            28,
+            84,
+            131,
+            222,
+            291
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "shows [\"2. until the\"], prints [\"\\\\2. until the\"], stored \"- \\\\2. until the\""
+          }
+        },
+        "resave-changes-text/escaped-number": {
+          "sequences": 9,
+          "seeds": [
+            28,
+            84,
+            131,
+            222,
+            291
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "\"- \\\\2. until the\" → \"- \\\\\\\\2. until the\""
+          }
+        },
+        "reopens-as-other-text/escaped-number": {
+          "sequences": 9,
+          "seeds": [
+            28,
+            84,
+            131,
+            222,
+            291
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "shows [\"2. until the\"], reopens as [\"\\\\2. until the\"]"
+          }
+        },
+        "prints-raw-syntax/escaped-number": {
+          "sequences": 9,
+          "seeds": [
+            28,
+            84,
+            131,
+            222,
+            291
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "\"\\\\\" in [\"\\\\2. until the\"], stored \"- \\\\2. until the\""
+          }
+        },
+        "prints-other-marks/other": {
+          "sequences": 9,
+          "seeds": [
+            213,
+            756,
+            802,
+            973,
+            988
+          ],
+          "example": {
+            "seed": 1763,
+            "edits": [
+              "insert /run-in",
+              "select 0.78–0.54",
+              "insert /save or condition"
+            ],
+            "saw": "shows [\"<bi>Head</> The target must succeed on a ‹Ability› saving throw or have the ‹Condition› condition ‹Duration›.<bi>.</>\"], prints [\"<bi>Head The target must succeed on a ‹Ability› saving throw or have the ‹Condition› condition ‹Duration›..</>\"], stored \" ***Head ***The target must succeed on a {slot:ability:Ability} saving throw or have the {slot:condition:Condition} condition {slot:duration:Duration}.***.***\""
+          }
+        },
+        "trigger-not-undone": {
+          "sequences": 8,
+          "seeds": [
+            241,
+            348,
+            405,
+            448,
+            1141
+          ],
+          "example": {
+            "seed": 241,
+            "edits": [
+              "type \" -\""
+            ],
+            "saw": "typing a trigger and deleting it changed the text"
+          }
+        },
+        "resave-changes-text/marker-after-space": {
+          "sequences": 6,
+          "seeds": [
+            189,
+            218,
+            658,
+            1262,
+            1660
+          ],
+          "example": {
+            "seed": 218,
+            "edits": [
+              "type \" 2.\"",
+              "Enter",
+              "type \" 2.\""
+            ],
+            "saw": "\" 2.\\n\\n 2.\" → \"2. \\n3. \""
+          }
+        },
+        "reopens-as-other-lists/marker-after-space": {
+          "sequences": 5,
+          "seeds": [
+            87,
+            1116,
+            1695,
+            1757,
+            1858
+          ],
+          "example": {
+            "seed": 1116,
+            "edits": [
+              "type \" its next turn\"",
+              "insert /bulleted",
+              "Enter",
+              "Tab"
+            ],
+            "saw": "bullet_list,bullet_list → bullet_list, stored \"-  its next turn \\n  - \""
+          }
+        },
+        "prints-other-blocks/other": {
+          "sequences": 5,
+          "seeds": [
+            718,
+            1317,
+            1686,
+            1739,
+            1867
+          ],
+          "example": {
+            "seed": 1317,
+            "edits": [
+              "type \"-\"",
+              "insert /save or condition",
+              "Enter",
+              "Shift+Enter",
+              "Backspace ×2"
+            ],
+            "saw": "shows [\"The target must succeed on a\",\"saving throw or have the ‹Condition› condition ‹Duration›.\"], prints [\"The target must succeed on a saving throw or have the ‹Condition› condition ‹Duration›.\"], stored \"- The target must succeed on a \\n   saving throw or have the {slot:condition:Condition} condition {slot:duration:Duration}.\""
+          }
+        },
+        "saved-differs/marker-alone": {
+          "sequences": 4,
+          "seeds": [
+            57,
+            291,
+            1729,
+            1905
+          ],
+          "example": {
+            "seed": 57,
+            "edits": [
+              "Shift+Enter",
+              "type \"-\"",
+              "reopen"
+            ],
+            "saw": "saved \"\\\\\\n-\", editor holds \"\\\\\\\\\\n-\""
+          }
+        },
+        "saved-differs/other": {
+          "sequences": 3,
+          "seeds": [
+            218,
+            1219,
+            1533
+          ],
+          "example": {
+            "seed": 1219,
+            "edits": [
+              "insert /table",
+              "select 0.83–0.78",
+              "Shift+Enter",
+              "reopen"
+            ],
+            "saw": "saved \" \\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  | \\\\\\n |\\n|  |  |\", editor holds \"| Column 1 | Column 2 |\\n|---|---|\\n|  | \\\\\\\\ |\\n|  |  |\\n|  |  |\""
+          }
+        },
+        "reopens-as-other-lists/other": {
+          "sequences": 3,
+          "seeds": [
+            1533,
+            1610,
+            1757
+          ],
+          "example": {
+            "seed": 1610,
+            "edits": [
+              "type \"saves\"",
+              "Enter",
+              "type \" -\"",
+              "insert @fireball",
+              "caret at 0.00",
+              "insert /bulleted"
+            ],
+            "saw": "bullet_list,bullet_list → bullet_list, stored \"-  saves\\n\\n- {ref:spell/fireball}\""
+          }
+        },
+        "reopens-as-other-lists/break-at-end": {
+          "sequences": 2,
+          "seeds": [
+            705,
+            1553
+          ],
+          "example": {
+            "seed": 705,
+            "edits": [
+              "type \"saves\"",
+              "Enter",
+              "insert /bulleted",
+              "Shift+Enter",
+              "reopen",
+              "insert /bulleted"
+            ],
+            "saw": "bullet_list,bullet_list → bullet_list, stored \"-  saves\\n\\n- \\\\\\\\\""
+          }
+        },
+        "prints-other-blocks/four-spaces": {
+          "sequences": 1,
+          "seeds": [
+            48
+          ],
+          "example": {
+            "seed": 48,
+            "edits": [
+              "open and leave /",
+              "type \" 1 minute\"",
+              "type \" saves\"",
+              "caret at 0.27",
+              "type \" .\"",
+              "insert /numbered",
+              "type \" .\"",
+              "Enter",
+              "insert /dc",
+              "Backspace ×3"
+            ],
+            "saw": "shows [\"/ 1 . .\",\"minute saves\"], prints [\"/ 1 . . minute saves\"], stored \"1.  / 1 .  .\\n    minute saves\""
+          }
+        },
+        "prints-other-marks/emphasis-at-edge": {
+          "sequences": 1,
+          "seeds": [
+            223
+          ],
+          "example": {
+            "seed": 223,
+            "edits": [
+              "Control+b",
+              "insert @fireball",
+              "reopen",
+              "Control+i",
+              "Shift+Enter"
+            ],
+            "saw": "shows [\"<i></> ** **Fireball\"], prints [\"** **Fireball\"], stored \"\\\\\\n\\\\*\\\\* \\\\*\\\\*{ref:spell/fireball}\""
+          }
+        },
+        "prints-other-blocks/break-at-end": {
+          "sequences": 1,
+          "seeds": [
+            238
+          ],
+          "example": {
+            "seed": 238,
+            "edits": [
+              "Shift+Enter",
+              "reopen",
+              "type \"-\"",
+              "type \" a creature\"",
+              "Enter",
+              "open and leave /",
+              "Backspace ×3"
+            ],
+            "saw": "shows [\"a creature\",\"\\\\\"], prints [\"a creature \\\\\"], stored \"- a creature\\n  \\\\\\\\\""
+          }
+        },
+        "saved-differs/marker-after-break": {
+          "sequences": 1,
+          "seeds": [
+            1146
+          ],
+          "example": {
+            "seed": 1146,
+            "edits": [
+              "Shift+Enter",
+              "type \" -\"",
+              "type \" and\"",
+              "insert /dc",
+              "type \"until the\"",
+              "type \" and\"",
+              "insert /ability",
+              "type \" and\"",
+              "select 0.12–0.28",
+              "Enter",
+              "reopen"
+            ],
+            "saw": "saved \"\\\\\\n -\\n\\n {dc:con}until the and  and\", editor holds \"\\\\\\\\\\n -\\n\\n {dc:con}until the and  and\""
+          }
+        },
+        "menu-stuck": {
+          "sequences": 1,
+          "seeds": [
+            1569
+          ],
+          "example": {
+            "seed": 1569,
+            "edits": [
+              "insert /saving throw effect",
+              "Tab"
+            ],
+            "saw": "no menu after \" @\" in \" Each creature in the area must make a {slot:ability:Ability} saving throw, taking {slot:damage:Damage} @ on a failed save, or half as much damage on a successful one.\""
+          }
+        }
+      }
+    },
+    "editorSpellWithoutBreaks": {
+      "type": "spell",
+      "alphabet": "plain",
+      "without": [
+        "Shift+Enter"
+      ],
+      "seeds": [
+        1,
+        500
+      ],
+      "sequences": 500,
+      "broken": 202,
+      "brokenOrSpacing": 370,
+      "rules": {
+        "resave-moves-space": {
+          "sequences": 306,
+          "seeds": [
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "example": {
+            "seed": 3,
+            "edits": [
+              "insert /bulleted"
+            ],
+            "saw": "\"-  \" → \"- \""
+          }
+        },
+        "prints-other-text/emphasis-at-edge": {
+          "sequences": 133,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "shows [\"<bi>/</>\"], prints [\"*** /***\"], stored \" *** /***\""
+          }
+        },
+        "resave-changes-text/emphasis-at-edge": {
+          "sequences": 133,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "\" *** /***\" → \" \\\\*\\\\*\\\\* /\\\\*\\\\*\\\\*\""
+          }
+        },
+        "reopens-as-other-text/emphasis-at-edge": {
+          "sequences": 133,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "shows [\"<bi>/</>\"], reopens as [\"*** /***\"]"
+          }
+        },
+        "prints-raw-syntax/emphasis-at-edge": {
+          "sequences": 133,
+          "seeds": [
+            1,
+            7,
+            19,
+            23,
+            25
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "open and leave /"
+            ],
+            "saw": "\"*\" in [\"*** /***\"], stored \" *** /***\""
+          }
+        },
+        "reopens-as-other-text/other": {
+          "sequences": 45,
+          "seeds": [
+            7,
+            12,
+            23,
+            28,
+            45
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\""
+            ],
+            "saw": "shows [\"2.\"], reopens as []"
+          }
+        },
+        "prints-other-text/other": {
+          "sequences": 43,
+          "seeds": [
+            7,
+            12,
+            23,
+            28,
+            45
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\""
+            ],
+            "saw": "shows [\"2.\"], prints [], stored \" 2.\""
+          }
+        },
+        "prints-other-text/marker-after-space": {
+          "sequences": 38,
+          "seeds": [
+            7,
+            8,
+            12,
+            50,
+            56
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\"",
+              "insert /condition"
+            ],
+            "saw": "shows [\"2. ‹Condition›\"], prints [\"‹Condition›\"], stored \" 2. {slot:condition:Condition}\""
+          }
+        },
+        "reopens-as-other-text/marker-after-space": {
+          "sequences": 38,
+          "seeds": [
+            7,
+            8,
+            12,
+            50,
+            56
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "type \" 2.\"",
+              "insert /condition"
+            ],
+            "saw": "shows [\"2. ‹Condition›\"], reopens as [\"‹Condition›\"]"
+          }
+        },
+        "prints-other-text/marker-alone": {
+          "sequences": 30,
+          "seeds": [
+            28,
+            50,
+            73,
+            74,
+            77
+          ],
+          "example": {
+            "seed": 74,
+            "edits": [
+              "type \"2.\""
+            ],
+            "saw": "shows [\"2.\"], prints [], stored \"2.\""
+          }
+        },
+        "reopens-as-other-text/marker-alone": {
+          "sequences": 30,
+          "seeds": [
+            28,
+            50,
+            73,
+            74,
+            77
+          ],
+          "example": {
+            "seed": 74,
+            "edits": [
+              "type \"2.\""
+            ],
+            "saw": "shows [\"2.\"], reopens as []"
+          }
+        },
+        "saved-differs/emphasis-at-edge": {
+          "sequences": 17,
+          "seeds": [
+            60,
+            66,
+            91,
+            145,
+            163
+          ],
+          "example": {
+            "seed": 66,
+            "edits": [
+              "insert /run-in",
+              "insert /duration",
+              "reopen"
+            ],
+            "saw": "saved \" *** ***{slot:duration:Duration}\", editor holds \" \\\\*\\\\*\\\\* \\\\*\\\\*\\\\*{slot:duration:Duration}\""
+          }
+        },
+        "prints-other-text/escaped-number": {
+          "sequences": 8,
+          "seeds": [
+            2,
+            28,
+            84,
+            114,
+            131
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "shows [\"2. until the\"], prints [\"\\\\2. until the\"], stored \"- \\\\2. until the\""
+          }
+        },
+        "resave-changes-text/escaped-number": {
+          "sequences": 8,
+          "seeds": [
+            2,
+            28,
+            84,
+            114,
+            131
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "\"- \\\\2. until the\" → \"- \\\\\\\\2. until the\""
+          }
+        },
+        "reopens-as-other-text/escaped-number": {
+          "sequences": 8,
+          "seeds": [
+            2,
+            28,
+            84,
+            114,
+            131
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "shows [\"2. until the\"], reopens as [\"\\\\2. until the\"]"
+          }
+        },
+        "prints-raw-syntax/escaped-number": {
+          "sequences": 8,
+          "seeds": [
+            2,
+            28,
+            84,
+            114,
+            131
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \" -\"",
+              "type \" 2.\"",
+              "type \" until the\""
+            ],
+            "saw": "\"\\\\\" in [\"\\\\2. until the\"], stored \"- \\\\2. until the\""
+          }
+        },
+        "trigger-not-undone": {
+          "sequences": 6,
+          "seeds": [
+            2,
+            7,
+            241,
+            348,
+            405
+          ],
+          "example": {
+            "seed": 2,
+            "edits": [
+              "type \"2.\""
+            ],
+            "saw": "typing a trigger and deleting it changed the text"
+          }
+        },
+        "resave-changes-text/other": {
+          "sequences": 5,
+          "seeds": [
+            135,
+            188,
+            213,
+            253,
+            254
+          ],
+          "example": {
+            "seed": 253,
+            "edits": [
+              "Control+b",
+              "insert /table"
+            ],
+            "saw": "\"** **\\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\" → \"\\\\*\\\\* \\\\*\\\\*\\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+          }
+        },
+        "resave-changes-text/marker-after-space": {
+          "sequences": 3,
+          "seeds": [
+            189,
+            218,
+            316
+          ],
+          "example": {
+            "seed": 218,
+            "edits": [
+              "type \" 2.\"",
+              "Enter",
+              "type \" 2.\""
+            ],
+            "saw": "\" 2.\\n\\n 2.\" → \"2. \\n3. \""
+          }
+        },
+        "prints-other-marks/other": {
+          "sequences": 2,
+          "seeds": [
+            213,
+            254
+          ],
+          "example": {
+            "seed": 213,
+            "edits": [
+              "insert /run-in",
+              "select 0.47–0.16",
+              "type \"a creature\"",
+              "insert @prone",
+              "type \" 1 minute\""
+            ],
+            "saw": "shows [\"<bi>a creature</> Prone 1 minute<bi>ding.</>\"], prints [\"<bi>a creature Prone 1 minuteding.</>\"], stored \" ***a creature ***{ref:condition/prone} 1 minute***ding.***\""
+          }
+        },
+        "saved-differs/other": {
+          "sequences": 1,
+          "seeds": [
+            218
+          ],
+          "example": {
+            "seed": 218,
+            "edits": [
+              "type \" 2.\"",
+              "type \" end\"",
+              "Enter",
+              "type \" 2.\"",
+              "insert @fireball",
+              "reopen"
+            ],
+            "saw": "saved \" 2. end\\n\\n 2. {ref:spell/fireball}\", editor holds \"2. end\\n3. {ref:spell/fireball}\""
+          }
+        },
+        "prints-other-blocks/other": {
+          "sequences": 1,
+          "seeds": [
+            238
+          ],
+          "example": {
+            "seed": 238,
+            "edits": [
+              "insert @fireball",
+              "reopen",
+              "type \"-\"",
+              "type \" a creature\"",
+              "Enter",
+              "open and leave /",
+              "Backspace ×3"
+            ],
+            "saw": "shows [\"a creature\",\"Fireball\"], prints [\"a creature Fireball\"], stored \"- a creature\\n   {ref:spell/fireball}\""
+          }
+        },
+        "prints-other-blocks/marker-alone": {
+          "sequences": 1,
+          "seeds": [
+            238
+          ],
+          "example": {
+            "seed": 238,
+            "edits": [
+              "type \"-\"",
+              "type \" 2.\"",
+              "type \"until the\"",
+              "Enter",
+              "open and leave /",
+              "Backspace ×3",
+              "insert /dc"
+            ],
+            "saw": "shows [\"2.until the\",\"/dc\"], prints [\"2.until the /dc\"], stored \"- 2.until the\\n   /dc\\n- \""
+          }
+        },
+        "saved-differs/marker-alone": {
+          "sequences": 1,
+          "seeds": [
+            291
+          ],
+          "example": {
+            "seed": 291,
+            "edits": [
+              "type \" -\"",
+              "insert /ability",
+              "Enter",
+              "type \"2.\"",
+              "type \" end\"",
+              "reopen"
+            ],
+            "saw": "saved \"- \\n- \\\\2. end\", editor holds \"- \\n- \\\\\\\\2. end\""
+          }
+        },
+        "prints-raw-syntax/marker-alone": {
+          "sequences": 1,
+          "seeds": [
+            291
+          ],
+          "example": {
+            "seed": 291,
+            "edits": [
+              "type \" -\"",
+              "insert /ability",
+              "Enter",
+              "type \"2.\"",
+              "type \" end\"",
+              "reopen"
+            ],
+            "saw": "\"\\\\\" in [\"\\\\2. end\"], stored \"- \\n- \\\\\\\\2. end\""
+          }
+        },
+        "reopens-as-other-lists/marker-after-space": {
+          "sequences": 1,
+          "seeds": [
+            316
+          ],
+          "example": {
+            "seed": 316,
+            "edits": [
+              "type \" 2.\"",
+              "reopen",
+              "insert /proficiency",
+              "Tab"
+            ],
+            "saw": "ordered_list,ordered_list → ordered_list, stored \"2.  /proficiency\\n   1. \""
+          }
+        },
+        "reopens-as-other-lists/emphasis-at-edge": {
+          "sequences": 1,
+          "seeds": [
+            367
+          ],
+          "example": {
+            "seed": 367,
+            "edits": [
+              "insert /numbered",
+              "Control+i",
+              "insert /proficiency",
+              "reopen",
+              "insert /proficiency"
+            ],
+            "saw": "ordered_list,bullet_list → ordered_list,bullet_list,bullet_list,ordered_list, stored \"1. -  /proficiency\\n- /proficiency\\\\*\\n2. \""
+          }
+        }
+      }
+    },
+    "editorOddWithoutBreaks": {
+      "type": "creature",
+      "alphabet": "odd",
+      "without": [
+        "Shift+Enter"
+      ],
+      "seeds": [
+        1,
+        500
+      ],
+      "sequences": 500,
+      "broken": 366,
+      "brokenOrSpacing": 446,
+      "rules": {
+        "resave-moves-space": {
+          "sequences": 276,
+          "seeds": [
+            2,
+            3,
+            5,
+            6,
+            8
+          ],
+          "example": {
+            "seed": 3,
+            "edits": [
+              "insert /bulleted"
+            ],
+            "saw": "\"-  \" → \"- \""
+          }
+        },
+        "prints-other-text/other": {
+          "sequences": 197,
+          "seeds": [
+            8,
+            14,
+            15,
+            16,
+            19
+          ],
+          "example": {
+            "seed": 8,
+            "edits": [
+              "type \"~~x~~\""
+            ],
+            "saw": "shows [\"~~x~~\"], prints [\"x\"], stored \"~~x~~\""
+          }
+        },
+        "prints-other-text/emphasis-at-edge": {
+          "sequences": 180,
+          "seeds": [
+            1,
+            4,
+            7,
+            9,
+            10
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "type \" saves\""
+            ],
+            "saw": "shows [\"<bi>saves</>\"], prints [\"*** saves***\"], stored \" *** saves***\""
+          }
+        },
+        "resave-changes-text/emphasis-at-edge": {
+          "sequences": 163,
+          "seeds": [
+            1,
+            4,
+            7,
+            9,
+            10
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "type \" saves\""
+            ],
+            "saw": "\" *** saves***\" → \" \\\\*\\\\*\\\\* saves\\\\*\\\\*\\\\*\""
+          }
+        },
+        "reopens-as-other-text/emphasis-at-edge": {
+          "sequences": 158,
+          "seeds": [
+            1,
+            4,
+            7,
+            9,
+            10
+          ],
+          "example": {
+            "seed": 7,
+            "edits": [
+              "insert /run-in",
+              "type \" saves\""
+            ],
+            "saw": "shows [\"<bi>saves</>\"], reopens as [\"*** saves***\"]"
+          }
+        },
+        "resave-changes-text/other": {
+          "sequences": 56,
+          "seeds": [
+            2,
+            10,
+            14,
+            19,
+            46
+          ],
+          "example": {
+            "seed": 2,
+            "edits": [
+              "type \"‹x›\""
+            ],
+            "saw": "\"‹x›\" → \"{slot:text:x}\""
+          }
+        },
+        "prints-other-text/marker-after-space": {
+          "sequences": 38,
+          "seeds": [
+            4,
+            14,
+            22,
+            28,
+            34
+          ],
+          "example": {
+            "seed": 4,
+            "edits": [
+              "type \" + \""
+            ],
+            "saw": "shows [\"+\"], prints [], stored \" + \""
+          }
+        },
+        "reopens-as-other-text/marker-after-space": {
+          "sequences": 37,
+          "seeds": [
+            4,
+            14,
+            22,
+            28,
+            34
+          ],
+          "example": {
+            "seed": 4,
+            "edits": [
+              "type \" + \""
+            ],
+            "saw": "shows [\"+\"], reopens as []"
+          }
+        },
+        "resave-changes-text/marker-after-space": {
+          "sequences": 29,
+          "seeds": [
+            4,
+            22,
+            34,
+            40,
+            42
+          ],
+          "example": {
+            "seed": 4,
+            "edits": [
+              "type \" + \""
+            ],
+            "saw": "\" + \" → \"- \""
+          }
+        },
+        "prints-other-text/marker-alone": {
+          "sequences": 27,
+          "seeds": [
+            4,
+            14,
+            28,
+            54,
+            63
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \"-\""
+            ],
+            "saw": "shows [\"-\"], prints [], stored \"-\""
+          }
+        },
+        "saved-differs/emphasis-at-edge": {
+          "sequences": 27,
+          "seeds": [
+            35,
+            39,
+            60,
+            66,
+            68
+          ],
+          "example": {
+            "seed": 35,
+            "edits": [
+              "insert /run-in",
+              "type \" [a](b)\"",
+              "reopen"
+            ],
+            "saw": "saved \" *** [a](b)***\", editor holds \" \\\\*\\\\*\\\\* [a](b)\\\\*\\\\*\\\\*\""
+          }
+        },
+        "reopens-as-other-text/other": {
+          "sequences": 25,
+          "seeds": [
+            14,
+            24,
+            28,
+            35,
+            100
+          ],
+          "example": {
+            "seed": 24,
+            "edits": [
+              "type \" -\""
+            ],
+            "saw": "shows [\"-\"], reopens as []"
+          }
+        },
+        "reopens-as-other-text/marker-alone": {
+          "sequences": 21,
+          "seeds": [
+            4,
+            14,
+            28,
+            54,
+            63
+          ],
+          "example": {
+            "seed": 28,
+            "edits": [
+              "type \"-\""
+            ],
+            "saw": "shows [\"-\"], reopens as []"
+          }
+        },
+        "prints-other-text/escaped-number": {
+          "sequences": 11,
+          "seeds": [
+            8,
+            214,
+            218,
+            307,
+            313
+          ],
+          "example": {
+            "seed": 8,
+            "edits": [
+              "type \"1) \""
+            ],
+            "saw": "shows [\"1)\"], prints [\"\\\\1)\"], stored \"\\\\1) \""
+          }
+        },
+        "resave-changes-text/escaped-number": {
+          "sequences": 11,
+          "seeds": [
+            8,
+            214,
+            218,
+            307,
+            313
+          ],
+          "example": {
+            "seed": 8,
+            "edits": [
+              "type \"1) \""
+            ],
+            "saw": "\"\\\\1) \" → \"\\\\\\\\1) \""
+          }
+        },
+        "reopens-as-other-text/escaped-number": {
+          "sequences": 11,
+          "seeds": [
+            8,
+            214,
+            218,
+            307,
+            313
+          ],
+          "example": {
+            "seed": 8,
+            "edits": [
+              "type \"1) \""
+            ],
+            "saw": "shows [\"1)\"], reopens as [\"\\\\1)\"]"
+          }
+        },
+        "resave-changes-text/marker-alone": {
+          "sequences": 9,
+          "seeds": [
+            4,
+            54,
+            100,
+            102,
+            153
+          ],
+          "example": {
+            "seed": 4,
+            "edits": [
+              "type \" + \"",
+              "insert /bulleted"
+            ],
+            "saw": "\"-  +  \" → \"- - \""
+          }
+        },
+        "prints-other-text/break-at-end": {
+          "sequences": 9,
+          "seeds": [
+            8,
+            22,
+            159,
+            177,
+            194
+          ],
+          "example": {
+            "seed": 8,
+            "edits": [
+              "type \" + \"",
+              "type \" \\\\\""
+            ],
+            "saw": "shows [\"+ \\\\\"], prints [\"\\\\\"], stored \" +  \\\\\\\\\""
+          }
+        },
+        "saved-differs/other": {
+          "sequences": 8,
+          "seeds": [
+            88,
+            137,
+            168,
+            218,
+            289
+          ],
+          "example": {
+            "seed": 88,
+            "edits": [
+              "type \" ‹x›\"",
+              "reopen"
+            ],
+            "saw": "saved \" ‹x›\", editor holds \" {slot:text:x}\""
+          }
+        },
+        "resave-changes-text/break-at-end": {
+          "sequences": 3,
+          "seeds": [
+            22,
+            150,
+            298
+          ],
+          "example": {
+            "seed": 22,
+            "edits": [
+              "type \" + \"",
+              "type \"\\\\\""
+            ],
+            "saw": "\" + \\\\\\\\\" → \"- \\\\\\\\\""
+          }
+        },
+        "reopens-as-other-text/break-at-end": {
+          "sequences": 3,
+          "seeds": [
+            22,
+            298,
+            407
+          ],
+          "example": {
+            "seed": 22,
+            "edits": [
+              "type \" + \"",
+              "type \"\\\\\""
+            ],
+            "saw": "shows [\"+ \\\\\"], reopens as [\"\\\\\"]"
+          }
+        },
+        "saved-differs/marker-alone": {
+          "sequences": 3,
+          "seeds": [
+            54,
+            178,
+            240
+          ],
+          "example": {
+            "seed": 178,
+            "edits": [
+              "type \" 1) \"",
+              "reopen"
+            ],
+            "saw": "saved \" 1) \", editor holds \"1. \""
+          }
+        },
+        "reopens-as-other-lists/marker-after-space": {
+          "sequences": 3,
+          "seeds": [
+            137,
+            197,
+            381
+          ],
+          "example": {
+            "seed": 137,
+            "edits": [
+              "insert @poisoned",
+              "insert /numbered",
+              "Enter",
+              "insert /numbered"
+            ],
+            "saw": "ordered_list,ordered_list → ordered_list, stored \"1.  {ref:condition/poisoned} \\n   1.  \""
+          }
+        },
+        "trigger-not-undone": {
+          "sequences": 3,
+          "seeds": [
+            314,
+            359,
+            458
+          ],
+          "example": {
+            "seed": 314,
+            "edits": [
+              "type \"-\""
+            ],
+            "saw": "typing a trigger and deleting it changed the text"
+          }
+        },
+        "prints-other-text/four-spaces": {
+          "sequences": 1,
+          "seeds": [
+            18
+          ],
+          "example": {
+            "seed": 18,
+            "edits": [
+              "insert /duration",
+              "open and leave /",
+              "select 0.53–0.71",
+              "type \" end\"",
+              "insert @poisoned",
+              "insert @prone",
+              "type \"|\"",
+              "select 0.28–0.31",
+              "insert /proficiency"
+            ],
+            "saw": "shows [\"+3end Poisoned Prone|\"], prints [\"+3end {ref:condition/poisoned} {ref:condition/prone}|\"], stored \"    {pb}end {ref:condition/poisoned} {ref:condition/prone}|\""
+          }
+        },
+        "prints-other-blocks/other": {
+          "sequences": 1,
+          "seeds": [
+            238
+          ],
+          "example": {
+            "seed": 238,
+            "edits": [
+              "insert @fireball",
+              "insert /numbered",
+              "reopen",
+              "type \"a creature\"",
+              "Enter",
+              "open and leave /",
+              "Backspace ×3"
+            ],
+            "saw": "shows [\"a creature\",\"Fireball\"], prints [\"a creature Fireball\"], stored \"1. a creature\\n   {ref:spell/fireball}\""
+          }
+        },
+        "prints-other-blocks/four-spaces": {
+          "sequences": 1,
+          "seeds": [
+            238
+          ],
+          "example": {
+            "seed": 238,
+            "edits": [
+              "insert /numbered",
+              "type \"a creature\"",
+              "Enter",
+              "open and leave /",
+              "Backspace ×3",
+              "insert /dc"
+            ],
+            "saw": "shows [\"a creature\",\"DC 16\"], prints [\"a creature DC 16\"], stored \"1.  a creature\\n    {dc:con}\""
+          }
+        },
+        "prints-other-marks/other": {
+          "sequences": 1,
+          "seeds": [
+            254
+          ],
+          "example": {
+            "seed": 254,
+            "edits": [
+              "Control+i",
+              "type \"`\"",
+              "type \" within 5 feet\"",
+              "insert /bulleted",
+              "Backspace ×6",
+              "caret at 0.53",
+              "insert /proficiency"
+            ],
+            "saw": "shows [\"<i>` wit</> +3<i>hin 5</>\"], prints [\"<i>` wit +3hin 5</>\"], stored \"- *\\\\` wit *{pb}*hin 5*\""
+          }
+        },
+        "saved-differs/marker-after-space": {
+          "sequences": 1,
+          "seeds": [
+            334
+          ],
+          "example": {
+            "seed": 334,
+            "edits": [
+              "insert /numbered",
+              "type \" 1) \"",
+              "type \"takes\"",
+              "reopen"
+            ],
+            "saw": "saved \"1.   1) takes\", editor holds \"1. 1. takes\""
+          }
+        },
+        "menu-stuck": {
+          "sequences": 1,
+          "seeds": [
+            336
+          ],
+          "example": {
+            "seed": 336,
+            "edits": [
+              "insert /area",
+              "Tab"
+            ],
+            "saw": "no menu after \" @\" in \" {slot:area:Area} @\""
+          }
+        }
+      }
+    },
+    "browser": {
+      "seeds": [
+        1,
+        200
+      ],
+      "sequences": 200,
+      "failing": 190,
+      "without": [],
+      "rules": {
+        "prints-other-text/list-or-table-first": {
+          "sequences": 43,
+          "examples": [
+            {
+              "seed": 3,
+              "step": 1,
+              "after": [
+                "caret at 0.04",
+                "insert /bulleted"
+              ],
+              "saw": "shows \" \", prints \"Trait. -  \\n\", stored \"-  \""
+            },
+            {
+              "seed": 4,
+              "step": 14,
+              "after": [
+                "caret at 0.93",
+                "Tab",
+                "insert @poisoned",
+                "select 0.27–0.75",
+                "open and leave /",
+                "insert /bulleted"
+              ],
+              "saw": "shows \" within / \", prints \"Trait. -  within / \\n\", stored \"-  within / \""
+            },
+            {
+              "seed": 7,
+              "step": 7,
+              "after": [
+                "insert /condition",
+                "type \" and\"",
+                "type \" saves\"",
+                "open and leave /",
+                "insert /run-in",
+                "open and leave /"
+              ],
+              "saw": "shows \" 2.  and saves /  /\", prints \"Trait.  2.  and saves / *** /***\\n\", stored \" 2.  and saves / *** /***\""
+            },
+            {
+              "seed": 12,
+              "step": 2,
+              "after": [
+                "Enter",
+                "type \" 2.\"",
+                "type \" and\""
+              ],
+              "saw": "shows \" 2. and\", prints \"Trait. \\n\\nand\\n\\n\", stored \"\\n\\n 2. and\""
+            }
+          ]
+        },
+        "prints-other-text/break-at-end": {
+          "sequences": 69,
+          "examples": [
+            {
+              "seed": 2,
+              "step": 4,
+              "after": [
+                "caret at 0.32",
+                "Enter",
+                "open and leave @",
+                "Backspace ×3",
+                "Shift+Enter"
+              ],
+              "saw": "shows \"\", prints \"Trait. \\\\\\n\", stored \"\\\\\""
+            },
+            {
+              "seed": 3,
+              "step": 13,
+              "after": [
+                "Delete ×2",
+                "Backspace ×4",
+                "cut",
+                "open and leave /",
+                "paste",
+                "Shift+Enter"
+              ],
+              "saw": "shows \" /\", prints \"Trait.  /\\\\\\n\", stored \" /\\\\\""
+            },
+            {
+              "seed": 5,
+              "step": 13,
+              "after": [
+                "caret at 0.72",
+                "type \" saves\"",
+                "type \" takes\"",
+                "insert @fireball",
+                "type \" 1 minute\"",
+                "Shift+Enter"
+              ],
+              "saw": "shows \"takes until the saves takes Fireball 1 minute\", prints \"Trait. takes** until the**\\n saves takes Fireball 1 minute\\\\\\n\", stored \"takes** until the**\\n\\n saves takes {ref:spell/fireball} 1 minute\\\\\""
+            },
+            {
+              "seed": 16,
+              "step": 2,
+              "after": [
+                "Backspace",
+                "caret at 0.39",
+                "Shift+Enter"
+              ],
+              "saw": "shows \"\", prints \"Trait. \\\\\\n\", stored \"\\\\\""
+            }
+          ]
+        },
+        "prints-raw-syntax/break-at-end": {
+          "sequences": 69,
+          "examples": [
+            {
+              "seed": 2,
+              "step": 4,
+              "after": [
+                "caret at 0.32",
+                "Enter",
+                "open and leave @",
+                "Backspace ×3",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. \\\n"
+            },
+            {
+              "seed": 3,
+              "step": 13,
+              "after": [
+                "Delete ×2",
+                "Backspace ×4",
+                "cut",
+                "open and leave /",
+                "paste",
+                "Shift+Enter"
+              ],
+              "saw": "Trait.  /\\\n"
+            },
+            {
+              "seed": 5,
+              "step": 13,
+              "after": [
+                "caret at 0.72",
+                "type \" saves\"",
+                "type \" takes\"",
+                "insert @fireball",
+                "type \" 1 minute\"",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. takes** until the**\n saves takes Fireball 1 minute\\\n"
+            },
+            {
+              "seed": 16,
+              "step": 2,
+              "after": [
+                "Backspace",
+                "caret at 0.39",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. \\\n"
+            }
+          ]
+        },
+        "prints-other-text/unfilled-slot": {
+          "sequences": 145,
+          "examples": [
+            {
+              "seed": 1,
+              "step": 5,
+              "after": [
+                "Backspace",
+                "open and leave @",
+                "Control+y",
+                "chip 2: fill",
+                "reopen",
+                "insert /condition"
+              ],
+              "saw": "shows \" @ Condition\", prints \"Trait.  @ slot:condition:Condition\\n\", stored \" @ {slot:condition:Condition}\""
+            },
+            {
+              "seed": 4,
+              "step": 8,
+              "after": [
+                "Tab",
+                "Backspace ×5",
+                "caret at 0.37",
+                "caret at 0.88",
+                "open and leave @",
+                "insert /condition"
+              ],
+              "saw": "shows \" within 5  @ Conditionf\", prints \"Trait.  within 5  @ slot:condition:Conditionf\\n\", stored \" within 5  @ {slot:condition:Condition}f\""
+            },
+            {
+              "seed": 3,
+              "step": 15,
+              "after": [
+                "cut",
+                "open and leave /",
+                "paste",
+                "Shift+Enter",
+                "Control+z ×3",
+                "insert /save or condition"
+              ],
+              "saw": "shows \"  The target must succeed on a Ability saving throw or have the Condition condition Duration.\", prints \"Trait. -The target must succeed on a slot:ability:Ability saving throw or have the slot:condition:Condition condition slot:duration:Duration.\\n\", stored \"-  \\n   The target must succeed on a {slot:ability:Ability} saving throw or have the {slot:condition:Condition} condition {slot:duratio"
+            },
+            {
+              "seed": 7,
+              "step": 2,
+              "after": [
+                "type \" 2.\"",
+                "Delete ×3",
+                "insert /condition"
+              ],
+              "saw": "shows \" 2. Condition\", prints \"Trait.  2. slot:condition:Condition\\n\", stored \" 2. {slot:condition:Condition}\""
+            }
+          ]
+        },
+        "prints-other-text/emphasis-at-edge": {
+          "sequences": 23,
+          "examples": [
+            {
+              "seed": 5,
+              "step": 5,
+              "after": [
+                "Backspace ×5",
+                "type \"takes\"",
+                "chip 2: fill",
+                "Control+b",
+                "select 0.74–0.66",
+                "type \" until the\""
+              ],
+              "saw": "shows \"takes until the\", prints \"Trait. takes** until the**\\n\", stored \"takes** until the**\""
+            },
+            {
+              "seed": 16,
+              "step": 16,
+              "after": [
+                "select 0.80–0.17",
+                "type \"a creature\"",
+                "Control+i",
+                "Delete ×2",
+                "chip 2: remove",
+                "insert /dc"
+              ],
+              "saw": "shows \"its nea creature DC 10\", prints \"Trait. its nea creature* *DC 10\\n\", stored \"\\\\\\nits nea creature* *{dc:con}\""
+            },
+            {
+              "seed": 19,
+              "step": 17,
+              "after": [
+                "type \"until the\"",
+                "Control+y ×2",
+                "insert @prone",
+                "Enter",
+                "Control+i",
+                "type \" 2.\""
+              ],
+              "saw": "shows \" @ .  its next turn  ,until the Prone 2.Column 1Column 2\", prints \"Trait.  @ .  its next turn \\n,until the Prone* 2.*Column 1Column 2\\n\", stored \" @ .  its next turn \\n\\n|  ,until the {ref:condition/prone}* 2.*Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+            },
+            {
+              "seed": 25,
+              "step": 11,
+              "after": [
+                "caret at 0.28",
+                "type \" of\"",
+                "Control+i",
+                "Control+z ×3",
+                "Control+b",
+                "type \" .\""
+              ],
+              "saw": "shows \" .\", prints \"Trait. ** .**\\n\", stored \"** .**\""
+            }
+          ]
+        },
+        "prints-other-text/other": {
+          "sequences": 6,
+          "examples": [
+            {
+              "seed": 12,
+              "step": 1,
+              "after": [
+                "Enter",
+                "type \" 2.\""
+              ],
+              "saw": "shows \" 2.\", prints \"Trait. \\n\\n\\n\\n\", stored \"\\n\\n 2.\""
+            },
+            {
+              "seed": 66,
+              "step": 5,
+              "after": [
+                "type \" within 5 feet\"",
+                "caret at 0.59",
+                "copy",
+                "type \" .\"",
+                "Enter",
+                "type \" 2.\""
+              ],
+              "saw": "shows \" within 5 feet . 2.\", prints \"Trait.  within 5 feet .\\n\\n\\n\\n\", stored \" within 5 feet .\\n\\n 2.\""
+            },
+            {
+              "seed": 107,
+              "step": 6,
+              "after": [
+                "Delete ×3",
+                "Tab",
+                "Shift+Enter",
+                "type \"a creature\"",
+                "Shift+Enter",
+                "type \" -\""
+              ],
+              "saw": "shows \"a creature -\", prints \"Trait. a creature\\\\\\n\", stored \"\\\\\\na creature\\\\\\n -\""
+            },
+            {
+              "seed": 154,
+              "step": 8,
+              "after": [
+                "type \" takes\"",
+                "type \" its next turn\"",
+                "insert @poisoned",
+                "Enter",
+                "chip 1: escape",
+                "type \" -\""
+              ],
+              "saw": "shows \" @ end  takes its next turn Poisoned -\", prints \"Trait.  @ end  takes its next turn Poisoned\\n\\n\\n\\n\", stored \" @ end  takes its next turn {ref:condition/poisoned}\\n\\n -\""
+            }
+          ]
+        },
+        "prints-raw-syntax/unfilled-slot": {
+          "sequences": 28,
+          "examples": [
+            {
+              "seed": 12,
+              "step": 14,
+              "after": [
+                "Enter",
+                "paste",
+                "insert /ability",
+                "type \" end\"",
+                "type \" until the\"",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. \nslot:condition:Condition  end until the\\\n"
+            },
+            {
+              "seed": 17,
+              "step": 15,
+              "after": [
+                "type \" -\"",
+                "Shift+Enter",
+                "insert /saving throw effect",
+                "chip 0: fill",
+                "select 0.11–0.96",
+                "Shift+Enter"
+              ],
+              "saw": "Trait.  /usave -Each creature in the area must make a Strength saving throw, taking slot:damage:Damage on a failed sa\\\n"
+            },
+            {
+              "seed": 38,
+              "step": 14,
+              "after": [
+                "chip 3: fill",
+                "Enter",
+                "Backspace ×4",
+                "insert @prone",
+                "Delete ×4",
+                "paste"
+              ],
+              "saw": "Trait. 1 minute\\\nProneslot:ability:Abilitymn 1Column 2\n"
+            },
+            {
+              "seed": 44,
+              "step": 14,
+              "after": [
+                "insert @prone",
+                "Control+z",
+                "Shift+Enter",
+                "reopen",
+                "insert /proficiency",
+                "insert /duration"
+              ],
+              "saw": "Trait. \\ +2 slot:duration:Duration\n"
+            }
+          ]
+        },
+        "prints-other-text/cell-break": {
+          "sequences": 4,
+          "examples": [
+            {
+              "seed": 15,
+              "step": 5,
+              "after": [
+                "type \" of\"",
+                "insert /table",
+                "Backspace ×6",
+                "Enter",
+                "type \" end\"",
+                "Shift+Enter"
+              ],
+              "saw": "shows \" of  endColumn 1Column 2\", prints \"Trait.  of \\n|  end\\\\\\nColumn 1Column 2\\n\", stored \" of \\n\\n|  end\\\\\\nColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+            },
+            {
+              "seed": 72,
+              "step": 13,
+              "after": [
+                "caret at 0.64",
+                "insert /table",
+                "chip 0: escape",
+                "type \" a creature\"",
+                "select 0.87–0.95",
+                "Shift+Enter"
+              ],
+              "saw": "shows \" until the until the   a creatureColumn 1Column 2\", prints \"Trait.  until the until the   a creature\\nColumn 1Column 2\\\\\\n\", stored \" until the until the   a creature\\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  | \\\\\\n |\""
+            },
+            {
+              "seed": 116,
+              "step": 13,
+              "after": [
+                "type \"saves\"",
+                "chip 1: remove",
+                "paste",
+                "Shift+Enter",
+                "chip 2: fill",
+                "type \" until the\""
+              ],
+              "saw": "shows \", Poisoned Column 1savese the  until the condition until the end of its next turn.Column 2\", prints \"Trait. , Poisoned \\n| Column 1savese the  until the condition until the end of its next turn.| Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\\n\", stored \"\\\\\\n, {ref:condition/poisoned} \\n\\n| Column 1savese the  until the condition until the end of its next turn.\\\\\\n | Column 2 |\\n|---|---|\\n|  |  |"
+            },
+            {
+              "seed": 141,
+              "step": 16,
+              "after": [
+                "Backspace ×3",
+                "type \"within 5 feet\"",
+                "type \" .\"",
+                "type \"-\"",
+                "insert /run-in",
+                "Shift+Enter"
+              ],
+              "saw": "shows \" @ saves  2. The target within 5 feet .- Column 1Column 2\", prints \"Trait.  @ saves \\n|  2. The target within 5 feet .- \\\\\\nColumn 1Column 2\\n\", stored \" @ saves \\n\\n|  2. The target within 5 feet .- \\\\\\nColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+            }
+          ]
+        },
+        "prints-raw-syntax/cell-break": {
+          "sequences": 3,
+          "examples": [
+            {
+              "seed": 15,
+              "step": 5,
+              "after": [
+                "type \" of\"",
+                "insert /table",
+                "Backspace ×6",
+                "Enter",
+                "type \" end\"",
+                "Shift+Enter"
+              ],
+              "saw": "Trait.  of \n|  end\\\nColumn 1Column 2\n"
+            },
+            {
+              "seed": 72,
+              "step": 13,
+              "after": [
+                "caret at 0.64",
+                "insert /table",
+                "chip 0: escape",
+                "type \" a creature\"",
+                "select 0.87–0.95",
+                "Shift+Enter"
+              ],
+              "saw": "Trait.  until the until the   a creature\nColumn 1Column 2\\\n"
+            },
+            {
+              "seed": 141,
+              "step": 16,
+              "after": [
+                "Backspace ×3",
+                "type \"within 5 feet\"",
+                "type \" .\"",
+                "type \"-\"",
+                "insert /run-in",
+                "Shift+Enter"
+              ],
+              "saw": "Trait.  @ saves \n|  2. The target within 5 feet .- \\\nColumn 1Column 2\n"
+            }
+          ]
+        },
+        "press-lost": {
+          "sequences": 9,
+          "examples": [
+            {
+              "seed": 19,
+              "step": 18,
+              "after": [
+                "Control+y ×2",
+                "insert @prone",
+                "Enter",
+                "Control+i",
+                "type \" 2.\""
+              ],
+              "saw": "the first press on Remove did nothing"
+            },
+            {
+              "seed": 71,
+              "step": 18,
+              "after": [
+                "insert /table",
+                "type \" within 5 feet\"",
+                "chip 0: fill",
+                "chip 1: remove",
+                "cut"
+              ],
+              "saw": "the first press on Remove did nothing"
+            },
+            {
+              "seed": 83,
+              "step": 18,
+              "after": [
+                "type \"within 5 feet\"",
+                "type \"The target\"",
+                "insert /dc",
+                "insert /table",
+                "paste"
+              ],
+              "saw": "the first press on Remove did nothing"
+            },
+            {
+              "seed": 104,
+              "step": 18,
+              "after": [
+                "insert /table",
+                "cut",
+                "chip 3: remove",
+                "caret at 0.11",
+                "type \" a creature\""
+              ],
+              "saw": "the first press on Remove did nothing"
+            }
+          ]
+        },
+        "prints-raw-syntax/list-or-table-first": {
+          "sequences": 17,
+          "examples": [
+            {
+              "seed": 27,
+              "step": 7,
+              "after": [
+                "type \" takes\"",
+                "insert @poisoned",
+                "insert /condition",
+                "insert /area",
+                "type \" .\"",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. -   1 minute takes Poisoned   .\\\n"
+            },
+            {
+              "seed": 34,
+              "step": 4,
+              "after": [
+                "chip 3: fill",
+                "insert /numbered",
+                "caret at 0.45",
+                "caret at 0.20",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. 1. \\\n \n"
+            },
+            {
+              "seed": 48,
+              "step": 13,
+              "after": [
+                "cut",
+                "type \" .\"",
+                "type \" saves\"",
+                "paste",
+                "type \"takes\"",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. 1.  / 1 minute saves .  . savesPronetakes\\\n"
+            },
+            {
+              "seed": 74,
+              "step": 2,
+              "after": [
+                "type \"2.\"",
+                "insert @poisoned",
+                "Shift+Enter"
+              ],
+              "saw": "Trait. 2. Poisoned\\\n"
+            }
+          ]
+        },
+        "prints-raw-syntax/other": {
+          "sequences": 4,
+          "examples": [
+            {
+              "seed": 44,
+              "step": 13,
+              "after": [
+                "open and leave @",
+                "insert @prone",
+                "Control+z",
+                "Shift+Enter",
+                "reopen",
+                "insert /proficiency"
+              ],
+              "saw": "Trait. \\ +2\n"
+            },
+            {
+              "seed": 107,
+              "step": 6,
+              "after": [
+                "Delete ×3",
+                "Tab",
+                "Shift+Enter",
+                "type \"a creature\"",
+                "Shift+Enter",
+                "type \" -\""
+              ],
+              "saw": "Trait. a creature\\\n"
+            },
+            {
+              "seed": 196,
+              "step": 3,
+              "after": [
+                "Backspace ×3",
+                "caret at 0.68",
+                "Shift+Enter",
+                "type \" -\""
+              ],
+              "saw": "Trait. \\\n"
+            },
+            {
+              "seed": 199,
+              "step": 5,
+              "after": [
+                "Control+z ×2",
+                "chip 1: remove",
+                "insert @fireball",
+                "Backspace ×6",
+                "Shift+Enter",
+                "type \" -\""
+              ],
+              "saw": "Trait. \\\n"
+            }
+          ]
+        },
+        "prints-other-text/marker-alone": {
+          "sequences": 5,
+          "examples": [
+            {
+              "seed": 47,
+              "step": 12,
+              "after": [
+                "Enter",
+                "Delete ×3",
+                "select 0.10–0.55",
+                "paste",
+                "select 0.64–0.68",
+                "type \"2.\""
+              ],
+              "saw": "shows \" tPronen 5 feet2.\", prints \"Trait.  tPronen 5 feet\\n\\n\\n\\n\", stored \" t{ref:condition/prone}n 5 feet\\n\\n2.\""
+            },
+            {
+              "seed": 57,
+              "step": 7,
+              "after": [
+                "chip 0: escape",
+                "insert @poisoned",
+                "chip 2: fill",
+                "type \"saves\"",
+                "Shift+Enter",
+                "type \"-\""
+              ],
+              "saw": "shows \"its next turn Poisonedsaves-\", prints \"Trait. its next turn Poisonedsaves\\\\\\n\", stored \"its next turn {ref:condition/poisoned}saves\\\\\\n-\""
+            },
+            {
+              "seed": 117,
+              "step": 2,
+              "after": [
+                "Enter",
+                "Delete ×4",
+                "type \"-\""
+              ],
+              "saw": "shows \"-\", prints \"Trait. \\n\\n\\n\\n\", stored \"\\n\\n-\""
+            },
+            {
+              "seed": 142,
+              "step": 15,
+              "after": [
+                "select 0.49–0.96",
+                "Control+z",
+                "chip 3: remove",
+                "reopen",
+                "Enter",
+                "type \"2.\""
+              ],
+              "saw": "shows \"2.\", prints \"Trait. \\n\\n\\n\\n\", stored \"\\n\\n2.\""
+            }
+          ]
+        },
+        "prints-raw-syntax/marker-alone": {
+          "sequences": 1,
+          "examples": [
+            {
+              "seed": 57,
+              "step": 7,
+              "after": [
+                "chip 0: escape",
+                "insert @poisoned",
+                "chip 2: fill",
+                "type \"saves\"",
+                "Shift+Enter",
+                "type \"-\""
+              ],
+              "saw": "Trait. its next turn Poisonedsaves\\\n"
+            }
+          ]
+        },
+        "menu-stuck": {
+          "sequences": 1,
+          "examples": [
+            {
+              "seed": 132,
+              "step": 18,
+              "after": [
+                "type \"a creature\"",
+                "insert @fireball",
+                "chip 0: remove",
+                "open and leave /",
+                "cut"
+              ],
+              "saw": "after \" @\": focus on editor, shows \" Each creature in the area must make a  saving throw, taking Damage on a failed save, or half as much  .a creature Fireball /. @\""
+            }
+          ]
+        },
+        "prints-raw-syntax/emphasis-at-edge": {
+          "sequences": 1,
+          "examples": [
+            {
+              "seed": 160,
+              "step": 12,
+              "after": [
+                "insert @fireball",
+                "chip 0: remove",
+                "Control+i",
+                "type \"The target\"",
+                "Shift+Enter",
+                "insert @poisoned"
+              ],
+              "saw": "Trait. within 5 feetThe target\\\n\n*Poisoned\n\n"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slashMenu": {
+    "cases": 366,
+    "clean": 340,
+    "offered": {
+      "creature": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Attack with a rider",
+        "Recharge breath",
+        "Attack bonus",
+        "Save DC",
+        "Fixed DC",
+        "Damage roll",
+        "Ability modifier",
+        "Proficiency bonus"
+      ],
+      "spell": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Area spell",
+        "Spell attack",
+        "Healing",
+        "Higher-level slot",
+        "Cantrip upgrade"
+      ],
+      "item": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing",
+        "Charges and recharge"
+      ],
+      "equipment": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration"
+      ],
+      "condition": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration"
+      ],
+      "feat": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ],
+      "species": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ],
+      "subclass": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ],
+      "class": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ]
+    },
+    "tally": {
+      "Backspace until nothing moves leaves the table": {
+        "cases": 8,
+        "examples": [
+          "creature · Table · cell · Backspace: Backspace until nothing moves leaves the table",
+          "creature · Duration · cell · Backspace: Backspace until nothing moves leaves the table",
+          "creature · Save DC · cell · Backspace: Backspace until nothing moves leaves the table",
+          "spell · Table · cell · Backspace: Backspace until nothing moves leaves the table",
+          "spell · Condition · cell · Backspace: Backspace until nothing moves leaves the table",
+          "spell · Spell attack · cell · Backspace: Backspace until nothing moves leaves the table",
+          "item · Charges and recharge · cell · Backspace: Backspace until nothing moves leaves the table",
+          "spell · Table · middle · Backspace: Backspace until nothing moves leaves the table"
+        ]
+      },
+      "Delete until nothing moves leaves the table": {
+        "cases": 14,
+        "examples": [
+          "creature · Run-in heading · cell · Delete: Delete until nothing moves leaves the table",
+          "creature · Saving throw effect · cell · Delete: Delete until nothing moves leaves the table",
+          "creature · Fixed DC · cell · Delete: Delete until nothing moves leaves the table",
+          "spell · Run-in heading · cell · Delete: Delete until nothing moves leaves the table",
+          "spell · Damage type · cell · Delete: Delete until nothing moves leaves the table",
+          "spell · Healing · cell · Delete: Delete until nothing moves leaves the table",
+          "item · Damage type · cell · Delete: Delete until nothing moves leaves the table",
+          "equipment · Damage type · cell · Delete: Delete until nothing moves leaves the table"
+        ]
+      },
+      "no / menu afterwards": {
+        "cases": 4,
+        "examples": [
+          "spell · Cantrip upgrade · list · select and Backspace: no / menu afterwards (\"/\")",
+          "spell · Cantrip upgrade · cell · cut: no / menu afterwards (\"/\")",
+          "spell · Cantrip upgrade · end · Delete: no / menu afterwards (\"/\")",
+          "spell · Cantrip upgrade · middle · Backspace: no / menu afterwards (\"/\")"
+        ]
+      },
+      "no @ menu afterwards": {
+        "cases": 4,
+        "examples": [
+          "spell · Cantrip upgrade · list · select and Backspace: no @ menu afterwards (\"@\")",
+          "spell · Cantrip upgrade · cell · cut: no @ menu afterwards (\"@\")",
+          "spell · Cantrip upgrade · end · Delete: no @ menu afterwards (\"@\")",
+          "spell · Cantrip upgrade · middle · Backspace: no @ menu afterwards (\"@\")"
+        ]
+      }
+    }
+  },
+  "rebuild": {
+    "fixtures": 20,
+    "same": 17,
+    "sameAfterReload": 20,
+    "rows": [
+      {
+        "type": "condition",
+        "id": "frostbitten",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "condition",
+        "id": "fading",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "feat",
+        "id": "archery",
+        "seconds": 1,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Archery\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "feat",
+        "id": "grappler",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Grappler\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "background",
+        "id": "criminal",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Criminal\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "background",
+        "id": "feychild",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "equipment",
+        "id": "garlic-braid",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "equipment",
+        "id": "hooked-glaive",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "species",
+        "id": "human",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Human\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "species",
+        "id": "dwarf",
+        "seconds": 5,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Dwarf\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "subclass",
+        "id": "champion",
+        "seconds": 7,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Champion\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "subclass",
+        "id": "fiend-patron",
+        "seconds": 17,
+        "diff": [],
+        "reloaded": [],
+        "notes": [
+          "the first press of + Grant did nothing",
+          "Grant 1: changing the kind brought a \"Cantrip or slot-level picks 1\" along"
+        ],
+        "problems": [
+          "Name: \"Fiend Patron\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "class",
+        "id": "barbarian",
+        "seconds": 37,
+        "diff": [
+          "Epic Boon.stats.grants.0.categories.0: \"epic-boon\" → \"origin\"",
+          "Epic Boon.stats.grants.0.categories.1: \"origin\" → \"general\"",
+          "Epic Boon.stats.grants.0.categories.2: \"general\" → \"epic-boon\""
+        ],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Barbarian\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "class",
+        "id": "warlock",
+        "seconds": 74,
+        "diff": [
+          "Epic Boon.stats.grants.0.categories.0: \"epic-boon\" → \"origin\"",
+          "Epic Boon.stats.grants.0.categories.1: \"origin\" → \"general\"",
+          "Epic Boon.stats.grants.0.categories.2: \"general\" → \"epic-boon\""
+        ],
+        "reloaded": [],
+        "notes": [
+          "Grant 1: changing the kind brought a \"Cantrip or slot-level picks 1\" along",
+          "saved and opened the draft again so its options could link each other"
+        ],
+        "problems": [
+          "Name: \"Warlock\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)",
+          "Features: no feature or subclass level at level 5, 7, 18"
+        ],
+        "errors": []
+      },
+      {
+        "type": "spell",
+        "id": "shield",
+        "seconds": 3,
+        "diff": [
+          "stats.classes.0.ref: \"class/sorcerer\" → \"class/wizard\"",
+          "stats.classes.1.ref: \"class/wizard\" → \"class/sorcerer\""
+        ],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Shield\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "spell",
+        "id": "summon-dragon",
+        "seconds": 9,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Summon Dragon\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "item",
+        "id": "ring-of-swimming",
+        "seconds": 1,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Ring of Swimming\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "item",
+        "id": "wand-of-fireballs",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Wand of Fireballs\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)",
+          "Effect: \"DC 15\" restates stats.spells[0].saveDc; the template renders it"
+        ],
+        "errors": []
+      },
+      {
+        "type": "creature",
+        "id": "jackal",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Jackal\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)"
+        ],
+        "errors": []
+      },
+      {
+        "type": "creature",
+        "id": "adult-bronze-dragon",
+        "seconds": 12,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Adult Bronze Dragon\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)",
+          "Legendary actions items 3 adjust: Thunderclap adjusted by -2; confirm the deviation"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "grid": {
+    "cells": 110,
+    "ok": 95,
+    "notApplicable": 5,
+    "grid": {
+      "class": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "subclass": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "creature": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "spell": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "n/a: its stat blocks have no move",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "item": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "n/a: a modifier always holds a number",
+        "reorder": "n/a: its modifiers and spells have no move",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "species": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "background": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "n/a: its options are lettered and have no move",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "feat": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "condition": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "equipment": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "n/a: its variants have no move",
+        "remove": "adding and removing leaves cost.amount: 25 → 1, weight: 6 → undefined, cost.amount: 1 → 25, weight: added 6; focus falls to the page",
+        "save and reload": "ok",
+        "phone": "ok"
+      }
+    }
+  },
+  "sweep": {
+    "tried": {
+      "input": 204,
+      "number": 414,
+      "select": 70,
+      "button": 168,
+      "textarea": 42,
+      "control gone": 2
+    },
+    "findings": [
+      {
+        "type": "item",
+        "path": "attunement",
+        "label": "Requires attunement",
+        "value": "off and on",
+        "what": "gives stats.attunement.requirement: \"by a Spellcaster\" → undefined, stats.attunement.requirement: added \"by a Spellcaster\""
+      },
+      {
+        "type": "creature",
+        "path": "ac",
+        "label": "Armor Class",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.ac.value: 18 → 2.7"
+      },
+      {
+        "type": "spell",
+        "path": "range.distance",
+        "label": "Range distance",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.range.feet: 60 → 2.7"
+      },
+      {
+        "type": "spell",
+        "path": "components.m",
+        "label": "M",
+        "value": "off and on",
+        "what": "gives stats.components.m: {\"text\":\"an object with the image of a dragon engraved on it worth 500+ GP\",\"costGp\":500} → undefined, stats.components.m: added {\"text\":\"an object with the image of a dragon engraved on it worth 500+ GP\",\"costGp\":500}"
+      },
+      {
+        "type": "class",
+        "path": "skills.choose",
+        "label": "Skills to choose",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.skills.choose: 2 → 2.7"
+      },
+      {
+        "type": "spell",
+        "path": "components.m.costs",
+        "label": "Costs GP",
+        "value": "off and on",
+        "what": "gives stats.components.m.costGp: 500 → 50, stats.components.m.costGp: 50 → 500"
+      },
+      {
+        "type": "creature",
+        "path": "hitDice",
+        "label": "Hit dice",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.hitDice: 17 → 2.7"
+      },
+      {
+        "type": "spell",
+        "path": "components.m.costGp",
+        "label": "Cost in GP",
+        "value": "a fraction",
+        "what": "stored as typed, with no problem shown: stats.components.m.costGp: 500 → 2.7"
+      },
+      {
+        "type": "class",
+        "path": "spellcasting.cantrips",
+        "label": "Cantrips",
+        "value": "off and on",
+        "what": "gives stats.spellcasting.cantrips.0: 2 → 3, stats.spellcasting.cantrips.1: 2 → 3"
+      },
+      {
+        "type": "creature",
+        "path": "speed.walk",
+        "label": "Walk (ft)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.speed.walk: 40 → 2.7"
+      },
+      {
+        "type": "spell",
+        "path": "duration.amount",
+        "label": "Duration amount",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.duration.amount: 1 → 2.7"
+      },
+      {
+        "type": "class",
+        "path": "spellcasting.cantrips.0",
+        "label": "Cantrips at level 1",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.spellcasting.cantrips.0: 2 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "abilities.str",
+        "label": "STR",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.abilities.str: 25 → 2.7"
+      },
+      {
+        "type": "class",
+        "path": "spellcasting.prepared.0",
+        "label": "Prepared spells at level 1",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.spellcasting.prepared.0: 2 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "abilities.dex",
+        "label": "DEX",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.abilities.dex: 10 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "abilities.con",
+        "label": "CON",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.abilities.con: 23 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "abilities.int",
+        "label": "INT",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.abilities.int: 16 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "abilities.wis",
+        "label": "WIS",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.abilities.wis: 15 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "abilities.cha",
+        "label": "CHA",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.abilities.cha: 20 → 2.7"
+      },
+      {
+        "type": "item",
+        "path": "spells.0.chargeCost",
+        "label": "Charges per casting: least",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.spells.0.chargeCost: 1 → 2.7"
+      },
+      {
+        "type": "item",
+        "path": "spells.0.maxChargeCost",
+        "label": "Charges per casting: most",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.spells.0.maxChargeCost: 3 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "speed.fly",
+        "label": "Fly (ft)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.speed.fly: 80 → 2.7"
+      },
+      {
+        "type": "item",
+        "path": "spells.0.saveDc",
+        "label": "Save DC",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.spells.0.saveDc: 15 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "speed.swim",
+        "label": "Swim (ft)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.speed.swim: 40 → 2.7"
+      },
+      {
+        "type": "equipment",
+        "path": "weight",
+        "label": "Weight",
+        "value": "a fraction",
+        "what": "stored as typed, with no problem shown: stats.weight: 6 → 2.7"
+      },
+      {
+        "type": "equipment",
+        "path": "cost.amount",
+        "label": "Cost",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.cost.amount: 25 → 2.7"
+      },
+      {
+        "type": "class",
+        "path": "equipment.0.gp",
+        "label": "Option A gold (GP)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.equipment.0.gp: 15 → 2.7"
+      },
+      {
+        "type": "feat",
+        "path": "level",
+        "label": "Minimum level",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.level: 4 → 2.7"
+      },
+      {
+        "type": "feat",
+        "path": "requires.min",
+        "label": "Minimum ability score",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.prerequisite: \"Strength or Dexterity 13+\" → \"Strength or Dexterity 2.7+\""
+      },
+      {
+        "type": "background",
+        "path": "equipment.0.gp",
+        "label": "Option A gold (GP)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.equipment.0.gp: 11 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "senses.darkvision",
+        "label": "Darkvision (ft)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.senses.darkvision: 120 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "senses.blindsight",
+        "label": "Blindsight (ft)",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.senses.blindsight: 60 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "legendaryActions.uses",
+        "label": "Uses",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.legendaryActions.uses: 3 → 2.7"
+      },
+      {
+        "type": "creature",
+        "path": "legendaryActions.usesInLair",
+        "label": "Uses in lair",
+        "value": "a fraction",
+        "what": "stored as typed, with a problem: stats.legendaryActions.usesInLair: 4 → 2.7"
+      }
+    ]
+  },
+  "probes": {
+    "cases": 44,
+    "held": 14,
+    "rows": [
+      {
+        "name": "A-1 Shift+Enter at the end",
+        "form": "spell",
+        "expect": "no backslash is stored or shown",
+        "ok": false,
+        "saw": "\"One line\\\\\""
+      },
+      {
+        "name": "A-2 / after \"Do\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": false,
+        "saw": "menu: none"
+      },
+      {
+        "name": "A-2 / after \"(\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": false,
+        "saw": "menu: none"
+      },
+      {
+        "name": "A-2 / after \"—\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": false,
+        "saw": "menu: none"
+      },
+      {
+        "name": "A-2 / after \".\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": false,
+        "saw": "menu: none"
+      },
+      {
+        "name": "A-2 / after \"x/\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": false,
+        "saw": "menu: none"
+      },
+      {
+        "name": "A-2 / after \" /\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": false,
+        "saw": "menu: none"
+      },
+      {
+        "name": "menu after Shift+Tab out of a chip’s panel",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": false,
+        "saw": "menu: Condition; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {slot:condition:Condition} /\""
+      },
+      {
+        "name": "menu after Tab out of a chip’s panel and a click back",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {slot:condition:Condition} /\""
+      },
+      {
+        "name": "menu after Shift+Tab out, then deleting the chip",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": false,
+        "saw": "menu: none; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the /\""
+      },
+      {
+        "name": "menu after / Cantrip upgrade, Escape, and deleting it",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": false,
+        "saw": "menu: none; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "menu after / Cantrip upgrade, deleting it, and a click away and back",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": false,
+        "saw": "menu: none; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "menu after / Healing, Escape, and deleting it",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "focus after / Cantrip upgrade",
+        "form": "spell",
+        "expect": "its panel has focus, as every other slot’s does, and Escape closes it",
+        "ok": false,
+        "saw": "focus in the panel: false; panel open after Escape: true"
+      },
+      {
+        "name": "menu after a menu dismissed near a leftover /x on the same line",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": false,
+        "saw": "menu: none; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the /x or /\""
+      },
+      {
+        "name": "menu after a menu dismissed with no other / on the line",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the or /\""
+      },
+      {
+        "name": "menu after Shift+Tab out, deleting the chip, and typing on",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": false,
+        "saw": "menu: none; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has theand another sentence.\\n\\n /\""
+      },
+      {
+        "name": "menu after Enter pressed as fast as it can be typed",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {ref:condition/prone} /\""
+      },
+      {
+        "name": "menu after Escape from a chip’s panel",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {slot:condition:Condition} /\""
+      },
+      {
+        "name": "menu after a chip’s × while its panel is open",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the  /\""
+      },
+      {
+        "name": "menu after page Undo while a panel is open",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "menu after a click away and back with the menu open",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the   /\""
+      },
+      {
+        "name": "menu after a menu dismissed and its / retyped fast",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the  /\""
+      },
+      {
+        "name": "menu after Escape, delete, and / again at the same place",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "the / typed over the dismissed one: menu Insert"
+      },
+      {
+        "name": "menu after a click away left a / behind",
+        "form": "spell",
+        "expect": "clicking back at the / or typing after it opens the menu again",
+        "ok": false,
+        "saw": "menu none, text \"Text /dam\""
+      },
+      {
+        "name": "A-3 typing right after a chip",
+        "form": "creature",
+        "expect": "a space, or no gap that looks like one",
+        "ok": false,
+        "saw": "\"Deals {dmg:2d6+str:slashing}to the attacker\", printed \"Unnamed. Deals 7 (2d6) Slashing damageto the attacker\""
+      },
+      {
+        "name": "A-4 Backspace over a /table",
+        "form": "spell",
+        "expect": "enough Backspaces remove it",
+        "ok": false,
+        "saw": "after 80: \"Text \\n\\n| Column 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+      },
+      {
+        "name": "bold on a selection that ends in a space",
+        "form": "spell",
+        "expect": "it prints bold, with no asterisks",
+        "ok": true,
+        "saw": "stored \"**Each creature** takes damage now.\", reopened shows \"Each creature takes damage now.\", then holds \"**Each creature** takes damage now.\""
+      },
+      {
+        "name": "bold typed as a word and its space, then turned off",
+        "form": "spell",
+        "expect": "the word prints bold, with no asterisks",
+        "ok": false,
+        "saw": "stored \"You have **Advantage **on it.\", reopened shows \"You have **Advantage **on it.\", holds \"You have **Advantage **on it.\""
+      },
+      {
+        "name": "Run-in heading on a selection that ends in a space",
+        "form": "spell",
+        "expect": "it prints as a heading, with no asterisks",
+        "ok": false,
+        "saw": "\"***Each creature ***takes damage now.\""
+      },
+      {
+        "name": "a run-in heading typed over, then bold turned off after a space",
+        "form": "spell",
+        "expect": "the heading prints bold italic, with no asterisks",
+        "ok": false,
+        "saw": "\"***Using a slot. ***The damage rises.\""
+      },
+      {
+        "name": "a link taken while italic is on",
+        "form": "spell",
+        "expect": "the link is italic, and typing goes on as italic",
+        "ok": false,
+        "saw": "\"Cast {ref:spell/fireball}* now*\""
+      },
+      {
+        "name": "a paragraph that starts with a number and a period",
+        "form": "spell",
+        "expect": "it prints as typed",
+        "ok": false,
+        "saw": "stored \"First.\\n\\n\\\\2. is the least you can roll.\", reopened shows \"First.\\n\\n\\\\2. is the least you can roll.\""
+      },
+      {
+        "name": "Shift+Enter in a table cell",
+        "form": "spell",
+        "expect": "the table survives a reopen",
+        "ok": false,
+        "saw": "stored \"| One\\\\\\ntwoColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\", reopened with 1 table(s), headers [\"twoColumn 1\",\"Column 2\"], holds \"| One\\\\\\ntwoColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+      },
+      {
+        "name": "a line after Shift+Enter that starts with a dash",
+        "form": "spell",
+        "expect": "it stays a line, or becomes a list everywhere",
+        "ok": false,
+        "saw": "stored \"Choose one:\\\\\\n- fire\", reopened holds \"Choose one:\\\\\\n- fire\", lists 0 → 1"
+      },
+      {
+        "name": "Escape right after @",
+        "form": "creature",
+        "expect": "only the menu closes",
+        "ok": true,
+        "saw": "the card stayed open"
+      },
+      {
+        "name": "an unfilled slot on a creature’s sheet",
+        "form": "creature",
+        "expect": "the sheet prints its label",
+        "ok": false,
+        "saw": "\"Unnamed. The target must succeed on a slot:ability:Ability saving throw or have the slot:condition:Condition condition slot:duration:Duration.\""
+      },
+      {
+        "name": "a list first in a trait’s text",
+        "form": "creature",
+        "expect": "the sheet prints a list, as the editor shows one",
+        "ok": false,
+        "saw": "1 list items; prints \"Unnamed. - One\\n\\nTwo\""
+      },
+      {
+        "name": "the first press under a table’s editor",
+        "form": "species",
+        "expect": "it does what it says",
+        "ok": false,
+        "saw": "0 grant rows after one press"
+      },
+      {
+        "name": "problems for 2.7 hit dice on a first visit, no author",
+        "form": "creature",
+        "expect": "a problem names the hit dice",
+        "ok": false,
+        "saw": "problems [\"Author: still empty\"]; the sheet prints HP 27.5 (2.7d10 + 13.5)"
+      },
+      {
+        "name": "problems for 2.7 hit dice with an author",
+        "form": "creature",
+        "expect": "a problem names the hit dice",
+        "ok": true,
+        "saw": "problems [\"Name: \\\"Troll\\\" is already used by another entry of this type\",\"Name: \\\"Troll\\\" is an SRD name; a custom entry can't reuse one (docs/content-model.md#srd-and-custom-entries)\",\"Hit dice: must be integer\"]; the sheet prints HP 27.5 (2.7d10 + 13.5)"
+      },
+      {
+        "name": "emptying an effect’s name",
+        "form": "condition",
+        "expect": "a problem, which opens that effect",
+        "ok": true,
+        "saw": "[\"Name: \\\"Fading\\\" is already used by another entry of this type\",\"Effects 2 name: still empty\"]; opened [\"effects.1\"]"
+      },
+      {
+        "name": "a problem after an empty effect",
+        "form": "condition",
+        "expect": "the link opens the effect it is about",
+        "ok": false,
+        "saw": "[\"Name: \\\"Fading\\\" is already used by another entry of this type\",\"Effects 4: still empty\"]; opened [\"effects.3\"]"
+      },
+      {
+        "name": "linking a new option from another in the same draft",
+        "form": "class",
+        "expect": "`@` offers it",
+        "ok": false,
+        "saw": "before saving: [\"Horseshoes of a Zephyr Item\"]; after saving and reopening: [\"Zephyr Step Class Option\",\"Horseshoes of a Zephyr Item\"]"
+      }
+    ]
+  },
+  "tools": {
+    "cases": 38,
+    "held": 23,
+    "rows": [
+      {
+        "name": "Rescale an unfinished creature",
+        "form": "creature",
+        "expect": "the changes it lists, nothing raw, and one Undo takes it back",
+        "ok": true,
+        "saw": "3 changes: Challenge rating: 1 to 5; Armor Class: 12 to 15; Hit dice: 2 (9 HP) to 23 (103 HP)"
+      },
+      {
+        "name": "Rescale to every challenge rating and back",
+        "form": "creature",
+        "expect": "nothing raw or out of range at any of them",
+        "ok": true,
+        "saw": "33 ratings"
+      },
+      {
+        "name": "Rescale leaves a locked Armor Class",
+        "form": "creature",
+        "expect": "AC stays",
+        "ok": true,
+        "saw": "AC 15 → 15"
+      },
+      {
+        "name": "Start from after writing",
+        "form": "creature",
+        "expect": "what was written stays, or the dialog says it goes, and Undo brings it back",
+        "ok": false,
+        "saw": "the trait and action written are gone, and the dialog doesn’t say so"
+      },
+      {
+        "name": "Fork an unfinished draft",
+        "form": "creature",
+        "expect": "a second draft with the same content, the first still there",
+        "ok": true,
+        "saw": "drafts [\"half-beast\",\"half-beast-fork\"]"
+      },
+      {
+        "name": "Fork a draft with no name",
+        "form": "creature",
+        "expect": "a second draft, or a reason",
+        "ok": true,
+        "saw": "url ?draft=dnd-5e-2024%2Fcreature%2Funtitled-fork, drafts [\"untitled\",\"untitled-fork\"]"
+      },
+      {
+        "name": "Compare a blank creature",
+        "form": "creature",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Medium Beast, Unaligned AC 12 Initiative | Aboleth Large Aberration, Lawful Evil AC"
+      },
+      {
+        "name": "Compare a blank spell",
+        "form": "spell",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Absolute Loyalty Level 6 Enchantment (Ba"
+      },
+      {
+        "name": "Compare a blank item",
+        "form": "item",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Acorn Purse Wondrous Item, Uncommon Whil"
+      },
+      {
+        "name": "Compare a blank class",
+        "form": "class",
+        "expect": "both sides print, nothing raw",
+        "ok": false,
+        "saw": "raw text: \" and Shields\\nEquipment\\nItems: equipment/greataxe, equipment/handaxe, e\""
+      },
+      {
+        "name": "Compare a blank species",
+        "form": "species",
+        "expect": "both sides print, nothing raw",
+        "ok": false,
+        "saw": "raw text: \"s as well as your appearance. **Draconic Ancestors** | Dragon | Damage\""
+      },
+      {
+        "name": "Compare a blank condition",
+        "form": "condition",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Fading Condition While you have the Fadi"
+      },
+      {
+        "name": "Compare a blank feat",
+        "form": "feat",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "General Feat | Ability Score Improvement General Feat ("
+      },
+      {
+        "name": "Compare a blank background",
+        "form": "background",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Acolyte Background Ability Scores Intell"
+      },
+      {
+        "name": "Compare a blank equipment",
+        "form": "equipment",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Adventuring Gear Weight — Cost 1 GP | Astronomer's Tools Other Tools Ability W"
+      },
+      {
+        "name": "Compare a blank subclass",
+        "form": "subclass",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Class Tagline Text Features | Bulwark A Fighter subclass: stand where "
+      },
+      {
+        "name": "Compare against a half-written creature",
+        "form": "creature",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "both print"
+      },
+      {
+        "name": "Borrow into an unfinished creature",
+        "form": "creature",
+        "expect": "the part is added, and one Undo takes it back",
+        "ok": true,
+        "saw": "Multiattack (action): 1 change"
+      },
+      {
+        "name": "Parts into an unfinished creature",
+        "form": "creature",
+        "expect": "every part can be taken, then all undone",
+        "ok": true,
+        "saw": "took 5 of 5"
+      },
+      {
+        "name": "Parts into an unfinished spell",
+        "form": "spell",
+        "expect": "every part can be taken, then all undone",
+        "ok": true,
+        "saw": "took 1 of 1"
+      },
+      {
+        "name": "Parts into an unfinished item",
+        "form": "item",
+        "expect": "every part can be taken, then all undone",
+        "ok": true,
+        "saw": "took 1 of 1"
+      },
+      {
+        "name": "Drafts: delete one",
+        "form": "spell",
+        "expect": "it asks first, or can be undone",
+        "ok": false,
+        "saw": "asked: false; 0 drafts left after one press"
+      },
+      {
+        "name": "Drafts: delete the open one, then keep writing",
+        "form": "spell",
+        "expect": "what is written next is still kept",
+        "ok": true,
+        "saw": "autosaved: true; saved with Save: true"
+      },
+      {
+        "name": "leave the page within two seconds of an edit",
+        "form": "spell",
+        "expect": "the edit is in the draft",
+        "ok": true,
+        "saw": "[\"Written last.\"]"
+      },
+      {
+        "name": "leave the page with a draft that has no name yet",
+        "form": "spell",
+        "expect": "the text is kept, or the page warns",
+        "ok": false,
+        "saw": "kept: false; warned: false; the header said \"CREATE New Spell Save More Problems 2 Name Summary\""
+      },
+      {
+        "name": "Save with no name",
+        "form": "spell",
+        "expect": "it is kept under some name, or the page says why not",
+        "ok": true,
+        "saw": "drafts [\"untitled\"]; toast [\"Saved untitled\"]"
+      },
+      {
+        "name": "reload after Save",
+        "form": "spell",
+        "expect": "the same draft opens",
+        "ok": false,
+        "saw": "after a reload the page holds \"\", at no draft in the address"
+      },
+      {
+        "name": "reload a copy after editing it",
+        "form": "spell",
+        "expect": "the edited copy opens, or a new copy leaves the first in Drafts",
+        "ok": false,
+        "saw": "the page holds \"Fireball\"; drafts [\"fireball-copy\"]"
+      },
+      {
+        "name": "the same draft open in two tabs",
+        "form": "spell",
+        "expect": "an edit in one isn’t lost to the other",
+        "ok": false,
+        "saw": "second tab’s text kept: false; first tab’s: true"
+      },
+      {
+        "name": "adding variants to equipment",
+        "form": "equipment",
+        "expect": "the cost and weight are kept, or come back with the variants removed",
+        "ok": false,
+        "saw": "cost.amount: 25 → 1; weight: 6 → undefined"
+      },
+      {
+        "name": "a class’s Cantrips column off and on",
+        "form": "class",
+        "expect": "its numbers come back",
+        "ok": false,
+        "saw": "spellcasting.cantrips.0: 2 → 3; spellcasting.cantrips.1: 2 → 3; spellcasting.cantrips.2: 2 → 3"
+      },
+      {
+        "name": "a very long name",
+        "form": "creature",
+        "expect": "the page doesn’t scroll sideways, and a problem says it is too long",
+        "ok": true,
+        "saw": "Name: takes at most 80 characters"
+      },
+      {
+        "name": "paste from a web page",
+        "form": "spell",
+        "expect": "the heading reads as text, bold and lists stay; the same after saving and reopening",
+        "ok": false,
+        "saw": "shape p 11, li 3, table 1, td 6, strong 0, em 0, br 1 → p 11, li 3, table 1, td 3, strong 0, em 0, br 1; stored \"Fire Burst\\n\\nEach creature takes 8d6 Fire damage.\\\\\\nIt burns.\\n\\n- One\\n  - Nested\\n- Two\\n\\n|  | d4 | Effect |\\n|---|---|---|\\n| 1 | First | Second |\""
+      },
+      {
+        "name": "paste from a PDF",
+        "form": "spell",
+        "expect": "the lines join or stay apart; the same after saving and reopening",
+        "ok": false,
+        "saw": "shows \"Each creature in a 20-foot-radius Sphere cen- tered on that point makes a Dexterity saving throw, taking 8d6 Fire damage. At Higher Levels. The damage increases by 1d6. 1. First 2. Second\", reopened \"Each creature in a 20-foot-radius Sphere cen- tered on that point makes a Dexterity saving throw, taking 8d6 Fire damage. At Higher Levels. The damage increases by 1d6. \\\\1. First \\\\2. Second\"; stored \"Each creature in a 20-foot-radius Sphere cen-\\n\\ntered on that point makes a Dexterity saving throw,\\n\\ntaking 8d6 Fire damage.\\n\\nAt Higher Levels. The damage increases by 1d6.\\n\\n\\\\1. First\\n\\n\\\\2. Second\""
+      },
+      {
+        "name": "paste from a word processor",
+        "form": "spell",
+        "expect": "bold italic stays, nothing raw; the same after saving and reopening",
+        "ok": true,
+        "saw": "stored \"Heading. Smart “quotes” and a long – dash.\\n\\n·    First item\\n\\nstruck 10 ft.\""
+      },
+      {
+        "name": "paste of Markdown and tokens as plain text",
+        "form": "spell",
+        "expect": "it reads as typed; the same after saving and reopening",
+        "ok": false,
+        "saw": "shows \"**Bold** and {ref:condition/prone} and {dc:con} | pipe \\\\ slash\", reopened \"**Bold** and Prone and {dc:con} | pipe \\\\ slash\"; stored \"\\\\*\\\\*Bold\\\\*\\\\* and {ref:condition/prone} and {dc:con} | pipe \\\\\\\\ slash\""
+      },
+      {
+        "name": "paste of two paragraphs into a cell’s worth of text",
+        "form": "spell",
+        "expect": "three paragraphs; the same after saving and reopening",
+        "ok": false,
+        "saw": "shows \"One - two 3. three\", reopened \"One - two \\\\3. three\"; stored \"One\\n\\n\\\\- two\\n\\n\\\\3. three\""
+      },
+      {
+        "name": "typed odd characters",
+        "form": "spell",
+        "expect": "they read the same after saving and reopening, on the sheet and in the entry",
+        "ok": false,
+        "saw": "\"a {b} c\" → shows \"a \\n{b}\\n c\", stored \"a {b} c\" then \"a {b} c\"; \"1) a\" → shows \"\\\\1) a\", stored \"\\\\1) a\" then \"\\\\1) a\"; \"{ref:nope}\" → shows \"Ref:Nope\", stored \"{ref:nope}\" then \"{ref:nope}\"; \"‹a›\" → shows \"a\", stored \"‹a›\" then \"‹a›\""
+      }
+    ]
+  }
+}
