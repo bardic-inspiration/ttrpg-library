@@ -28,7 +28,7 @@
 
     & .gallery-placeholder__block--field {
       flex: 1 1 var(--toolbar-name-width);
-      block-size: var(--size-touch);
+      block-size: var(--filter-button-height);
     }
   }
 
@@ -42,13 +42,14 @@
     & .gallery-placeholder__block--filter {
       flex: none;
       inline-size: var(--gallery-placeholder-filter-width);
-      block-size: var(--size-touch);
+      block-size: var(--filter-button-height);
     }
   }
 
   .gallery-placeholder__block--sort {
+    flex: var(--toolbar-sort-flex);
     inline-size: var(--gallery-placeholder-filter-width);
-    block-size: var(--size-touch);
+    block-size: var(--filter-button-height);
   }
 
   .gallery-placeholder__rows {
