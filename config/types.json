@@ -134,7 +134,7 @@
         "guideline": "rulesets/dnd-5e-2024/guidelines/class.md",
         "facets": [
           { "path": "stats.primaryAbility.abilities", "label": "Primary ability", "kind": "enum", "vocabulary": "ability" },
-          { "path": "stats.hitDie", "label": "Hit Point Die", "kind": "enum", "vocabulary": "hitDie", "order": ["d6", "d8", "d10", "d12"] },
+          { "path": "stats.hitDie", "label": "Hit Point Die", "kind": "enum", "vocabulary": "hitDie", "order": ["d4", "d6", "d8", "d10", "d12"] },
           {
             "path": "derived.casterType",
             "label": "Spellcasting",

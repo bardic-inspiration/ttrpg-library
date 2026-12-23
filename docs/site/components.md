@@ -387,7 +387,7 @@ caller styles it.
   reader touches one. `hover` (a preview in place) flips above the anchor when
   there is more room there, and is a manual popover, in the top layer, so no
   ancestor (the page header's backdrop blur) can offset its fixed position;
-  `topLayer` puts a `click` panel there too, as a page form's editor card is.
+  `topLayer` puts a `click` panel there too, as a Popover's, a Combobox's, and a page form's editor card are.
   `layout` `card` leaves the surface to the one Card inside it, which a library
   entry's preview is. One `.floating` surface (the sheet with a
   strong-rule border, `--popover-radius`, and `--shadow-float`) serves both,
@@ -613,7 +613,7 @@ caller styles it.
   card, focus back to the line a card closes from, problem-link focus),
   `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (sideways drag,
   ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
-  `CycleChip`, `AbilityChips`, `ChipSet`, `ListPick`, `RefRows`, `RefPick` (a library ref by name),
+  `CycleChip`, `AbilityChips`, `AbilityJoin`, `ChipSet`, `ListPick`, `RefRows`, `RefPick` (a library ref by name),
   `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
   `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
   and the cards and track the component types share: `StartingEquipmentCard`,

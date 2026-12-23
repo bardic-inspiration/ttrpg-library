@@ -1,7 +1,8 @@
-// Chip primitives for page forms (docs/site/create.md#page-forms): ToggleChip, CycleChip, and
-// AbilityChips, built on the shared Chip component.
+// Chip primitives for page forms (docs/site/create.md#page-forms): ToggleChip, CycleChip,
+// AbilityChips, and what joins its picks, built on the shared Chip component.
 import { useState } from 'preact/hooks';
 import { Chip } from '#site/components/shared/Controls.tsx';
+import ListPick from './ListPick.tsx';
 
 export interface ToggleChipProps {
   /** Printed label and accessible name. */
@@ -133,6 +134,27 @@ export function AbilityChips({ label, value, onChange, max, join, path, class: e
       })}
       {join && <span class="page-ability-chips__join">{join}</span>}
     </div>
+  );
+}
+
+export interface AbilityJoinProps {
+  /** Accessible name of the "or" or "and". */
+  label: string;
+  abilities: readonly string[];
+  value: 'or' | 'and';
+  onChange: (join: 'or' | 'and') => void;
+  path?: string;
+}
+
+/** Two or more picked abilities as they print, "Strength or Dexterity", whose "or" is a choice of "or" and "and". */
+export function AbilityJoin({ label, abilities, value, onChange, path }: AbilityJoinProps) {
+  const names = abilities.map((id) => ABILITIES.find((ability) => ability.id === id)?.name ?? id);
+  return (
+    <span class="page-ability-join">
+      {names.length > 2 ? `${names.slice(0, -1).join(', ')},` : names[0]}{' '}
+      <ListPick label={label} value={value} options={['or', 'and']} onChange={(join) => onChange(join as 'or' | 'and')} {...(path && { path })} />{' '}
+      {names[names.length - 1]}
+    </span>
   );
 }
 

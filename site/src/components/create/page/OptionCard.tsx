@@ -5,7 +5,8 @@ import { OPTION_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { ToggleChip } from './Chips.tsx';
 import EditText from './EditText.tsx';
 import { Field, Fields } from './Field.tsx';
-import SuggestText from './SuggestText.tsx';
+import { CostField } from './CostField.tsx';
+import { partLabel } from '#site/lib/create/components.ts';
 
 export interface OptionCardProps {
   /** The option's card path, such as `optionLists.0.options.2`; its controls are `<path>.name`, `<path>.text`, and so on. */
@@ -13,9 +14,6 @@ export interface OptionCardProps {
   option: ClassOptionDraft;
   onChange: (next: ClassOptionDraft) => void;
 }
-
-/** The costs the SRD's options print. */
-const COSTS = ['1 Sorcery Point', '2 Sorcery Points', '3 Sorcery Points'];
 
 const OPTION_PARTS = ['name', 'prerequisite', 'cost', 'text', 'repeatable'] as const;
 
@@ -25,12 +23,11 @@ const OWN_PARTS = ['prerequisite', 'cost', 'repeatable'] as const;
 /**
  * The control paths inside an option's card, for problem-link routing: its own fields, `option:<name>` with each part, and
  * `feature:<name>` with its name and text, since a problem against a component's name or text reads the same for a feature and
- * an option, and `featureControlOf` routes it.
+ * an option, and `featureControlOf` routes it. `index` is the option's place among every list's, which names it while it has no name.
  */
-export const optionControls = (path: string, option: ClassOptionDraft | undefined): string[] => {
+export const optionControls = (path: string, option: ClassOptionDraft | undefined, index: number): string[] => {
   const own = OPTION_PARTS.map((part) => `${path}.${part}`);
-  const label = option?.name || option?.id;
-  if (!label) return own;
+  const label = option?.name || partLabel('class-option', index);
   return [...own, `option:${label}`, ...OPTION_PARTS.map((part) => `option:${label}.${part}`), `feature:${label}`, `feature:${label}.name`, `feature:${label}.text`];
 };
 
@@ -55,7 +52,7 @@ export default function OptionCard({ path, option, onChange }: OptionCardProps) 
         <EditText label="Option name" path={`${path}.name`} value={option.name} placeholder="Option name" onChange={(name) => onChange({ ...option, name: name ?? '' })} />
       </Field>
       <Field label="Cost">
-        <SuggestText label="Cost" path={`${path}.cost`} value={option.stats.cost} options={COSTS} placeholder="none" onChange={(value) => setPart('cost', value)} />
+        <CostField path={`${path}.cost`} value={option.stats.cost} onChange={(value) => setPart('cost', value)} />
       </Field>
       <EditText label="Prerequisite" path={`${path}.prerequisite`} value={option.stats.prerequisite} prose onChange={(value) => setPart('prerequisite', value)} />
       <EditText label="Text" path={`${path}.text`} value={option.stats.text} prose onChange={(text) => onChange({ ...option, stats: { ...option.stats, text: text ?? '' } })} />

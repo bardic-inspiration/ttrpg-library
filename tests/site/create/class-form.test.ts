@@ -377,16 +377,101 @@ describe('class sheet', () => {
     expect(stats(state.latest).spellcasting).toBeUndefined();
   });
 
-  it('picks two primary abilities and cycles their join', async () => {
+  it('picks two primary abilities, which print joined by a choice of "or" and "and"', async () => {
     const { el, state } = harness(open('barbarian'));
     await flush();
     const group = el.querySelector<HTMLElement>('[data-control-path="primaryAbility"]')!;
     buttons(group).find((b) => b.textContent === 'DEX')!.click();
     await flush();
     expect(stats(state.latest).primaryAbility).toEqual({ abilities: ['str', 'dex'], join: 'or' });
-    el.querySelector<HTMLButtonElement>('[data-control-path="primaryAbility.join"]')!.click();
+    const join = el.querySelector<HTMLSelectElement>('[data-control-path="primaryAbility.join"]')!;
+    expect(join.parentElement!.textContent).toMatch(/^Strength .* Dexterity$/);
+    join.value = 'and';
+    join.dispatchEvent(new Event('change', { bubbles: true }));
     await flush();
     expect(stats(state.latest).primaryAbility).toEqual({ abilities: ['str', 'dex'], join: 'and' });
+  });
+
+  /** Opens the card at `path` and presses its chips by name. */
+  const pressIn = async (el: HTMLElement, path: string, ...names: string[]) => {
+    if (!el.querySelector(`[data-card-body="${path}"]`)) el.querySelector<HTMLButtonElement>(`[data-card-path="${path}"] > .page-line__trigger`)!.click();
+    await flush();
+    for (const name of names) {
+      buttons(el.querySelector<HTMLElement>(`[data-card-body="${path}"]`)!).find((b) => b.textContent === name)!.click();
+      await flush();
+    }
+  };
+
+  it('builds any mix of armor and weapons, as printed words and as data, and keeps words of the author’s own', async () => {
+    const { el, state } = harness({ ...classForm.blank!(), name: 'Weaver' });
+    await flush();
+    expect(stats(state.latest).armor).toBe('None');
+    await pressIn(el, 'armor', 'Shields', 'Medium armor');
+    expect(stats(state.latest)).toMatchObject({ armor: 'Medium armor and Shields', training: { start: { armor: ['medium-armor', 'shields'] } } });
+    await pressIn(el, 'weapons', 'Martial weapons');
+    expect(stats(state.latest)).toMatchObject({ weapons: 'Martial weapons', training: { start: { weapons: [{ group: 'martial-weapons' }], armor: ['medium-armor', 'shields'] } } });
+
+    const own = harness({ ...classForm.blank!(), stats: { ...blankClass(), armor: 'Light armor made of silk' } });
+    await flush();
+    await pressIn(own.el, 'armor', 'Light armor');
+    expect(stats(own.state.latest)).toMatchObject({ armor: 'Light armor made of silk', training: { start: { armor: ['light-armor'] } } });
+  });
+
+  it('chooses tools by kind, and Clear empties the skills to choose from', async () => {
+    const { el, state } = harness({ ...classForm.blank!(), name: 'Weaver' });
+    await flush();
+    await pressIn(el, 'tools', 'Musical Instrument', "Artisan's Tools");
+    expect(stats(state.latest).tools).toBe('Choose one type of {ref:equipment/artisans-tools} or {ref:equipment/musical-instrument}');
+    await pressIn(el, 'tools', "Artisan's Tools", 'Musical Instrument');
+    expect(stats(state.latest)).not.toHaveProperty('tools');
+    await pressIn(el, 'skills.from', 'Stealth', 'Arcana');
+    expect(stats(state.latest).skills).toEqual({ choose: 2, from: ['arcana', 'stealth'] });
+    buttons(el).find((b) => b.textContent === 'Clear')!.click();
+    await flush();
+    expect(stats(state.latest).skills).toEqual({ choose: 2 });
+  });
+
+  it('shows every subclass level in the table, and adds the class’s subclass feature at its place', async () => {
+    const start = classForm.blank!();
+    const at = (level: number): ClassFeatureDraft => ({ name: `Gift ${level}`, stats: { levels: [level], text: 'x' }, rest: {} });
+    const { el, state } = harness({ ...start, name: 'Weaver', stats: { ...blankClass(), subclassLevels: [3, 4, 7] }, components: { ...start.components, 'class-feature': [at(1), at(5)] } });
+    await flush();
+    const marked = () => Array.from(el.querySelectorAll('.data-table tbody tr')).flatMap((row, i) => (row.textContent!.includes('Subclass feature') ? [i + 1] : []));
+    expect(marked()).toEqual([3, 4, 7]);
+    buttons(el).find((b) => b.textContent === '+ Weaver Subclass feature')!.click();
+    await flush();
+    expect((state.latest.components!['class-feature'] as ClassFeatureDraft[]).map((f) => f.name)).toEqual(['Gift 1', 'Weaver Subclass', 'Gift 5']);
+    expect(marked()).toEqual([4, 7]);
+    expect(buttons(el).some((b) => b.textContent === '+ Weaver Subclass feature')).toBe(false);
+  });
+
+  it('heads a feature gained again with each of its levels', async () => {
+    const start = classForm.blank!();
+    const { el } = harness({ ...start, components: { ...start.components, 'class-feature': [{ name: 'Weft', stats: { levels: [3, { level: 4, note: 'twice' }, 5], text: 'x' }, rest: {} }] } });
+    await flush();
+    expect(el.querySelector('.page-feature__heading')!.textContent).toBe('Levels 3, 4, 5: Weft');
+  });
+
+  it('costs an option a number of what the class’s columns count', async () => {
+    const { el, state } = harness(open('monk'), [], 'monk');
+    await flush();
+    buttons(el).find((b) => b.textContent === '+ Option list')!.click();
+    await flush();
+    const cost = () => (state.latest.components!['class-option'] as ClassOptionDraft[])[0]!.stats.cost;
+    expect(cost()).toBeUndefined();
+    buttons(el).find((b) => b.textContent === '+ Cost')!.click();
+    await flush();
+    expect(cost()).toBe('1 Martial Art');
+    const words = el.querySelector<HTMLInputElement>('[data-control-path="optionLists.0.options.0.cost.unit"]')!;
+    words.click();
+    await flush();
+    expect(Array.from(document.querySelectorAll('.combobox__list .option-list__item')).map((o) => o.textContent)).toContain('Focus Point');
+    words.value = 'Focus Point';
+    words.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    el.querySelector<HTMLElement>('[data-control-path="optionLists.0.options.0.cost"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await flush();
+    expect(cost()).toBe('2 Focus Points');
   });
 
   it('opens a feature card from a link-check problem in the margin', async () => {

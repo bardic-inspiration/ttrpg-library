@@ -187,7 +187,7 @@ export default function Combobox({ label, value, options, onPick, onText, text, 
         attrs={{ autocomplete: 'off', spellcheck: 'false', ...attrs }}
         onClick={show}
       />
-      <Floating anchor={box} open={open} label={`${label} choices`} trigger="click" placement="auto" focus={false} class="combobox__list" onClose={() => setOpen(false)}>
+      <Floating anchor={box} open={open} label={`${label} choices`} trigger="click" placement="auto" topLayer focus={false} class="combobox__list" onClose={() => setOpen(false)}>
         <OptionList id={`${id}-list`} label={label} options={list} active={active} selected={value} onPick={pick} />
       </Floating>
     </span>

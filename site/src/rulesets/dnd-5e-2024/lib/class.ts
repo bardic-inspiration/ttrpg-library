@@ -16,7 +16,7 @@ import { castingTimeBase, formatRange } from './spell.ts';
 import { startingEquipment, startingItem } from './starting-equipment.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { url } from '#site/lib/url.ts';
-import { escapeMarkdown, joinWith, link, list, markdown, name, say, sayMarkdown, sayText, toMarkdown, toPlain, withArticle, withNote, type Phrase } from './wording.ts';
+import { countOf, escapeMarkdown, joinWith, link, list, markdown, name, say, sayMarkdown, sayText, toMarkdown, toPlain, withArticle, withNote, type Phrase } from './wording.ts';
 
 export { levelFeatures };
 
@@ -25,7 +25,7 @@ export function classLines(className: string, s: ClassStats, names: Map<string, 
   const abilities = s.primaryAbility.abilities.map((a) => name('ability', a));
   const skills = s.skills.from
     ? sayMarkdown('class.chooseSkills', { count: String(s.skills.choose), skills: list(s.skills.from.map((skill) => name('skill', skill)), 'or') })
-    : sayMarkdown('class.chooseAnySkills', { count: String(s.skills.choose) });
+    : sayMarkdown('class.chooseAnySkills', { count: countOf(s.skills.choose, 'skill') });
   return [
     { label: 'Primary Ability', value: toMarkdown(s.primaryAbility.join ? list(abilities, s.primaryAbility.join) : abilities[0]!), markdown: true },
     { label: 'Hit Point Die', value: sayText('class.hitDie', { die: name('hitDie', s.hitDie), class: className }) },
@@ -74,9 +74,11 @@ export const featureLevel = (s: ClassFeatureStats): number => {
   return typeof first === 'number' ? first : first.level;
 };
 
-/** "Level 1: Rage", at the level the feature is described at. */
+/** "Level 1: Rage", or "Levels 4, 8, 12: Ability Score Improvement" for a feature gained again. */
 export const featureHeading = (featureName: string, s: ClassFeatureStats): string =>
-  sayText('classFeature.heading', { level: String(featureLevel(s)), name: featureName });
+  s.levels.length > 1
+    ? sayText('classFeature.headingLevels', { levels: s.levels.map(levelOf).join(', '), name: featureName })
+    : sayText('classFeature.heading', { level: String(featureLevel(s)), name: featureName });
 
 /**
  * A page's features by level, for its structured summary (docs/site/rules.md#accordion-pages): a
@@ -196,7 +198,7 @@ export function classGlanceData(s: ClassStats, refs: TextRefs): ClassGlanceData 
     },
     skills: {
       label: sayText('class.glanceSkillsHeading', { count: String(s.skills.choose) }),
-      text: s.skills.from ? s.skills.from.map((skill) => name('skill', skill)).join(', ') : sayText('class.glanceAnySkills', { count: String(s.skills.choose) }),
+      text: s.skills.from ? s.skills.from.map((skill) => name('skill', skill)).join(', ') : sayText('class.glanceAnySkills', { count: countOf(s.skills.choose, 'skill') }),
     },
   };
 }

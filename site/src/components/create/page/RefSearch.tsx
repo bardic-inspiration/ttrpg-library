@@ -96,7 +96,7 @@ export default function RefSearch({ label, records, onRef, onText, offer = [], p
         }}
       />
       {shown && (
-        <Floating anchor={box} open label={label} trigger="click" placement="auto" focus={false} class="ref-search__list" onClose={() => setOpen(false)}>
+        <Floating anchor={box} open label={label} trigger="click" placement="auto" topLayer focus={false} class="ref-search__list" onClose={() => setOpen(false)}>
           {choices.length === 0 ? (
             <p class="ref-search__none">Nothing in the library by that name</p>
           ) : (

@@ -17,7 +17,38 @@
     margin-block-start: var(--create-hero-corner-gap);
   }
 
+  /* The first problems keep to one line beside their count, so the form under them never moves; more scroll into view along it. */
+  .create-header > .page-hero__links {
+    flex-wrap: nowrap;
+
+    & > .button {
+      flex: none;
+    }
+
+    & > ul {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-m);
+      min-inline-size: 0;
+      margin: calc(-1 * var(--space-3xs));
+      padding: var(--space-3xs);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    & li {
+      flex: none;
+    }
+  }
+
+  /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
   .create-header__autosaved {
+    order: var(--create-autosaved-order);
+    flex: var(--create-autosaved-flex);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-small);
 
     &:empty {

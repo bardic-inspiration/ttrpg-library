@@ -104,12 +104,13 @@ describe('what the page shows', () => {
 });
 
 describe('the page', () => {
-  it('asks a guest to sign in, and lists their drafts with the note that signing in moves them', async () => {
-    await put([rec('guesty', { working: '2026-06-01T11:00:00Z' }, { ownerId: 'guest' })]);
+  it('asks a guest to sign in, and lists their drafts and saved entries, which move into the profile they sign in to', async () => {
+    await put([rec('guesty', { working: '2026-06-01T11:00:00Z' }, { ownerId: 'guest' }), rec('kept', { saved: '2026-06-01T11:56:00Z' }, { ownerId: 'guest' })]);
     await mount();
     expect(text()).toContain('Sign in to keep a library.');
     expect(text()).toContain('guesty');
-    expect(text()).toContain('Signing in moves these into your account.');
+    expect(text()).toContain('moves into the first profile you sign in to');
+    expect([...root.querySelectorAll('.user-library__drafts > li')].map((li) => li.textContent)).toEqual(['guestyCreature · autosaved 1 h ago×', 'keptCreature · saved 4 min ago×']);
   });
 
   it('shows the header, drafts, and the ledger for a signed-in author', async () => {

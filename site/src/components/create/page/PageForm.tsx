@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import type { Entry } from '#site/lib/data/library.ts';
-import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
+import type { Draft, OwnRecord, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { PageFormContext, type PageFormContextValue } from './context.ts';
 import SheetFrame from '#site/components/shared/Sheet.tsx';
 import type { AuthorFieldProps } from '../AuthorField.tsx';
@@ -21,6 +21,8 @@ export interface PageFormProps {
   library?: { type: string; id: string; name: string }[];
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`. */
   linked?: ReadonlyMap<string, Entry>;
+  /** The active profile's own records the library has no entry for. */
+  mine?: readonly OwnRecord[];
   /** The build outputs the module's `data` names, by file name. */
   data?: Readonly<Record<string, unknown>>;
   /** The id a save writes the draft's entry under. */
@@ -72,6 +74,7 @@ export default function PageForm({
   derived,
   library,
   linked,
+  mine,
   data,
   id,
   author,
@@ -173,6 +176,7 @@ export default function PageForm({
     ...(derived && { derived }),
     ...(library && { library }),
     ...(linked && { linked }),
+    ...(mine && { mine }),
     ...(data && { data }),
     ...(id !== undefined && { id }),
     focus,

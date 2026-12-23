@@ -25,6 +25,8 @@ export interface ToastAction {
 
 export interface ToastOptions {
   action?: ToastAction;
+  /** Shows for as long as a message with an action does, for one that takes longer to read. */
+  long?: boolean;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -35,7 +37,7 @@ export function showToast(message: string, options: ToastOptions = {}, root: Doc
   if (!region) return;
   clearTimeout(timer);
   const hide = () => region.classList.remove(TOAST_SHOWN, TOAST_WITH_ACTION);
-  const { action } = options;
+  const { action, long } = options;
   if (action) {
     const text = root.createElement('span');
     text.className = 'toast__message';
@@ -59,5 +61,5 @@ export function showToast(message: string, options: ToastOptions = {}, root: Doc
     region.classList.remove(TOAST_WITH_ACTION);
     region.classList.add(TOAST_SHOWN);
   }
-  timer = setTimeout(hide, action ? TOAST_ACTION_MS : TOAST_MS);
+  timer = setTimeout(hide, action || long ? TOAST_ACTION_MS : TOAST_MS);
 }

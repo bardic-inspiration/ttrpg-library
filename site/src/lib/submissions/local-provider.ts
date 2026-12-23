@@ -146,7 +146,8 @@ export function createLocalSubmissionsProvider(options: LocalSubmissionsOptions 
     const named = Object.fromEntries(all.submissions.filter((s) => s.ownerId === record.ownerId).map((s) => [s.userEntryId, true]));
     const taken: Record<string, true> = Object.fromEntries([...held].map((id) => [userEntryKey({ ...record, id }), true]));
     const id = freeEntryId({ ...mine, ...named, ...taken } as Record<string, UserEntry>, { ...record, id: record.entryId });
-    const res = await library().rename(record.id, id);
+    // A ref to an id the Library holds means the Library's entry, so it stays.
+    const res = await library().rename(record.id, id, { keepRefs: libraryIds.includes(record.entryId) });
     if (!res.ok) return 'rename-failed';
     const moved = res.entry;
     // The entry's earlier versions keep their snapshots and follow it to its new key, so its history stays whole.

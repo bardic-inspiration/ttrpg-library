@@ -6,7 +6,7 @@ import { AUTH_SESSION_KEY } from '#site/lib/auth/local-provider.ts';
 import { AUTH_EVENT } from '#site/lib/auth/provider.ts';
 import { browserStorage, currentScope, scopedKey, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
-import { assignIds } from '#site/lib/create/components.ts';
+import { assignIds, renameRefs } from '#site/lib/create/components.ts';
 import { idFor } from '#site/lib/create/meta.ts';
 import { USER_LIBRARY_EVENT, USER_LIBRARY_RENAMED_EVENT, type UserLibraryErrorCode, type UserLibraryProvider, type UserLibraryResult } from './provider.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
@@ -63,6 +63,18 @@ export function renamed(record: UserEntry, id: string): UserEntry {
 /** `records` with each `forkOf` that names a renamed record's old key following it to its new one. */
 const followForks = (records: Readonly<Records>, renames: Readonly<Record<string, string>>): Records =>
   Object.fromEntries(Object.entries(records).map(([key, r]) => [key, r.forkOf !== undefined && renames[r.forkOf] ? { ...r, forkOf: renames[r.forkOf]! } : r]));
+
+/** `records` with the refs that name a renamed record's old id following it, such as a subclass's to its author's own class. */
+function followRefs(records: Readonly<Records>, renames: Readonly<Record<string, string>>): Records {
+  const at = (key: string) => key.slice(key.indexOf('/') + 1);
+  const slot = (s: Slot | null, refs: ReadonlyMap<string, string>): Slot | null => (s ? renameRefs(s, refs) : null);
+  return Object.fromEntries(
+    Object.entries(records).map(([key, r]) => {
+      const refs = new Map(Object.entries(renames).flatMap(([from, to]) => (from.startsWith(`${r.ruleset}/`) ? [[at(from), at(to)] as const] : [])));
+      return [key, refs.size > 0 ? { ...r, working: slot(r.working, refs), saved: slot(r.saved, refs) } : r];
+    }),
+  );
+}
 
 function parseRecords(raw: string | null): Records {
   if (raw === null) return {};
@@ -179,7 +191,7 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       if (next.id !== record.id) renames[record.id] = next.id;
       moved[next.id] = next;
     }
-    return { moved: followForks(moved, renames), renames };
+    return { moved: followRefs(followForks(moved, renames), renames), renames };
   }
 
   /** `record` in place of the one under `key`, its forks following; the caller writes the result and announces the rename. */
@@ -349,14 +361,15 @@ export function createLocalUserLibraryProvider(options: LocalUserLibraryOptions 
       write({ ...records, [owned.id]: owned });
       return done(owned);
     },
-    async rename(key, id) {
+    async rename(key, id, { keepRefs = false } = {}) {
       const records = read();
       const found = records[key];
       if (!found) return fail('not-found');
       const record = renamed(found, id);
       if (record.id === key) return done(found);
       if (records[record.id]) return fail('taken');
-      write(replaced(records, key, record));
+      const next = replaced(records, key, record);
+      write(keepRefs ? next : followRefs(next, { [key]: record.id }));
       announceRenames({ [key]: record.id });
       return done(record);
     },

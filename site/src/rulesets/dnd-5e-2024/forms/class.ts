@@ -7,10 +7,12 @@ import { optionControlOf } from '#site/components/create/page/OptionCard.tsx';
 import { isOfficial } from '#rulesets/module.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { pickEquipment } from './background.ts';
-import { classFeatureComponent, featureRefs, type ClassFeatureDraft } from './class-feature.ts';
+import { blankFeature, classFeatureComponent, featureRefs, type ClassFeatureDraft } from './class-feature.ts';
 import { classOptionComponent, optionListDrafts, OPTION_LIST_FIELDS, storeOptionLists, type ClassOptionDraft } from './class-option.ts';
+import { NO_TRAINING } from './class-training.ts';
 import ClassSheet, { ClassMargin } from './class-sheet.tsx';
 import { prune } from './creature.ts';
+import { toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 
@@ -72,20 +74,33 @@ export function runEnd(values: readonly unknown[], at: number): number {
 /** `values` with `value` from `at` through `end`: what a level gains, it keeps until the next change. */
 export const setRun = <T>(values: readonly T[], at: number, end: number, value: T): T[] => values.map((now, i) => (i >= at && i <= end ? value : now));
 
-/** A new class's stats: the required properties, empty, at a d8 hit die and a level 3 subclass. */
+/** A new class's stats: the required properties, empty, at a d8 hit die, no armor training, and a level 3 subclass. */
 export const blankClass = (): ClassStats => ({
   primaryAbility: { abilities: [] },
   hitDie: 'd8',
   savingThrows: [],
   skills: { choose: 2 },
   weapons: '',
-  armor: '',
+  armor: NO_TRAINING,
   equipment: [{ items: [] }, { gp: 50 }],
   multiclass: '',
   features: [],
   subclassLevels: [3],
   training: { start: {} },
 });
+
+/** The class's "<Class> Subclass" feature at `level`, worded as the SRD words every class's. */
+export const blankSubclassFeature = (className: string, level: number): ClassFeatureDraft => {
+  const name = className || 'Class';
+  return {
+    ...blankFeature(level),
+    name: `${name} Subclass`,
+    stats: {
+      levels: [level],
+      text: `You gain ${toPlain(withArticle(name))} subclass of your choice. A subclass is a specialization that grants you features at certain ${name} levels. For the rest of your career, you gain each of your subclass's features that are of your ${name} level or lower.`,
+    },
+  };
+};
 
 /** A new spellcasting: Intelligence, a full caster, preparing as many spells as a full caster's table starts at. */
 export const blankSpellcasting = (): NonNullable<ClassStats['spellcasting']> => ({

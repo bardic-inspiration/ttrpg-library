@@ -227,7 +227,7 @@ describe('derivation', () => {
     ]);
   });
 
-  it('names a feature at each of its levels, with a row’s note, and "Subclass feature" at the later subclass levels', () => {
+  it('names a feature at each of its levels, with a row’s note, and "Subclass feature" at the subclass levels', () => {
     const stats: ClassStats = {
       ...caster('pact'),
       features: [{ ref: 'class-feature/warlock-pact-magic' }, { ref: 'class-feature/warlock-mystic-arcanum' }, { ref: 'class-feature/warlock-improved-x' }, { ref: 'class-feature/warlock-improved-x-17' }],
@@ -241,13 +241,24 @@ describe('derivation', () => {
       feature('warlock-improved-x-17', [17]),
     ]));
     expect(featureRows[0]).toEqual({ features: [{ ref: 'class-feature/warlock-pact-magic' }], subclass: false });
-    expect(featureRows[2]).toEqual({ features: [], subclass: false });
+    expect(featureRows[2]).toEqual({ features: [], subclass: true });
     expect(featureRows[5]).toEqual({ features: [], subclass: true });
     expect(featureRows[12]).toEqual({
       features: [{ ref: 'class-feature/warlock-mystic-arcanum', note: 'level 7 spell' }, { ref: 'class-feature/warlock-improved-x' }],
       subclass: false,
     });
     expect(featureRows[16]!.features).toEqual([{ ref: 'class-feature/warlock-improved-x-17' }]);
+  });
+
+  it('reads "Subclass feature" at the first subclass level until the class’s own subclass feature is there', () => {
+    const at3 = (names: string[]) => {
+      const stats: ClassStats = { ...caster('pact'), features: names.map((_, i) => ({ ref: `class-feature/f${i}` })), subclassLevels: [3, 6] };
+      const { featureRows } = deriveClassLinked('weaver', stats, linkedLibrary(names.map((name, i) => ({ type: 'class-feature', id: `f${i}`, name, stats: { levels: [3], text: 'x' } }))));
+      return featureRows[2]!.subclass;
+    };
+    expect(at3([])).toBe(true);
+    expect(at3(['Evasion'])).toBe(true);
+    expect(at3(['Evasion', 'Weaver Subclass'])).toBe(false);
   });
 
   it('derives the spell list from the spells whose classes name it, and a custom class’s own spells', async () => {

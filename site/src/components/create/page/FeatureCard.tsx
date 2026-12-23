@@ -2,7 +2,7 @@
 // (each a level Scrub with an optional note, kept ascending), its text, and its modifiers and grants.
 // The subclass form edits its features with it, and the class form reuses it.
 import type { FeatureLevel, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
-import { levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
+import { featureLabel, levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
@@ -13,10 +13,13 @@ export interface FeatureCardProps {
   /** The feature's card path, such as `features.2`; its controls are `<path>.name`, `<path>.levels.<n>`, and so on. */
   path: string;
   feature: ClassFeatureDraft;
+  /** The levels a feature may be gained at, such as a subclass's from its class; any level when not given. */
+  allowed?: readonly number[];
   onChange: (next: ClassFeatureDraft) => void;
 }
 
 const MAX_LEVEL = 20;
+const LEVELS = Array.from({ length: MAX_LEVEL }, (_, i) => i + 1);
 
 /** A level with its note, or the bare number when the note is empty. */
 const withNote = (level: number, note: string | undefined): FeatureLevel => (note ? { level, note } : level);
@@ -27,10 +30,10 @@ const FEATURE_PARTS = ['name', 'levels', 'text', 'modifiers', 'grants'] as const
  * The control paths inside a feature's card, for problem-link routing: its own fields, and `feature:<name>` with each part,
  * which a form's `controlOf` returns for a problem the checks report against the component by its name.
  */
-export const featureControls = (path: string, feature: ClassFeatureDraft | undefined): string[] => {
+export const featureControls = (path: string, feature: ClassFeatureDraft | undefined, index: number): string[] => {
   const own = [...FEATURE_PARTS.map((part) => `${path}.${part}`), ...(feature?.stats.levels ?? []).map((_, i) => `${path}.levels.${i}`)];
-  const label = feature?.name || feature?.id;
-  return label ? [...own, `feature:${label}`, ...FEATURE_PARTS.map((part) => `feature:${label}.${part}`)] : own;
+  const label = featureLabel(feature, index);
+  return [...own, `feature:${label}`, ...FEATURE_PARTS.map((part) => `feature:${label}.${part}`)];
 };
 
 /** The `feature:<name>.<part>` control a problem reported against a class-feature component concerns, for a form's `controlOf`. */
@@ -42,13 +45,15 @@ export function featureControlOf(message: string): string | undefined {
   return undefined;
 }
 
-export default function FeatureCard({ path, feature, onChange }: FeatureCardProps) {
+export default function FeatureCard({ path, feature, allowed, onChange }: FeatureCardProps) {
   const levels = feature.stats.levels ?? [];
   const setStats = (part: Partial<ClassFeatureDraft['stats']>) => onChange({ ...feature, stats: { ...feature.stats, ...part } });
   const setLevels = (next: FeatureLevel[]) => setStats({ levels: next });
   const updateLevel = (index: number, level: number, note: string | undefined) =>
     setLevels(levels.map((item, i) => (i === index ? withNote(level, note) : item)));
   const last = levels.length > 0 ? levelNumber(levels[levels.length - 1]!) : 0;
+  const open = allowed ?? LEVELS;
+  const following = open.find((level) => level > last);
 
   const setRules = (key: 'modifiers' | 'grants', rows: unknown[] | undefined) => {
     const stats = { ...feature.stats };
@@ -75,8 +80,8 @@ export default function FeatureCard({ path, feature, onChange }: FeatureCardProp
                   label={index === 0 ? 'Level' : `Repeat level ${index}`}
                   path={`${path}.levels.${index}`}
                   value={level}
-                  min={prev + 1}
-                  max={next - 1}
+                  // A level outside the allowed ones, from before they changed, stays until it's moved.
+                  steps={[...new Set([...open, level])].filter((each) => each === level || (each > prev && each < next)).sort((a, b) => a - b)}
                   onChange={(value) => updateLevel(index, value, note)}
                 />
                 <EditText
@@ -90,7 +95,7 @@ export default function FeatureCard({ path, feature, onChange }: FeatureCardProp
               </span>
             );
           })}
-          {last < MAX_LEVEL && <GhostAdd label="Level" onAdd={() => setLevels([...levels, last + 1])} />}
+          {following !== undefined && <GhostAdd label="Level" onAdd={() => setLevels([...levels, following])} />}
         </div>
       </Field>
       <EditText label="Text" path={`${path}.text`} value={feature.stats.text} prose onChange={(text) => setStats({ text: text ?? '' })} />

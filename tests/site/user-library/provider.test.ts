@@ -11,7 +11,7 @@ import { movedMessage, watchGuestMove } from '#site/lib/user-library/guest-move.
 import { createLocalUserLibraryProvider, LEGACY_DRAFTS_KEY, userLibraryStorageKey } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, resetUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { SITE_CONTENT_LICENSE, type Slot } from '#site/lib/user-library/types.ts';
-import { TOAST_ID } from '#site/lib/shared/toast.ts';
+import { showToast, TOAST_ID } from '#site/lib/shared/toast.ts';
 import { fixtures } from '../create/helpers.ts';
 
 const troll = fixtures.find((f) => f.id === 'troll')!.entry;
@@ -291,6 +291,36 @@ describe('forks of moved guest records', () => {
   });
 });
 
+describe('refs to a renamed record', () => {
+  const CLASS = 'dnd-5e-2024/class/weaver';
+  const SUBCLASS = 'dnd-5e-2024/subclass/knot';
+  const ofType = (type: string, id: string, stats: unknown): Slot => ({ entry: { ...troll, type, id, name: id, stats } as Slot['entry'], components: [] });
+  const subclass = ofType('subclass', 'knot', { class: { ref: 'class/weaver' }, text: 'See {ref:class/weaver}.' });
+  const classOf = (p: UserLibraryProvider) => p.getSnapshot().find((r) => r.type === 'subclass')!.working!.entry.stats;
+
+  it('follow it when it moves, unless they mean the entry that has its old id', async () => {
+    const p = createLocalUserLibraryProvider({ store: memory(), scope: () => ({ kind: 'guest' }), submissions: () => [] });
+    await p.autosave(CLASS, ofType('class', 'weaver', {}));
+    await p.autosave(SUBCLASS, subclass);
+    await p.rename(CLASS, 'weaver-2', { keepRefs: true });
+    expect(classOf(p)).toEqual(subclass.entry.stats);
+    await p.rename(`${CLASS}-2`, 'weaver');
+    await p.rename(CLASS, 'weaver-3');
+    expect(classOf(p)).toEqual({ class: { ref: 'class/weaver-3' }, text: 'See {ref:class/weaver-3}.' });
+  });
+
+  it('follow it into an account whose own entry has its id', async () => {
+    let who: PartitionScope = { kind: 'guest' };
+    const p = createLocalUserLibraryProvider({ store: memory(), scope: () => who, submissions: () => [] });
+    await p.autosave(CLASS, ofType('class', 'weaver', {}));
+    await p.autosave(SUBCLASS, subclass);
+    who = { kind: 'user', userId: 'demo-user' };
+    await p.autosave(CLASS, ofType('class', 'weaver', {}));
+    await p.moveGuestEntries();
+    expect(classOf(p)).toMatchObject({ class: { ref: 'class/weaver-2' } });
+  });
+});
+
 describe('moving guest drafts on sign-in', () => {
   let stop = () => {};
   beforeEach(() => {
@@ -301,13 +331,14 @@ describe('moving guest drafts on sign-in', () => {
   });
   afterEach(() => stop());
 
-  it('moves the guest’s drafts when a session starts, and says how many', async () => {
+  it('moves the guest’s records when a session starts, and says how many and to whom', async () => {
     await getUserLibraryProvider().autosave(KEY, slot(troll));
     stop = watchGuestMove();
     await getAuthProvider().switchProfile!('demo-user');
-    await new Promise((r) => setTimeout(r, 0));
+    // The control that signed in says so itself, which must not hide where the entries went.
+    showToast('Signed in as Pip Goodbarrel');
+    await new Promise((r) => setTimeout(r, 10));
     expect(getUserLibraryProvider().getSnapshot().map((r) => r.id)).toEqual([KEY]);
-    expect(document.getElementById(TOAST_ID)!.textContent).toBe(movedMessage(1));
-    expect(movedMessage(2)).toBe('Moved 2 drafts into your library');
+    expect(document.getElementById(TOAST_ID)!.textContent).toBe(movedMessage(1, 'Pip Goodbarrel'));
   });
 });

@@ -1,7 +1,7 @@
 // The class-feature component as a class or subclass draft edits it (docs/site/create.md#the-subclass-form): each feature's
 // draft copies every property of `class-feature.schema.json` by name. The subclass form owns these now; the class form reuses them.
 import type { ClassFeatureStats, FeatureLevel } from '#rulesets/dnd-5e-2024/types.ts';
-import { componentId } from '#site/lib/create/components.ts';
+import { componentId, partLabel } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { prune } from './creature.ts';
 import type { ComponentSpec, DraftMeta } from './types.ts';
@@ -27,6 +27,9 @@ export const blankFeature = (level = 1): ClassFeatureDraft => ({
   stats: { levels: [level], text: '' },
   rest: {},
 });
+
+/** What the form calls a feature: its name, or its place in the list while it has none. */
+export const featureLabel = (feature: { name: string } | undefined, index: number): string => feature?.name || partLabel('class-feature', index);
 
 /** A feature level's number, with or without its note. */
 export const levelNumber = (level: FeatureLevel): number => (typeof level === 'number' ? level : level.level);

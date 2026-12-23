@@ -83,9 +83,16 @@ export const classSpell = (ref: string, s: SpellStats): ClassSpell => ({
   range: s.range,
 });
 
+/** Whether one of the class's features is its "<Class> Subclass" feature, gained at the first subclass level. */
+export const subclassFeatureNamed = (stats: ClassStats, find: (ref: string) => { name: string; stats?: unknown } | undefined): boolean =>
+  stats.features.some(({ ref }) => {
+    const feature = find(ref);
+    return /\bsubclass\b/i.test(feature?.name ?? '') && ((feature!.stats as ClassFeatureStats | undefined)?.levels ?? []).some((level) => levelOf(level) === stats.subclassLevels[0]);
+  });
+
 /**
  * What a class derives from the library: its Features table's Class Features column, from its
- * features' levels and its later subclass levels; its spell list, every spell whose `classes`
+ * features' levels and its subclass levels (the first only while no feature there is named for the subclass); its spell list, every spell whose `classes`
  * names it plus its own `spells`; and its subclasses. An official class's spell list and subclasses
  * are official entries only; homebrew that names it shows in its page's Homebrew links (docs/site/detail.md#detail-page).
  */
@@ -93,6 +100,7 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
   const { entries, resolve } = library;
   const self = resolve(`class/${id}`);
   const listed = self && isOfficial(self) ? (e: LinkedEntry) => isOfficial(e) : () => true;
+  const named = subclassFeatureNamed(stats, (ref) => resolve(ref));
   const featureRows = LEVELS.map((level) => ({
     features: stats.features.flatMap(({ ref }) => {
       const feature = resolve(ref)?.stats as ClassFeatureStats | undefined;
@@ -100,7 +108,7 @@ export function deriveClassLinked(id: string, stats: ClassStats, library: Linked
       if (at === undefined) return [];
       return [typeof at === 'number' ? { ref } : { ref, note: at.note }];
     }),
-    subclass: stats.subclassLevels.slice(1).includes(level),
+    subclass: stats.subclassLevels.slice(named ? 1 : 0).includes(level),
   }));
 
   const own = new Set((stats.spells ?? []).map((s) => s.ref));

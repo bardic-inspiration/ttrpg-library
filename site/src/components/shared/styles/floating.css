@@ -10,6 +10,8 @@
     border-radius: var(--popover-radius);
     box-shadow: var(--shadow-float);
     color: var(--color-text);
+    /* Its own, whatever the anchor's place aligns to. */
+    text-align: start;
   }
 
   .floating--popover,

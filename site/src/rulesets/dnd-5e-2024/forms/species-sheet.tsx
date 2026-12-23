@@ -14,7 +14,7 @@ import Scrub from '#site/components/create/page/Scrub.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
-import { componentId } from '#site/lib/create/components.ts';
+import { componentId, partLabel } from '#site/lib/create/components.ts';
 import { speciesIntro } from '#site/rulesets/dnd-5e-2024/lib/species.ts';
 import { blankSpecies, blankTrait, type SpeciesTraitDraft } from './species.ts';
 import type { PageProps } from './types.ts';
@@ -198,8 +198,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
               `traits.${index}.modifiers`,
               `traits.${index}.grants`,
             ];
-            const label = trait?.name || trait?.id;
-            if (!label) return base;
+            const label = trait?.name || partLabel('species-trait', index);
             return [
               ...base,
               `trait:${label}`,
@@ -212,11 +211,11 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
           summary={(trait, index) => (
             <div class="species-trait">
               {trait.stats.text ? (
-                <PrintedText label={trait.name || `Trait ${index + 1}`} text={trait.stats.text} />
+                <PrintedText label={trait.name || partLabel('species-trait', index)} text={trait.stats.text} />
               ) : (
                 <p>
                   <strong>
-                    <em>{trait.name || `Trait ${index + 1}`}.</em>
+                    <em>{trait.name || partLabel('species-trait', index)}.</em>
                   </strong>{' '}
                   <span class="page-placeholder">Describe this trait…</span>
                 </p>

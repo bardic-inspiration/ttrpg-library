@@ -36,9 +36,9 @@ export interface UserLibraryProvider {
   restore(entry: UserEntry): Promise<UserLibraryResult>;
   /**
    * Moves a record to `id`: its key, the entry and components in each slot, and the records forked from it follow, in one
-   * write. Refused (`taken`) when another record has that key.
+   * write, and so do the other records' refs to it, unless `keepRefs`: another entry has the old id, and the refs mean that one. Refused (`taken`) when another record has that key.
    */
-  rename(key: string, id: string): Promise<UserLibraryResult>;
+  rename(key: string, id: string, options?: { keepRefs?: boolean }): Promise<UserLibraryResult>;
   /** Sets or clears a record's `publishedKey`, for a release; a record whose key is gone is `not-found`. */
   markPublished(key: string, publishedKey: string | undefined): Promise<UserLibraryResult>;
   /** Moves every record of the signed-out guest partition into the signed-in one, renaming clashing ids. Returns how many moved. */

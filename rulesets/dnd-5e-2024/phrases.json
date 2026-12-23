@@ -112,7 +112,7 @@
     "creature.typeLine": "{sizes} {kind}, {alignment}",
     "class.hitDie": "{die} per {class} level",
     "class.chooseSkills": "Choose {count}: {skills}",
-    "class.chooseAnySkills": "Choose any {count} skills (see “Playing the Game”)",
+    "class.chooseAnySkills": "Choose any {count} (see “Playing the Game”)",
     "class.coreTraits": "Core {class} Traits",
     "class.becoming": "Becoming {class} as a Level 1 or Multiclass Character",
     "class.levelOne": "As a Level 1 Character",
@@ -138,7 +138,7 @@
     "class.glanceTrainingWeapons": "Weapons:",
     "class.glanceTrainingTools": "Tools:",
     "class.glanceSkillsHeading": "Skills · choose {count}",
-    "class.glanceAnySkills": "Any {count} skills",
+    "class.glanceAnySkills": "Any {count}",
     "class.progression": "Progression",
     "class.progressionRange": "Levels 1–20",
     "class.progressionSlider": "{class} level",
@@ -187,6 +187,7 @@
     "class.glanceHpAtLevel1": "HP at level 1",
     "class.glanceSpellcasting": "Spellcasting",
     "classFeature.heading": "Level {level}: {name}",
+    "classFeature.headingLevels": "Levels {levels}: {name}",
     "classFeature.level": "Level {level}",
     "classFeature.medalTop": "Level",
     "classOption.prerequisite": "Prerequisite: {prerequisite}",
@@ -473,6 +474,7 @@
       "melee-or-ranged-attack": "Melee or Ranged Attack Roll:"
     },
     "hitDie": {
+      "d4": "D4",
       "d6": "D6",
       "d8": "D8",
       "d10": "D10",

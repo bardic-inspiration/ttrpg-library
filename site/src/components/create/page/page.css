@@ -195,6 +195,12 @@
     gap: var(--space-2xs);
   }
 
+  /* The picked abilities as they print, on a line of their own under the chips. */
+  .page-ability-join {
+    display: block;
+    margin-block-start: var(--space-2xs);
+  }
+
   .page-ability-chips__join {
     color: var(--color-text-muted);
     font-size: var(--text-small);
@@ -719,6 +725,11 @@
 
     & .menu__list {
       grid-template-columns: repeat(4, auto);
+
+      /* Five dice, a class's hit dice, keep to one row. */
+      &:has(> :nth-child(5):last-child) {
+        grid-template-columns: repeat(5, auto);
+      }
     }
 
     & .menu__item {
@@ -854,6 +865,15 @@
     margin: 0;
     font-size: var(--text-small);
     color: var(--color-text-muted);
+  }
+
+  /* The same size however many problems there are, so what's under it never moves as they come and go. */
+  .page-margin__problems-box {
+    block-size: var(--create-problems-height);
+    overflow-y: auto;
+    /* Room for a link's focus ring inside the scrolling box. */
+    margin: calc(-1 * var(--space-3xs));
+    padding: var(--space-3xs);
   }
 
   .page-margin__problems {

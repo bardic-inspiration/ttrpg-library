@@ -4,6 +4,8 @@
 export interface ListPickOption {
   value: string;
   label: string;
+  /** Listed, but not to be picked yet. */
+  disabled?: boolean;
 }
 
 /** Choices under a heading. */
@@ -26,7 +28,11 @@ export interface ListPickProps {
 const optionOf = (option: string | ListPickOption): ListPickOption => (typeof option === 'string' ? { value: option, label: option } : option);
 const isGroup = (option: string | ListPickOption | ListPickGroup): option is ListPickGroup => typeof option === 'object' && 'group' in option;
 
-const Option = ({ value, label }: ListPickOption) => <option value={value}>{label}</option>;
+const Option = ({ value, label, disabled }: ListPickOption) => (
+  <option value={value} disabled={disabled}>
+    {label}
+  </option>
+);
 
 export default function ListPick({ label, value, options, onChange, path, placeholder, class: extra }: ListPickProps) {
   const known = options.flatMap((option) => (isGroup(option) ? option.options.map(optionOf) : [optionOf(option)]));
