@@ -17,7 +17,7 @@ import { srdNamesOf } from '#lib/check/names.ts';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { slotSpecs } from '#site/lib/create/slots.ts';
-import { firstProblems, problemText } from '#site/components/create/problem-text.ts';
+import { firstProblems, nameRefs, problemText } from '#site/components/create/problem-text.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
@@ -42,7 +42,7 @@ import { donorRows, startChoices, startFrom, type CreatureRow, type Profile, typ
 import CompareDialog, { type CompareOption } from './CompareDialog.tsx';
 import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
-import { assignIds, draftZip } from '#site/lib/create/components.ts';
+import { assignIds, draftZip, partLabels } from '#site/lib/create/components.ts';
 import { loadLinked } from '#site/lib/create/linked.ts';
 import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
@@ -62,7 +62,9 @@ import Menu, { type MenuItem } from '#site/components/shared/Menu.tsx';
 import { emptyHistory, record, redo as redoStep, undo as undoStep, type History } from '#site/lib/create/history.ts';
 import EntryWithParts from '#site/components/templates/EntryWithParts.tsx';
 import { changesBetween } from '#site/lib/create/changes.ts';
-import type { Slot } from '#site/lib/user-library/types.ts';
+import { currentSlot, type Slot } from '#site/lib/user-library/types.ts';
+import { useUserLibrary } from '#site/lib/user-library/use-user-library.ts';
+import { displayName } from '#site/lib/user-library/view.ts';
 import PageForm from './page/PageForm.tsx';
 import './create.css';
 
@@ -320,17 +322,29 @@ export default function CreatePage(props: CreatePageProps) {
   const components = built?.components ?? [];
   // The library entries the page form reads (its module's `links`), each loaded once with its components.
   const linkKeys = loaded?.form.links && open ? loaded.form.links(open.draft) : undefined;
+  // The author's own records stand beside them, by `<type>/<id>`; an id the library holds is the library's entry.
+  const userLibrary = useUserLibrary();
+  const mine = useMemo(() => {
+    const held = new Set((loaded?.records ?? []).filter((r) => r.ruleset === ruleset).map((r) => `${r.type}/${r.id}`));
+    return new Map(userLibrary.filter((r) => r.ruleset === ruleset && !held.has(`${r.type}/${r.entryId}`)).map((r) => [`${r.type}/${r.entryId}`, r]));
+  }, [loaded, userLibrary, ruleset]);
+  const ownRecords = useMemo(() => [...mine.values()].map((r) => ({ type: r.type, id: r.entryId, name: displayName(r), saved: r.saved !== null })), [mine]);
   const [linkedCache, setLinkedCache] = useState<ReadonlyMap<string, Entry[]>>(new Map());
   useEffect(() => {
     if (!loaded || !linkKeys) return;
     const parents = new Set((loaded.module.definition.components ?? []).flatMap((c) => c.parents));
-    for (const key of linkKeys.filter((k) => !linkedCache.has(k))) {
+    for (const key of linkKeys.filter((k) => !linkedCache.has(k) && !mine.has(k))) {
       loadLinked(base, ruleset, key, parents).then((entries) => setLinkedCache((cache) => new Map(cache).set(key, entries)));
     }
-  }, [loaded, linkKeys?.join(' ')]);
+  }, [loaded, linkKeys?.join(' '), mine]);
   const linkedEntries = useMemo(
-    () => (linkKeys ? linkKeys.flatMap((key) => linkedCache.get(key) ?? []) : undefined),
-    [linkKeys?.join(' '), linkedCache],
+    () =>
+      linkKeys?.flatMap((key) => {
+        const own = mine.get(key);
+        const slot = own && currentSlot(own);
+        return slot ? [slot.entry, ...slot.components] : (linkedCache.get(key) ?? []);
+      }),
+    [linkKeys?.join(' '), linkedCache, mine],
   );
   const linked = useMemo(
     () => (linkedEntries ? new Map(linkedEntries.map((e) => [`${e.type}/${e.id}`, e])) : undefined),
@@ -348,8 +362,19 @@ export default function CreatePage(props: CreatePageProps) {
   );
   const problems: Issue[] = useMemo(() => {
     if (!checkContext || !entry) return [];
-    return draftProblems(entry, { ...checkContext, names: otherNames }, loss, components, linkedEntries);
-  }, [checkContext, otherNames, entry, loss, components, linkedEntries]);
+    const labels = partLabels(components);
+    const called = new Map<string, string>([
+      ...(loaded?.records ?? []).filter((r) => r.ruleset === ruleset).map((r) => [`${r.type}/${r.id}`, r.name] as const),
+      ...(linkedEntries ?? []).map((e) => [`${e.type}/${e.id}`, e.name] as const),
+      ...components.map((c, i) => [`${c.type}/${c.id}`, labels[i]!] as const),
+    ]);
+    // An entry of the author's own isn't in the Library, where a published entry's refs must resolve.
+    const unpublished = objectRefs(entry.stats).filter(({ ref }) => linkKeys?.includes(ref) && mine.has(ref));
+    return [
+      ...draftProblems(entry, { ...checkContext, names: otherNames }, loss, components, linkedEntries).map((issue) => ({ ...issue, message: nameRefs(issue.message, called) })),
+      ...unpublished.map(({ path, ref }): Issue => ({ level: 'warning', message: `${path}: ${called.get(ref)} is only in your library, so it must be published before this ${label.toLowerCase()}` })),
+    ];
+  }, [checkContext, otherNames, entry, loss, components, linkedEntries, mine]);
 
   // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
   const [settled, setSettled] = useState<Entry>();
@@ -712,6 +737,7 @@ export default function CreatePage(props: CreatePageProps) {
               derived={derived}
               library={pageRecords}
               {...(linked && { linked })}
+              mine={ownRecords}
               data={loaded.data}
               {...(entry && { id: entry.id })}
               author={author}

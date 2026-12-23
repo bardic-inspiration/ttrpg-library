@@ -27,6 +27,8 @@ describe('Menu', () => {
     await act(() => trigger().click());
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
     expect(items().map((b) => b.textContent)).toEqual(['Download', 'Fork']);
+    // In the top layer, where a sticky header's blur can't offset it.
+    expect(root.querySelector('.floating')!.getAttribute('popover')).toBe('manual');
     await act(() => items()[0]!.click());
     expect(run).toHaveBeenCalledOnce();
     expect(items()).toEqual([]);

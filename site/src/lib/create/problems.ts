@@ -5,6 +5,7 @@ import { checkEntry, type CheckContext, type Issue } from '#lib/check/index.ts';
 import { checkComponents, type ComponentListing } from '#lib/check/components.ts';
 import { objectRefs } from '#lib/refs.ts';
 import type { Issue as LinkIssue, LinkTarget } from '#rulesets/module.ts';
+import { partLabels } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { DraftMeta, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 
@@ -92,10 +93,11 @@ function linkProblems(entry: Entry, context: CheckContext, components: readonly 
     const found = targets.get(key);
     return found && found.stats !== undefined ? { type: found.type, stats: found.stats } : undefined;
   };
-  return [entry, ...components].flatMap((e) =>
+  const labels = partLabels(components);
+  return [entry, ...components].flatMap((e, i) =>
     checkedLinks(e, context, target).map((issue) => ({
       level: issue.level,
-      message: e === entry ? `${issue.path}: ${issue.message}` : `${e.name || e.id}: ${issue.path}: ${issue.message}`,
+      message: i === 0 ? `${issue.path}: ${issue.message}` : `${labels[i - 1]}: ${issue.path}: ${issue.message}`,
     })),
   );
 }
@@ -129,8 +131,9 @@ export function draftProblems(
     // A component takes its parent's author, so what's wrong with that is the parent's problem, counted there once.
     const inherited = new Set(issues.map((issue) => issue.message).filter((message) => message.startsWith('author:')));
 
-    for (const c of components) {
-      const label = c.name || c.id;
+    const labels = partLabels(components);
+    for (const [i, c] of components.entries()) {
+      const label = labels[i]!;
       for (const issue of checkEntry(c, context)) {
         if (c.author === entry.author && inherited.has(issue.message)) continue;
         issues.push({ ...issue, message: `${label}: ${issue.message}` });

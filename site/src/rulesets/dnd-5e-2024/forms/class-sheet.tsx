@@ -14,7 +14,7 @@ import { Chip } from '#site/components/shared/Controls.tsx';
 import DataTable, { type StaticColumn, type StaticRow } from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import FactsCell from '#site/components/shared/FactsCell.tsx';
-import { ABILITIES, AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ABILITIES, AbilityChips, AbilityJoin, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiePick from '#site/components/create/page/DiePick.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
@@ -28,39 +28,29 @@ import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
 import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
-import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { classProgressionData, classWords, featureHeading, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import { blankFeature, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
+import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
-import { blankClass, blankColumn, blankSpellcasting, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
+import { blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
+import TrainingLines, { useRefName } from './class-training-sheet.tsx';
+import { withTraining } from './class-training.ts';
 import type { PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
 
 const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
 
-const HIT_DICE = ['d6', 'd8', 'd10', 'd12'] as const;
+const HIT_DICE = ['d4', 'd6', 'd8', 'd10', 'd12'] as const;
 
 const PROGRESSIONS = (['full', 'half', 'pact'] as const).map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
 
 /** A full caster's cantrips known by level, where a new Cantrips column starts. */
 const BLANK_CANTRIPS = [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
-
-/** The join a primary ability of two or more prints with: "or" reads "either one", "and" reads "both". */
-const JOINS = [
-  { value: 'or' as const, label: 'either one' },
-  { value: 'and' as const, label: 'both' },
-];
-
-/** The training the SRD's classes print. */
-const ARMOR = ['None', 'Light armor', 'Light armor and Shields', 'Light and Medium armor and Shields', 'Light, Medium, and Heavy armor and Shields'];
-const WEAPONS = ['Simple weapons', 'Simple and Martial weapons', 'Simple weapons and Martial weapons that have the Light property', 'Simple weapons and Martial weapons that have the Finesse or Light property'];
-const TOOLS = ['Choose 3 Musical Instruments', "Thieves' Tools", 'Herbalism Kit', "Choose one type of Artisan's Tools or Musical Instrument"];
 
 const ABILITY_OPTIONS = ABILITIES.map((ability) => ({ value: ability.id, label: ability.name }));
 
@@ -87,7 +77,7 @@ function progression(
   const entries: LinkedEntry[] = features.map((f, index) => ({
     type: 'class-feature',
     id: String(index),
-    name: f.name || `Feature ${index + 1}`,
+    name: featureLabel(f, index),
     stats: { ...f.stats, levels: f.stats.levels ?? [] },
   }));
   const indexed: ClassStats = { ...stats, features: features.map((_, index) => ({ ref: `class-feature/${index}` })) };
@@ -253,10 +243,6 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     const { from: _from, ...rest } = stats.skills;
     patch({ skills: from.length > 0 ? { ...rest, from } : rest });
   };
-  const setTool = (tools: string | undefined) => {
-    const { tools: _tools, ...rest } = stats;
-    onChange({ ...draft, stats: tools ? { ...rest, tools } : rest });
-  };
 
   // Table.
   const columns = stats.columns ?? [];
@@ -393,6 +379,14 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     const next = on ? stats.subclassLevels.filter((l) => l !== level) : [...new Set([...stats.subclassLevels, level])].sort((a, b) => a - b);
     patch({ subclassLevels: next });
   };
+  /** The "<Class> Subclass" feature the class still needs, which goes in at its place among the levels. */
+  const subclassLevel = stats.subclassLevels[0];
+  const needsSubclassFeature = subclassLevel !== undefined && rows?.[subclassLevel - 1]?.subclass === true;
+  const addSubclassFeature = () => {
+    const after = features.findIndex((f) => (firstLevel(f) ?? 0) > subclassLevel!);
+    const at = after === -1 ? features.length : after;
+    setFeatures([...features.slice(0, at), blankSubclassFeature(draft.name, subclassLevel!), ...features.slice(at)]);
+  };
   const trackCells: LevelTrackCell[] = Array.from({ length: LEVELS }, (_, i) => {
     const level = i + 1;
     const pressed = stats.subclassLevels.includes(level);
@@ -423,13 +417,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
         <FactsCell label={sayText('class.glancePrimaryAbility')}>
           <AbilityChips label="Primary ability" path="primaryAbility" value={abilities} onChange={setPrimary} />
           {abilities.length > 1 && (
-            <CycleChip
-              label="Either one or both"
-              path="primaryAbility.join"
-              value={stats.primaryAbility.join ?? 'or'}
-              options={JOINS}
-              onChange={(join) => patch({ primaryAbility: { abilities, join } })}
-            />
+            <AbilityJoin label="Whether either ability is primary, or both" path="primaryAbility.join" abilities={abilities} value={stats.primaryAbility.join ?? 'or'} onChange={(join) => patch({ primaryAbility: { abilities, join } })} />
           )}
         </FactsCell>
         <FactsCell label={sayText('class.glanceSavingThrows')}>
@@ -439,34 +427,33 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           <DiePick label="Hit die" path="hitDie" value={stats.hitDie} dice={HIT_DICE} onChange={(hitDie) => patch({ hitDie: hitDie as ClassStats['hitDie'] })} />
         </FactsCell>
         <FactsCell label={sayText('class.glanceTraining')}>
-          {/* The printed lines; the Rules data panel holds what a character sheet reads. */}
-          <div class="class-sheet__training">
-            <span>{sayText('class.glanceTrainingArmor')}</span>
-            <SuggestText label="Armor training" path="armor" value={stats.armor} options={ARMOR} placeholder="None" onChange={(armor) => patch({ armor: armor ?? '' })} />
-            <span>{sayText('class.glanceTrainingWeapons')}</span>
-            <SuggestText label="Weapon proficiencies" path="weapons" value={stats.weapons} options={WEAPONS} placeholder="None" onChange={(weapons) => patch({ weapons: weapons ?? '' })} />
-            <span>{sayText('class.glanceTrainingTools')}</span>
-            <SuggestText label="Tool proficiencies" path="tools" value={stats.tools} options={TOOLS} placeholder="None" onChange={setTool} />
-          </div>
+          <TrainingLines stats={stats} library={library} onChange={(next) => onChange({ ...draft, stats: next })} />
         </FactsCell>
         <FactsCell label="Skills">
-          <p>
+          <div>
             Choose{' '}
             <Scrub label="Skills to choose" path="skills.choose" value={stats.skills.choose} min={1} max={SKILLS.length} onChange={(choose) => patch({ skills: { ...stats.skills, choose } })} />
-          </p>
-          <EditableLine
-            path="skills.from"
-            label="Skills to choose from"
-            editor={
-              <div class="page-chip-group" role="group" aria-label="Skills to choose from">
-                {SKILLS.map((skill) => (
-                  <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
-                ))}
-              </div>
-            }
-          >
-            {skillsFrom.length > 0 ? skillsFrom.map((skill) => vocabularyName('skill', skill)).join(', ') : sayText('class.glanceAnySkills', { count: String(stats.skills.choose) })}
-          </EditableLine>
+            {' of: '}
+            <EditableLine
+              path="skills.from"
+              label="Skills to choose from"
+              inline
+              editor={
+                <div class="page-chip-group" role="group" aria-label="Skills to choose from">
+                  {SKILLS.map((skill) => (
+                    <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
+                  ))}
+                </div>
+              }
+              actions={
+                <Button variant="ghost" disabled={skillsFrom.length === 0} onClick={() => patch({ skills: { choose: stats.skills.choose } })}>
+                  Clear
+                </Button>
+              }
+            >
+              {skillsFrom.length > 0 ? skillsFrom.map((skill) => vocabularyName('skill', skill)).join(', ') : 'any skill'}
+            </EditableLine>
+          </div>
         </FactsCell>
       </Facts>
 
@@ -498,7 +485,10 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting())} />
         )}
         <DataTable layout="static" density="compact" rowHeader label={sayText('class.featuresTable', { class: draft.name || 'Class' })} columns={tableColumns} rows={tableRows} />
-        <GhostAdd label="Column" openPath={`columns.${columns.length}.heading`} onAdd={() => setColumns([...columns, blankColumn()])} />
+        <div class="page-adds">
+          <GhostAdd label="Column" openPath={`columns.${columns.length}.heading`} onAdd={() => setColumns([...columns, blankColumn()])} />
+          <span class="page-inline-note">for what the class counts by level: points, uses, or a die. A feature says how it's spent.</span>
+        </div>
       </section>
 
       <section class="statblock-section">
@@ -510,15 +500,14 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           items={features}
           onChange={setFeatures}
           create={() => blankFeature(nextLevel())}
-          controls={(index) => featureControls(`features.${index}`, features[index])}
+          controls={(index) => featureControls(`features.${index}`, features[index], index)}
           summary={(feature, index) => {
-            const level = firstLevel(feature);
-            const featureName = feature.name || `Feature ${index + 1}`;
+            const featureName = featureLabel(feature, index);
             return (
               <div class="class-sheet__feature">
                 <p>
                   <strong class="page-feature__heading">
-                    {level === undefined ? featureName : sayText('classFeature.heading', { level: String(level), name: featureName })}
+                    {firstLevel(feature) === undefined ? featureName : featureHeading(featureName, feature.stats)}
                   </strong>
                 </p>
                 {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
@@ -526,6 +515,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             );
           }}
           render={(feature, index, update) => <FeatureCard path={`features.${index}`} feature={feature} onChange={update} />}
+          {...(needsSubclassFeature && { after: <GhostAdd label={`${blankSubclassFeature(draft.name, subclassLevel).name} feature`} onAdd={addSubclassFeature} /> })}
         />
       </section>
 
@@ -585,7 +575,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             items={list.options}
             onChange={(options) => setOptionLists(replaceAt(optionLists, i, { ...list, options }))}
             create={blankOption}
-            controls={(index) => optionControls(`optionLists.${i}.options.${index}`, list.options[index])}
+            controls={(index) => optionControls(`optionLists.${i}.options.${index}`, list.options[index], optionLists.slice(0, i).reduce((sum, before) => sum + before.options.length, index))}
             summary={(option, index) => <OptionSummary option={option} index={index} />}
             render={(option, index, update) => <OptionCard path={`optionLists.${i}.options.${index}`} option={option} onChange={update} />}
           />
@@ -603,6 +593,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 /** The margin's Rules data: the class's grants and training as the starting class and as a multiclass. */
 export function ClassMargin({ draft, onChange }: PageProps) {
   const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
+  const nameOf = useRefName();
 
   const setGrants = (key: 'start' | 'multiclass', rows: GrantRow[] | undefined) => {
     const grants = { ...stats.grants };
@@ -612,11 +603,11 @@ export function ClassMargin({ draft, onChange }: PageProps) {
     onChange({ ...draft, stats: Object.keys(grants).length > 0 ? { ...rest, grants } : rest });
   };
   const setTraining = (key: 'start' | 'multiclass', value: TrainingData | undefined) => {
-    const training = { ...stats.training };
-    if (value && Object.keys(value).length > 0) training[key] = value as ClassStats['training']['start'];
-    else if (key === 'start') training.start = {} as ClassStats['training']['start'];
-    else delete training.multiclass;
-    onChange({ ...draft, stats: { ...stats, training } });
+    const next = (value ?? {}) as ClassStats['training']['start'];
+    // The sheet's armor and weapons lines print the starting class's training, so they follow it.
+    if (key === 'start') return onChange({ ...draft, stats: withTraining(stats, next, nameOf) });
+    const { multiclass: _multiclass, ...training } = stats.training;
+    onChange({ ...draft, stats: { ...stats, training: { ...training, ...(Object.keys(next).length > 0 && { multiclass: next }) } } });
   };
 
   return (

@@ -107,7 +107,7 @@ describe('feat page form', () => {
     expect(draftProblems(offEntry, context).find((issue) => issue.message.startsWith('stats.repeatable'))).toBeUndefined();
   });
 
-  it('adds each prerequisite kind (level, ability score, text) and cycles join with 2+ abilities', async () => {
+  it('adds each prerequisite kind (level, ability score, text) and joins 2+ abilities', async () => {
     const initial: Draft = {
       name: 'Shield Expert',
       summary: 'A general feat for shield mastery.',
@@ -156,7 +156,7 @@ describe('feat page form', () => {
     await flush();
     expect(latest.stats).toMatchObject({ requires: { abilities: ['str'], min: 13 }, prerequisite: 'Strength 13+' });
 
-    // Select a second ability (DEX) so the join cycle chip appears, then cycle "any one" -> "all".
+    // Select a second ability (DEX) so the join appears between them, then make it "and".
     const dexChip = [...el.querySelectorAll<HTMLButtonElement>('[data-control-path="requires.abilities"] button')].find(
       (b) => b.textContent?.trim() === 'DEX',
     );
@@ -165,9 +165,10 @@ describe('feat page form', () => {
     await flush();
     expect((latest.stats as FeatStats).requires?.abilities).toEqual(['str', 'dex']);
 
-    const joinChip = el.querySelector<HTMLButtonElement>('[data-control-path="requires.join"]');
-    expect(joinChip).not.toBeNull();
-    joinChip!.click();
+    const join = el.querySelector<HTMLSelectElement>('[data-control-path="requires.join"]')!;
+    expect(join.value).toBe('or');
+    join.value = 'and';
+    join.dispatchEvent(new Event('change', { bubbles: true }));
     await flush();
     expect(latest.stats).toMatchObject({ requires: { join: 'and' }, prerequisite: 'Strength and Dexterity 13+' });
 

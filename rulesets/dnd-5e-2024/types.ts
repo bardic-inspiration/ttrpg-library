@@ -442,7 +442,7 @@ export interface SpeciesTraitStats {
 /** class.schema.json (docs/rulesets/dnd-5e-2024.md#classes): a page type whose features and options are components. */
 export interface ClassStats {
   primaryAbility: { abilities: Ability[]; join?: 'and' | 'or' };
-  hitDie: 'd6' | 'd8' | 'd10' | 'd12';
+  hitDie: 'd4' | 'd6' | 'd8' | 'd10' | 'd12';
   savingThrows: Ability[];
   skills: { choose: number; from?: string[] };
   weapons: string;

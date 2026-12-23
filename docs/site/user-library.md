@@ -66,11 +66,12 @@ read it back at once. `getUserLibraryProvider`, `setUserLibraryProvider`, and `r
   `moveGuestEntries`, so a new record never inherits another entry's history.
 - `remove(key)` deletes the record.
 - `restore(entry)` puts a record back exactly as it was, for Undo; a key already in use is refused (`taken`).
-- `rename(key, id)` moves a record to another id in one write, with its components and the records forked from it, and dispatches
+- `rename(key, id, { keepRefs })` moves a record to another id in one write, with its components, the records forked from it, and the other
+  records' refs to it (a subclass's to its author's own class), unless `keepRefs` says another entry has the old id; and dispatches
   `USER_LIBRARY_RENAMED_EVENT`; an id in use is refused (`taken`). A submission claiming a free id uses it.
 - `markPublished(key, publishedKey)` sets or clears a record's `publishedKey`, for a release.
 - `moveGuestEntries()` moves every record of the Guest partition into the signed-in one, giving a clashing id the next free one
-  (`-2`, `-3`), its forks following, and returns how many moved. When an id changes it dispatches `USER_LIBRARY_RENAMED_EVENT` with each old key and
+  (`-2`, `-3`), its forks and the refs to it following, and returns how many moved. When an id changes it dispatches `USER_LIBRARY_RENAMED_EVENT` with each old key and
   its new one, so an open create page keeps writing to the moved draft.
 
 `useUserLibrary()` (`use-user-library.ts`) is the snapshot as Preact state, kept in step with every change, in this page or another
@@ -88,7 +89,7 @@ The create page used to keep drafts under `ttrpg-library:drafts`. On the first r
 from that key as a saved entry (`savedAt` its old `updatedAt`, `forkOf` kept), and the key is removed, so it migrates once.
 
 When a session starts, `watchGuestMove` (`guest-move.ts`, started by the header's account control) calls `moveGuestEntries`, and the
-toast says "Moved <n> drafts into your library" when any moved.
+toast says whose library they moved into when any did, in place of the sign-in's own.
 
 ### The page
 
@@ -129,8 +130,8 @@ toast says "Moved <n> drafts into your library" when any moved.
 - **Filters**: All, In progress (saved, changes requested), In review (pending, approved, unpublishing), and Published,
   each with its count over the chosen type, and a type select of the types present. With nothing to show: "Nothing here
   with these filters."
-- **Guest**: "Sign in to keep a library." with a **Sign in** button, and the guest's drafts listed under it with "Signing
-  in moves these into your account."
+- **Guest**: "Sign in to keep a library." with a **Sign in** button and, once the guest has made something, that it is in this browser
+  only and moves into the first profile signed in to. The guest's drafts and saved entries are listed under it, each a plain line.
 - **Phone (below 56rem)**: the filter becomes a select whose options carry counts, beside the type select; a draft's
   autosave time wraps under its name; a ledger row's status goes under its name with the actions on the right; and every
   target is at least `--size-target` (44px).

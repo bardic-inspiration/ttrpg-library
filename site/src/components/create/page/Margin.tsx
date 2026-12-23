@@ -39,19 +39,21 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
         <h2 class="page-margin__heading" id="page-margin-problems">
           Problems <Count value={problems.length} />
         </h2>
-        {problems.length === 0 ? (
-          <p class="page-margin__empty">No problems.</p>
-        ) : (
-          <ul class="page-margin__problems">
-            {problems.map((issue, index) => (
-              <li key={index} data-level={issue.level}>
-                <Button variant="link" class="page-margin__problem" onClick={() => onProblemClick(issue)}>
-                  {problemText(issue.message)}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div class="page-margin__problems-box">
+          {problems.length === 0 ? (
+            <p class="page-margin__empty">No problems.</p>
+          ) : (
+            <ul class="page-margin__problems">
+              {problems.map((issue, index) => (
+                <li key={index} data-level={issue.level}>
+                  <Button variant="link" class="page-margin__problem" onClick={() => onProblemClick(issue)}>
+                    {problemText(issue.message)}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <section class="page-margin__panel" aria-labelledby="page-margin-entry">

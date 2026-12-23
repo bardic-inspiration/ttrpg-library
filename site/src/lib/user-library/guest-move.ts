@@ -1,11 +1,12 @@
 // Signing in moves a guest's records into the account (docs/site/user-library.md#partitioning-and-migration): when the
-// session goes from signed out to a profile, `moveGuestEntries` runs and the toast says how many moved.
+// session goes from signed out to a profile, `moveGuestEntries` runs and the toast says how many moved, and to whom.
 import { AUTH_EVENT, getAuthProvider } from '#site/lib/auth/provider.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import { getUserLibraryProvider } from './provider.ts';
 
-/** The toast's message for `moved` records. */
-export const movedMessage = (moved: number): string => `Moved ${moved} ${moved === 1 ? 'draft' : 'drafts'} into your library`;
+/** The toast's message for `moved` records, which stands in for the sign-in's own. */
+export const movedMessage = (moved: number, profile: string): string =>
+  `Signed in as ${profile}. Moved ${moved} ${moved === 1 ? 'entry' : 'entries'} into this library`;
 
 let watching = false;
 
@@ -22,7 +23,9 @@ export function watchGuestMove(): () => void {
     void getUserLibraryProvider()
       .moveGuestEntries()
       .then((moved) => {
-        if (moved > 0) showToast(movedMessage(moved));
+        const name = getAuthProvider().getSessionSync()?.user.displayName;
+        // After the control that signed in has shown its own "Signed in as …", which would replace this one.
+        if (moved > 0 && name !== undefined) setTimeout(() => showToast(movedMessage(moved, name), { long: true }), 0);
       });
   };
   window.addEventListener(AUTH_EVENT, onAuth);

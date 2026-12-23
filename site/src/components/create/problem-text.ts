@@ -42,6 +42,9 @@ export function pathWords(path: string): string {
   return words ? words[0]!.toUpperCase() + words.slice(1) : 'Entry';
 }
 
+/** `message` with each `<type>/<id>` that `names` knows reading as its name: "Feature 1 is at level 2, not one of Paladin's subclass levels". */
+export const nameRefs = (message: string, names: ReadonlyMap<string, string>): string => message.replace(/(?<![:/\w-])[a-z-]+\/[a-z0-9-]+/g, (ref) => names.get(ref) ?? ref);
+
 /** How many problems the hero links to; the count beside them opens the rest. */
 const FIRST_PROBLEMS = 5;
 

@@ -1165,6 +1165,8 @@
     --create-hero-columns: minmax(0, 1fr) auto;
     --create-hero-areas: 'eyebrow corner' 'intro corner';
     --create-hero-corner-gap: 0;
+    --create-autosaved-order: 0;
+    --create-autosaved-flex: none;
     --create-neighbours-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
     --create-neighbours-flow: row;
     --create-label-width: 7rem;
@@ -1172,6 +1174,7 @@
     --slot-number-width: 5rem;
     --create-gap: var(--space-m);
     --create-json-height: 20rem;
+    --create-problems-height: 12rem;
     --create-dialog-width: 40rem;
     /* The page forms (docs/site/create.md#page-forms): a printed line's hover and open
        states, an open card's width and its labels', a die to choose, a lock, and a value typed into a table cell. */
@@ -1222,6 +1225,8 @@
       --create-hero-columns: minmax(0, 1fr);
       --create-hero-areas: 'eyebrow' 'intro' 'corner';
       --create-hero-corner-gap: var(--space-xs);
+      --create-autosaved-order: 1;
+      --create-autosaved-flex: 1 1 0;
     }
   }
 }

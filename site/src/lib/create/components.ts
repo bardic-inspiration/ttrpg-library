@@ -1,6 +1,7 @@
 // Component id assignment and zip export for parent drafts (docs/content-model.md#components, docs/site/create.md#drafts).
 // A class, subclass, or species owns its features, options, or traits as separate component entries.
 import { slug } from '#lib/check/names.ts';
+import { capitalize } from '#lib/wording/grammar.ts';
 import { zip, type ZipFile } from '#site/exporters/zip.ts';
 import { entryJson } from '#site/lib/create/meta.ts';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -12,6 +13,19 @@ import type { Entry } from '#site/lib/data/library.ts';
 export function componentId(parentId: string, name: string, level?: number): string {
   const base = slug(name) || 'untitled';
   return level !== undefined ? `${parentId}-${base}-${level}` : `${parentId}-${base}`;
+}
+
+/** What a problem and the form call a part with no name yet, by its place among its type's: "Feature 2", "Trait 1". */
+export const partLabel = (type: string, index: number): string => `${capitalize(type.split('-').pop()!)} ${index + 1}`;
+
+/** Each component's label: its name, or its place among its type's. */
+export function partLabels(components: readonly Entry[]): string[] {
+  const seen = new Map<string, number>();
+  return components.map((c) => {
+    const index = seen.get(c.type) ?? 0;
+    seen.set(c.type, index + 1);
+    return c.name || partLabel(c.type, index);
+  });
 }
 
 /** The first level a component is gained at, when its stats carry one (class features). */
@@ -51,6 +65,16 @@ export function rewriteTokens<T>(value: T, renames: ReadonlyMap<string, string>)
   if (Array.isArray(value)) return value.map((item) => rewriteTokens(item, renames)) as unknown as T;
   if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rewriteTokens(item, renames)])) as T;
   return value;
+}
+
+/** `value` with every `{ ref }` object and `{ref:…}` token that names a key of `renames` naming the new ref instead. */
+export function renameRefs<T>(value: T, renames: ReadonlyMap<string, string>): T {
+  const walk = (item: unknown): unknown => {
+    if (Array.isArray(item)) return item.map(walk);
+    if (typeof item !== 'object' || item === null) return item;
+    return Object.fromEntries(Object.entries(item).map(([key, held]) => [key, key === 'ref' && typeof held === 'string' ? (renames.get(held) ?? held) : walk(held)]));
+  };
+  return rewriteTokens(walk(value) as T, renames);
 }
 
 /**

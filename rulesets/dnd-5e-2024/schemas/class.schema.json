@@ -20,7 +20,7 @@
       "then": { "required": ["join"] },
       "else": { "not": { "required": ["join"] } }
     },
-    "hitDie": { "description": "Printed \"D12 per Barbarian level\".", "enum": ["d6", "d8", "d10", "d12"], "display": "chip" },
+    "hitDie": { "description": "Printed \"D12 per Barbarian level\".", "enum": ["d4", "d6", "d8", "d10", "d12"], "display": "chip" },
     "savingThrows": {
       "description": "Exactly two abilities, printed \"Strength and Constitution\".",
       "type": "array",
@@ -54,7 +54,7 @@
       "items": { "$ref": "common.schema.json#/$defs/ClassFeatureRef" }
     },
     "subclassLevels": {
-      "description": "The levels that grant subclass features, ascending: [3, 6, 10, 14]. The first is the level of the class's \"<Class> Subclass\" feature; the Features table prints \"Subclass feature\" at the others.",
+      "description": "The levels that grant subclass features, ascending: [3, 6, 10, 14]. The first is the level of the class's \"<Class> Subclass\" feature; the Features table prints \"Subclass feature\" at the others, and at the first while no feature there is named so.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,

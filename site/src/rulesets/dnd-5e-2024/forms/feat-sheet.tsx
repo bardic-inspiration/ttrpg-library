@@ -1,6 +1,6 @@
 // The feat create form's sheet and margin Rules data panel (docs/site/create.md#the-feat-form).
 import type { Ability, FeatCategory, FeatStats, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
-import { ABILITIES, AbilityChips, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ABILITIES, AbilityChips, AbilityJoin, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
@@ -22,11 +22,6 @@ const CATEGORIES: { value: FeatCategory; label: string }[] = [
   { value: 'general', label: 'General Feat' },
   { value: 'fighting-style', label: 'Fighting Style Feat' },
   { value: 'epic-boon', label: 'Epic Boon Feat' },
-];
-
-const JOINS = [
-  { value: 'or' as const, label: 'any one' },
-  { value: 'and' as const, label: 'all' },
 ];
 
 const ABILITY_NAME = new Map<string, string>(ABILITIES.map((ab) => [ab.id, ab.name]));
@@ -109,13 +104,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
                           }}
                         />
                         {requires.abilities.length > 1 && (
-                          <CycleChip
-                            label="Which of them"
-                            path="requires.join"
-                            value={requires.join ?? 'or'}
-                            options={JOINS}
-                            onChange={(join) => setRequires({ ...requires, join })}
-                          />
+                          <AbilityJoin label="Whether any one is required, or all" path="requires.join" abilities={requires.abilities} value={requires.join ?? 'or'} onChange={(join) => setRequires({ ...requires, join })} />
                         )}
                       </>
                     )}

@@ -107,6 +107,23 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       showToast(message, { action: { label: 'Undo', run: () => void provider.restore(record) } });
     });
 
+  /** Records as plain lines: the name, its type and what `when` says of it, and a quiet ×. */
+  const plainList = (rows: readonly { record: UserEntry; fork: boolean }[], noun: string, when: (record: UserEntry) => string) => (
+    <ul class="user-library__drafts">
+      {rows.map(({ record, fork }) => (
+        <li key={record.id} data-type={record.type} data-fork={fork ? '' : undefined}>
+          <span class="entry-row__swatch" aria-hidden="true" />
+          <a href={formHref(record)}>{displayName(record)}</a>
+          <span class="meta">
+            {label(record)} · {when(record)}
+          </span>
+          <Button variant="ghost" class="user-library__delete" label={`Delete ${noun} ${displayName(record)}`} onClick={() => removeWithUndo(record, `Deleted ${displayName(record)}`)}>
+            <span aria-hidden="true">×</span>
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
   const drafts = draftRows(records);
   const draftList = (
     <>
@@ -116,38 +133,33 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       {drafts.length === 0 ? (
         <p class="user-library__empty">No drafts. Anything you start in a create form appears here.</p>
       ) : (
-        <ul class="user-library__drafts">
-          {drafts.map(({ record, fork }) => (
-            <li key={record.id} data-type={record.type} data-fork={fork ? '' : undefined}>
-              <span class="entry-row__swatch" aria-hidden="true" />
-              <a href={formHref(record)}>{displayName(record)}</a>
-              <span class="meta">
-                {label(record)} · autosaved {at(record.workingAt ?? '')}
-              </span>
-              <Button variant="ghost" class="user-library__delete" label={`Delete draft ${displayName(record)}`} onClick={() => removeWithUndo(record, `Deleted ${displayName(record)}`)}>
-                <span aria-hidden="true">×</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        plainList(drafts, 'draft', (record) => `autosaved ${at(record.workingAt ?? '')}`)
       )}
     </>
   );
 
   if (!user) {
+    const saved = ledgerRows(records);
     return (
       <div class="user-library">
         <PageHero size="tool" gilt inset eyebrow="Account" name="Your library" />
         <div class="user-library__notice" role="status">
-          <p>Sign in to keep a library.</p>
+          <p>
+            {records.length === 0
+              ? 'Sign in to keep a library.'
+              : 'Sign in to keep a library. What you’ve made here is in this browser only, and moves into the first profile you sign in to.'}
+          </p>
           <Button variant="primary" onClick={(e) => openAuthDialog({ mode: 'signin', trigger: e.currentTarget as HTMLElement })}>
             Sign in
           </Button>
         </div>
-        {drafts.length > 0 && (
+        {drafts.length > 0 && draftList}
+        {saved.length > 0 && (
           <>
-            {draftList}
-            <p class="meta">Signing in moves these into your account.</p>
+            <h2 class="user-library__heading">
+              Entries <small>saved by you</small>
+            </h2>
+            {plainList(saved.map((record) => ({ record, fork: false })), 'entry', (record) => (record.working ? 'unsaved changes' : `saved ${at(record.savedAt ?? '')}`))}
           </>
         )}
       </div>

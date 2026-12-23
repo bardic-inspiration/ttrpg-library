@@ -204,6 +204,41 @@ describe('subclass levels', () => {
 });
 
 describe('subclass sheet', () => {
+  it("offers the author's own saved classes beside the library's, and names a draft it can't take yet", async () => {
+    const own = (id: string, name: string, saved: boolean) => ({ type: 'class', id, name, saved });
+    const el = mount(
+      h(PageForm, {
+        form: subclassForm,
+        type: 'subclass',
+        draft: draftWith([]),
+        onChange: () => {},
+        library: [{ type: 'class', id: 'fighter', name: 'Fighter' }],
+        mine: [own('weaver', 'Weaver', true), own('knotter', 'Knotter', false), { type: 'feat', id: 'snare', name: 'Snare', saved: true }],
+        author: 'tester',
+        onAuthorChange: () => {},
+        problems: [],
+        phone: false,
+      }),
+    );
+    await flush();
+    const groups = Array.from(el.querySelectorAll<HTMLOptGroupElement>('[data-control-path="class"] optgroup'));
+    expect(groups.map((group) => [group.label, Array.from(group.querySelectorAll('option')).map((o) => [o.value, o.disabled])])).toEqual([
+      ['Your library', [['class/knotter', true], ['class/weaver', false]]],
+      ['Library', [['class/fighter', false]]],
+    ]);
+  });
+
+  it('opens the card of a feature with no name from its problem', async () => {
+    const draft = draftWith([FIVE[0]!, feature('', [7])]);
+    const built = buildSet(draft);
+    const problem = draftProblems(built.entry, context(), [], built.components).find((p) => p.message.startsWith('Feature 2: name'))!;
+    const el = mount(h(PageForm, { form: subclassForm, type: 'subclass', draft, onChange: () => {}, author: 'tester', onAuthorChange: () => {}, problems: [problem], phone: false }));
+    await flush();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === 'Feature 2, name: still empty')!.click();
+    await flush();
+    expect(el.querySelector('[data-control-path="features.1.name"]')).not.toBeNull();
+  });
+
   it("draws the class's level track, marks a stray feature, and opens a feature's card from its cell", async () => {
     const linked = new Map(fighterLinked().map((e) => [`${e.type}/${e.id}`, e]));
     const draft = draftWith([FIVE[0]!, feature('Iron Will', [4]), ...FIVE.slice(2)]);
@@ -263,12 +298,16 @@ describe('subclass sheet', () => {
 
     Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === '+ Level')!.click();
     await flush();
-    expect(features()[1]!.stats.levels).toEqual([7, 8]);
+    expect(features()[1]!.stats.levels).toEqual([7, 10]);
     const note = el.querySelector<HTMLInputElement>('[data-control-path="features.1.levels.1.note"]')!;
     note.value = 'second use';
     note.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
-    expect(features()[1]!.stats.levels).toEqual([7, { level: 8, note: 'second use' }]);
+    expect(features()[1]!.stats.levels).toEqual([7, { level: 10, note: 'second use' }]);
+    // A level moves among the class's own subclass levels.
+    el.querySelector<HTMLElement>('[data-control-path="features.1.levels.1"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await flush();
+    expect(features()[1]!.stats.levels).toEqual([7, { level: 15, note: 'second use' }]);
     expect((latest.stats as SubclassStats).features).toHaveLength(2);
   });
 });

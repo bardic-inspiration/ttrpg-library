@@ -17,7 +17,7 @@ Both links render only for a type whose registry entry has a `form`, and `create
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
 `components/create/CreatePage.tsx`, which is a hero over a [page form](#page-forms):
 
-- **Hero** (a `tool` [PageHero](components.md#component-reference)): "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems) and a link to the control of each of the first five fields with one.
+- **Hero** (a `tool` [PageHero](components.md#component-reference)): "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems) and, on one line that scrolls, a link to the control of each of the first five fields with one.
 - **Sheet and margin**: the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest). On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
 
 Ctrl/Cmd+Z and Shift+Z step through the last 50 states of the draft, as the header's Undo and Redo do
@@ -59,7 +59,7 @@ never moves the page. A value an entry may leave out is a faint add where it wou
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), and takes a typed value once pressed.
 - **`DiceField`** (`DiceField.tsx`): a roll as how many dice, which die (`DiePick`, the dice drawn to choose from), and (with `bonus`) what's added; a whole roll can be typed into its first box. With `flat`, a plain number is one of its dice, for a value that may be either (an item's charges, a weapon's damage).
 - **`RangeField`** (`RangeField.tsx`): a least and a most as one control, "1 to 3". The most is stored only when it's above the least.
-- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on; `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
+- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on (`AbilityJoin` prints two or more picks as "Strength or Wisdom", its "or" a choice of "or" and "and"); `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector, as wide as the choice in force, optionally under headings; a value the list doesn't hold stays a choice under its own text.
 - **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by typing its name in a [Combobox](components.md#component-reference), optionally under headings (a background's origin feats first, a tool pick's tools); a ref the library doesn't hold stays the choice under its own text, and `onText` takes a name the library doesn't hold where an entry may give one. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
 - **`RefSearch`** (`RefSearch.tsx`): the **From Library** search that adds an entry to a list by name (a leading `@` is ignored). It can offer a short set to choose from before anything is typed, such as the tools or a spell level's spells. Where the list takes plain text, what was typed can be added as text when the library has nothing by that name.
@@ -67,12 +67,12 @@ never moves the page. A value an entry may leave out is a faint add where it wou
 - **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card beside it, as a [Floating](components.md#component-reference) popover that never moves the sheet (or in a bottom `Dialog` on a phone); only one card is open at a time. Done or Escape closes it, and so does a press outside it, which leaves focus where the reader pressed. A line off the screen is scrolled to as its card opens. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. Its button lies under its text, so the refs it prints are links, each opening in a new tab. With `inline`, a line inside running text (a type line) reads inline, as its own button, and prints no links.
 - **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card (and any the caller adds), plus a `GhostAdd` button when it's given `create`.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
-- **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
+- **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control, in a box of one height that scrolls, so the page never moves as they come and go), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
 - **`StatBlocksPanel`** (`StatBlocksPanel.tsx`): the margin's Stat blocks panel of the spell and item forms: each embedded stat block a line that opens [its editor](#the-stat-block-editor).
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields both kinds share. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
 - **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (an equipment ref with count and note, or a text item) and its gold; the background and class forms share it.
-- **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending, with an optional note), its `text`, and its `modifiers` and `grants`.
-- **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost`, `text`, and `repeatable`, which a `ToggleChip` turns on and off.
+- **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending and to the `allowed` levels when given, with an optional note), its `text`, and its `modifiers` and `grants`.
+- **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`CostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, which a `ToggleChip` turns on and off.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
 
 In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
@@ -94,7 +94,7 @@ panel, and `controlOf` routes each schema problem to its control.
 copy each property of `feat.schema.json` by name (`FEAT_FIELDS`, `FEAT_BENEFIT_FIELDS`, `FEAT_REQUIRES_FIELDS`), so a property the model doesn't
 list is lost and the round-trip test over every library feat says so. A blank draft starts as a general feat with empty body text. The sheet edits
 `category` as a `ListPick` on the type line beside the prerequisite, which prints as the page prints it (`level`, then the `prerequisite` text) and
-opens one card: `level`, the ability scores (`requires`: chips, "any one" or "all", and the score), and the printed text. The text follows
+opens one card: `level`, the ability scores (`requires`: chips, "or" or "and", and the score), and the printed text. The text follows
 `requires` until the author writes their own. The body is `text`, or titled `benefits` (`EntryList` after "You gain the following benefits."); "+ Named
 benefits" moves the text into the first. `repeatable` is a `ToggleChip` (dropping the
 key when off, keeping empty text when on so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
@@ -207,10 +207,10 @@ a trait's problem message to its card, and `componentAt` returns the open trait 
 `forms/subclass.ts` holds the model and `forms/subclass-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property
 of `subclass.schema.json` by name (`SUBCLASS_FIELDS`), and its `components['class-feature']` holds each feature component's draft
 (`forms/class-feature.ts`, `CLASS_FEATURE_FIELDS`, which the class form shares). The sheet is the subclass page: the name, the type line with
-the class (`ListPick` over the library's classes) and "Subclass", the `tagline` line under it, the intro (`text`), the class's level track
+the class (`ListPick` over the author's own classes, a draft listed but not to be picked until its first save fixes its id, and the library's) and "Subclass", the `tagline` line under it, the intro (`text`), the class's level track
 (`LevelTrack`, from `subclassTrackData` over the class `links` loads), and the features as an `EntryList` of `class-feature` component
-entries, each headed "Level N: Name" by its first level and edited in a `FeatureCard`. A new feature takes the class's first subclass level
-without a feature. Adding, renaming, moving, or removing a feature keeps the parent's `features` refs and the component list in step;
+entries, each headed by its levels ("Level 3: Name", "Levels 3, 7: Name") and edited in a `FeatureCard`, which offers only the class's subclass
+levels. A new feature takes the first of them without a feature. Adding, renaming, moving, or removing a feature keeps the parent's `features` refs and the component list in step;
 component ids follow the parent's id, with `-<level>` for a repeated name. With the class loaded, the ruleset's link checks name a feature at a
 level outside the class's `subclassLevels`, and a subclass level with no feature; `controlOf` routes `stats.features[n]` to that feature's card,
 and a problem reported against a feature by name to its card too. `componentAt` returns the open feature for Copy JSON.
@@ -223,17 +223,22 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 (`forms/class-option.ts`, `CLASS_OPTION_FIELDS`), in the order the option lists name them; each list's run of drafts is as long as the list's
 `options`. The sheet is the class page:
 
-- the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, a `CycleChip` reads the
-  `join` as "either one" or "both"), the saving throws (`AbilityChips`, two at most), the hit die (`DiePick`), the training cell (`armor`,
-  `weapons`, `tools` as `SuggestText`), and the skills ("Choose N" as a `Scrub`; the list opens a card of skill chips, and no list reads "any");
+- the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, an `AbilityJoin` prints
+  them with their `join`), the saving throws (`AbilityChips`, two at most), the hit die (`DiePick`), the training cell, and the skills on one line
+  ("Choose N of:", the number a `Scrub`; the list opens a card of skill chips with a Clear, and no list reads "any skill");
+- the training cell's Armor, Weapons, and Tools lines (`class-training-sheet.tsx`), each a card that builds its words from their parts
+  (`class-training.ts`): any mix of armor; Simple and Martial weapons, each held to some weapon properties; the tools it names and how many
+  to choose among some kinds. Armor and weapons also write `training.start`, and the words follow it, here and from the margin, until the
+  author writes their own under **Printed as**;
 - spellcasting above the table: the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
   or off, and an × that removes it, or "+ Spellcasting" without it;
 - the class table, through the class page's own `classProgressionData` over the draft's features: Level, the proficiency bonus, the Class
-  Features column (each feature opens its card; later subclass levels read "Subclass feature"), the class's columns (each heading opens a card
+  Features column (each feature opens its card; subclass levels read "Subclass feature", the first until the class has its own "<Class> Subclass" feature), the class's columns (each heading opens a card
   that renames or removes it, each cell is `EditText`, and "+ Column" adds one with a dash at every level), the Cantrips and Prepared columns as
   per-level `Scrub` cells, and the slots the ruleset derives from the progression, read-only and never saved. A value set at a level, in
   any column, holds for the levels after it that had the same (`setRun`);
-- the features as an `EntryList` of `class-feature` component entries, each headed "Level N: Name" and edited in a `FeatureCard`;
+- the features as an `EntryList` of `class-feature` component entries, each headed by its levels and edited in a `FeatureCard`; while the
+  first subclass level lacks one, "+ <Class> Subclass feature" adds it at its place, worded as the SRD words it;
 - the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
   holds a class feature;
 - the starting equipment as `StartingEquipmentCard` options;
@@ -430,7 +435,8 @@ the blocklist, the SRD-name rule, and the uniqueness of the name among the libra
 `draftProblems` also runs the component listing rules on the set (each component listed once by this parent, id starting with `<parentId>-`,
 matching `source` and `author`, and repeated names adding `-<level>`). When the form module names `links`, the ruleset module's `checkLinks` (the checks that read a ref's target, such as a
 subclass's features against its class's subclass levels) also runs on the entry and its components, resolving refs to the linked entries,
-their components, and the draft's own set.
+their components, and the draft's own set. A linked entry the library lacks is read from the author's [user library](user-library.md), and a
+problem says it must be published first. A component without a name is called by its place ("Feature 2"), and a message's refs read as names.
 
 For a draft opened from an entry (and its `<id>.components.json` when the form declares `components`), **round-trip loss** is also a problem:
 any value of the original or its components that `toEntry(toDraft(original))` drops is listed by its path. The count never reads clean while the

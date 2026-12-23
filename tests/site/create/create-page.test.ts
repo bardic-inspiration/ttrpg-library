@@ -163,3 +163,36 @@ describe('a class copy’s autosave', () => {
     expect([stored()!.entry, ...stored()!.components].map((e) => e.author)).toEqual(Array(stored()!.components.length + 1).fill('pip'));
   }, 15000);
 });
+
+describe('a subclass of the author’s own class', () => {
+  it('checks its levels against the class in the user library, names what a problem is about, and says the class must be published', async () => {
+    window.localStorage.clear();
+    resetAuthProvider();
+    resetUserLibraryProvider();
+    const classMeta = meta('class');
+    const weaver = forms.class!.toEntry({ ...forms.class!.blank!(), name: 'Weaver', stats: { ...(forms.class!.blank!().stats as object), subclassLevels: [3, 9] } }, { ...classMeta, id: 'weaver' });
+    const key = `${RULESET}/class/weaver`;
+    await getUserLibraryProvider().autosave(key, { entry: weaver, components: [] });
+    await getUserLibraryProvider().save(key);
+
+    const files: Record<string, unknown> = { 'check.json': checkBundle(), 'library.json': [], 'lookups.json': [] };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const name = url.split('/').pop()!;
+      return name === 'weaver.json' ? new Response('', { status: 404 }) : new Response(JSON.stringify(files[name] ?? { rows: [] }), { status: 200 });
+    });
+    root = document.createElement('div');
+    document.body.appendChild(root);
+    render(h(CreatePage, { base: '/', ruleset: RULESET, type: 'subclass', form: 'subclass', template: 'subclass-page' as never, label: 'Subclass' }), root);
+    for (let i = 0; i < 20 && !root.querySelector('.create-header'); i++) await flush();
+    const pick = root.querySelector<HTMLSelectElement>('[data-control-path="class"]')!;
+    pick.value = 'class/weaver';
+    pick.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    Array.from(root.querySelectorAll('button')).find((b) => b.textContent === '+ Feature')!.click();
+    await flush();
+    const problems = Array.from(root.querySelectorAll('.page-margin__problem')).map((b) => b.textContent);
+    expect(problems).toContain('Features: no feature at subclass level 9 of Weaver');
+    expect(problems).toContain('Feature 1, name: still empty');
+    expect(problems).toContain('Class: Weaver is only in your library, so it must be published before this subclass');
+  });
+});

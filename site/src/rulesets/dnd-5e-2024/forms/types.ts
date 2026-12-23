@@ -37,6 +37,14 @@ export interface FormProps {
   onChange: (draft: Draft) => void;
 }
 
+/** One entry of the author's own user library, as a form's picks list it. */
+export interface OwnRecord {
+  type: string;
+  id: string;
+  name: string;
+  saved: boolean;
+}
+
 export interface PageProps extends FormProps {
   /** Opens the editor card holding `path` (if any) and focuses its control. */
   focus(path: string): void;
@@ -44,6 +52,8 @@ export interface PageProps extends FormProps {
   open: string | undefined;
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`, as they load. */
   linked?: ReadonlyMap<string, Entry>;
+  /** The active profile's own records the library has no entry for, such as a class it can write a subclass of; `saved` once its id is fixed. */
+  mine?: readonly OwnRecord[];
   /** The build outputs the module's `data` names, by file name, once they load. */
   data?: Readonly<Record<string, unknown>>;
   /** The id a save writes the draft's entry under. */

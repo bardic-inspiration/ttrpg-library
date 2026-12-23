@@ -1,5 +1,5 @@
 // The popover (docs/site/components.md#component-reference "Popover"): a button that opens a Floating panel
-// under it, named for what it holds. Escape returns focus to its button; a click outside closes it
+// under it, in the top layer so a sticky header's blur never offsets it, named for what it holds. Escape returns focus to its button; a click outside closes it
 // and leaves focus where the reader put it.
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
@@ -50,6 +50,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, panelC
         anchor={button}
         open={open}
         trigger="click"
+        topLayer
         label={label}
         {...(panelClass && { class: panelClass })}
         onClose={(reason) => {
