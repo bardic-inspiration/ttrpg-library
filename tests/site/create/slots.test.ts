@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Slots (docs/site/create.md#slots): each kind writes text its entry type can hold, a filled slot leads to the next, and the validator
 // refuses one left open.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import { contextFromBundle } from '#lib/check/bundle.ts';
@@ -83,7 +83,6 @@ describe('filling slots', () => {
     root?.remove();
     root = undefined;
   });
-  const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 
   it('opens the first slot’s own control, and each filled slot opens the next', async () => {
     const env: EditorEnv = {
@@ -105,40 +104,43 @@ describe('filling slots', () => {
     root = document.createElement('div');
     document.body.append(root);
     render(h(Harness, {}), root);
-    await flush();
     const el = root;
-    expect(el.querySelector('.rte__slots')?.textContent).toBe('3 to fill');
+    // The editor is made in an effect, after the next frame, so each step waits for what it needs.
+    await vi.waitFor(() => expect(el.querySelector('.rte__slots')?.textContent).toBe('3 to fill'));
     el.querySelector<HTMLElement>('.rte-chip--slot .rte-chip__words')!.click();
-    await flush();
 
     const box = () => el.querySelector<HTMLInputElement>('.rte-menu--chip input')!;
-    const type = async (text: string) => {
+    const type = (text: string) => {
       box().value = text;
       box().dispatchEvent(new Event('input', { bubbles: true }));
-      await flush();
     };
-    const enter = async () => {
-      box().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      await flush();
-    };
-    expect(box().getAttribute('aria-label')).toBe('Ability');
-    expect(document.activeElement).toBe(box());
-    await type('dex');
-    await enter();
-    expect(latest).toContain('make Dexterity save');
+    const enter = () => box().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    // Enter picks the first option listed, so it waits for the typed text to narrow the list.
+    const listed = (name: string) => vi.waitFor(() => expect(el.querySelector('.rte-menu--chip [role="option"]')?.textContent).toContain(name));
+    await vi.waitFor(() => {
+      expect(box().getAttribute('aria-label')).toBe('Ability');
+      expect(document.activeElement).toBe(box());
+    });
+    type('dex');
+    await listed('Dexterity');
+    enter();
+    await vi.waitFor(() => expect(latest).toContain('make Dexterity save'));
 
-    expect(box().getAttribute('aria-label')).toBe('Condition');
-    await type('poi');
-    await enter();
-    expect(latest).toContain('the {ref:condition/poisoned} condition');
+    await vi.waitFor(() => expect(box().getAttribute('aria-label')).toBe('Condition'));
+    type('poi');
+    await listed('Poisoned');
+    enter();
+    await vi.waitFor(() => expect(latest).toContain('the {ref:condition/poisoned} condition'));
 
     // A whole roll typed into the first box sets the die too.
-    expect(box().getAttribute('aria-label')).toBe('Dice: number of dice');
-    await type('10d10');
+    await vi.waitFor(() => expect(box().getAttribute('aria-label')).toBe('Dice: number of dice'));
+    type('10d10');
+    await vi.waitFor(() => expect(el.querySelector('.slot-editor__words')?.textContent).toContain('10d10'));
     el.querySelector<HTMLFormElement>('.slot-editor')!.requestSubmit();
-    await flush();
-    expect(latest).toBe('A target must make Dexterity save or have the {ref:condition/poisoned} condition, taking 10d10 Fire damage.');
-    expect(el.querySelector('.rte-menu--chip')).toBeNull();
-    expect(el.querySelector('.rte__slots')).toBeNull();
+    await vi.waitFor(() => {
+      expect(latest).toBe('A target must make Dexterity save or have the {ref:condition/poisoned} condition, taking 10d10 Fire damage.');
+      expect(el.querySelector('.rte-menu--chip')).toBeNull();
+      expect(el.querySelector('.rte__slots')).toBeNull();
+    });
   });
 });

@@ -4,6 +4,7 @@
 // Done and Escape returning focus, entry list add/move/remove, phone bottom dialog, and problem links.
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, render, type ComponentChildren } from 'preact';
+import { act } from 'preact/test-utils';
 import { useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -301,44 +302,41 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
   }
 
   it('keeps at most one editor card open at a time and returns focus on Done and Escape', async () => {
-    const el = mount(h(Harness, { phone: false }));
+    // `act` runs the effects that listen for Escape and an outside press, which otherwise wait for the next frame.
+    await act(() => void mount(h(Harness, { phone: false })));
+    const el = root!;
     const firstTrigger = el.querySelector<HTMLButtonElement>('[data-control-path="first"]')!;
     const secondTrigger = el.querySelector<HTMLButtonElement>('[data-control-path="second"]')!;
 
-    firstTrigger.click();
-    await flush();
+    await act(() => firstTrigger.click());
     expect(el.querySelectorAll('.page-editor-card')).toHaveLength(1);
     expect(el.querySelector('[data-card-body="first"]')).toBeTruthy();
 
     // Opening second closes first.
-    secondTrigger.click();
-    await flush();
+    await act(() => secondTrigger.click());
     expect(el.querySelectorAll('.page-editor-card')).toHaveLength(1);
     expect(el.querySelector('[data-card-body="second"]')).toBeTruthy();
 
     // Done closes and returns focus to secondTrigger.
     const doneBtn = Array.from(el.querySelectorAll<HTMLButtonElement>('.page-editor-card button')).find((b) => b.textContent === 'Done')!;
-    doneBtn.click();
-    await flush();
+    await act(() => doneBtn.click());
     expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
     expect(document.activeElement).toBe(secondTrigger);
 
     // Escape closes and returns focus to firstTrigger.
-    firstTrigger.click();
-    await flush();
+    await act(() => firstTrigger.click());
     const card = el.querySelector<HTMLElement>('.page-editor-card')!;
-    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await flush();
+    await act(() => void card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
     expect(document.activeElement).toBe(firstTrigger);
 
     // A press elsewhere closes it and leaves focus where the press put it.
-    firstTrigger.click();
-    await flush();
+    await act(() => firstTrigger.click());
     const name = el.querySelector<HTMLInputElement>('[data-control-path="name"]')!;
-    name.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    name.focus();
-    await flush();
+    await act(() => {
+      name.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      name.focus();
+    });
     expect(el.querySelectorAll('.page-editor-card')).toHaveLength(0);
     expect(document.activeElement).toBe(name);
   });
@@ -384,21 +382,20 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
       { level: 'error', message: 'Check the note field' },
       { level: 'warning', message: 'General entry warning' },
     ];
-    const el = mount(h(Harness, { problems }));
-    await flush();
+    // `act` runs the effects that register the card and move focus, which otherwise wait for the next frame.
+    await act(() => void mount(h(Harness, { problems })));
+    const el = root!;
     const problemBtns = Array.from(el.querySelectorAll<HTMLButtonElement>('.page-margin__problem'));
     expect(problemBtns).toHaveLength(2);
 
     // First problem routes to `first.note`, opening card `first` and focusing its input.
-    problemBtns[0]!.click();
-    await flush();
+    await act(() => problemBtns[0]!.click());
     expect(el.querySelector('[data-card-body="first"]')).toBeTruthy();
     const noteInput = el.querySelector<HTMLInputElement>('[data-control-path="first.note"]')!;
     expect(document.activeElement).toBe(noteInput);
 
     // Second problem has no controlOf match -> focuses the sheet's top.
-    problemBtns[1]!.click();
-    await flush();
+    await act(() => problemBtns[1]!.click());
     expect(document.activeElement).toBe(el.querySelector('.page-form__sheet'));
   });
 
@@ -487,8 +484,9 @@ describe('a press outside an open card', () => {
   it('closes the card and leaves focus where the reader pressed', async () => {
     const calls: [string | undefined, unknown][] = [];
     const context = { open: 'casting', setOpen: (path: string | undefined, opener?: HTMLElement | null) => calls.push([path, opener]), focus: () => {}, phone: false, records: [], registerCard: () => () => {} };
-    const el = mount(h('div', null, h('p', null, 'Elsewhere'), h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'casting', label: 'Casting time', editor: h('input', {}) }, 'Action'))));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // `act` runs the effect that listens for the press.
+    await act(() => void mount(h('div', null, h('p', null, 'Elsewhere'), h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'casting', label: 'Casting time', editor: h('input', {}) }, 'Action')))));
+    const el = root!;
     el.querySelector('.page-editor-card input')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     expect(calls).toEqual([]);
     el.querySelector('p')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));

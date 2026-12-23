@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { h, render, type ComponentChildren } from 'preact';
+import { act } from 'preact/test-utils';
 import { useState } from 'preact/hooks';
 import { afterEach, describe, expect, it } from 'vitest';
 import { contextFromBundle } from '#lib/check/bundle.ts';
@@ -140,12 +141,12 @@ describe('a named draft’s problems', () => {
     const form = forms[type] as PageFormModule;
     const start: Draft = { ...opened(type), name: 'Test Thing', summary: 'A thing for the form’s test.' };
     const problems = draftProblems(form.toEntry(start, META(type)), context()).filter((p) => p.level === 'error');
-    const el = mount(h(Harness, { type, start, problems }));
-    await flush();
+    // `act` runs the effects that register the cards and move focus, which otherwise wait for the next frame.
+    await act(() => void mount(h(Harness, { type, start, problems })));
+    const el = root!;
     const links = [...el.querySelectorAll<HTMLButtonElement>('.page-margin__problem')];
     for (const [i, problem] of problems.entries()) {
-      links[i]!.click();
-      await flush();
+      await act(() => links[i]!.click());
       expect(document.activeElement?.closest('[data-control-path]'), problem.message).toBeTruthy();
     }
   });
