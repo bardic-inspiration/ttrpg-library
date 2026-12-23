@@ -50,14 +50,16 @@ describe('the header search', () => {
 
   it('is a labeled form that opens the defaultType page with the query, so it works without JavaScript', () => {
     const html = renderToString(h(HeaderActions, { base: BASE, search: SEARCH }));
-    expect(html).toContain('<form class="header-search" role="search" action="/ttrpg-library/dnd-5e-2024/creature/" method="get">');
-    expect(html).toMatch(/<label for="site-q">.*Search<\/label><input id="site-q" name="q" type="search" placeholder="Name"/);
+    expect(html).toContain('<form action="/ttrpg-library/dnd-5e-2024/creature/" method="get" class="site-search header-search" role="search">');
+    expect(html).toMatch(/<input type="search"[^>]*aria-label="Search"[^>]*name="q"/);
   });
 
-  it('renders no Collection until the island hydrates', () => {
+  it('draws the Collection and Sign in before the island hydrates, with the count still to be read', () => {
     const html = renderToString(h(HeaderActions, { base: BASE }));
+    expect(html).toContain('<div class="header-actions__collection" data-pending>');
+    expect(html).toContain('collection-button');
+    expect(html).toContain('header-actions__account');
     expect(html).not.toContain('set-actions');
-    expect(html).not.toContain('collection');
   });
 
   it('becomes a search field with a / hint once hydrated, opening no modal when clicked', async () => {

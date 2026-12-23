@@ -2,7 +2,7 @@
 // rules where the scope has them, matching its text within the current filter set, and ends with
 // Recent Searches, which opens the Recent Searches modal through OPEN_RECENT_EVENT.
 import EntryRow from '../shared/EntryRow.tsx';
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { LibraryRecord, Registry } from '#site/lib/gallery/config.ts';
 import {
@@ -27,6 +27,8 @@ export interface SearchBoxProps {
   /** Whether the scope takes in the ruleset's rules, which a type's filter set leaves out. */
   withRules: boolean;
   class?: string;
+  /** The page a plain submit opens with the query, making the field a form that works without JavaScript. */
+  action?: string;
   placeholder: string;
   /** Shown after the field while it's out of focus, such as a shortcut hint. */
   hint?: ComponentChildren;
@@ -34,7 +36,7 @@ export interface SearchBoxProps {
   idle?: ComponentChildren;
 }
 
-export default function SearchBox({ id, base, ruleset, registry, loadEntries, withRules, class: extra, placeholder, hint, idle }: SearchBoxProps) {
+export default function SearchBox({ id, base, ruleset, registry, loadEntries, withRules, class: extra, action, placeholder, hint, idle }: SearchBoxProps) {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [open, setOpen] = useState(false);
@@ -42,7 +44,7 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
   const [rules, setRules] = useState<RulesIndexItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -110,9 +112,13 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
 
   const resting = !focused && query === '';
 
+  // A form where there's a page to submit to; hydrated, Enter is handled above and never submits.
+  const Box = (action === undefined ? 'div' : 'form') as 'div';
+
   return (
-    <div
-      ref={box}
+    <Box
+      ref={box as RefObject<HTMLDivElement>}
+      {...(action !== undefined && { action, method: 'get' })}
       class={['site-search', extra].filter(Boolean).join(' ')}
       role="search"
       onFocusOut={(event) => {
@@ -131,7 +137,7 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
         placeholder={idle && resting ? '' : placeholder}
         value={query}
         expanded={open}
-        attrs={{ [SEARCH_FIELD_ATTR]: '', autocomplete: 'off' }}
+        attrs={{ [SEARCH_FIELD_ATTR]: '', autocomplete: 'off', ...(action !== undefined && { name: 'q' }) }}
         onInput={(value) => {
           setQuery(value);
           setOpen(true);
@@ -195,6 +201,6 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
           )}
         </div>
       </div>
-    </div>
+    </Box>
   );
 }

@@ -20,11 +20,10 @@ export interface DrawerAccountProps {
 }
 
 export default function DrawerAccount({ base }: DrawerAccountProps) {
-  const { user, ready, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const reported = useReviews().filter(isReported).length;
   const pending = pendingCount(useSubmissions().submissions);
-  if (!ready) return null;
-
+  // The build draws the guest's section, and the signed-in profile fills in once mounted.
   const profileUrl = `${base}profile/`;
 
   if (!user) {

@@ -170,3 +170,19 @@
     }
   }
 }
+
+/*
+ * Page to page cross-fades in place of a blank repaint (docs/site/shell.md#the-frame), where the
+ * browser can, and unless the reader asks for less motion. Outside the layers, as an at-rule.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-base);
+}

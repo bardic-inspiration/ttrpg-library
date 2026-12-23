@@ -27,7 +27,8 @@ Type dropdown. The Collection is one across rulesets
 ruleset's records from it. Each entry's subtitle comes from the build as an
 island prop (`entrySubtitle` in `site/src/rulesets/dnd-5e-2024/lib/subtitle.ts`), and so does its
 source band for the preview pane (`entrySource` in
-`site/src/lib/shell/sidebar-load.ts`), since `library.json` holds neither. Without JavaScript, the page shows the table
+`site/src/lib/shell/sidebar-load.ts`), since `library.json` holds neither. Until it
+arrives, the list shows its hero over blank blocks in the shape of the toolbar and rows. Without JavaScript, the page shows the table
 of the type's entries from every source, in its `defaultSort`, each name
 linking to its page, or a primitive's to its rules page section; the filters,
 Sort, and Collection need JavaScript.
