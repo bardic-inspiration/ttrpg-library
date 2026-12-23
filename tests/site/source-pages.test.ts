@@ -11,7 +11,7 @@ import type { ChapterGroup, SourceItem } from '#site/lib/shell/sidebar.ts';
 import { loadContents } from '#site/lib/shell/sidebar-load.ts';
 import { loadSourcePages, type SourcePage } from '#site/lib/landing/load.ts';
 import type { LandingRecord } from '#site/lib/landing/landing.ts';
-import { SECTION_ENTRIES, browseQuery, sectionDigest, sourceDependencies, sourceSections, type SourceDependencies } from '#site/lib/landing/source-page.ts';
+import { SECTION_ENTRIES, browseQuery, sourceDependencies, sourceSections, type SourceDependencies } from '#site/lib/landing/source-page.ts';
 import { renderPreact } from '#tests/support/container.ts';
 
 const registry = registryJson as unknown as Registry;
@@ -104,30 +104,6 @@ describe('a source page’s data', () => {
     expect(browseQuery(source({ name: 'Uncollected homebrew', author: 'bardic-inspiration' }))).toBe('f.author=bardic-inspiration');
   });
 
-  it('reads a section’s entries as a set: its range, and the values most of them share', () => {
-    const cr = { path: 'cr', label: 'CR', kind: 'range' as const, format: 'cr' };
-    const kind = { path: 'kind', label: 'Kind', kind: 'enum' as const };
-    const level = { path: 'level', label: 'Level', kind: 'range' as const, format: 'spell-level' };
-    const rarity = { path: 'rarity', label: 'Rarity', kind: 'enum' as const, order: ['common', 'rare', 'legendary'] };
-    const fields = [cr, kind, level, rarity];
-    const creatures = (...kinds: string[]) => kinds.map((k, i) => ({ cr: [17, 0.125, 2, 5, 9][i], kind: k }));
-    const digest = { range: 'cr', common: 'kind' };
-    expect(sectionDigest(digest, fields, creatures('Fey', 'Undead', 'Fey', 'Undead', 'Beast'))).toBe('CR 1/8 to 17, mostly Fey and Undead');
-    expect(sectionDigest(digest, fields, creatures('Fey', 'Undead'))).toBe('CR 1/8 to 17, Fey and Undead');
-    expect(sectionDigest(digest, fields, creatures('A', 'B', 'C', 'D', 'E'))).toBe('CR 1/8 to 17');
-    expect(sectionDigest({ range: 'level' }, fields, [{ level: 6 }, { level: 0 }])).toBe('Cantrip to Level 6');
-    expect(sectionDigest({ range: 'level' }, fields, [{ level: 6 }, { level: 1 }])).toBe('Level 1 to 6');
-    expect(sectionDigest({ range: 'rarity' }, fields, [{ rarity: 'legendary' }, { rarity: 'common' }, { rarity: 'rare' }])).toBe('common to legendary');
-  });
-
-  it('gives no digest for one entry, one value, or a type without one, and fails on a path that isn’t a facet', () => {
-    const fields = [{ path: 'level', label: 'Level', kind: 'range' as const }];
-    expect(sectionDigest({ range: 'level' }, fields, [{ level: 1 }])).toBeUndefined();
-    expect(sectionDigest({ range: 'level' }, fields, [{ level: 1 }, { level: 1 }])).toBeUndefined();
-    expect(sectionDigest(undefined, fields, [{ level: 1 }, { level: 2 }])).toBeUndefined();
-    expect(() => sectionDigest({ range: 'nope' }, fields, [{ level: 1 }, { level: 2 }])).toThrow(/nope/);
-  });
-
   it('computes included variant rules and external dependencies from requires links', () => {
     const empty = sourceDependencies(source({ key: 'empty' }), 'dnd-5e-2024', [rec('creature', 'Goblin', 'empty')], new Map());
     expect(empty).toEqual({ included: [], external: [] });
@@ -208,20 +184,17 @@ describe('a rendered source page', async () => {
     expect(await render('bardic-s-compendium-of-test-fixtures')).toContain('Homebrew source</p>');
   });
 
-  it('gives each type a section with a row of its cards, and All <n> on this source when it has more than one', async () => {
+  it('gives each type a section with a row of its cards, its type name linking to its entries on this source', async () => {
     const slug = 'chains-of-kharaxis';
     const main = (await render(slug)).replace(/ data-astro-cid-\w+/g, '');
     const page = loadSourcePages(registry, 'dnd-5e-2024').find((p) => p.source.slug === slug)!;
-    expect(page.sections.some((s) => s.count === 1)).toBe(true);
     expect(page.sections.some((s) => s.count > SECTION_ENTRIES)).toBe(true);
     for (const { type, plural, count } of page.sections) {
       const part = main.slice(main.indexOf(`<section class="source-page__section" data-type="${type}"`));
       const own = part.slice(0, part.indexOf('</ul>'));
-      expect(own, type).toContain(`id="section-${type}">${plural}</h2>`);
+      expect(own, type).toContain(`id="section-${type}"><a class="section-heading__link" href="/dnd-5e-2024/${type}/?f.source=Chains%20of%20Kharaxis">${plural}</a></h2>`);
       expect([...own.matchAll(/<article class="card /g)], type).toHaveLength(Math.min(count, SECTION_ENTRIES));
       expect(own, type).not.toContain('card__source');
-      const all = `href="/dnd-5e-2024/${type}/?f.source=Chains%20of%20Kharaxis">All ${count}<`;
-      expect(own.includes(all), type).toBe(count > 1);
     }
   });
 

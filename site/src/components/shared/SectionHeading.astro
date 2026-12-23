@@ -1,6 +1,6 @@
 ---
 // SectionHeading (docs/site/components.md#component-reference "SectionHeading"): the one section title.
-//   page    a small-caps title at the section-title size, a muted description beside it, an action
+//   page    a small-caps title at the section-title size (a link with `href`), a muted description beside it, an action
 //           at the far end (a link, or a CopyLinkButton in the `action` slot), and a strong rule
 //           under them. `accent` sets the title in the accent of the nearest data-type.
 //           `ribbon` hangs a bookmark ribbon from a rule over them instead.
@@ -15,6 +15,8 @@ interface Props {
   /** The heading's id, which the section's aria-labelledby names. */
   id?: string;
   title?: string;
+  /** Makes the title a link. */
+  href?: string;
   description?: string;
   /** A link at the far end: its label, and a hidden context that names its section for assistive technology. */
   action?: { href: string; label: string; context?: string };
@@ -24,12 +26,12 @@ interface Props {
   ribbon?: boolean;
 }
 
-const { level = 2, id, title, description, action, variant = 'page', accent = false, ribbon = false } = Astro.props;
+const { level = 2, id, title, href, description, action, variant = 'page', accent = false, ribbon = false } = Astro.props;
 const Tag = `h${Math.min(Math.max(level, 1), 6)}` as 'h2';
 const classes = sectionHeadingClasses(variant, accent, ribbon);
 ---
 {variant === 'margin' ? (
   <Tag class={classes.title} id={id}>{title}<slot /></Tag>
 ) : (
-  <div class={classes.wrapper}><Tag class={classes.title} id={id}>{title}<slot name="title" /></Tag>{description !== undefined && <span class="section-heading__description">{description}</span>}{action && <a class="section-heading__action" href={action.href}>{action.label}{action.context !== undefined && <span class="visually-hidden">: {action.context}</span>}<span aria-hidden="true"> →</span></a>}<slot name="action" /></div>
+  <div class={classes.wrapper}><Tag class={classes.title} id={id}>{href !== undefined ? <a class="section-heading__link" href={href}>{title}</a> : title}<slot name="title" /></Tag>{description !== undefined && <span class="section-heading__description">{description}</span>}{action && <a class="section-heading__action" href={action.href}>{action.label}{action.context !== undefined && <span class="visually-hidden">: {action.context}</span>}<span aria-hidden="true"> →</span></a>}<slot name="action" /></div>
 )}

@@ -21,6 +21,15 @@
     font-size: var(--section-title-size);
   }
 
+  .section-heading__link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .section-heading--margin {
     margin: 0;
     padding-block-end: var(--space-3xs);
@@ -51,12 +60,6 @@
       background: var(--accent);
       clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
     }
-  }
-
-  /* On a phone, a ribboned heading's description takes the line under its title and action. */
-  .section-heading--ribbon .section-heading__description {
-    order: var(--section-heading-ribbon-description-order);
-    flex-basis: var(--section-heading-ribbon-description-basis);
   }
 
   .section-heading__description {
