@@ -158,10 +158,8 @@ every source has its own page. Top to bottom, after the breadcrumb:
 2. **A section per type** the source has entries of, in chapter order, each a
    full-width row on the desk. Its section head
    ([Components](components.md#component-reference) "SectionHeading",
-   `ribbon`) holds its `plural` in the type's accent; its **digest**, what its
-   entries are as a set, from the type's registry `digest` ("CR 1/8 to 17,
-   mostly Fey and Undead"; `sectionDigest`); and, for more than one entry,
-   **All <n> →**, which opens the type's page with Sources set to this source:
+   `ribbon`) holds its `plural` in the type's accent, which links to the
+   type's page with Sources set to this source:
    an official source is the Official box (`f.author=publisher`), a homebrew
    source its Source value (`f.source=<name>`), and the Uncollected group its
    author's Author value (`f.author=<author>`). The Library has no filter for

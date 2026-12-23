@@ -90,7 +90,7 @@
     /* Page titles, in the display face (docs/styling.md#visual-direction). */
     --title-landing: var(--font-size-title-landing);
     --title-page: var(--font-size-title-page);
-    --title-display: var(--font-size-title-display);
+    --title-display: var(--font-size-5);
     --title-detail: var(--font-size-title-detail);
 
     /* An entry row's key line and a status tag. */
