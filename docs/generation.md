@@ -108,7 +108,7 @@ checks the file and applies it to a request.
 
 ### The generate skill
 
-`.claude/skills/generate/SKILL.md` is generic across types and rulesets. Its
+`.agents/skills/generate/SKILL.md` is generic across types and rulesets. Its
 inputs are the ruleset, type, count, brief, and issue numbers, or a gap
 bucket, or an SRD import stage. It is an umbrella: steps 1, 2, 4, 5, and 6
 are shared by every type, and step 3 routes each request to its type's
@@ -270,7 +270,7 @@ one item per entry above, and that both skills cite this section.
 
 ### Revisions
 
-The `revise` skill (`.claude/skills/revise/SKILL.md`) handles review comments
+The `revise` skill (`.agents/skills/revise/SKILL.md`) handles review comments
 on a routine PR and `revise` issues.
 
 - **Input.** Owner comments on a `gen/` or `revise/` PR: inline review comments
@@ -431,7 +431,7 @@ for the record at `.claude/archive/srd-import/SKILL.md`.
 
 ## Where the rules live
 
-- `.claude/skills/generate/` and `revise/`: the skills.
+- `.agents/skills/generate/` and `revise/`: the skills.
 - `.claude/archive/srd-import/`: the archived SRD import workflow.
 - `rulesets/<ruleset>/guidelines/`: the guidelines.
 - `config/defaults.json` and `scripts/generate/` and `scripts/gap-fill/` (defaults, the gap-fill

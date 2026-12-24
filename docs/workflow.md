@@ -19,61 +19,69 @@ validated, generated, and shown.
 | Purpose | Add, revise, or remove entries and art | Change rulesets, config, site, scripts, CI, skills, docs, specs |
 | Paths it may change | `content/**`, `assets/images/**`, `ATTRIBUTION.md` | Anything (`pr-summary` surfaces content diffs) |
 | Branch prefixes | `gen/`, `revise/` (routines), `manual/` (hand-made) | `dev/`, `dependabot/`, or any other non-content prefix |
-| PR template | `content.md` | `dev.md` |
+| PR template | `content.md` | `pull_request_template.md` |
 | PR title | `Add <n> <type> entries`, `Revise <ids>: <reason>` | `<area>: <summary>` (or `release: v<version>`) |
 | Merge | Owner reviews and merges; routines never auto-merge | Self-merges on green CI unless flagged for review |
+| Description sections | Entries, Warnings, Self-review | TL;DR, For the owner, Summary, Testing |
 
-Merges are squashed with the PR title as the message, so `git log` on `main`
-reads as two distinct streams.
+PRs merge with a merge commit, and an orchestrated build's sub-issue PRs are
+squashed into its integration branch. The PR title is the commit message, so
+`git log --first-parent` on `main` reads as two distinct streams.
 
 **Routines work only the content lane.** They take only `request`, `import`,
 and `revise` issues and push only `gen/` and `revise/` branches.
 
 ### Lane rules
 
-The `guard` job (`scripts/lane/`) enforces two rules:
+The repo's policy, `.agents/kit.json`, holds each kind of PR, and the `kit / pr`
+check ([agent-kit](https://github.com/bardic-inspiration/agent-kit/blob/main/docs/policy.md))
+enforces it:
 
-- `spike/` branches get no lane and fail CI, so a spike can't merge.
+- `spike/` branches never merge.
 - A content-lane PR (`gen/`, `revise/`, `manual/`) fails if it changes any path
   outside `content/**`, `assets/images/**`, and `ATTRIBUTION.md` (for import
   credits, [Imports](generation.md#imports)).
+- A PR's title and description sections must fit its kind.
 
 Dev-lane PRs may change any path; when they change content or images,
 `pr-summary` reports the changed entries in the job summary.
 
 ### CI checks
 
-`validate.yml` runs on `pull_request` to `main` (`opened`, `synchronize`,
-`reopened`, and `edited`, so retitling a PR `release:` reruns it with the full
-build):
+`ci.yml` runs on every pull request (`opened`, `synchronize`, `reopened`, and
+`edited`, so retitling a PR `release:` reruns it with the full build) and on
+pushes to `main`:
 
-1. **`guard`** (every PR, no `npm ci`): runs `scripts/lane/cli.ts` (enforces
-   the lane rules and classifies `lane`, `content-changed`, `docs-only`, and
-   `originals-changed`) and `scripts/links/cli.ts` ([Link check](#link-check)).
-2. **`checks`** (every non-docs-only PR, after `guard`): `npm ci`,
-   `npm run validate`, `npm run check` and `npm test` (dev lane), and
-   `npm run build` (`SITE_SAMPLE=1` except on `release:` PRs, which build the
-   full site). Uploads `site/dist` as an artifact for 7 days. When
-   `content-changed` is true, `scripts/pr-summary/` writes a summary of changed
-   entries, derived creature numbers, validator warnings, and new back-links.
-3. **`originals`** (dev lane when `tests/fixtures/originals/` or
-   `tests/originals/` changed, after `guard`): `npm run test:originals`,
-   `npm run build:originals`, uploads `site/dist-originals` for 7 days.
-4. **`validate`** (`if: always()`, needs `guard`, `checks`, `originals`): the
-   single required status check. Passes only if every required job succeeded and
-   skipped jobs were legitimately skipped.
+1. **`classify`**: the PR's kind, whether it is docs-only, and the path groups
+   it touches, from the policy.
+2. **`links`** (every PR, no `npm ci`): `scripts/links/cli.ts`
+   ([Link check](#link-check)).
+3. **`checks`** (every non-docs-only PR): `npm ci`, `npm run validate`,
+   `npm run check` and `npm test` (all but content PRs), and `npm run build`
+   (`SITE_SAMPLE=1` except on `release:` PRs, which build the full site).
+   Uploads `site/dist` as an artifact for 7 days. When content changed,
+   `scripts/pr-summary/` writes a summary of changed entries, derived creature
+   numbers, validator warnings, and new back-links.
+4. **`originals`** (non-content PRs that change `tests/fixtures/originals/` or
+   `tests/originals/`): `npm run test:originals`, `npm run build:originals`,
+   uploads `site/dist-originals` for 7 days.
+5. **`validate`** (`if: always()`): passes only if every required job succeeded
+   and skipped jobs were legitimately skipped. It and `kit / pr` are the
+   required status checks.
+
+`housekeeping.yml` closes the issues of a PR merged into an `integration/`
+branch, and weekly deletes finished throwaway branches.
 
 ### Docs-only PRs
 
 A PR is docs-only when every changed path is one no code, test, or build reads:
 root `*.md` other than `ATTRIBUTION.md`, `docs/**` other than `docs/routines.md`,
-Markdown issue templates, or `.github/PULL_REQUEST_TEMPLATE/dev.md`. It runs
-only `guard` (lane rules + link check) and skips `checks`.
+Markdown issue templates, or `.github/pull_request_template.md`. It skips
+`checks`.
 
 Paths read by tests (`docs/routines.md`, `ATTRIBUTION.md`, `spec/**`,
-`.claude/skills/**`, guidelines, and the content PR template) are intentionally
-excluded from `isDocsPath` in `scripts/lane/index.ts` so `npm test` runs on
-them.
+`.agents/skills/**`, guidelines, and the content PR template) are left out of
+`docs` in `.agents/kit.json` so `npm test` runs on them.
 
 ### UI screenshots
 
@@ -87,7 +95,7 @@ Screenshots aren't a CI check.
 
 `npm run links` (`scripts/links/`) scans tracked text files and fails on broken
 `docs/<file>.md#<heading>` / `spec/...#<heading>` citations, broken relative
-Markdown links, or section-number citations (`§N`). It runs in `guard` and in
+Markdown links, or section-number citations (`§N`). It runs in `links` and in
 `npm run check`.
 
 ### Deploy
@@ -126,13 +134,14 @@ tag deploys it to production ([Deploy](#deploy)).
 
 ### Repository settings
 
+`kit rulesets check` compares GitHub's branch rules and merge settings with the
+policy, and `kit rulesets apply` sets them: PRs only into `main` with
+`validate` and `kit / pr` green and up to date, no force-push or deletion, no
+required approvals (routines open PRs under the owner's identity), merge and
+squash methods, and head branches deleted after merge.
+
 Set by hand by the owner:
 
-- **Branch protection on `main`:** require the `validate` check and up-to-date
-  branches; require pull requests; block force-pushes and deletion; no required
-  approvals (routines open PRs under the owner's identity).
-- **Merge method:** squash only, with PR title as commit message; delete head
-  branches after merge.
 - **GitHub Pages:** source is GitHub Actions; the `github-pages` environment
   allows deployments from `main` and `v*` tags.
   The custom domain is `library5e.com`, verified in the owner's account Pages
@@ -143,7 +152,7 @@ Set by hand by the owner:
 ### Dependencies
 
 Dependabot opens grouped, monthly npm and GitHub Actions updates on
-`dependabot/` branches, checked through the dev lane.
+`dependabot/` branches, which get the full checks.
 
 ### Review
 
@@ -154,13 +163,14 @@ pre-release review on `/next/`.
 
 ## Where the rules live
 
-- `.github/workflows/validate.yml`, `.github/workflows/deploy.yml`, `.github/dependabot.yml`.
-- `scripts/lane/`, `scripts/links/`, `scripts/pr-summary/`.
-- `.github/PULL_REQUEST_TEMPLATE/` and `.github/ISSUE_TEMPLATE/`.
+- `.agents/kit.json`: kinds of PR, their paths, and docs-only paths.
+- `.github/workflows/` and `.github/dependabot.yml`.
+- `scripts/links/`, `scripts/pr-summary/`.
+- `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, and `.github/ISSUE_TEMPLATE/`.
 
 ## Extending
 
 | To change | Touch |
 |---|---|
-| Which paths are docs-only | `isDocsPath` in `scripts/lane/index.ts`, with its test |
-| A required check | The `validate` job's `needs` in `.github/workflows/validate.yml` |
+| Which paths are docs-only | `docs` in `.agents/kit.json` |
+| A required check | The `validate` job's `needs` in `.github/workflows/ci.yml` |

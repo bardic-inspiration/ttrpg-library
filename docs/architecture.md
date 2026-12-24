@@ -28,7 +28,7 @@ Claude routine ── reads config, the ruleset module, the library index
         ▼
 Pull request on a gen/ branch (content lane, "Closes #n")
         │
-        ├── validate.yml: lane rules, schemas, checks, refs, build → job summary
+        ├── ci.yml: lane rules, schemas, checks, refs, build → job summary
         │
         ├── review comments ──► routine revises, re-validates, pushes, replies
         │
@@ -81,7 +81,6 @@ lib/                                     code that scripts and the site share, a
 config/                                  types.json, defaults.json, export.json, blocklist.json, licenses.json
 scripts/
   validate/        the validator CLI and checks
-  lane/            lane rules for the lane CI job
   links/           the link check
   build-index/     content to library.json, data copies, export bundles
   with-library/    runs npm scripts with a variable such as LIBRARY_ROOT set, in any shell (site.md "Library root")
@@ -95,7 +94,8 @@ scripts/
 site/                                    the Astro project (site.md)
   src/rulesets/<ruleset>/  ruleset-specific presentation: composers, page templates, arrangements, previews
 tests/                                   Vitest suites mirroring the source (lib, rulesets, scripts, site, repo), support/ helpers, fixtures
-.claude/                                 session settings, hooks, skills, and archived skills
+.agents/                                 the PR policy (kit.json) and this project's skills
+.claude/                                 session settings, archived skills, and a link to the skills
 .github/                                 workflows, issue and PR templates, Dependabot
 docs/                                    these docs (README.md is the index)
 spec/tracks/                             development tracks' specs: ongoing design not yet built

@@ -7,7 +7,7 @@ interface TypeEntry {
 
 // docs/generation.md#the-generate-skill (The generate skill); issue #64. The skill may name only repo
 // paths, npm scripts, and config/defaults.json keys that exist.
-const SKILL = '.claude/skills/generate/SKILL.md';
+const SKILL = '.agents/skills/generate/SKILL.md';
 
 describe(SKILL, () => {
   const skill = read(SKILL);
@@ -111,7 +111,7 @@ describe('.github/PULL_REQUEST_TEMPLATE/content.md', () => {
     expect(items.length).toBeGreaterThan(0);
     const review = /^## Self-review\n([\s\S]*?)\n## /m.exec(template)?.[1] ?? '';
     expect(review.match(/^- \[ \] /gm)?.length).toBe(items.length);
-    for (const skill of [SKILL, '.claude/skills/revise/SKILL.md']) expect(read(skill)).toContain('docs/generation.md#self-review');
+    for (const skill of [SKILL, '.agents/skills/revise/SKILL.md']) expect(read(skill)).toContain('docs/generation.md#self-review');
   });
 
   it('runs import batches through the import script (docs/generation.md#imports)', () => {

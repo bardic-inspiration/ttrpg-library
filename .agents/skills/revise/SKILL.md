@@ -54,7 +54,7 @@ Handle every pending comment on the PR in one round.
 ## Step 1: Read
 
 For the ruleset and each type the revision touches, read what the `generate`
-skill reads in its step 1 (`.claude/skills/generate/SKILL.md`):
+skill reads in its step 1 (`.agents/skills/generate/SKILL.md`):
 `config/types.json`, the ruleset module under `rulesets/<ruleset>/` (the
 type's schema `rulesets/<ruleset>/schemas/<type>.schema.json`,
 `rulesets/<ruleset>/tables.json`, `rulesets/<ruleset>/tokens.ts`, and the
@@ -140,7 +140,7 @@ the dev issue the list describes and say so in the reply.
 ## Step 5: Commit and push
 
 Stage only the changed files under `content/`. A content PR that changes
-anything else fails the `lane` check ([Lane rules](../../../docs/workflow.md#lane-rules)). Commit once for the round, with
+anything else fails the `kit / pr` check ([Lane rules](../../../docs/workflow.md#lane-rules)). Commit once for the round, with
 the message `Revise <ids>: <short reason>`, where `<ids>` lists every entry
 the round changed, dropped, or regenerated, comma-separated.
 
@@ -150,7 +150,7 @@ the round changed, dropped, or regenerated, comma-separated.
   (`revise/31-20261102`), push, and open a PR to `main` with the commit
   message as its title (never enable auto-merge or merge the PR; the owner
   reviews content PRs). Fill in `.github/PULL_REQUEST_TEMPLATE/content.md`
-  and delete its comments:
+  and delete every comment in it (the `kit / pr` check fails one left behind):
   - **Entries:** one row per revised entry: name, type, the value at the
     type's `summaryField`, and the summary.
   - **Warnings:** every validator warning, and every `adjust` or damage

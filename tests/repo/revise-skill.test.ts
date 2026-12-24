@@ -3,7 +3,7 @@ import { read, repo, unresolved } from '#tests/support/repo-names.ts';
 
 // docs/generation.md#revisions (The revise skill); issue #71. The skill may name only repo
 // paths, npm scripts, and config/defaults.json keys that exist.
-const SKILL = '.claude/skills/revise/SKILL.md';
+const SKILL = '.agents/skills/revise/SKILL.md';
 
 describe(SKILL, () => {
   const skill = read(SKILL);

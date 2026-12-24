@@ -37,6 +37,7 @@ at the `v1.0.0` tag.
 | [`export.md`](export.md) | Exporters, JSON, PNG, print, `config/export.json` | Working on exports or adding a translator |
 | [`workflow.md`](workflow.md) | Lanes, CI, docs-only PRs, the link check, deploy, repo settings, review | Changing CI or lanes, or asking why a check failed |
 | [`licensing.md`](licensing.md) | Licenses, SRD attribution, the blocklist, new rulesets | Adding content sources, art, or a ruleset |
+| [`evaluation.md`](evaluation.md) | Evaluation criteria, fixtures, and records | Scoring work with the `evaluate` skill |
 | [`routines.md`](routines.md) | Routine prompts and run order | Setting up or changing a routine; a routine reads it on every run |
 | [`SRD_CC_v5.2.pdf`](SRD_CC_v5.2.pdf) | The SRD 5.2 reference copy | Transcribing or checking an SRD entry |
 

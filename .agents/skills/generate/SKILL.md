@@ -613,15 +613,15 @@ the dev issue the list describes and leave that item unticked.
    - SRD import stage: `gen/srd-<stage>-<type>-<YYYYMMDD>`, adding `-2`,
      `-3` for more PRs the same day.
 2. Stage only the new files under `content/`, each map's diagram under
-   `assets/images/`, and for an import batch, `ATTRIBUTION.md`. A content PR that changes anything else fails the `lane`
+   `assets/images/`, and for an import batch, `ATTRIBUTION.md`. A content PR that changes anything else fails the `kit / pr`
    check ([Lane rules](../../../docs/workflow.md#lane-rules)).
 3. Commit with the message `Add <n> <type> entries` (a mixed-type batch:
    `Add <n> entries`), where `<n>` counts every new entry, dependencies
    included.
 4. Push the branch and open a PR to `main` with the commit message as its
    title (never enable auto-merge or merge the PR; the owner reviews content
-   PRs). Fill in `.github/PULL_REQUEST_TEMPLATE/content.md` and delete its
-   comments:
+   PRs). Fill in `.github/PULL_REQUEST_TEMPLATE/content.md` and delete every
+   comment in it (the `kit / pr` check fails one left behind):
    - **Entries:** one row per entry: name, type, the value at the type's
      `summaryField` (CR, rarity, or spell level), and the summary.
    - **Warnings:** every validator warning, and every `adjust` or damage

@@ -67,7 +67,7 @@ build `site/public/library.json`, the current library.
 For each open PR on a `gen/` or `revise/` branch, find the owner comments
 not yet handled, as the `revise` skill's "Pending comments" section defines
 them. If a PR has any, run the `revise` skill
-(`.claude/skills/revise/SKILL.md`) on that PR and its pending comments. It
+(`.agents/skills/revise/SKILL.md`) on that PR and its pending comments. It
 edits the entries, validates them, pushes one commit to the PR's branch, and
 replies to each comment. Then continue with the next PR. Skip a PR with no
 pending comments.
@@ -77,7 +77,7 @@ pending comments.
 Take open `revise` issues without `needs-info`, and without `in-progress`
 unless the claim is stale (step 8), oldest first. Claim each as step 5 does:
 add the `in-progress` label and comment that this run has picked it up. Then
-run the `revise` skill (`.claude/skills/revise/SKILL.md`) on each issue in
+run the `revise` skill (`.agents/skills/revise/SKILL.md`) on each issue in
 turn. Each becomes its own small PR on a `revise/` branch, or a question on
 the issue if it can't be fulfilled as written. An on-demand run takes these
 too, whatever its inputs ([Run order](generation.md#run-order)).
@@ -95,7 +95,7 @@ Pick the batch:
 - **On-demand with an inline request:** none.
 
 Claim each picked issue as step 5 does. Then run the `generate` skill
-(`.claude/skills/generate/SKILL.md`) on the batch as an import batch. It runs
+(`.agents/skills/generate/SKILL.md`) on the batch as an import batch. It runs
 `npm run import` on each issue's file, rejects an issue whose license
 `config/licenses.json` doesn't accept for imports, and opens one content PR
 for the rest, with a skip list grouped by issue ([Imports](generation.md#imports)).
@@ -118,7 +118,7 @@ Pick the batch:
 
 Claim each picked issue: add the `in-progress` label and comment that this
 run has picked it up. Then run the `generate` skill
-(`.claude/skills/generate/SKILL.md`) on the batch. It writes the entries,
+(`.agents/skills/generate/SKILL.md`) on the batch. It writes the entries,
 validates them, and opens the content PR, or reports why it couldn't.
 
 ### 6. Gap-fill
@@ -135,7 +135,7 @@ as in `spell stats.level=0..0&stats.school=abjuration`. Use that choice
 as printed; don't pick a bucket by eye. If it exits with an error, skip
 gap-fill and report its message.
 
-Then run the `generate` skill (`.claude/skills/generate/SKILL.md`) with
+Then run the `generate` skill (`.agents/skills/generate/SKILL.md`) with
 that type and bucket label as a gap bucket, for `defaults.gapFill.count`
 entries. It writes the entries, validates them, and opens the content PR on
 a `gen/` branch.

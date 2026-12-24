@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { checkLinks, isScanned } from './index.ts';
 
-// `npm run links`, and a step of the `lane` job in validate.yml
+// `npm run links`, and the `links` job in ci.yml
 // (docs/workflow.md#link-check). Scans every tracked text file.
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const files = new Map(tracked.filter(isScanned).filter(existsSync).map((path) => [path, readFileSync(path, 'utf8')]));
