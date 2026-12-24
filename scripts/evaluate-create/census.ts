@@ -13,15 +13,15 @@ export const STANDARDS = {
   'whole number': { control: 'Scrub', file: `${PAGE}/Scrub.tsx`, needs: 'The arrow keys once it has been clicked, as they work before a click' },
   dice: { control: 'DiceField', file: `${PAGE}/DiceField.tsx`, needs: 'Its count and bonus as Scrubs: a drag, Shift for 10, a most, and Escape that keeps the card open' },
   damage: { control: 'DamageFields', file: 'components/create/DamageFields.tsx', needs: 'Nothing' },
-  DC: { control: 'Adjusted with an ability ListPick', file: `${PAGE}/Adjusted.tsx`, needs: 'A "fixed" choice for a DC no ability gives, and to open from a chip in text' },
-  'attack bonus': { control: 'Adjusted with an ability ListPick', file: `${SHEETS}/creature-fields.tsx`, needs: 'As for a DC' },
+  DC: { control: 'SlotForm, the DC fields: an ability, its Adjusted number, or Fixed', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'Nothing' },
+  'attack bonus': { control: 'SlotForm, the attack bonus fields: an ability and its Adjusted number', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'Nothing' },
   distance: { control: 'Feet (a Scrub in steps of 5, then "ft.")', file: `${SHEETS}/creature-fields.tsx`, needs: 'A file of its own, and the shared Optional in place of 0 for none' },
-  area: { control: 'SlotForm, the `area` fields', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'To open on a value already there, and to sit on the spell sheet\'s Range line' },
+  area: { control: 'SlotForm, the `area` fields', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'Nothing' },
   duration: { control: 'PickList, the `duration` choices', file: 'components/create/SlotEditor.tsx, choices in lib/create/slots.ts', needs: 'Nothing' },
   ability: { control: 'ListPick for one, AbilityChips for several', file: `${PAGE}/ListPick.tsx, ${PAGE}/Chips.tsx`, needs: 'One list of labels: full names in a list, STR on a chip' },
   skill: { control: 'ChipSet', file: `${PAGE}/Chips.tsx`, needs: 'A most, and picks kept in the list\'s order' },
   'damage type': { control: 'ListPick for one, ChipSet for several', file: `${PAGE}/ListPick.tsx, ${PAGE}/Chips.tsx`, needs: 'Nothing' },
-  condition: { control: 'PickList, the `condition` choices', file: 'components/create/SlotEditor.tsx, choices in lib/create/slots.ts', needs: 'To open again on a condition already linked' },
+  condition: { control: 'PickList, the `condition` choices', file: 'components/create/SlotEditor.tsx, choices in lib/create/slots.ts', needs: 'Nothing' },
   size: { control: 'ListPick', file: `${PAGE}/ListPick.tsx`, needs: 'Nothing' },
   recharge: { control: 'RechargeField', file: `${SHEETS}/creature-fields.tsx`, needs: 'A shared file, and an amount regained (a DiceField, or all) for an item' },
   uses: { control: 'UsesField', file: `${SHEETS}/creature-fields.tsx`, needs: 'The shared Optional in place of 0 for none' },
@@ -67,7 +67,6 @@ const CONTROL = {
   RepeatList: { shown: 'A folded line per item', edited: 'Unfold it; ↑, ↓, and × beside it', cleared: 'Remove every item' },
   rows: { shown: 'A row per item', edited: 'In the row; no reordering', cleared: 'Remove every row' },
   DamageFields: { shown: 'Dice, die, what\'s added, and type, under labels in a popover or as a row in a card', edited: 'The fields; in a popover, then Insert or Update. Pressing the value opens them again', cleared: 'Can\'t be' },
-  'token box': { shown: 'A chip with the value', edited: 'A box holding the token\'s code, such as dmg:2d6+str:slashing', cleared: '×' },
   'plain words': { shown: 'Plain words', edited: 'Typed over as text', cleared: 'Backspace' },
   'button strip': { shown: 'A row of drawn dice', edited: 'Press one', cleared: 'Type over the header' },
 } as const;
@@ -119,7 +118,7 @@ export const CENSUS: readonly CensusRow[] = [
   // --- Whole numbers
   row('whole number', 'creature', 'Armor Class, hit dice, ability scores, challenge rating', 'Scrub', 'always', 'follows', '', 'creature-sheet/CreatureSheet|Scrub|Armor', 'creature-sheet/CreatureSheet|Scrub|Hit dice', 'creature-sheet/CreatureSheet|Scrub|row.ability', 'creature-sheet/CreatureSheet|Scrub|Challenge'),
   row('whole number', 'creature', 'Initiative and skill bonuses', 'Adjusted', 'always', 'follows', 'A Scrub that stores a difference', 'creature-sheet/CreatureSheet|Adjusted|Initiative', 'creature-sheet/CreatureSheet|Adjusted|`${label} bonus`', 'Adjusted/Adjusted|Scrub'),
-  row('whole number', 'creature', 'A modifier or proficiency bonus in text', 'token box', 'slash', 'change', 'Pick the ability from a list; the proficiency bonus has nothing to edit', 'RulesTextEditor/RulesTextEditor|input|Value'),
+  row('whole number', 'creature', 'A modifier in text', 'SlotForm', 'slash', 'follows', 'Pick the ability from a list; the proficiency bonus has nothing to edit', 'SlotEditor/Field|ListPick'),
   row('whole number', 'spell', 'Level and casting time amount', 'Scrub over steps', 'always', 'follows', '', 'spell-sheet/SpellSheet|Scrub|Level', 'spell-sheet/SpellSheet|Scrub|Casting'),
   row('whole number', 'item', 'A modifier\'s value, and one per variant', 'Scrub', 'always', 'follows', '', 'item-sheet/ModifierEditor|Scrub'),
   row('whole number', 'equipment', 'Amounts, weights, armor, mount, and vehicle numbers', 'Scrub', 'always', 'follows', '', 'equipment-sheet/EquipmentSheet|Scrub|`Variant', 'equipment-sheet/EquipmentSheet|Scrub|Armor', 'equipment-sheet/EquipmentSheet|Scrub|Most', 'equipment-sheet/EquipmentSheet|Scrub|Strength', 'equipment-sheet/EquipmentSheet|Scrub|Carrying', 'equipment-sheet/EquipmentSheet|Scrub|Speed', 'equipment-sheet/EquipmentSheet|Scrub|Crew', 'equipment-sheet/EquipmentSheet|Scrub|Passengers', 'equipment-sheet/EquipmentSheet|Scrub|Cargo', 'equipment-sheet/EquipmentSheet|Scrub|Vehicle', 'equipment-sheet/EquipmentSheet|Scrub|Damage', 'equipment-sheet/EquipmentSheet|Scrub|Weight'),
@@ -137,8 +136,8 @@ export const CENSUS: readonly CensusRow[] = [
   // --- Dice
   row('dice', 'equipment', 'A weapon\'s two-handed die', 'DiceField', 'chip', 'follows', '', 'equipment-sheet/EquipmentSheet|DiceField|Versatile'),
   row('dice', RULES, 'A damage die, once or by level', 'DiceField', 'always', 'follows', '', 'RulesDataEditor/FieldControl|DiceField'),
-  row('dice', 'all but creature', 'A roll in text', 'DiceField', 'words', 'change', 'Added with the standard, then plain words nothing reopens (contract)', 'SlotEditor/Field|DiceField'),
-  row('dice', 'creature', 'A roll in text from a phrase', 'token box', 'slash', 'change', 'Added with the standard, edited as code', 'SlotEditor/Field|DiceField'),
+  row('dice', 'all but creature', 'A roll in text', 'DiceField', 'words', 'follows', '', 'SlotEditor/Field|DiceField'),
+  row('dice', 'creature', 'A roll in text from a phrase', 'DiceField', 'slash', 'follows', '', 'SlotEditor/Field|DiceField'),
   row('dice', 'class', 'The hit die', 'DiePick', 'always', 'keep', 'One die, never a count: DiceField with `one` is the same picker', 'class-sheet/ClassSheet|DiePick'),
   row('dice', 'creature', 'Hit dice', 'Scrub', 'always', 'keep', 'The size sets the die and Constitution the bonus, so only the count is the author\'s', 'creature-sheet/CreatureSheet|Scrub|Hit dice'),
   row('dice', 'all', 'The die a table rolls', 'button strip', 'chip', 'change', 'DiePick in the table strip'),
@@ -153,10 +152,10 @@ export const CENSUS: readonly CensusRow[] = [
 
   // --- DC and attack bonus
   row('DC', 'creature', 'An action\'s save, and Spellcasting\'s', 'Adjusted', 'always', 'follows', '', 'creature-action/ActionFields|Adjusted|Save DC', 'creature-sheet/CreatureSheet|Adjusted|Spell save'),
-  row('DC', 'creature', 'A DC in text, derived or fixed', 'token box', 'slash', 'change', 'Inserted from Constitution with no picker, edited as code', 'RulesTextEditor/RulesTextEditor|input|Value'),
+  row('DC', 'creature', 'A DC in text, derived or fixed', 'SlotForm', 'slash', 'follows', '', 'SlotEditor/Field|Adjusted'),
   row('DC', 'item', 'A spell\'s save DC', 'Scrub', 'optional', 'keep', 'No ability gives an item\'s DC, so it is a plain number; print it "DC 13", as a creature\'s', 'item-sheet/ItemSpellFields|Scrub|Save DC'),
   row('attack bonus', 'creature', 'An action\'s attack', 'Adjusted', 'always', 'follows', '', 'creature-action/ActionFields|Adjusted|Attack'),
-  row('attack bonus', 'creature', 'An attack bonus in text', 'token box', 'slash', 'change', 'From / it inserts STR with no picker, from a phrase it asks for the ability; both are edited as code', 'RulesTextEditor/RulesTextEditor|input|Value'),
+  row('attack bonus', 'creature', 'An attack bonus in text', 'SlotForm', 'slash', 'follows', '', 'SlotEditor/Field|Adjusted'),
   row('attack bonus', 'item', 'A spell\'s attack bonus', 'Scrub', 'optional', 'keep', 'No ability gives it; a plain signed number', 'item-sheet/ItemSpellFields|Scrub|Spell attack'),
 
   // --- Distance
@@ -169,9 +168,9 @@ export const CENSUS: readonly CensusRow[] = [
   row('distance', 'all', 'A distance a phrase asks for', 'number box', 'words', 'change', 'The same Scrub', 'SlotEditor/Field|input'),
 
   // --- Area and duration
-  row('area', 'spell', 'The Range line\'s area', 'ListPick', 'chip', 'change', 'The area form: it asks for a line\'s width and a cylinder\'s height, which this can\'t hold (contract)', 'spell-sheet/SpellSheet|ToggleChip|Area', 'spell-sheet/SpellSheet|Scrub|Area', 'spell-sheet/SpellSheet|ListPick|Area'),
-  row('area', 'all', 'An area in text', 'SlotForm', 'words', 'change', 'Added with the form; then only the shape\'s link opens, on a library search (contract)', 'SlotEditor/Field|ListPick'),
-  row('area', 'creature', 'Whom a save targets', 'EditText', 'typed', 'change', 'A one-line text that offers the area form: 143 of the library\'s 255 saves name an area here', 'creature-action/ActionFields|EditText|Targets'),
+  row('area', 'spell', 'The Range line\'s area', 'ListPick', 'chip', 'follows', 'The area form\'s fields, on the line', 'spell-sheet/SpellSheet|ToggleChip|Area', 'spell-sheet/SpellSheet|Scrub|Area', 'spell-sheet/SpellSheet|ListPick|Area', 'spell-sheet/SpellSheet|Optional', 'spell-sheet/SpellSheet|Scrub|`Area'),
+  row('area', 'all', 'An area in text', 'SlotForm', 'words', 'follows', '', 'SlotEditor/Field|ListPick'),
+  row('area', 'creature', 'Whom a save targets', 'SlotForm', 'typed', 'follows', 'A one-line text with the area form beside it', 'creature-action/ActionFields|EditText|Targets'),
   row('duration', 'all', 'How long something lasts, in text', 'PickList', 'words', 'follows', 'Text by the contract, so nothing reopens it'),
   row('duration', 'spell', 'The Duration and Casting Time lines', 'ListPick', 'always', 'keep', 'Stored as an amount and a unit, which filters and checks read; a list of phrases can\'t give them', 'spell-sheet/SpellSheet|Scrub|Duration', 'spell-sheet/SpellSheet|ListPick|Duration', 'spell-sheet/SpellSheet|ListPick|Casting', 'spell-sheet/SpellSheet|ToggleChip|Up to'),
 
@@ -186,7 +185,7 @@ export const CENSUS: readonly CensusRow[] = [
   // --- Damage type, condition, size
   row('damage type', 'creature', 'Resistances, vulnerabilities, damage immunities', 'chips', 'chip', 'follows', '', 'creature-sheet/CreatureSheet|ChipSet'),
   row('damage type', 'all', 'A damage type in text', 'PickList', 'words', 'keep', 'A word (contract)'),
-  row('condition', 'all', 'A condition in text', 'PickList', 'slash', 'change', 'Added from a list of 15; reopened in an empty library search ("Link to…")', 'SlotEditor/SlotEditor'),
+  row('condition', 'all', 'A condition in text', 'PickList', 'slash', 'follows', '', 'SlotEditor/SlotEditor'),
   row('condition', 'creature', 'Condition immunities', 'RefRows', 'row', 'change', 'A chip per condition, as the damage immunities above it are; there are 15', 'creature-sheet/CreatureSheet|RefRows|Conditions'),
   row('size', 'creature species', 'Size', 'ListPick', 'always', 'follows', '', 'creature-sheet/CreatureSheet|ListPick|Size', 'species-sheet/SpeciesSheet|ListPick|sizes'),
   row('size', 'creature', 'A second size, a swarm\'s size', 'ListPick', 'none', 'change', 'In a card behind "Second size, swarm…"; a species has "+ Second size" and ×', 'creature-sheet/CreatureSheet|ListPick|Or size', 'creature-sheet/CreatureSheet|ListPick|Swarm'),

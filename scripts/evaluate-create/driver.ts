@@ -167,6 +167,27 @@ export class Form {
     await option.first().click();
   }
 
+  /** Fills the form a value from `/` opens, and inserts it. A damage roll goes in as the form starts, with a note. */
+  async fillValue(body: string, notes: string[]): Promise<void> {
+    const form = this.page.locator('.rte-menu--chip .slot-editor');
+    const [kind, ability, adjust] = body.split(':');
+    if (body.startsWith('dc=')) {
+      await this.select('Ability', 'fixed', form);
+      await this.number('DC', body.slice(3), form);
+    } else if (kind === 'dmg') {
+      notes.push(`the damage form isn't filled: {${body}}`);
+    } else {
+      await this.select('Ability', ability!, form);
+      if (adjust) {
+        const total = this.control(kind === 'dc' ? 'DC' : 'Bonus', form);
+        const now = Number((await total.textContent())!.replace('−', '-').replace(/[^\d-]/g, ''));
+        await this.number(kind === 'dc' ? 'DC' : 'Bonus', now + Number(adjust), form);
+      }
+    }
+    // A number's Enter may already have put the value in.
+    if (await form.count()) await form.locator('.slot-editor__foot button').click();
+  }
+
   editor = (label: string, within: Locator = this.scope()): Locator => within.locator(`.rte__content[aria-label="${label}"]`).locator('visible=true').first();
   /** The menu or panel the editor shows now. */
   menu = (): Locator => this.page.locator('.rte-menu:visible');
@@ -188,7 +209,7 @@ export class Form {
       const link = part.startsWith('{ref:');
       const body = part.slice(1, -1);
       const [key, display] = link ? [body.slice(4).split(' ')[0]!, body.includes(' ') ? body.slice(body.indexOf(' ') + 1) : undefined] : [body, undefined];
-      const item = body.startsWith('atk') ? 'Attack bonus' : body.startsWith('dc=') ? 'Fixed DC' : body.startsWith('dc') ? 'Save DC' : body.startsWith('dmg') ? 'Damage roll' : body.startsWith('mod') ? 'Ability modifier' : 'Proficiency bonus';
+      const item = body.startsWith('atk') ? 'Attack bonus' : body.startsWith('dc') ? 'Save DC' : body.startsWith('dmg') ? 'Damage roll' : body.startsWith('mod') ? 'Ability modifier' : 'Proficiency bonus';
       const trigger = link ? '@' : '/';
       // The menu opens after a space, a chip, or a line's start; elsewhere the author makes room and takes it out again.
       await keys.type(trigger);
@@ -212,13 +233,8 @@ export class Form {
       if (!taken) {
         notes.push(`the ${trigger} menu doesn't offer ${part}`);
         await keys.press('Escape');
-      } else if (!link) {
-        const chip = field.locator('.rte-chip').last();
-        if ((await chip.locator('.rte-chip__words').getAttribute('title')) !== part) {
-          await chip.locator('.rte-chip__words').click();
-          await this.page.getByLabel('Value', { exact: true }).fill(body);
-          await keys.press('Enter');
-        }
+      } else if (!link && body !== 'pb') {
+        await this.fillValue(body, notes);
         await keys.press('End');
       }
       if (made && taken) {

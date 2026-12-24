@@ -197,7 +197,7 @@ const SURFACES: SurfaceCase[] = [
       await page.locator(`${cardOf('traits.0')} .rte-chip[data-kind=token] .rte-chip__words`).last().click();
       await settle(page);
     },
-    panel: '.rte-chip-edit',
+    panel: '.rte-menu--chip .slot-editor',
     card: 'traits.0',
   },
   {
@@ -359,7 +359,7 @@ const PROBES: Record<string, { at: CreateCase; run: (page: Page) => Promise<unkn
       const reads = await textOf(chip);
       await chip.click();
       await settle(page);
-      return { reads, tooltip, opens: await textOf(page.locator('.rte-chip-edit input')), pickerOnInsert: 'none' };
+      return { reads, tooltip, opens: await textOf(page.locator('.rte-menu--chip .slot-editor__words')), pickerOnInsert: 'none' };
     },
   },
   'A spell damage slot, once filled': {

@@ -305,7 +305,7 @@ caller styles it.
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
   shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
-  `refLabel`, `tokens` and `snippets` (what `/` offers), `slotEditor` (what a [slot](create.md#slots)'s chip opens), `tokenEditor` (what a token's chip opens in place of its code), `typedToken` (the token a phrase typed in full stands for), and `values` (the values written as words, which it underlines, and what pressing one opens). Its document is `lib/create/rules-text-schema.ts`, read and written
+  `refLabel`, `tokens` and `snippets` (what `/` offers), `slotEditor` (what a [slot](create.md#slots)'s chip opens), `chipEditor` (what a token's or a link's chip opens), `typedToken` (the token a phrase typed in full stands for), and `values` (the values written as words, which it underlines, and what pressing one opens). Its document is `lib/create/rules-text-schema.ts`, read and written
   by `lib/create/markdown-subset.ts`. Menus are `Floating` panels that leave focus in the text. It loads only on
   the style guide and the create pages ([the editor's interaction](create.md#the-rules-text-editor)).
 - **Tabs** (`Tabs.astro`, with progressive

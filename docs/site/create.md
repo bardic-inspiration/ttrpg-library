@@ -181,7 +181,7 @@ problem to its control or card.
 The draft's `stats` copy each property of `spell.schema.json` by name (`SPELL_FIELDS`), so a property the model doesn't list is lost
 and the round-trip test over every library spell says so. The sheet edits the name, the type line (level scrub from Cantrip to Level 9,
 school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note,
-and the `or Ritual` chip), Range (distance, in steps of 5 feet or 1 mile, and unit list, plus an Area chip that adds its size and shape beside it), Components (V, S, and M chips; M adds
+and the `or Ritual` chip), Range (distance, in steps of 5 feet or 1 mile, and unit list, plus an Area chip that adds its size and shape beside it, and for a Line a faint add for its width or for a Cylinder its height), Components (V, S, and M chips; M adds
 the material's text, its GP cost, and the consumed toggle on the line), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
 rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. A box the level doesn't use stays while it holds text, says so, and can move its text to the other box or remove it. Changing the range or duration kind drops the
 fields the new kind forbids and starts the ones it requires. The margin's **Stat blocks** panel lists each embedded stat block by name and
@@ -303,12 +303,13 @@ from the margin's Stat blocks panel, one card per stat block.
   letter, either menu stays open only while nothing is typed or it starts a word of an item's name, so "and/or" is text. Escape closes a
   menu until its `/` or `@` is deleted, and closes the selection bar by letting go of the words.
 - **Chips:** a token shows its value through `renderToken`, a ref its name (or its own display text), and a [slot](#slots) what it asks for. Each has an × that
-  takes it out. Clicking a chip's words, or Enter once the arrow keys reach it, edits a token's value, checked as the ruleset
-  reads it, points a link somewhere else, or fills a slot; a damage token opens the [damage form](#damage) in place of its code. In creature prose, typing
+  takes it out. Clicking a chip's words, or Enter once the arrow keys reach it, opens what made it: a slot its control, a token the form of its
+  [value](#slots), a link to a condition the list of conditions, and any other link the search. A token with nothing to edit, the proficiency
+  bonus, has only its ×, and no chip shows token syntax. In creature prose, typing
   "DC 15" and a space makes the fixed-DC token, and a damage phrase in full ("3 (1d6) Fire damage" and what ends it) makes the damage token where an
   ability, or none, gives its numbers; Backspace undoes either.
-  A chip's panel takes focus as it opens and closes when focus leaves it, its chip is deleted, or a press lands elsewhere; a value
-  typed into it is kept unless Escape closed it. A letter typed against a value or a blank starts a new word; against a link it joins it.
+  A chip's panel takes focus as it opens and closes when focus leaves it, its chip is deleted, or a press lands elsewhere; what was changed
+  in its form is kept unless Escape closed it. A letter typed against a value or a blank starts a new word; against a link it joins it.
   A chip goes in with the bold and italic in force.
 - **An empty line** shows a faint hint of `/` and `@`.
 - **On a phone**, a menu is placed against the visual viewport, so the on-screen keyboard is never under it; it flips above the caret when there is more room there. Menu items are at least 24px tall, a wide table scrolls inside its field, and the caret's line scrolls back into view when the keyboard opens.
@@ -340,11 +341,22 @@ corner ("2 to fill"). Clicking one, or Tab, opens the control its kind takes; En
 
 | Control | Kinds |
 |---|---|
-| A list to pick from by typing, or words of the author's own | `ability`, `condition` (a link), `damage-type`, `duration`, `creature-size`, `attack`, `time-of-day`, a creature's `attack-bonus` |
-| A few fields, and the words they make | `damage` (the [damage form](#damage)), `area` (size and shape, "a 20-foot-radius Sphere"), `dice`, `cantrip-scaling`, `feet`, `count`, `spell-level` |
+| A list to pick from by typing, or words of the author's own | `ability`, `condition` (a link), `damage-type`, `duration`, `creature-size`, `attack`, `time-of-day` |
+| A few fields, and the words they make | `damage` (the [damage form](#damage)), `area` (the [area form](#areas)), `dice`, `cantrip-scaling`, `feet`, `count`, `spell-level`, `attack-bonus`, `save-dc`, `modifier` |
 | Typed over in place | `text` |
 
-What a slot writes follows the prose it is in: a creature's `damage`, `dice`, and `attack-bonus` are tokens its sheet derives, and any other type's are plain text. A spell's `damage` starts at its level's one-target dice from `balance.json`, and elsewhere outside creature prose at 8d6.
+What a slot writes follows the prose it is in: a creature's `damage`, `dice`, `attack-bonus`, `save-dc`, and `modifier` are tokens its sheet
+derives, and any other type's are plain text. A creature's DC, attack bonus, and modifier forms list each ability with the number it gives now;
+the DC and attack bonus take an adjustment, typed over the number, and the DC also has **Fixed**, for `{dc=…}`. A spell's `damage` starts at
+its level's one-target dice from `balance.json`, and elsewhere outside creature prose at 8d6.
+
+A form pairs `text(values)` with `read(text)`, its inverse, so what it wrote opens it again, with **Update** in place of **Insert**.
+
+### Areas
+
+The area form asks for a size and a shape, then a Line's width or a Cylinder's height, and writes "a 20-foot-radius Sphere" with the shape linked. In
+any text the editor underlines an area it can read, and pressing it opens the form, which keeps the article and whether the shape was linked. The
+shape's own link opens the search, as any link does. A creature's save targets offer the form beside their box (**+ Area**, then **Area**), and stay plain words.
 
 ### Damage
 
@@ -358,8 +370,7 @@ a small form in text and a row in a card, and each place says what it allows:
 | An action's damage | An ability, an adjustment, a fixed amount, a type in words, and when it applies |
 | A weapon's damage | A fixed amount |
 
-The form opens again on what is written. A slot's spec pairs `text(values)` with `read(text)`, its inverse, so a filled slot's token and words reopen the
-control that wrote them, with **Update** in place of **Insert**. Under the fields it says the damage both ways, "7 (2d6) Fire damage: 2d6, 7 on average".
+Under the fields it says the damage both ways, "7 (2d6) Fire damage: 2d6, 7 on average".
 In a text with no tokens, the editor underlines the rolls `findRolls` (the ruleset's `hints.ts`, which the [suggestions](#suggestions) read too) finds:
 damage of one type opens the damage form, and other dice the dice form. Update replaces the words, and the text stays plain words.
 
@@ -371,8 +382,8 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 
 - **`@`** searches the library's entries and the ruleset's rules by name (`refChoices` in `lib/create/editor-support.ts`) and inserts a
   `{ref:<type>/<id>}`. Text that names SRD content missing from the library stays plain.
-- **`/`** offers the values that go in as a [slot](#slots) (damage, dice, an area, an ability, a condition, a duration) and, in creature prose only, the tokens `{atk:}`, `{dc:}`, `{dc=}`, `{dmg:}`, `{mod:}`, and `{pb}`; every type's prose also gets the
-  ruleset's skeletons. "Damage roll" goes in as a slot, which opens the [damage form](#damage). A chip's value edits the token. The chips follow the draft a beat behind the typing, from `derive`.
+- **`/`** offers the values that go in as a [slot](#slots) (damage, dice, an area, an ability, a condition, a duration) and, in creature prose only, the tokens for an attack bonus, a save DC, a damage roll, an ability modifier, and the proficiency bonus; every type's prose also gets the
+  ruleset's skeletons. All but the proficiency bonus go in as a slot, which opens its form. The chips follow the draft a beat behind the typing, from `derive`.
 - **Rule mentions:** a condition, equipment, or glossary name written exactly as the rules spell it is underlined, and one click links it, by the rules
   of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
   links at its first mention.
