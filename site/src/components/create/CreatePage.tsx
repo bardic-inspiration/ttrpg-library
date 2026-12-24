@@ -485,8 +485,9 @@ export default function CreatePage(props: CreatePageProps) {
       return { chips: visibleChips(suggestions, name, dismissed), ...(found?.percentile && { percentile: found.percentile }), ...(found?.uncounted && { uncounted: found.uncounted }) };
     },
     armor: loaded?.armor ?? [],
+    spellLevel: (ref) => loaded?.calibration.spell?.find((row) => `spell/${row.id}` === ref)?.level as number | undefined,
     dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
-  }), [suggestions, dismissed, loaded?.armor]);
+  }), [suggestions, dismissed, loaded?.armor, loaded?.calibration]);
 
   // Undo and redo by keyboard, except inside a field, whose own history it keeps.
   const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);

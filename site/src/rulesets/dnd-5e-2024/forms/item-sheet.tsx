@@ -29,7 +29,8 @@ import type { ModifierDraft, VariantValue } from './item.ts';
 import type { PageProps } from './types.ts';
 import { WEAPON_WORDS, WHILE_WORDS } from '#site/components/create/page/rules-fields.ts';
 import { optionsOf, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { scrollNumbers, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { SuggestContext } from '#site/components/create/suggest-env.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
 
 const CATEGORIES = optionsOf('itemCategory');
@@ -307,6 +308,11 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
 /** What a casting of one of an item's spells costs, and its numbers. */
 function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: ItemSpell; onChange: (patch: Partial<ItemSpell>) => void }) {
   const path = `spells.${index}`;
+  const level = useContext(SuggestContext)?.spellLevel?.(typeof spell.spell === 'string' ? '' : spell.spell.ref);
+  const usual = scrollNumbers(level ?? 0);
+  // Each starts from the other when the casting already gives it, and otherwise from the spell's level.
+  const saveDc = spell.attackBonus !== undefined ? spell.attackBonus + 8 : usual.saveDc;
+  const attackBonus = spell.saveDc !== undefined ? spell.saveDc - 8 : usual.attackBonus;
   return (
     <div class="page-adds">
       <Optional label="Charges" present={spell.chargeCost !== undefined} onAdd={() => onChange({ chargeCost: 1 })} onRemove={() => onChange({ chargeCost: undefined, maxChargeCost: undefined })}>
@@ -322,13 +328,13 @@ function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: It
           onChange={(chargeCost, maxChargeCost) => onChange({ chargeCost, maxChargeCost })}
         />
       </Optional>
-      <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc: 13 })} onRemove={() => onChange({ saveDc: undefined })}>
+      <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc })} onRemove={() => onChange({ saveDc: undefined })}>
         <span class="page-field__label">Save DC</span>
-        <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? 13} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
+        <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? saveDc} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
       </Optional>
-      <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus: 5 })} onRemove={() => onChange({ attackBonus: undefined })}>
+      <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus })} onRemove={() => onChange({ attackBonus: undefined })}>
         <span class="page-field__label">Attack bonus</span>
-        <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? 5} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
+        <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? attackBonus} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
       </Optional>
     </div>
   );

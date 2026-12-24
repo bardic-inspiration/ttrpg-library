@@ -68,7 +68,7 @@ export function blankAction(kind: Action['kind'] = 'other'): Action {
   if (kind === 'melee-attack') return { name: '', kind, ability: 'str', reach: 5, damage: [{ dice: '1d6', ability: 'str', type: 'slashing' }] };
   if (kind === 'ranged-attack') return { name: '', kind, ability: 'dex', range: { normal: 80, long: 320 }, damage: [{ dice: '1d6', ability: 'dex', type: 'piercing' }] };
   if (kind === 'melee-or-ranged-attack') return { name: '', kind, ability: 'str', reach: 5, range: { normal: 20, long: 60 }, damage: [{ dice: '1d6', ability: 'str', type: 'piercing' }] };
-  if (kind === 'save') return { name: '', kind, ability: 'con', save: { ability: 'dex', targets: 'each creature in a 15-foot Cone' }, damage: [{ dice: '4d6', type: 'fire' }] };
+  if (kind === 'save') return { name: '', kind, ability: 'con', save: { ability: 'dex', targets: 'each creature in a 15-foot Cone' }, damage: [{ dice: '4d6', type: 'fire' }], onSuccess: 'Half damage.' };
   return { name: '', kind: 'other', text: '' };
 }
 
@@ -96,6 +96,10 @@ export function derivable(stats: unknown): unknown {
   };
 }
 
+/** The refs of a creature's spells, at will and by the day. */
+export const spellRefs = (casting: CreatureStats['spellcasting']): string[] =>
+  [...(casting?.atWill ?? []), ...Object.values(casting?.perDay ?? {}).flatMap((list) => list ?? [])].flatMap((spell) => (typeof spell === 'string' ? [] : [spell.ref]));
+
 /** The control path a creature problem's message concerns, for margin problem links. */
 export function controlOf(message: string): string | undefined {
   const own = envelopeControl(message);
@@ -115,6 +119,9 @@ export function controlOf(message: string): string | undefined {
   return key;
 }
 
+/** The library spells the creature casts, which say what its Spellcasting line shows. */
+export const links = (draft: Draft): string[] => spellRefs((draft.stats as CreatureStats).spellcasting);
+
 const module: PageFormModule = {
   layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankStats(), rest: {} }),
@@ -122,6 +129,7 @@ const module: PageFormModule = {
   toEntry,
   controlOf,
   takesParts: true,
+  links,
   target: creatureTarget,
   Sheet: CreatureSheet,
   entryFields: CreatureEntryFields,

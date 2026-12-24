@@ -60,9 +60,6 @@ export const TASKS: readonly Task[] = [
     await w.fill(w.labeled('Name', w.card()), 'Ember Breath', 'action name');
     await w.choose(kind(w), 'Saving throw', 'Kind');
     await w.choose(w.labeled('Recharge', w.card()), 'on a d6 roll of', 'Recharge');
-    await w.add(w.button('+ On a success'), '+ On a success');
-    await w.tap(w.editor('On a success'), 'On a success');
-    await w.type('Half damage.');
     await w.done();
     await w.add(w.button('Add action'), '+ Add');
     await w.fill(w.labeled('Name', w.card()), 'Multiattack', 'action name');

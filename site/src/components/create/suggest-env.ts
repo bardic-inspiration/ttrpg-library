@@ -9,6 +9,8 @@ export interface SuggestEnv {
   field: (name: string) => FieldSuggestion;
   /** The armor the AC line can name, by the equipment key Gear stores. */
   armor?: readonly ArmorRow[];
+  /** A library spell's level, by its ref. */
+  spellLevel?: (ref: string) => number | undefined;
   /** Hides a chip for the rest of the draft. */
   dismiss: (id: string) => void;
 }

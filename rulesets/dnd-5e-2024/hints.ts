@@ -76,6 +76,16 @@ export function spellHints(stats: Pick<SpellStats, 'range'> & Partial<Pick<Spell
   return { ...(dice ? { dice } : {}), area, save, attack, rider, repeating };
 }
 
+/**
+ * What a creature's Spellcasting line shows, by what its spells do: the attack bonus when one makes a spell attack, and
+ * the save DC unless its spells only attack.
+ */
+export function spellcastingShows(spells: readonly { range: SpellStats['range']; effect?: string }[]): { save: boolean; attack: boolean } {
+  const hints = spells.map(spellHints);
+  const attack = hints.some((h) => h.attack);
+  return { attack, save: !attack || hints.some((h) => h.save) };
+}
+
 export function itemHints(stats: Partial<Pick<ItemStats, 'effect'>>): ItemHints {
   const text = stats.effect ?? '';
   const bonus = /\+(\d) bonus to (?:attack|AC|Armor Class|saving)/i.exec(text);
