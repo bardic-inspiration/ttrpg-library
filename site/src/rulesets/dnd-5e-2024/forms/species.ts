@@ -8,7 +8,7 @@ import { prune } from './creature.ts';
 import SpeciesSheet from './species-sheet.tsx';
 import type { ComponentSpec, Draft, DraftMeta, PageFormModule, PartDraft } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
-import { draftEntry, entryDraft, envelopeControl, partDrafts, partEntries } from './envelope.ts';
+import { draftEntry, entryDraft, envelopeControl, partDrafts, partEntries, partAt } from './envelope.ts';
 
 /** Every property of the species' stats, as `species.schema.json` lists them. */
 export const SPECIES_FIELDS = [
@@ -114,11 +114,7 @@ export function controlOf(message: string): string | undefined {
 }
 
 /** The trait component whose editor card is currently open, for Copy JSON. */
-export function componentAt(open: string, components: readonly Entry[]): Entry | undefined {
-  const match = /^traits\.(\d+)$/.exec(open);
-  if (!match) return undefined;
-  return components.filter((c) => c.type === 'species-trait')[Number(match[1])];
-}
+export const componentAt = partAt('traits', 'species-trait');
 
 const module: PageFormModule = {
   layout: 'page',

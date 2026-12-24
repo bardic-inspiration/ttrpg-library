@@ -1,7 +1,7 @@
 // The editor card's fields for one class feature (docs/site/create.md#the-subclass-form): its name, its levels
 // (each a level Scrub with an optional note, kept ascending), its text, and its modifiers and grants.
 // The subclass form edits its features with it, and the class form reuses it.
-import type { FeatureLevel, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
+import type { FeatureLevel } from '#rulesets/dnd-5e-2024/types.ts';
 import { featureLabel, levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton } from './Field.tsx';
@@ -45,6 +45,28 @@ export function featureControlOf(message: string): string | undefined {
   return undefined;
 }
 
+/** A feature's or a species trait's modifiers and grants in its card; a list left with no rows is taken out of its stats. */
+export function PartRules<T extends { modifiers?: unknown; grants?: unknown }>({ path, stats, onChange }: { path: string; stats: T; onChange: (next: T) => void }) {
+  const setRules = (key: 'modifiers' | 'grants', rows: unknown[] | undefined) => {
+    const next = { ...stats };
+    if (rows && rows.length > 0) next[key] = rows;
+    else delete next[key];
+    onChange(next);
+  };
+
+  return (
+    <>
+      <RulesNote />
+      <Field label="Modifiers" stacked>
+        <RulesDataEditor kind="modifiers" label="Modifiers" path={`${path}.modifiers`} value={stats.modifiers as ModifierRow[] | undefined} onChange={(rows) => setRules('modifiers', rows)} />
+      </Field>
+      <Field label="Grants" stacked>
+        <RulesDataEditor kind="grants" label="Grants" path={`${path}.grants`} value={stats.grants as GrantRow[] | undefined} onChange={(rows) => setRules('grants', rows)} />
+      </Field>
+    </>
+  );
+}
+
 export default function FeatureCard({ path, feature, allowed, onChange }: FeatureCardProps) {
   const levels = feature.stats.levels ?? [];
   const setStats = (part: Partial<ClassFeatureDraft['stats']>) => onChange({ ...feature, stats: { ...feature.stats, ...part } });
@@ -54,13 +76,6 @@ export default function FeatureCard({ path, feature, allowed, onChange }: Featur
   const last = levels.length > 0 ? levelNumber(levels[levels.length - 1]!) : 0;
   const open = allowed ?? LEVELS;
   const following = open.find((level) => level > last);
-
-  const setRules = (key: 'modifiers' | 'grants', rows: unknown[] | undefined) => {
-    const stats = { ...feature.stats };
-    if (rows && rows.length > 0) (stats as Record<string, unknown>)[key] = rows;
-    else delete stats[key];
-    onChange({ ...feature, stats });
-  };
 
   return (
     <Fields class="page-feature-card">
@@ -99,25 +114,7 @@ export default function FeatureCard({ path, feature, allowed, onChange }: Featur
         </div>
       </Field>
       <EditText label="Text" path={`${path}.text`} value={feature.stats.text} prose="rules" onChange={(text) => setStats({ text: text ?? '' })} />
-      <RulesNote />
-      <Field label="Modifiers" stacked>
-        <RulesDataEditor
-          kind="modifiers"
-          label="Modifiers"
-          path={`${path}.modifiers`}
-          value={feature.stats.modifiers as ModifierRow[] | undefined}
-          onChange={(rows) => setRules('modifiers', rows as unknown as Modifier[] | undefined)}
-        />
-      </Field>
-      <Field label="Grants" stacked>
-        <RulesDataEditor
-          kind="grants"
-          label="Grants"
-          path={`${path}.grants`}
-          value={feature.stats.grants as GrantRow[] | undefined}
-          onChange={(rows) => setRules('grants', rows as unknown as Grant[] | undefined)}
-        />
-      </Field>
+      <PartRules path={path} stats={feature.stats} onChange={(stats) => onChange({ ...feature, stats })} />
     </Fields>
   );
 }

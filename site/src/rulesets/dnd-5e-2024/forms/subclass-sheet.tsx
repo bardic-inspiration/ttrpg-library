@@ -5,15 +5,13 @@ import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
 import { deriveSubclassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
 import type { SubclassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import EditText from '#site/components/create/page/EditText.tsx';
-import EntryList from '#site/components/create/page/EntryList.tsx';
-import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
+import FeatureList from '#site/components/create/page/FeatureList.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick, { type ListPickGroup, type ListPickOption } from '#site/components/create/page/ListPick.tsx';
-import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import type { Entry } from '#site/lib/data/library.ts';
-import { featureHeading, subclassTrackData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { subclassTrackData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { blankSubclass } from './subclass.ts';
 import type { PageProps } from './types.ts';
@@ -124,30 +122,7 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
 
       {track && <LevelTrack title={track.title} cells={track.cells} labels={track.labels} />}
 
-      <EntryList
-        path="features"
-        label="Features"
-        noun="feature"
-        items={features}
-        onChange={setFeatures}
-        create={() => blankFeature(nextLevel())}
-        order={firstLevel}
-        controls={(index) => featureControls(`features.${index}`, features[index], index)}
-        summary={(feature, index) => {
-          const name = featureLabel(feature, index);
-          return (
-            <div class="subclass-feature">
-              <p>
-                <strong class="page-feature__heading">
-                  {firstLevel(feature) === undefined ? name : featureHeading(name, feature.stats)}
-                </strong>
-              </p>
-              {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
-            </div>
-          );
-        }}
-        render={(feature, index, update) => <FeatureCard path={`features.${index}`} feature={feature} {...(track?.subclassLevels.length && { allowed: track.subclassLevels })} onChange={update} />}
-      />
+      <FeatureList features={features} onChange={setFeatures} create={() => blankFeature(nextLevel())} {...(track?.subclassLevels.length && { allowed: track.subclassLevels })} />
     </StatBlock>
   );
 }

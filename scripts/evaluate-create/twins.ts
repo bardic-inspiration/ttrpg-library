@@ -49,7 +49,7 @@ async function probe(name: string, run: () => Promise<unknown>) {
 await Promise.all([
   probe('a class’s armor and weapon training, on the sheet and in the margin', async () => {
     const page = await open('class', 'fighter');
-    const read = async () => ({ sheetArmor: await line(page, 'armor'), sheetWeapons: await line(page, 'weapons'), margin: await line(page, 'training.start') });
+    const read = async () => ({ sheetArmor: await line(page, 'armor'), sheetWeapons: await line(page, 'weapons') });
     const before = await read();
     const armor = await card(page, 'armor');
     const sheet = { armor: await controls(armor) } as Record<string, string[]>;
@@ -58,15 +58,10 @@ await Promise.all([
     const afterSheet = await read();
     sheet.weapons = await controls(await card(page, 'weapons'));
     await page.keyboard.press('Escape');
-    const margin = await card(page, 'training.start');
-    const marginControls = await controls(margin);
-    await margin.locator('button[aria-pressed]', { hasText: 'Shields' }).click();
-    // The margin's rows let one weapon group be given twice, which the sheet's chips can't.
-    await margin.getByRole('button', { name: '+ Weapon group', exact: true }).click();
-    await page.keyboard.press('Escape');
-    const afterMargin = await read();
+    const marginStart = await page.locator('[data-control-path="training.start"]').count();
+    const marginControls = await controls(await card(page, 'training.multiclass'));
     await page.close();
-    return { before, sheet, afterSheet, marginControls, afterMargin };
+    return { before, sheet, afterSheet, marginStart, marginControls };
   }),
   probe('a starting equipment option, on the sheet and on the page', async () => {
     const page = await open('background', 'criminal');

@@ -57,3 +57,9 @@ export const partEntries = <S>(type: string, parts: readonly PartDraft<S>[], met
 
 /** The control of an entry's own field that a problem's message concerns: where every form's `controlOf` ends. */
 export const envelopeControl = (message: string): string | undefined => /^(name|summary|description|author)\b/.exec(message)?.[1];
+
+/** A form's `componentAt` for a list of parts: the component of `type` whose card is open at `<path>.<n>`, for Copy JSON. */
+export const partAt = (path: string, type: string) => (open: string, components: readonly Entry[]): Entry | undefined => {
+  const index = open.startsWith(`${path}.`) ? open.slice(path.length + 1) : '';
+  return /^\d+$/.test(index) ? components.filter((c) => c.type === type)[Number(index)] : undefined;
+};

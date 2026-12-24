@@ -16,7 +16,7 @@ import { sayText, toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wo
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
-import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
+import { draftEntry, entryDraft, envelopeControl, partAt } from './envelope.ts';
 
 /** Every property of the class's stats, as `class.schema.json` lists them, in its order. */
 export const CLASS_FIELDS = [
@@ -311,10 +311,12 @@ export function controlOf(message: string): string | undefined {
   if (equip) return `equipment.${equip[1]}`;
   if (/^stats\.equipment\b/.test(message)) return 'equipment';
 
-  const rules = /^stats\.(grants|training)\.(start|multiclass)\b/.exec(message);
-  if (rules) return `${rules[1]}.${rules[2]}`;
-  const rulesAny = /^stats\.(grants|training)\b/.exec(message);
-  if (rulesAny) return `${rulesAny[1]}.start`;
+  const grants = /^stats\.grants(?:\.(start|multiclass))?\b/.exec(message);
+  if (grants) return `grants.${grants[1] ?? 'start'}`;
+  if (/^stats\.training\.multiclass\b/.test(message)) return 'training.multiclass';
+  // The starting class's training is the sheet's armor and weapons.
+  if (/^stats\.training\.start\.weapons\b/.test(message)) return 'weapons';
+  if (/^stats\.training\b/.test(message)) return 'armor';
 
   const statField = /^stats\.(hitDie|savingThrows|weapons|armor|tools|multiclass|subclassLevels)\b/.exec(message);
   if (statField) return statField[1];
@@ -323,8 +325,8 @@ export function controlOf(message: string): string | undefined {
 
 /** The feature or option component whose editor card is open, for Copy JSON; an option is found through the class's lists. */
 export function componentAt(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined {
-  const feature = /^features\.(\d+)$/.exec(open);
-  if (feature) return components.filter((c) => c.type === 'class-feature')[Number(feature[1])];
+  const feature = partAt('features', 'class-feature')(open, components);
+  if (feature) return feature;
   const option = /^optionLists\.(\d+)\.options\.(\d+)$/.exec(open);
   if (!option) return undefined;
   const lists = ((entry?.stats ?? {}) as Partial<ClassStats>).optionLists ?? [];

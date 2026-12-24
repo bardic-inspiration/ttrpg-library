@@ -615,7 +615,7 @@ caller styles it.
   `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
   `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
   and the cards and track the component types share: `StartingEquipmentCard`,
-  `FeatureCard`, `OptionCard`, and `LevelTrack`. They take their colours,
+  `FeatureList`, `FeatureCard`, `ArmorField`, `WeaponFields`, `OptionCard`, and `LevelTrack`. They take their colours,
   spacing, and type from the `--create-*` tokens, with `--create-accent` from
   the type's category colour. Shown together in `/styleguide/` via
   `PageFormDemo.tsx`.
