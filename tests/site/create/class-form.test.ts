@@ -501,7 +501,8 @@ describe('class sheet', () => {
     name.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
     expect(stats(state.latest).optionLists![0]!.options).toHaveLength(before + 1);
-    expect(stats(state.latest).optionLists![0]!.options.at(-1)).toEqual({ ref: 'class-option/sorcerer-lingering-spell' });
+    const saved = buildSet(state.latest, { ...META, id: 'sorcerer' }).entry.stats as ClassStats;
+    expect(saved.optionLists![0]!.options.at(-1)).toEqual({ ref: 'class-option/sorcerer-lingering-spell' });
     expect((state.latest.components!['class-option'] as ClassOptionDraft[]).at(-1)!.name).toBe('Lingering Spell');
   });
 
@@ -510,7 +511,7 @@ describe('class sheet', () => {
     await flush();
     buttons(el).find((b) => b.textContent === '+ Option list')!.click();
     await flush();
-    expect(stats(state.latest).optionLists).toEqual([{ name: '', text: '', options: [{ ref: 'class-option/fighter-untitled' }] }]);
+    expect((buildSet(state.latest, { ...META, id: 'fighter' }).entry.stats as ClassStats).optionLists).toEqual([{ name: '', text: '', options: [{ ref: 'class-option/fighter-untitled' }] }]);
     expect(state.latest.components!['class-option']).toHaveLength(1);
     expect(el.querySelector('[data-control-path="optionLists.0.options.0.name"]')).not.toBeNull();
     el.querySelector<HTMLButtonElement>('[aria-label="Remove option list"]')!.click();

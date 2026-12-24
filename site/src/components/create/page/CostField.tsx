@@ -9,7 +9,7 @@ import Scrub from './Scrub.tsx';
 import SuggestText from './SuggestText.tsx';
 
 /** A plural's singular, by its last word: "Sorcery Points" is "Sorcery Point". */
-const singular = (words: string): string => (/[^us]s$/i.test(words) ? words.slice(0, -1) : words);
+const singular = (words: string): string => (/(?:ss|x|ch|sh)es$/i.test(words) ? words.slice(0, -2) : /[^us]s$/i.test(words) ? words.slice(0, -1) : words);
 
 /** `n` of `words`, whichever number the words came in: "1 Sorcery Point", "2 Sorcery Points". */
 export function costText(n: number, words: string): string {

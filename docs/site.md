@@ -329,7 +329,7 @@ one house style ([SRD and custom entries](content-model.md#srd-and-custom-entrie
     `{ref:…}` tokens; `toPlain` reads it as plain text for subtitles and exports.
   - **grammar:** one `titleCase` (minor words lowercase but first),
     `capitalize`, `label` (a key as a sentence-case label), `list` ("A, B, and
-    C", or "or"), `plural` and `counted` ("y" to "ies", else "s", with the
+    C", or "or"), `plural` and `counted` ("y" to "ies", "es" after s, x, z, ch, and sh, else "s", with the
     phrase book's irregular ones), and `article` ("a" or "an" by first letter
     or by a number as it's said, with exceptions).
 - **`rulesets/<ruleset>/phrases.json`**, the phrase book, holds the ruleset's

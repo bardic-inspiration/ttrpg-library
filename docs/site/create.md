@@ -70,7 +70,7 @@ never moves the page. A value an entry may leave out is a faint add where it wou
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part and can open its editor card.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control, in a box of one height that scrolls, so the page never moves as they come and go), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
 - **`StatBlocksPanel`** (`StatBlocksPanel.tsx`): the margin's Stat blocks panel of the spell and item forms: each embedded stat block a line that opens [its editor](#the-stat-block-editor).
-- **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields both kinds share. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
+- **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields that mean the same in both. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
 - **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (an equipment ref with count and note, or a text item) and its gold; the background and class forms share it.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending and to the `allowed` levels when given, with an optional note), its `text`, and its `modifiers` and `grants`.
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`CostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, which a `ToggleChip` turns on and off.
@@ -239,8 +239,12 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   that renames or removes it, each cell is `EditText`, and "+ Column" adds one with a dash at every level), the Cantrips and Prepared columns as
   per-level `Scrub` cells, and the slots the ruleset derives from the progression, read-only and never saved. A value set at a level, in
   any column, holds for the levels after it that had the same (`setRun`);
+- renaming an option list or a column renames it in every `options` grant and option cost that names it, in the same step of Undo
+  (`class-names.ts`); a name that two lists or columns share renames nothing;
 - the features as an `EntryList` of `class-feature` component entries, each headed by its levels and edited in a `FeatureCard`; while the
-  first subclass level lacks one, "+ <Class> Subclass feature" adds it at its place, worded as the SRD words it;
+  first subclass level lacks one, "+ <Class> Subclass feature" adds it at its place, worded as the SRD words it. Here and in the
+  subclass form, a new feature, and one whose first level changes, goes to its place by level with its card still open (`EntryList`'s
+  `order`); features at one level keep the author's order;
 - the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
   holds a class feature;
 - the starting equipment as `StartingEquipmentCard` options;
@@ -258,7 +262,9 @@ The margin's Rules data edits `grants` and `training`, each as the starting clas
 place, so the later levels keep theirs. `links` names no entries, so the ruleset's link checks run on the draft's own set: features in level
 order, a feature at the first subclass level, and the warnings for an empty level. `controlOf` routes each problem to its control (a table cell, a
 column's heading card, a feature's card, an option list's heading, intro, or option, an option's card, the track, the spell list), and
-`componentAt` returns the open feature or option for Copy JSON. Option refs follow the parent id, as feature refs do.
+`componentAt` returns the open feature or option for Copy JSON. Option refs follow the parent id, as feature refs do. A part added in the form has an id of its own until a save
+(`newPartId`), so text can link it at once; `assignIds` gives it the id its name makes and rewrites the links, here and in the
+subclass and species forms.
 
 Make a copy of a class (`copy`) starts the copy's `spells` with every spell whose `classes` names the original, beside any the original lists,
 so the copy's list prints as the original's does: the copy has a new id, which no spell names. An official class's list holds only official
@@ -381,7 +387,8 @@ stays at its place when the item is edited (`remapLocks`).
 **Parts** opens a dialog (a drawer on a desktop, a bottom sheet on a phone) with a search over every entry of the library by name. An entry picked shows
 its stat block and the parts of it the draft can hold, each with a **Take** button: a creature's traits, actions, bonus actions, reactions, legendary actions, and
 spellcasting; an item's spells; and the stat blocks of a spell or an item. A creature draft takes the creature kinds, a spell draft stat blocks, and an item draft stat
-blocks and spells. Take copies the part into the end of the draft's list unchanged (`takePart`). A draft that already has spellcasting, or has it locked, can't take
+blocks and spells. Take copies the part into the end of the draft's list (`takePart`). In a part taken from a
+creature, the text calls it by the draft's short name, or "the creature" while the draft has no name. A draft that already has spellcasting, or has it locked, can't take
 another; the button says why. A part from an SRD entry is checked like anything the author types: a proper noun it carries shows in the problems count, as the
 [originality checks](#the-editor-in-the-forms) report it.
 

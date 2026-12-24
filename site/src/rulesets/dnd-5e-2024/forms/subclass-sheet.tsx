@@ -131,6 +131,7 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
         items={features}
         onChange={setFeatures}
         create={() => blankFeature(nextLevel())}
+        order={firstLevel}
         controls={(index) => featureControls(`features.${index}`, features[index], index)}
         summary={(feature, index) => {
           const name = featureLabel(feature, index);

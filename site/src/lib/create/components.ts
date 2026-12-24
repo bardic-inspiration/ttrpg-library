@@ -15,6 +15,14 @@ export function componentId(parentId: string, name: string, level?: number): str
   return level !== undefined ? `${parentId}-${base}-${level}` : `${parentId}-${base}`;
 }
 
+let added = 0;
+
+/**
+ * The id a part added in the form holds until a save, so a link can name it at once. `assignIds` gives it its own id from its
+ * name and rewrites those links, however often it's renamed.
+ */
+export const newPartId = (): string => `new-${++added}`;
+
 /** What a problem and the form call a part with no name yet, by its place among its type's: "Feature 2", "Trait 1". */
 export const partLabel = (type: string, index: number): string => `${capitalize(type.split('-').pop()!)} ${index + 1}`;
 
