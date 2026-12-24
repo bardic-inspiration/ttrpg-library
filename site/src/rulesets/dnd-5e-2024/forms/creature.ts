@@ -98,7 +98,7 @@ export function derivable(stats: unknown): unknown {
 
 /** The refs of a creature's spells, at will and by the day. */
 export const spellRefs = (casting: CreatureStats['spellcasting']): string[] =>
-  [...(casting?.atWill ?? []), ...Object.values(casting?.perDay ?? {}).flatMap((list) => list ?? [])].flatMap((spell) => (typeof spell === 'string' ? [] : [spell.ref]));
+  [...(casting?.atWill ?? []), ...Object.values(casting?.perDay ?? {}).flatMap((list) => list ?? [])].flatMap((spell) => (typeof spell !== 'string' && spell.ref ? [spell.ref] : []));
 
 /** The control path a creature problem's message concerns, for margin problem links. */
 export function controlOf(message: string): string | undefined {
