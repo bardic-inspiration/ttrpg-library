@@ -82,26 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Keep the values a form writes right (spell, item, equipment, numbers)
-
-Built by #943.
-
-- **Variants (A-12).** `startVariants` moves the cost, weight, and weight note into the first variant; the second starts at the same cost. Remove variants gives the first one's back to the entry.
-- **Versatile (B-15).** Starts one die up from the weapon's damage, and follows the damage until the author sets it: while it equals the old step up, it moves with it.
-- **Changing the group (B-15).** Armor: `dex` and `dexMax` follow the new group (Light all, Medium at most 2, Heavy none), from the group and not by hand. Weapon: a Ranged group starts Ammunition with its range, unless the weapon has Thrown; a Melee group drops Ammunition.
-- **Cantrip and leveled (B-11).** Text the new level doesn't use keeps its box, marked “Not used by a cantrip” (or “by a leveled spell”), with an × and a button that moves it to the other box. It never becomes an error without a control.
-- **Whole numbers (A-24).** `Scrub` rounds a typed number to its `step`. A control that takes a fraction (a weight, a cost) says so with a `decimal` prop; go through all 28 that lens A lists.
-- **Off and on again (A-30).** Cantrips, M, Costs GP, and Requires attunement remember what they held while the page is open. One small hook, `useKept`, in `c/page/`, for all four.
-- **+ Spells (E-8)** opens the card with its search focused, and adds no empty row.
-- **Damage in a new spell (E-13)** starts at 1d10 for a cantrip, and at the level's own row of `balance.json` for a leveled spell.
-
-**Order:**
-
-1. A failing test for each.
-2. Equipment, then spell, then item, then `Scrub`.
-
-**Makes false:** `docs/site/create.md` “The equipment form”, which says variants clear the cost and weight, and “The spell form”.
-
 ## Keep a class's, subclass's, and species' parts in step
 
 Built by #944.

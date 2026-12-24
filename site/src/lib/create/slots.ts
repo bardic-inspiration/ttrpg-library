@@ -2,6 +2,7 @@
 // a choice writes. What a slot writes follows where it is: a creature's damage is a token the sheet derives, a spell's is plain text.
 // Pure, so the tests fill every kind without a browser.
 import type { SlotKind } from '#lib/slots.ts';
+import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import type { LookupEntry } from '#site/lib/rules/lookups.ts';
 import { markdown, name as wordFor, phrases, sayMarkdown, sayText, toMarkdown, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
@@ -36,6 +37,8 @@ export interface SlotContext {
   rules: readonly LookupEntry[];
   /** The text a creature token shows, for the value beside a choice. */
   tokenText?: (body: string) => string | undefined;
+  /** A spell's level, which its damage starts from. */
+  level?: number;
 }
 
 const vocabulary = phrases.vocabulary as Record<string, Record<string, string>>;
@@ -69,8 +72,11 @@ export const cantripText = (die: string): string => {
 
 const compact = (dice: string): string => dice.replace(/\s+/g, '');
 
+/** The damage a spell starts with: one target's at its own level, from `balance.json`. Any other text takes a level 3 area's. */
+const spellDice = (level: number | undefined): string => (balance.spell as Balance['spell']).find((row) => row.level === level)?.oneTarget.dice ?? '8d6';
+
 /** The control each kind of slot opens, for the prose of one entry type. */
-export function slotSpecs({ type, rules, tokenText }: SlotContext): Record<SlotKind, SlotSpec> {
+export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Record<SlotKind, SlotSpec> {
   const creature = type === 'creature';
   const names = new Map(rules.map((rule) => [rule.key, rule.name]));
   const linked = (key: string, word: string) => (names.has(key) ? `{ref:${key}}` : word);
@@ -127,7 +133,7 @@ export function slotSpecs({ type, rules, tokenText }: SlotContext): Record<SlotK
           : []),
         { key: 'type', label: 'Type', control: 'options', options: DAMAGE_TYPES },
       ],
-      start: { dice: creature ? '2d6' : '8d6', type: 'fire', ability: '' },
+      start: { dice: creature ? '2d6' : spellDice(level), type: 'fire', ability: '' },
       text: ({ dice, ability, type: damage }) =>
         creature
           ? `{dmg:${compact(String(dice))}${ability ? `+${ability}` : ''}:${damage}}`

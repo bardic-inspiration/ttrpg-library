@@ -1,12 +1,15 @@
 // The spell create form's sheet and margin Stat blocks panel (docs/site/create.md#the-spell-form).
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import { RemoveButton } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
@@ -112,6 +115,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
 
   const updateMaterial = (patch: Partial<NonNullable<typeof components.m>>) => update({ components: { ...components, m: { ...components.m!, ...patch } } });
 
+  const keptMaterial = useKept(components.m);
+  const keptCost = useKept(components.m?.costGp);
+
   const classIds = stats.classes.map((c) => c.ref.replace(/^class\//, ''));
   const classNamesById = new Map(library.filter((r) => r.type === 'class').map((r) => [r.id, r.name]));
   const classOptions = [...new Set([...classNamesById.keys(), ...classIds])].sort();
@@ -127,6 +133,12 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
 
   const rangeSelectValue = range.kind === 'distance' ? (range.miles !== undefined ? 'miles' : 'feet') : range.kind;
   const distanceUnit = range.miles !== undefined ? 'miles' : 'feet';
+
+  // The level picks which of the two boxes it uses; text in the other one keeps its box until it is moved or removed.
+  const boxes = [
+    { key: 'higherLevels' as const, label: higherLevelsLabel(), used: stats.level > 0 },
+    { key: 'cantripUpgrade' as const, label: cantripUpgradeLabel(), used: stats.level === 0 },
+  ];
 
   const onRangeSelect = (next: string) => {
     if (next === 'feet' || next === 'miles') {
@@ -347,7 +359,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   components: {
                     v: components.v,
                     s: components.s,
-                    ...(on && { m: { text: '' } }),
+                    ...(on && { m: keptMaterial ?? { text: '' } }),
                   },
                 })
               }
@@ -363,7 +375,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   onChange={(text) => updateMaterial({ text: text ?? '' })}
                 />
                 <span class="page-inline-group">
-                  <ToggleChip label="Costs GP" path="components.m.costs" value={components.m.costGp !== undefined} onChange={(on) => updateMaterial({ costGp: on ? 50 : undefined })} />
+                  <ToggleChip label="Costs GP" path="components.m.costs" value={components.m.costGp !== undefined} onChange={(on) => updateMaterial({ costGp: on ? (keptCost ?? 50) : undefined })} />
                   {components.m.costGp !== undefined && (
                     <Scrub
                       label="Cost in GP"
@@ -371,6 +383,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                       value={components.m.costGp}
                       min={0.01}
                       max={999999}
+                      decimal
                       format={(n) => `${n} GP`}
                       onChange={(costGp) => updateMaterial({ costGp })}
                     />
@@ -430,33 +443,26 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
         />
         <Suggest field="level" only="percentile" />
 
-        {stats.level > 0 && (
-          <section class="callout" aria-label={higherLevelsLabel()}>
-            <h3 class="callout__title">{higherLevelsLabel()}</h3>
-            <EditText
-              label={higherLevelsLabel()}
-              hideLabel
-              path="higherLevels"
-              prose
-              value={stats.higherLevels}
-              onChange={(higherLevels) => update({ higherLevels })}
-            />
-          </section>
-        )}
-
-        {stats.level === 0 && (
-          <section class="callout" aria-label={cantripUpgradeLabel()}>
-            <h3 class="callout__title">{cantripUpgradeLabel()}</h3>
-            <EditText
-              label={cantripUpgradeLabel()}
-              hideLabel
-              path="cantripUpgrade"
-              prose
-              value={stats.cantripUpgrade}
-              onChange={(cantripUpgrade) => update({ cantripUpgrade })}
-            />
-          </section>
-        )}
+        {boxes.map(({ key, label, used }) => {
+          const text = stats[key];
+          if (!used && text === undefined) return null;
+          const other = boxes.find((box) => box.key !== key)!;
+          return (
+            <section key={key} class="callout" aria-label={label}>
+              <h3 class="callout__title">{label}</h3>
+              {!used && (
+                <div class="page-adds">
+                  <span class="page-inline-note">{stats.level === 0 ? 'Not used by a cantrip' : 'Not used by a leveled spell'}</span>
+                  <Button variant="ghost" onClick={() => update({ [key]: undefined, [other.key]: [stats[other.key], text].filter(Boolean).join('\n\n') })}>
+                    Move to {other.label}
+                  </Button>
+                  <RemoveButton label={`Remove ${label}`} onClick={() => update({ [key]: undefined })} />
+                </div>
+              )}
+              <EditText label={label} hideLabel path={key} prose value={text} onChange={(next) => update({ [key]: next })} />
+            </section>
+          );
+        })}
       </div>
     </StatBlockView>
   );

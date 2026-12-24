@@ -136,17 +136,14 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
       },
     },
     {
-      id: 'ammunition-on', steps: 'On blank equipment, choose Martial Ranged Weapons, then turn on Ammunition.', expected: 'A range and an ammunition appear. Without it, the page says a ranged weapon needs one.',
+      id: 'ammunition-on', steps: 'On blank equipment, choose Martial Ranged Weapons.', expected: 'Ammunition is on, with a range and an ammunition.',
       run: async (page) => {
         await blank(page, 'equipment');
         await at(page, 'name').fill('Zebra Launcher');
         await at(page, 'summary').fill('A launcher for testing the rules.');
         await pick(page, 'group', 'martial-ranged-weapons');
-        const bare = await read(page);
-        await openCard(page, 'weapon.properties');
-        await press(page, chip(page, 'Ammunition'));
         const after = await read(page);
-        return { saw: { withoutAmmunition: messages(bare), properties: after.text['line weapon.properties'], problems: messages(after) }, holds: messages(bare).length > 0 };
+        return { saw: { properties: after.text['line weapon.properties'], problems: messages(after) }, holds: /Ammunition \(Range 80\/320; Arrow\)/.test(after.text['line weapon.properties'] ?? '') };
       },
     },
     {

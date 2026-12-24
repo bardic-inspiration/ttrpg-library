@@ -54,9 +54,10 @@ never moves the page. A value an entry may leave out is a faint add where it wou
 
 - **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it; a card closed by a press outside it leaves focus where the press put it.
 - **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out.
+- **`useKept`** (`useKept.ts`): what a part held before it was turned off (a class's cantrips, a spell's material and its cost, who may attune), given back when it's turned on again. Held while the sheet is open.
 - **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text (`wrap` lets a long line wrap, still as one line of text); with `prose`, mounts `RulesField` (the shared rules-text editor) under its label, or with `hideLabel` where a heading already names it. `EditList` is a printed list typed as one comma-separated line.
 - **`SuggestText`** (`SuggestText.tsx`): printed text with its usual wordings to pick from, such as who may attune, a weapon's ammunition, or a language; anything else can be typed.
-- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), and takes a typed value once pressed.
+- **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), and takes a typed value once pressed, rounded to its step unless it is marked `decimal`, for a value that takes a fraction.
 - **`DiceField`** (`DiceField.tsx`): a roll as how many dice, which die (`DiePick`, the dice drawn to choose from), and (with `bonus`) what's added; a whole roll can be typed into its first box. With `flat`, a plain number is one of its dice, for a value that may be either (an item's charges, a weapon's damage).
 - **`RangeField`** (`RangeField.tsx`): a least and a most as one control, "1 to 3". The most is stored only when it's above the least.
 - **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on (`AbilityJoin` prints two or more picks as "Strength or Wisdom", its "or" a choice of "or" and "and"); `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
@@ -118,8 +119,8 @@ copy each property of `equipment.schema.json` by name (`EQUIPMENT_FIELDS` and th
 `tool`, `mount`, and `vehicle`), so a property the model doesn't list is lost and the round-trip test over every library equipment entry says
 so. A blank draft starts as Adventuring Gear with a 1 GP cost. The type line's `ListPick` chooses from the leaf groups of
 `rules/equipment-groups.json`; changing the group calls `blockForGroup` from `rulesets/dnd-5e-2024/equipment.ts` to drop any category block
-the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variants" starts a
-two-row variants table and clears top-level cost and weight. `controlOf` routes each schema problem to its control.
+the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). Armor's `dex` and `dexMax` follow the group (all of the modifier for light, at most 2 for medium, none for heavy), a Ranged weapon group starts Ammunition unless the weapon has Thrown, and a Melee one drops it. Versatile damage starts one die up from the weapon's damage, and follows it while it is still that step. A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variants" starts a
+two-row variants table: the cost and weight move into the first variant, and the second starts at the same cost. Taking the variants out gives the first one's back to the entry, with the weight note, which a variant doesn't hold. `controlOf` routes each schema problem to its control.
 
 ## The creature form
 
@@ -169,7 +170,7 @@ and the round-trip test over every library spell says so. The sheet edits the na
 school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note,
 and the `or Ritual` chip), Range (distance and unit list, plus an Area chip that adds its size and shape beside it), Components (V, S, and M chips; M adds
 the material's text, its GP cost, and the consumed toggle on the line), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
-rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. Changing the range or duration kind drops the
+rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. A box the level doesn't use stays while it holds text, says so, and can move its text to the other box or remove it. Changing the range or duration kind drops the
 fields the new kind forbids and starts the ones it requires. The margin's **Stat blocks** panel lists each embedded stat block by name and
 opens `StatBlockEditor` in a card, and More › Parts still takes stat blocks.
 
@@ -184,6 +185,7 @@ The base item's card picks whether the item is one of a list of equipment or any
 with its note. The charges card holds the count as a `DiceField`, flat or rolled, the recharge as dice (or all of them) and a time of day, or in
 the author's own words, and the text for the last charge spent. The spells card holds each spell as a library `RefPick` with its note, or a name the
 library doesn't hold, and its charges per casting as a `RangeField`, save DC, and attack bonus, each added by a ghost add and removed by its ×.
+"+ Spells" opens the card with its library search focused, and adds no spell until one is chosen.
 While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
 saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
 writes each modifier's single `value`. With two or more variants, modifiers take `byVariant`, which the draft holds as rows (`variantValues`): a renamed
@@ -321,7 +323,7 @@ corner ("2 to fill"). Clicking one, or Tab, opens the control its kind takes; En
 | A few fields, and the words they make | `damage` (dice and type), `area` (size and shape, "a 20-foot-radius Sphere"), `dice`, `cantrip-scaling`, `feet`, `count`, `spell-level` |
 | Typed over in place | `text` |
 
-What a slot writes follows the prose it is in: a creature's `damage`, `dice`, and `attack-bonus` are tokens its sheet derives, and any other type's are plain text.
+What a slot writes follows the prose it is in: a creature's `damage`, `dice`, and `attack-bonus` are tokens its sheet derives, and any other type's are plain text. A spell's `damage` starts at its level's one-target dice from `balance.json`, and elsewhere outside creature prose at 8d6.
 
 ## The editor in the forms
 

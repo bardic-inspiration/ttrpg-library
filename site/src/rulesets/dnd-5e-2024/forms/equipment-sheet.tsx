@@ -12,10 +12,11 @@ import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { numberText, propertyDetail } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
-import { EQUIPMENT_LEAF_GROUPS, blankEquipment, changeGroup } from './equipment.ts';
+import { EQUIPMENT_LEAF_GROUPS, blankEquipment, changeGroup, withDamage, withProperty } from './equipment.ts';
 import type { PageProps } from './types.ts';
 
 type Weapon = NonNullable<EquipmentStats['weapon']>;
@@ -125,45 +126,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   const hasProperty = (weapon: Weapon, id: string): boolean =>
     (weapon.properties ?? []).some((p) => p.ref === `weapon-property/${id}`);
 
-  const toggleProperty = (weapon: Weapon, id: string, pressed: boolean) => {
-    const ref = `weapon-property/${id}`;
-    const current = weapon.properties ?? [];
-    const nextProps: Ref[] = pressed
-      ? current.some((p) => p.ref === ref)
-        ? current
-        : [...current, { ref }]
-      : current.filter((p) => p.ref !== ref);
-
-    const next: Weapon = {
-      ...weapon,
-      ...(nextProps.length > 0 ? { properties: nextProps } : {}),
-    };
-    if (nextProps.length === 0) delete next.properties;
-
-    const hasAmmo = nextProps.some((p) => p.ref === 'weapon-property/ammunition');
-    const hasThrown = nextProps.some((p) => p.ref === 'weapon-property/thrown');
-    const hasVersatile = nextProps.some((p) => p.ref === 'weapon-property/versatile');
-
-    if ((hasAmmo || hasThrown) && !next.range) {
-      next.range = hasAmmo ? { normal: 80, long: 320 } : { normal: 20, long: 60 };
-    } else if (!hasAmmo && !hasThrown) {
-      delete next.range;
-    }
-
-    if (hasAmmo && !next.ammunition) {
-      next.ammunition = 'Arrow';
-    } else if (!hasAmmo) {
-      delete next.ammunition;
-    }
-
-    if (hasVersatile && !next.versatile) {
-      next.versatile = '1d8';
-    } else if (!hasVersatile) {
-      delete next.versatile;
-    }
-
-    updateWeapon(next);
-  };
+  const toggleProperty = (weapon: Weapon, id: string, pressed: boolean) => updateWeapon(withProperty(weapon, id, pressed));
 
   // --- Armor helpers --------------------------------------------------------------------------
   const updateArmor = (next: Armor) => patch({ armor: next });
@@ -178,24 +141,28 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   const updateVehicle = (next: Vehicle) => patch({ vehicle: next });
 
   // --- Variants helpers -----------------------------------------------------------------------
+  // A variant holds no weight note, so the entry's waits here for the weight to come back.
+  const keptNote = useKept(stats.weightNote);
+
   const startVariants = () => {
-    const next: EquipmentStats = {
-      ...stats,
+    const { cost: own = { amount: 1, unit: 'gp' }, weight, weightNote: _weightNote, ...rest } = stats;
+    setStats({
+      ...rest,
       variants: [
-        { name: '', cost: { amount: 1, unit: 'gp' } },
-        { name: '', cost: { amount: 1, unit: 'gp' } },
+        { name: '', cost: own, ...(weight !== undefined && { weight }) },
+        { name: '', cost: own },
       ],
-    };
-    delete next.cost;
-    delete next.weight;
-    delete next.weightNote;
-    setStats(next);
+    });
   };
 
-  const clearVariants = () => {
-    const next: EquipmentStats = { ...stats, cost: { amount: 1, unit: 'gp' } };
-    delete next.variants;
-    setStats(next);
+  /** Takes the variants out, giving the entry back the cost and weight of `first`. */
+  const clearVariants = (first: Variant | undefined = stats.variants?.[0]) => {
+    const { variants: _variants, ...rest } = stats;
+    setStats({
+      ...rest,
+      cost: first?.cost ?? { amount: 1, unit: 'gp' },
+      ...(first?.weight !== undefined && { weight: first.weight, ...(keptNote !== undefined && { weightNote: keptNote }) }),
+    });
   };
 
   const updateVariant = (index: number, nextVariant: Variant) => {
@@ -211,7 +178,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   const removeVariant = (index: number) => {
     const variants = (stats.variants ?? []).filter((_, i) => i !== index);
     if (variants.length === 0) {
-      clearVariants();
+      clearVariants(stats.variants?.[index]);
     } else {
       patch({ variants });
     }
@@ -300,7 +267,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 ),
                 weight: (
                   <Optional label="Weight" present={v.weight !== undefined} onAdd={() => updateVariant(i, { ...v, weight: 1 })} onRemove={() => updateVariant(i, without(v, 'weight'))}>
-                    <Scrub label={`Variant ${i + 1} weight`} path={`variants.${i}.weight`} value={v.weight ?? 1} min={0.25} step={0.25} format={numberText} onChange={(weight) => updateVariant(i, { ...v, weight })} />
+                    <Scrub label={`Variant ${i + 1} weight`} path={`variants.${i}.weight`} value={v.weight ?? 1} min={0.25} step={0.25} decimal format={numberText} onChange={(weight) => updateVariant(i, { ...v, weight })} />
                   </Optional>
                 ),
                 cost: (
@@ -314,7 +281,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           />
           <div class="page-adds">
             <GhostAdd label="Variant" onAdd={addVariant} />
-            <Button variant="ghost" class="page-ghost-add" onClick={clearVariants}>
+            <Button variant="ghost" class="page-ghost-add" onClick={() => clearVariants()}>
               Remove variants
             </Button>
           </div>
@@ -335,7 +302,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 path={stats.weapon.damage.flat === undefined ? 'weapon.damage.dice' : 'weapon.damage.flat'}
                 value={stats.weapon.damage.dice ?? stats.weapon.damage.flat ?? '1d6'}
                 flat
-                onChange={(roll) => updateWeapon({ ...stats.weapon!, damage: { ...(typeof roll === 'number' ? { flat: roll } : { dice: roll }), type: stats.weapon!.damage.type } })}
+                onChange={(roll) => updateWeapon(withDamage(stats.weapon!, { ...(typeof roll === 'number' ? { flat: roll } : { dice: roll }), type: stats.weapon!.damage.type }))}
               />
               <ListPick
                 label="Damage type"
@@ -504,7 +471,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           <>
             <dt>Carrying Capacity</dt>
             <dd class="page-inline-group">
-              <Scrub label="Carrying Capacity" path="mount.carryingCapacity" value={stats.mount.carryingCapacity} min={1} step={10} onChange={(carryingCapacity) => updateMount({ carryingCapacity })} />
+              <Scrub label="Carrying Capacity" path="mount.carryingCapacity" value={stats.mount.carryingCapacity} min={1} onChange={(carryingCapacity) => updateMount({ carryingCapacity })} />
               <span>lb.</span>
             </dd>
           </>
@@ -514,7 +481,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           <>
             <dt>Speed</dt>
             <dd class="page-inline-group">
-              <Scrub label="Speed" path="vehicle.speedMph" value={stats.vehicle.speedMph} min={0.5} step={0.5} format={numberText} onChange={(speedMph) => updateVehicle({ ...stats.vehicle!, speedMph })} />
+              <Scrub label="Speed" path="vehicle.speedMph" value={stats.vehicle.speedMph} min={0.5} step={0.5} decimal format={numberText} onChange={(speedMph) => updateVehicle({ ...stats.vehicle!, speedMph })} />
               <span>mph</span>
             </dd>
             <dt>Crew</dt>
@@ -540,7 +507,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 onAdd={() => updateVehicle({ ...stats.vehicle!, cargoTons: 1 })}
                 onRemove={() => updateVehicle(without(stats.vehicle!, 'cargoTons'))}
               >
-                <Scrub label="Cargo" path="vehicle.cargoTons" value={stats.vehicle.cargoTons ?? 1} min={0.5} step={0.5} format={numberText} onChange={(cargoTons) => updateVehicle({ ...stats.vehicle!, cargoTons })} />
+                <Scrub label="Cargo" path="vehicle.cargoTons" value={stats.vehicle.cargoTons ?? 1} min={0.5} step={0.5} decimal format={numberText} onChange={(cargoTons) => updateVehicle({ ...stats.vehicle!, cargoTons })} />
                 <span>{(stats.vehicle.cargoTons ?? 1) > 1 ? 'tons' : 'ton'}</span>
               </Optional>
             </dd>
@@ -550,7 +517,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             </dd>
             <dt>HP</dt>
             <dd>
-              <Scrub label="Vehicle HP" path="vehicle.hp" value={stats.vehicle.hp} min={1} step={10} onChange={(hp) => updateVehicle({ ...stats.vehicle!, hp })} />
+              <Scrub label="Vehicle HP" path="vehicle.hp" value={stats.vehicle.hp} min={1} onChange={(hp) => updateVehicle({ ...stats.vehicle!, hp })} />
             </dd>
             <dt>Damage Threshold</dt>
             <dd>
@@ -571,7 +538,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             <dt>Weight</dt>
             <dd>
               <Optional label="Weight" present={stats.weight !== undefined} onAdd={() => patch({ weight: 1 })} onRemove={() => setStats(without(stats, 'weight', 'weightNote'))}>
-                <Scrub label="Weight" path="weight" value={stats.weight ?? 1} min={0.25} step={0.25} format={numberText} onChange={(weight) => patch({ weight })} />
+                <Scrub label="Weight" path="weight" value={stats.weight ?? 1} min={0.25} step={0.25} decimal format={numberText} onChange={(weight) => patch({ weight })} />
                 <span>lb.</span>
                 <EditText
                   label="Weight note"
