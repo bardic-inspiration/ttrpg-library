@@ -25,6 +25,8 @@ export interface ToastAction {
 
 export interface ToastOptions {
   action?: ToastAction;
+  /** A link after the message, to where what it names can be found. */
+  link?: { label: string; href: string };
   /** Shows for as long as a message with an action does, for one that takes longer to read. */
   long?: boolean;
 }
@@ -37,8 +39,18 @@ export function showToast(message: string, options: ToastOptions = {}, root: Doc
   if (!region) return;
   clearTimeout(timer);
   const hide = () => region.classList.remove(TOAST_SHOWN, TOAST_WITH_ACTION);
-  const { action, long } = options;
-  if (action) {
+  const { action, link, long } = options;
+  if (link) {
+    const text = root.createElement('span');
+    text.className = 'toast__message';
+    text.textContent = message;
+    const anchor = root.createElement('a');
+    anchor.className = 'toast__action';
+    anchor.href = link.href;
+    anchor.textContent = link.label;
+    region.replaceChildren(text, anchor);
+    region.classList.add(TOAST_SHOWN, TOAST_WITH_ACTION);
+  } else if (action) {
     const text = root.createElement('span');
     text.className = 'toast__message';
     text.textContent = message;
@@ -61,5 +73,5 @@ export function showToast(message: string, options: ToastOptions = {}, root: Doc
     region.classList.remove(TOAST_WITH_ACTION);
     region.classList.add(TOAST_SHOWN);
   }
-  timer = setTimeout(hide, action || long ? TOAST_ACTION_MS : TOAST_MS);
+  timer = setTimeout(hide, action || link || long ? TOAST_ACTION_MS : TOAST_MS);
 }

@@ -596,7 +596,8 @@ caller styles it.
   region fades and then leaves the accessibility tree. On a page without the
   region it does nothing. With `{ action: { label, run } }`, such as Undo, the
   message shows its button and stays 5 seconds (`TOAST_ACTION_MS`); the button
-  runs the action once and hides the toast. With `sample`, `Toast.astro` renders a still copy in
+  runs the action once and hides the toast. With `{ link: { label, href } }` the
+  message shows that link and stays as long. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide, with `action` its button too. `tests/site/toast.test.ts`
   checks the timing, replacement, and actions.
 - **Keyboard hint** (`Kbd.tsx`). One key as a `<kbd class="kbd">`: Alegreya Sans at

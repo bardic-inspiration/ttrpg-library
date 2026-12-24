@@ -42,6 +42,21 @@
   }
 
   /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
+  .create-header .page-hero__eyebrow {
+    overflow-wrap: anywhere;
+  }
+
+  .create-conflict {
+    margin-block-end: var(--space-s);
+  }
+
+  .create-conflict .callout__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
   .create-header__autosaved {
     order: var(--create-autosaved-order);
     flex: var(--create-autosaved-flex);

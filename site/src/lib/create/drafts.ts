@@ -5,7 +5,7 @@ import type { Entry } from '#site/lib/data/library.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
 import { currentScope, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
-import { createLocalUserLibraryProvider, freeEntryId, LEGACY_DRAFTS_KEY } from '#site/lib/user-library/local-provider.ts';
+import { createLocalUserLibraryProvider, freeEntryId, LEGACY_DRAFTS_KEY, renamed } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { changedAt, currentSlot, userEntryKey, type UserEntry } from '#site/lib/user-library/types.ts';
 
@@ -123,8 +123,17 @@ export function groupForks<T extends { key: string; forkOf?: string }>(drafts: T
   return roots.flatMap((d) => [{ draft: d, fork: false }, ...under(d.key)]);
 }
 
-export function deleteDraft(key: string, store?: DraftStore): void {
+/** Deletes a draft and returns its whole record, for `restoreDraft`; undefined when nothing was deleted. */
+export function deleteDraft(key: string, store?: DraftStore): UserEntry | undefined {
+  const record = records(store)[key];
   void provider(store).remove(key);
+  return records(store)[key] ? undefined : record;
+}
+
+/** Puts a deleted record back as it was, under a free id when another draft has taken its key since. */
+export function restoreDraft(record: UserEntry, store?: DraftStore): void {
+  const id = freeId({ ...record, id: record.entryId }, store);
+  void provider(store).restore(id === record.entryId ? record : renamed(record, id));
 }
 
 /** Forgets the per-store providers, as a page load does; for tests. */

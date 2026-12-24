@@ -33,7 +33,7 @@ import PartsBin from './PartsBin.tsx';
 import { whyNotText } from './part-reasons.ts';
 import RescaleDialog from './RescaleDialog.tsx';
 import { LockContext, type LockEnv } from './lock-env.ts';
-import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, listDrafts, loadDraft, saveDraft } from '#site/lib/create/drafts.ts';
+import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, isSavedDraft, listDrafts, loadDraft, restoreDraft, saveDraft } from '#site/lib/create/drafts.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { USER_LIBRARY_RENAMED_EVENT } from '#site/lib/user-library/provider.ts';
 import { watchDraftOwner, type DraftOwner } from '#site/lib/create/draft-owner.ts';
@@ -65,6 +65,7 @@ import { changesBetween } from '#site/lib/create/changes.ts';
 import { currentSlot, type Slot } from '#site/lib/user-library/types.ts';
 import { useUserLibrary } from '#site/lib/user-library/use-user-library.ts';
 import { displayName } from '#site/lib/user-library/view.ts';
+import Callout from '#site/components/shared/Callout.tsx';
 import PageForm from './page/PageForm.tsx';
 import './create.css';
 
@@ -108,6 +109,8 @@ interface Open {
   saved?: { id: string; createdAt: string };
   /** The user-library key the draft is kept under once it autosaves or saves; until then a save takes a free id. */
   key?: string;
+  /** When the draft's record last changed, as this page read it. */
+  changedAt?: string;
   /** The library entry the draft was opened from, whose loss the form must not cause. */
   original?: Entry;
   /** The library entry's components, when opened with `?from=` for a parent type. */
@@ -175,8 +178,13 @@ const today = () => new Date().toISOString().slice(0, 10);
 export const AUTOSAVE_MS = 2000;
 /** How long the header says "Autosaved", in milliseconds. */
 const AUTOSAVED_SHOWN_MS = 2000;
-/** The id `idFor` gives a name too short for one. */
-const UNTITLED = 'untitled';
+/** Puts the draft in the address, in place of what it was opened from, so a reload opens it. */
+const showAddress = (key: string): void => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('from');
+  url.searchParams.set('draft', key);
+  window.history.replaceState(window.history.state, '', url);
+};
 const readAuthor = (): string => {
   try {
     return window.localStorage.getItem(AUTHOR_STORAGE_KEY) ?? '';
@@ -209,6 +217,7 @@ async function openFrom(loaded: Loaded, props: CreatePageProps): Promise<Open | 
         draft: attachComponentDrafts(loaded.form, loaded.form.toDraft(saved.entry), saved.components),
         saved: { id: saved.entry.id, createdAt: saved.entry.meta.createdAt },
         key: draftKey,
+        changedAt: saved.updatedAt,
       };
     }
   }
@@ -293,7 +302,9 @@ export default function CreatePage(props: CreatePageProps) {
         data: await loadData(base, ruleset, form),
       };
       setLoaded(next);
-      setOpen((await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } });
+      const opened = (await openFrom(next, props)) ?? { draft: next.form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} } };
+      seen.current = opened.changedAt;
+      setOpen(opened);
     })().catch((error: unknown) =>
       setFailed(error instanceof PartsError ? 'This entry’s parts couldn’t load, so the copy wasn’t opened. Reload to try again.' : 'The create page couldn’t load. Reload to try again.'),
     );
@@ -460,7 +471,7 @@ export default function CreatePage(props: CreatePageProps) {
   }, []);
 
   // Every edit autosaves AUTOSAVE_MS after the last one, into the active profile's user library. The first autosave takes
-  // a free id and fixes it, as a first save does; a draft whose name doesn't give an id yet waits for one.
+  // a free id and fixes it, as a first save does; an unnamed draft is `untitled` until its first save.
   const latest = useRef<{ open?: Open; entry?: Entry; components: Entry[] }>({ components: [] });
   latest.current = { open, entry, components };
   /** The pending autosave, which Save cancels: it would write the same copy again, newer than the save. */
@@ -471,12 +482,41 @@ export default function CreatePage(props: CreatePageProps) {
     owner.current = watchDraftOwner();
     return () => owner.current?.stop();
   }, []);
+  /** When this page last read or wrote the draft's record. */
+  const seen = useRef<string | undefined>(undefined);
+  const [conflict, setConflict] = useState(false);
+  const conflicted = useRef(false);
+  const settle = () => {
+    conflicted.current = false;
+    setConflict(false);
+  };
+  /** Whether another tab has changed the draft since this page last did, from when this page writes nothing. */
+  const changedElsewhere = (key: string | undefined): boolean => {
+    if (!conflicted.current && key && owner.current?.active() !== false) {
+      const at = loadDraft(key)?.updatedAt;
+      if (at !== undefined && at !== seen.current) {
+        conflicted.current = true;
+        setConflict(true);
+      }
+    }
+    return conflicted.current;
+  };
+  // Another tab's write shows at once, not only at this page's next one.
+  useEffect(() => {
+    changedElsewhere(latest.current.open?.key);
+  }, [userLibrary]);
+  /** Takes in this page's own write under `key`. */
+  const wrote = (key: string) => {
+    seen.current = loadDraft(key)?.updatedAt;
+    showAddress(key);
+  };
   const autosave = () => {
     pending.current = undefined;
     const { open: now, entry: current, components: parts } = latest.current;
-    if (!now || !current || (!now.key && !now.saved && current.id === UNTITLED) || owner.current?.active() === false) return;
+    if (!now || !current || owner.current?.active() === false || changedElsewhere(now.key)) return;
     const kept = now.key ? { entry: current, components: parts } : assignIds({ ...current, id: freeId(current) }, parts);
     const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, now.key ?? draftKey(kept.entry));
+    wrote(key);
     if (!now.key) setOpen((o) => o && { ...o, key, saved: { id: kept.entry.id, createdAt: kept.entry.meta.createdAt } });
     setAutosavedAt(Date.now());
   };
@@ -487,12 +527,12 @@ export default function CreatePage(props: CreatePageProps) {
     return () => clearTimeout(timer);
   }, [edits]);
   // Leaving the page writes an edit still waiting for its autosave.
+  const flush = () => {
+    if (pending.current === undefined) return;
+    clearTimeout(pending.current);
+    autosave();
+  };
   useEffect(() => {
-    const flush = () => {
-      if (pending.current === undefined) return;
-      clearTimeout(pending.current);
-      autosave();
-    };
     window.addEventListener('pagehide', flush);
     return () => window.removeEventListener('pagehide', flush);
   }, []);
@@ -575,16 +615,63 @@ export default function CreatePage(props: CreatePageProps) {
       showToast('This draft belongs to another profile. Switch back to save it.');
       return undefined;
     }
+    if (changedElsewhere(open.key)) {
+      showToast('This draft was changed in another tab.');
+      return undefined;
+    }
     clearTimeout(pending.current);
     pending.current = undefined;
     const stored = open.key ? { entry, components } : assignIds({ ...entry, id: freeId(entry) }, components);
     const key = saveDraft(stored.entry, new Date(), undefined, stored.components, open.key ?? draftKey(stored.entry));
+    wrote(key);
     setOpen({ ...open, key, saved: { id: key.split('/').pop()!, createdAt: stored.entry.meta.createdAt } });
     return key;
   };
   const save = () => {
     const key = store();
-    if (key) showToast(`Saved ${key.split('/').pop()}`);
+    if (key) showToast(`Saved ${entry.name || key.split('/').pop()}`, { link: { label: 'Your library', href: `${base}your-library/` } });
+  };
+  // Another tab's version in place of this one's, which Undo brings back.
+  const loadTheirs = () => {
+    const theirs = open.key ? loadDraft(open.key) : undefined;
+    settle();
+    if (!theirs) return;
+    clearTimeout(pending.current);
+    pending.current = undefined;
+    seen.current = theirs.updatedAt;
+    setHistory((now) => record({ ...now, at: 0 }, open.draft, Date.now()));
+    setOpen({ ...open, draft: attachComponentDrafts(form, form.toDraft(theirs.entry), theirs.components), saved: { id: theirs.entry.id, createdAt: theirs.entry.meta.createdAt } });
+  };
+  // This tab's version as a fork of the draft, which keeps the other tab's.
+  const keepBoth = () => {
+    const forked = open.key ? forkDraft(open.key) : undefined;
+    settle();
+    const kept = assignIds({ ...entry, id: forked?.split('/').pop() ?? entry.id }, components);
+    clearTimeout(pending.current);
+    pending.current = undefined;
+    const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, forked ?? open.key ?? draftKey(kept.entry));
+    wrote(key);
+    setOpen({ ...open, key, saved: { id: kept.entry.id, createdAt: kept.entry.meta.createdAt } });
+  };
+  const remove = (key: string) => {
+    const own = key === open.key;
+    // Undo brings back what was written, so an edit still waiting goes in first.
+    if (own) flush();
+    const gone = deleteDraft(key);
+    if (!gone) return;
+    if (own) settle();
+    // The dialog is modal, which would leave the toast's Undo out of reach.
+    setMenu(false);
+    bump((n) => n + 1);
+    showToast(`Deleted ${displayName(gone)}.`, {
+      action: {
+        label: 'Undo',
+        run: () => {
+          restoreDraft(gone);
+          bump((n) => n + 1);
+        },
+      },
+    });
   };
   const openComponent = (() => {
     if (!openCard || components.length === 0) return undefined;
@@ -645,7 +732,7 @@ export default function CreatePage(props: CreatePageProps) {
       </PreviewBoundary>
     );
   };
-  const canStart = type === 'creature' && loaded.tables !== undefined && !open.original && !open.saved && Object.keys(loaded.profiles).length > 0;
+  const canStart = type === 'creature' && loaded.tables !== undefined && !open.original && !(open.key && isSavedDraft(open.key)) && Object.keys(loaded.profiles).length > 0;
   const startFromChoice = async ({ type: creatureType, role, cr }: { type: string; role: Role; cr: number }) => {
     const rows = (loaded.calibration.creature ?? []) as unknown as CreatureRow[];
     const found = donorRows(rows, balance as Balance, creatureType, role, cr);
@@ -700,7 +787,7 @@ export default function CreatePage(props: CreatePageProps) {
       <PageHero
         size="tool"
         class="create-header"
-        eyebrow="Create"
+        eyebrow={open.draft.name ? `Create · ${open.draft.name}` : 'Create'}
         name={`New ${label}`}
         corner={
           <div class="page-hero__buttons">
@@ -726,6 +813,15 @@ export default function CreatePage(props: CreatePageProps) {
           </div>
         }
       />
+      {conflict && (
+        <div class="create-conflict" role="alert">
+          <Callout>
+            <p>This draft was changed in another tab.</p>
+            <Button onClick={loadTheirs}>Load that version</Button>
+            <Button onClick={keepBoth}>Keep both</Button>
+          </Callout>
+        </div>
+      )}
       <LockContext.Provider value={lockEnv}>
         <SuggestContext.Provider value={suggestEnv}>
           <EditorEnvContext.Provider value={env}>
@@ -795,6 +891,7 @@ export default function CreatePage(props: CreatePageProps) {
           choices={startChoices((loaded.calibration.creature ?? []) as unknown as CreatureRow[], loaded.profiles, balance as Balance)}
           crs={balance.creature.map((row) => row.cr)}
           crLabel={crText}
+          replaces={JSON.stringify(open.draft.stats) !== JSON.stringify(form.blank?.().stats)}
           start={startFromChoice}
         />
       )}
@@ -805,7 +902,7 @@ export default function CreatePage(props: CreatePageProps) {
           {drafts.map(({ draft: saved, fork: isFork }) => (
             <li key={saved.key} data-fork={isFork ? 'true' : undefined}>
               <a href={`?draft=${encodeURIComponent(saved.key)}`}>{isFork ? 'Fork: ' : ''}{saved.entry.name || saved.entry.id}</a>
-              <Button variant="ghost" onClick={() => { deleteDraft(saved.key); bump((n) => n + 1); }}>Delete</Button>
+              <Button variant="ghost" onClick={() => remove(saved.key)}>Delete</Button>
             </li>
           ))}
         </ul>
