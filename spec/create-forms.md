@@ -60,32 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Kinds of field
-
-Built by #952. The other kinds are in [the create page's docs](../docs/site/create.md#the-editor-in-the-forms).
-
-| Kind | Fields | `/` offers |
-|---|---|---|
-| `line` | A casting trigger, a starting equipment line | Links only, on one line |
-
-## Links in one-line texts, and one list of links
-
-Built by #952.
-
-- **One line (C-7).** The text editor gains a `line` layout: one paragraph, links only, Enter does nothing, sized as `EditText` is. `EditText` takes `links` to use it. For a casting trigger and a starting equipment line written as text.
-- **`RefList` (C-17, D-11).** Moves from `RulesDataEditor.tsx` to `c/page/RefList.tsx`: a row is a `RefPick`, a note, and an ×, over a `RefSearch`. It gains an optional count, plain-text rows, and one more control in a row (a spell's uses a day). It replaces `EquipmentRefs`, the rows of `StartingEquipmentCard`, `RefRows`, `SpellRows`' rows, and a class's tools.
-- **Kept as they are:** a class's spell list by level, a spell's classes, and short fixed sets as chips.
-- **Recharge (C-4).** The two controls stay apart. The item's becomes `ChargesRecharge`, and both read **when** first, then how much. See [Intentionally separate](#intentionally-separate).
-- A creature's condition immunities become chips, as its damage immunities are.
-
-**Order:**
-
-1. The `line` layout and its two places.
-2. `RefList` in its own file, then each consumer, then delete `RefRows`.
-3. Recharge and condition immunities.
-
-**Makes false:** `docs/site/create.md` “Page forms” (`RefRows` goes, `RefList` and `EditText` change) and “The item form”.
-
 ## Suggest a creature's AC, and say what its damage leaves out
 
 Built by #953.

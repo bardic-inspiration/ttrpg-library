@@ -41,7 +41,7 @@ const RECORDS = [
 describe('a list of links', () => {
   it('changes a row’s link in place, and keeps its count and note', async () => {
     const { el, state } = held<RefRow[]>([{ ref: 'equipment/dagger', count: 2, note: 'silvered' }, 'Wand'], (rows, onChange) =>
-      h(RefList, { label: 'Gear', rows, records: RECORDS, onChange, noted: true, count: 999, text: {} }),
+      h(RefList<RefRow>, { label: 'Gear', rows, records: RECORDS, onChange, noted: true, count: 999, text: {} }),
     );
     await pickOption(el.querySelector<HTMLInputElement>('[aria-label="Gear 1"]')!, 'Mace');
     await flush();

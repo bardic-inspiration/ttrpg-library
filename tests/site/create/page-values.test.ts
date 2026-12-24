@@ -111,6 +111,9 @@ describe('an item’s recharge', () => {
     const { el, state } = sheet('item', item('1d6 + 1 daily at dawn'));
     el.querySelector<HTMLButtonElement>('[data-control-path="charges"]')!.click();
     await flush();
+    // When comes first, then how much, as a creature's recharge reads.
+    const card = el.querySelector('[data-control-path="charges.recharge"]')!;
+    expect(el.querySelector('[aria-label="Recharge time"]')!.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await choose(el, 'Recharge time', 'daily at dusk');
     expect(recharge(state)).toBe('1d6 + 1 daily at dusk');
     await pickDie(el, 'Recharge: die', 'd4');

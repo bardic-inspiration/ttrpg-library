@@ -180,8 +180,8 @@ const RECHARGE = /^(all|\d+(?:d\d+(?: \+ \d+)?)?) (daily at (?:dawn|dusk))$/;
 const RECHARGE_TIMES = ['daily at dawn', 'daily at dusk'];
 const OTHER = 'other';
 
-/** How charges come back: dice (or a number, or all of them) and when, or the author's own words. */
-function RechargeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+/** How charges come back: when first, then dice (or a number, or all of them), or the author's own words. */
+function ChargesRecharge({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const read = RECHARGE.exec(value);
   /** Whether the author asked for their own words, though these still read as dice and a time. */
   const [own, setOwn] = useState(false);
@@ -199,17 +199,17 @@ function RechargeField({ value, onChange }: { value: string; onChange: (value: s
   if (!read || own) {
     return (
       <>
-        <EditText label="Recharge" wrap path="charges.recharge" value={value} placeholder="1d6 + 1 daily at dawn" onChange={(next) => onChange(next ?? '')} />
         {time}
+        <EditText label="Recharge" wrap path="charges.recharge" value={value} placeholder="1d6 + 1 daily at dawn" onChange={(next) => onChange(next ?? '')} />
       </>
     );
   }
   const [, amount, when] = read;
   return (
     <>
+      {time}
       {amount !== 'all' && <DiceField label="Recharge" path="charges.recharge" value={amount!} dice={CHARGE_DICE} flat bonus onChange={(next) => onChange(`${next} ${when}`)} />}
       <ToggleChip label="All" value={amount === 'all'} onChange={(all) => onChange(`${all ? 'all' : '1d6 + 1'} ${when}`)} />
-      {time}
     </>
   );
 }
@@ -512,7 +512,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                         onAdd={() => update({ charges: { ...charges, recharge: '1d6 + 1 daily at dawn' } })}
                         onRemove={() => update({ charges: { ...charges, recharge: undefined } })}
                       >
-                        <RechargeField value={charges.recharge ?? ''} onChange={(recharge) => update({ charges: { ...charges, recharge } })} />
+                        <ChargesRecharge value={charges.recharge ?? ''} onChange={(recharge) => update({ charges: { ...charges, recharge } })} />
                       </Optional>
                     </Field>
                     <EditText label="When the last charge is spent" path="charges.depletion" prose="note" value={charges.depletion} onChange={(depletion) => update({ charges: { ...charges, depletion } })} />

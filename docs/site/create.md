@@ -68,7 +68,7 @@ own composer.
   A remove moves focus to the item that took its place, else the one before, else the list's add or whatever stands around the list.
 - **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out.
 - **`useKept`** (`useKept.ts`): what a part held before it was turned off (a class's cantrips, a spell's material and its cost, who may attune), given back when it's turned on again. Held while the sheet is open.
-- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text (`wrap` lets a long line wrap, still as one line of text); with `prose`, mounts `RulesField` (the shared rules-text editor) under its label, or with `hideLabel` where a heading already names it. `EditList` is a printed list typed as one comma-separated line. A text an entry may leave out (an action's notes and outcomes, a spellcasting note, a tool's Craft) is a `RemovableText` or `OptionalText`: however empty it gets, its box stays until its × takes it out, and an empty one isn't in the entry.
+- **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text (`wrap` lets a long line wrap, still as one line of text); with `prose`, mounts `RulesField` (the shared rules-text editor) under its label, or with `hideLabel` where a heading already names it; with `links`, for a one-line text that can hold a link (a casting trigger, a starting equipment line), mounts it as a [`line` field](#the-editor-in-the-forms). `EditList` is a printed list typed as one comma-separated line. A text an entry may leave out (an action's notes and outcomes, a spellcasting note, a tool's Craft) is a `RemovableText` or `OptionalText`: however empty it gets, its box stays until its × takes it out, and an empty one isn't in the entry.
 - **`SuggestText`** (`SuggestText.tsx`): printed text with its usual wordings to pick from, such as who may attune, a weapon's ammunition, or a language; anything else can be typed.
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), on the number or in its open box, and takes a typed value once pressed, held to its limits and rounded to its step unless it is marked `decimal`, for a value that takes a fraction. Escape closes only the box, and it, or leaving the box empty, gives back the number it had. A slot form's numbers are `Scrub`s too.
 - **`DiceField`** (`DiceField.tsx`): a roll as how many dice, which die (`DiePick`, the dice drawn to choose from), and (with `bonus`) what's added; a whole roll can be typed into its first box. Its boxes answer the same keys as `Scrub`, and hold at most 99 dice and 999 as a flat number or an addition; Escape in an unchanged box is for the card around it. With `flat`, a plain number is one of its dice, for a value that may be either (an item's charges, a weapon's damage).
@@ -77,14 +77,14 @@ own composer.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector, as wide as the choice in force, optionally under headings; a value the list doesn't hold stays a choice under its own text.
 - **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by typing its name in a [Combobox](components.md#component-reference), optionally under headings (a background's origin feats first, a tool pick's tools); a ref the library doesn't hold stays the choice under its own text, and `onText` takes a name the library doesn't hold where an entry may give one. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
 - **`RefSearch`** (`RefSearch.tsx`): the **From Library** search that adds an entry to a list by name (a leading `@` is ignored). It can offer a short set to choose from before anything is typed, such as the tools or a spell level's spells. Where the list takes plain text, what was typed can be added as text when the library has nothing by that name.
-- **`RefRows`** (`RefRows.tsx`): a list of refs or plain names, a row each with its note and count, over a `RefSearch`, such as a creature's gear. A ref's name links to its entry.
+- **`RefList`** (`RefList.tsx`): every list of links but a class's spell list by level, a spell's classes, and short fixed sets as chips. A row each: its link as a `RefPick`, changed in place with its note and count kept, or a name in plain words where the list takes one; then, as the list asks, a count, one more control (a spell's casts per day), and a note, and under a `RefSearch` that adds one.
 - **`EditableLine` and `EditorCard`** (`EditableLine.tsx`): clicking or pressing Enter on a line opens its card beside it, as a [Floating](components.md#component-reference) popover that never moves the sheet (or in a bottom `Dialog` on a phone); only one card is open at a time. Done or Escape closes it, and so does a press outside it, which leaves focus where the reader pressed. A line off the screen is scrolled to as its card opens. The line wraps as the sheet's text does, with an outline on hover and the accent while its card is open. Its button lies under its text, so the refs it prints are links, each opening in a new tab. With `inline`, a line inside running text (a type line) reads inline, as its own button, and prints no links.
 - **`EntryList`** (`EntryList.tsx`): repeating `EditableLine` items with earlier/later reorder and remove actions inside the card (and any the caller adds), plus a `GhostAdd` button when it's given `create`. Every card's Remove is a `RemoveFromCard` (`EditableLine.tsx`), which closes the card and keeps focus by where the line was.
 - **`GhostAdd`** (`GhostAdd.tsx`): faint `+ Part` button that adds an optional part, can open its editor card, and puts the cursor in what it added.
 - **`Margin`** (`Margin.tsx`): four panels — Problems (each a button linking to its control, in a box of one height that scrolls, so the page never moves as they come and go), Entry (summary, author, description), Rules data (or the module's `marginPanels`), and Nearest.
 - **`StatBlocksPanel`** (`StatBlocksPanel.tsx`): the margin's Stat blocks panel of the spell and item forms: each embedded stat block a line that opens [its editor](#the-stat-block-editor).
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields that mean the same in both. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
-- **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (an equipment ref with count and note, or a text item) and its gold; the background and class forms share it.
+- **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (a `RefList` of equipment refs with count and note, or text items) and its gold; the background and class forms share it.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending and to the `allowed` levels when given, with an optional note), its `text`, and its `modifiers` and `grants`.
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`CostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, which a `ToggleChip` turns on and off.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
@@ -151,7 +151,7 @@ The sheet is the creature stat block, its wording from `lib/creature.ts`, in two
   initiative and its proficiency, hit dice, and Speed (walk in place, the other speeds in a card);
 - the ability strip (`DataTable`), each score a `Scrub` and each save a chip that turns its proficiency on;
 - Skills, Vulnerabilities, Resistances, Immunities, Gear, Senses, and Languages, each a line that opens its card; an empty line but
-  Senses and Languages is a ghost add;
+  Senses and Languages is a ghost add. The damage types and condition immunities are chips, and **+ note** qualifies a condition;
 - CR as a `Scrub` with its XP and PB derived, and the Lair chip;
 - Traits, Actions, Bonus Actions, Reactions, and Legendary Actions, each an `EntryList` whose card holds the fields of the action's
   kind (`creature-action.tsx`): changing the kind drops the fields the new kind forbids and starts the ones it requires, and a trait
@@ -166,7 +166,7 @@ The controls in the cards (`creature-fields.tsx`) hold one stored value each:
 - damage is the [damage fields](#damage) as a row. **Fixed** in place of a die, from the site's [dice](../styling.md#styling-system), is an amount with no roll
   (`amount`, as in "1 Piercing damage");
 - a recharge is a d6 range set by its lowest roll, or a rest; uses are a number per day, with another in a lair;
-- the spells are one list, each at will or with its own number of casts per day, stored as `atWill` and `perDay`.
+- the spells are one `RefList`, each at will or with its own number of casts per day, stored as `atWill` and `perDay`.
 
 Every entry prints in full from the moment it's added. A value token still being typed reads as its text, and dice the ruleset can't
 read (in a draft saved half-typed) print as 0 (`derivable`), so one unfinished value never blanks the rest of the sheet.
@@ -194,10 +194,9 @@ each property of `item.schema.json` by name, and of its parts (`ITEM_FIELDS`, `C
 the rest), so a property the model doesn't list is lost and the round-trip test over every library item says so. The sheet is the item page:
 the name, the type line (`category`, `baseItem` in brackets for a weapon or armor, `rarity` with its suggestion chip, attunement toggle and
 requirement, and cursed toggle), **By variant** when `rarity` is `varies`, **Charges** (with percentiles below), **Spells**, and **Effect**.
-The base item's card picks whether the item is one of a list of equipment or any of some groups or items (with exceptions), each a `RefPick`
-with its note. The charges card holds the count as a `DiceField`, flat or rolled, the recharge as dice (or all of them) and a time of day, or in
-the author's own words, and the text for the last charge spent. The spells card holds each spell as a library `RefPick` with its note, or a name the
-library doesn't hold, and its charges per casting as a `RangeField`, save DC, and attack bonus, each added by a ghost add and removed by its ×.
+The base item's card picks whether the item is one of a list of equipment or any of some groups or items (with exceptions), each a `RefList`. The charges card holds the count as a `DiceField`, flat or rolled, the recharge as a time of day, then dice (or all of them), or in
+the author's own words, and the text for the last charge spent. The spells card is a `RefList` of library spells, or names the
+library doesn't hold, each with its charges per casting as a `RangeField`, save DC, and attack bonus, each added by a ghost add and removed by its ×.
 "+ Spells" opens the card with its library search focused, and adds no spell until one is chosen.
 While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
 saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
@@ -242,7 +241,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   them with their `join`), the saving throws (`AbilityChips`, two at most), the hit die (`DiePick`), the training cell, and the skills on one line
   ("Choose N of:", the number a `Scrub`; the list opens a card of skill chips with a Clear, and no list reads "any skill");
 - the training cell's Armor, Weapons, and Tools lines (`class-training-sheet.tsx`), each a card that builds its words from their parts
-  (`class-training.ts`): any mix of armor; Simple and Martial weapons, each held to some weapon properties; the tools it names and how many
+  (`class-training.ts`): any mix of armor; Simple and Martial weapons, each held to some weapon properties; the tools it names (a `RefList`) and how many
   to choose among some kinds. Armor and weapons also write `training.start`, and the words follow it, here and from the margin, until the
   author writes their own under **Printed as**;
 - spellcasting above the table: the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
@@ -396,8 +395,10 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
   | `cantrip-upgrade` | A spell's cantrip upgrade box | Its own phrase first, then blocks and values |
   | `note` | Multiclassing, Printed as, Prerequisite, Repeatable, last-charge text, Utilize, Craft, a spellcasting note | Blocks and values |
   | `lore` | Descriptions and introductions | Blocks |
+  | `line` | A casting trigger, a starting equipment line written as text | Links only, on one line |
 
-  A `lore` field also has no tokens and no literal-number check. In creature rules text, a search for “attack” or “breath” also says that attacks are
+  A `line` field is one paragraph, sized and underlined as a plain line: Enter does nothing, a paste joins its lines, and its selection offers
+  only italics and a link. It and a `lore` field have no tokens and no literal-number check. In creature rules text, a search for “attack” or “breath” also says that attacks are
   added under Actions.
 - **Rule mentions:** a condition, equipment, or glossary name written exactly as the rules spell it is underlined, and one click links it, by the rules
   of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
