@@ -52,6 +52,12 @@ export default function RescaleDialog({ open, onClose, crs, current, locked, pre
                 ))}
               </ul>
             )}
+            {result.kept && (
+              <p>
+                Armor Class stays {result.kept.ac}, from {result.kept.armor.join(' and ')}
+                {result.kept.gives !== result.kept.ac && `, which would give ${result.kept.gives}`}.
+              </p>
+            )}
             <p>The result reads as challenge rating {label(result.estimate.cr)}.</p>
           </div>
         )}

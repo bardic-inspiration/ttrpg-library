@@ -3,7 +3,7 @@
 // index build's calibration rows and the create page, so both read the same numbers from the same words.
 
 import type { ItemHints, SpellHints } from './balance.ts';
-import type { ItemStats, SpellStats } from './types.ts';
+import type { Action, ItemStats, SpellStats } from './types.ts';
 
 const CONDITIONS =
   /\b(?:Prone|Restrained|Frightened|Blinded|Poisoned|Stunned|Paralyzed|Incapacitated|Charmed|Grappled|Speed|Deafened)\b|\{ref:condition\/[a-z]+\}/g;
@@ -40,6 +40,18 @@ export function findRolls(text: string): Roll[] {
     if (dice === undefined) return [];
     const bonus = added === undefined ? undefined : Number(added.replace(/[ +]/g, '').replace('−', '-'));
     return [{ ...place, dice, ...(bonus !== undefined && { bonus }), types: types?.split(/,? (?:or |and )?/) ?? [] }];
+  });
+}
+
+const PROSE = ['text', 'onHit', 'onFailure', 'onSuccess', 'onFailureOrSuccess'] as const;
+
+/** The dice an action's prose deals as damage, which its `damage` list doesn't hold: "10 (3d6) Fire damage", `{dmg:3d8:fire}`. */
+export function proseDamage(action: Partial<Pick<Action, (typeof PROSE)[number]>>): string[] {
+  return PROSE.flatMap((field) => {
+    const text = action[field] ?? '';
+    return findRolls(text)
+      .filter((r) => r.token || r.types.length > 0 || /^\)? (?:[A-Z][a-z]+ )?damage/.test(text.slice(r.to)))
+      .map((r) => r.dice);
   });
 }
 

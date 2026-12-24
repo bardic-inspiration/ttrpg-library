@@ -26,9 +26,10 @@ import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
 import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
 import Neighbours, { type BorrowOption } from './Neighbours.tsx';
+import type { ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { suggestionsFor, type Row } from '#site/lib/create/suggestions.ts';
+import { suggestionsFor, visibleChips, type Row } from '#site/lib/create/suggestions.ts';
 import { isLocked, keepLocked, partsOf, remapLocks, takePart, takes, toggleLock, whyNot, type Part } from '#site/lib/create/tools.ts';
 import { rescale, type Rescaled } from '#site/lib/create/rescale.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
@@ -100,6 +101,8 @@ interface Loaded {
   skeletons: Skeleton[];
   /** Each type's calibration rows, for the percentiles and neighbours. */
   calibration: Record<string, Row[]>;
+  /** The armor a creature's AC can come from. */
+  armor: ArmorRow[];
   /** The creature type profiles, for archetype starts. */
   profiles: Record<string, Profile>;
   bundle: CheckBundle;
@@ -150,19 +153,19 @@ async function loadData(base: string, ruleset: string, form: FormModule): Promis
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
 const CALIBRATED: Record<string, string[]> = { creature: ['creature'], spell: ['spell'], item: ['item', 'spell'] };
-async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile> }> {
+async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile>; armor: ArmorRow[] }> {
   const files = await Promise.all(
-    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[], Record<string, Profile>]> => {
+    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[], Record<string, Profile>, ArmorRow[]]> => {
       try {
         const response = await fetchFresh(`${base}data/${ruleset}/calibration/${name}.json`);
-        const file = response.ok ? ((await response.json()) as { rows: Row[]; profiles?: Record<string, Profile> }) : undefined;
-        return [name, file?.rows ?? [], file?.profiles ?? {}];
+        const file = response.ok ? ((await response.json()) as { rows: Row[]; profiles?: Record<string, Profile>; armor?: ArmorRow[] }) : undefined;
+        return [name, file?.rows ?? [], file?.profiles ?? {}, file?.armor ?? []];
       } catch {
-        return [name, [], {}];
+        return [name, [], {}, []];
       }
     }),
   );
-  return { rows: Object.fromEntries(files.map(([name, rows]) => [name, rows])), profiles: files.find(([name]) => name === 'creature')?.[2] ?? {} };
+  return { rows: Object.fromEntries(files.map(([name, rows]) => [name, rows])), profiles: files.find(([name]) => name === 'creature')?.[2] ?? {}, armor: files.find(([name]) => name === 'creature')?.[3] ?? [] };
 }
 
 /** The one-column layout's width, in the page's tokens (`--create-columns`). */
@@ -300,6 +303,7 @@ export default function CreatePage(props: CreatePageProps) {
         skeletons,
         calibration: calibration.rows,
         profiles: calibration.profiles,
+        armor: calibration.armor,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
         data: await loadData(base, ruleset, form),
@@ -469,7 +473,7 @@ export default function CreatePage(props: CreatePageProps) {
   const suggestions = useMemo(() => {
     if (!loaded || !settled) return undefined;
     try {
-      return suggestionsFor(type, loaded.form.derivable?.(settled.stats) ?? settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
+      return suggestionsFor(type, loaded.form.derivable?.(settled.stats) ?? settled.stats, { balance: balance as Balance, ...(loaded.tables && { tables: loaded.tables }), rows: loaded.calibration, armor: loaded.armor, exclude: [settled.id, ...(open?.original ? [open.original.id] : [])] });
     } catch {
       // A suggestion never stops the form.
       return undefined;
@@ -478,10 +482,11 @@ export default function CreatePage(props: CreatePageProps) {
   const suggestEnv = useMemo<SuggestEnv>(() => ({
     field: (name) => {
       const found = suggestions?.fields[name];
-      return { chips: (found?.chips ?? []).filter((chip) => !dismissed.has(chip.id)), ...(found?.percentile && { percentile: found.percentile }) };
+      return { chips: visibleChips(suggestions, name, dismissed), ...(found?.percentile && { percentile: found.percentile }), ...(found?.uncounted && { uncounted: found.uncounted }) };
     },
+    armor: loaded?.armor ?? [],
     dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
-  }), [suggestions, dismissed]);
+  }), [suggestions, dismissed, loaded?.armor]);
 
   // Undo and redo by keyboard, except inside a field, whose own history it keeps.
   const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);
@@ -907,7 +912,7 @@ export default function CreatePage(props: CreatePageProps) {
           current={(open.draft.stats as CreatureStats).cr}
           locked={isLocked(open.draft, 'cr')}
           label={formatCr}
-          preview={(cr) => rescale(open.draft.stats as CreatureStats, cr, balance as Balance, loaded.tables!, (path) => isLocked(open.draft, path))}
+          preview={(cr) => rescale(open.draft.stats as CreatureStats, cr, balance as Balance, loaded.tables!, (path) => isLocked(open.draft, path), loaded.armor)}
           apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
         />
       )}

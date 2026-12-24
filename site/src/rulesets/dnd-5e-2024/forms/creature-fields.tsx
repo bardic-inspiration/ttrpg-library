@@ -39,13 +39,14 @@ const KNOWN_ARMOR = new Set<string>(Object.values(ARMOR).flat());
 const OTHER = 'other';
 
 /** The Armor Class note as armor picked from a list, a Shield chip, and a box for anything the list lacks. */
-export function ArmorPick({ note, onChange }: { note: string | undefined; onChange: (note: string | undefined) => void }) {
+/** The AC's armor and shield. `worn` names the one just picked, when it is from the list. */
+export function ArmorPick({ note, onChange }: { note: string | undefined; onChange: (note: string | undefined, worn?: string) => void }) {
   const shield = SHIELD.test(note ?? '');
   const armor = (note ?? '').replace(SHIELD, '');
   const listed = armor === '' || KNOWN_ARMOR.has(armor.toLowerCase());
   const [writing, setWriting] = useState(false);
   const other = writing || !listed;
-  const set = (nextArmor: string, nextShield: boolean) => onChange([nextArmor, nextShield && 'shield'].filter(Boolean).join(', ') || undefined);
+  const set = (nextArmor: string, nextShield: boolean, worn?: string) => onChange([nextArmor, nextShield && 'shield'].filter(Boolean).join(', ') || undefined, worn);
   return (
     <>
       <ListPick
@@ -56,13 +57,14 @@ export function ArmorPick({ note, onChange }: { note: string | undefined; onChan
         options={[...ARMOR_OPTIONS, { value: OTHER, label: 'other…' }]}
         onChange={(next) => {
           setWriting(next === OTHER);
-          set(next === OTHER ? '' : next, shield);
+          const picked = next === OTHER ? '' : next;
+          set(picked, shield, picked);
         }}
       />
       {other && ' '}
       {other && <EditText label="Other armor" value={armor} placeholder="describe it" onChange={(text) => (setWriting(true), set(text ?? '', shield))} />}
       {' '}
-      <ToggleChip label="Shield" value={shield} onChange={(on) => set(armor, on)} />
+      <ToggleChip label="Shield" value={shield} onChange={(on) => set(armor, on, on ? 'shield' : undefined)} />
     </>
   );
 }

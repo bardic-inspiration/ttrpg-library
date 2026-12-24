@@ -147,7 +147,8 @@ The sheet is the creature stat block, its wording from `lib/creature.ts`, in two
 
 - the name, and the type line: size, type, and alignment as `ListPick`, descriptors as text, with a card for a second size and a
   swarm;
-- AC with its armor (a list of the equipment rules' armor, a Shield chip, and a box for anything else, stored as the one `note`),
+- AC with its armor (a list of the equipment rules' armor, a Shield chip, and a box for anything else, stored as the one `note`;
+  picking armor or Shield there also adds it to Gear, and taking it off leaves Gear),
   initiative and its proficiency, hit dice, and Speed (walk in place, the other speeds in a card);
 - the ability strip (`DataTable`), each score a `Scrub` and each save a chip that turns its proficiency on;
 - Skills, Vulnerabilities, Resistances, Immunities, Gear, Senses, and Languages, each a line that opens its card; an empty line but
@@ -414,12 +415,19 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 ## Suggestions
 
 The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spells', for their levels) and the ruleset's
-`balance.json`, and `lib/create/suggestions.ts` turns them into three things. None changes a value; each can be ignored.
+`balance.json`, and `lib/create/suggestions.ts` turns them into these. None changes a value unless a chip's button is pressed; each can be ignored.
 
 - **Chips**, beside the field they concern (a creature's in the margin's **Balance** panel), in the `suggestion` [Chip](components.md#component-reference) tone. A creature's chip
-  shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC). A spell's shows when the level its damage
+  shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC), and says which side of the CR's row
+  the number is on. A spell's shows when the level its damage
   reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
   chosen one. Clicking a chip shows the target range and why in a popover; Dismiss hides it until the page is reloaded. A chip's popover gives focus back to the chip on Escape.
+- **Armor**, beside a creature's AC: a chip when AC isn't what its armor makes. `armorAc` (`rulesets/dnd-5e-2024/armor.ts`) reads
+  the armor and shield the AC note names, or else those in Gear, each by its formula in the equipment rules or the library's homebrew
+  armor, with DEX; a note naming natural armor or anything unknown gives nothing. The popover's **Use** button sets AC, unless AC is
+  locked. While the chip shows, the Balance panel's AC chip waits. The armor's formulas come with the creature's calibration file.
+- **Uncounted damage**, a line under a creature's damage per round in the Balance panel: the traits and actions with damage written in
+  prose (`proseDamage`, which reads with `findRolls`), and how many spells it casts. The estimate counts neither.
 - **Percentiles**, a dot strip under the number (under the effect on a spell, and in the Balance panel on a creature): among the library's entries at the same CR (creature),
   level (spell, by average damage), or rarity (item, by charges), such as "HP 94 · 30th percentile at CR 5". A group of fewer than 3 shows
   none. The entry the draft was opened from, and the draft itself, aren't counted.
@@ -457,7 +465,7 @@ another; the button says why. A part from an SRD entry is checked like anything 
 
 **Rescale** (a creature) moves the draft toward another challenge rating's row of `balance.json` (`lib/create/rescale.ts`). It changes inputs only: the
 ability scores that drive the main attack and save, Armor Class, hit dice, and the dice of the damage rolls that always apply, each stepped by a die more or fewer or one
-size up or down toward the middle of the row's damage per round. A value already inside its row stays. A Multiattack's text isn't rewritten. The dialog lists each change
+size up or down toward the middle of the row's damage per round. A value already inside its row stays. So does an AC that comes from armor (`armorAc` reads it), and the dialog says so. A Multiattack's text isn't rewritten. The dialog lists each change
 with its value now and after, and says what challenge rating `estimateCr` reads the result as; Apply writes it and Cancel changes nothing. A locked field or item is left as it is, and a
 locked challenge rating keeps Rescale from running.
 
