@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import type { Ability, Action, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { attackBonus, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
-import EditText from '#site/components/create/page/EditText.tsx';
+import EditText, { RemovableText } from '#site/components/create/page/EditText.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
@@ -77,9 +77,18 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
   const damage = action.damage ?? [];
   const setDamage = (next: typeof damage) => set({ damage: next.length ? next : undefined });
 
+  /** An emptied text stays asked for, so its box stays until its × takes it out. */
+  const write = (field: Prose) => (value: string | undefined) => {
+    setAsked(new Set([...asked, field]));
+    set({ [field]: value });
+  };
+  const drop = (field: Prose) => () => {
+    setAsked(new Set([...asked].filter((each) => each !== field)));
+    set({ [field]: undefined });
+  };
   const waiting = (Object.keys(PROSE_LABELS) as Prose[]).filter((field) => uses(field) && action[field] === undefined && !asked.has(field));
   const prose = (field: Exclude<Prose, 'attackNote'>) =>
-    uses(field) && !waiting.includes(field) && <EditText key={field} label={PROSE_LABELS[field]} path={`${path}.${field}`} prose value={action[field]} onChange={(value) => set({ [field]: value })} />;
+    uses(field) && !waiting.includes(field) && <RemovableText key={field} label={PROSE_LABELS[field]} path={`${path}.${field}`} prose value={action[field]} onChange={write(field)} onRemove={drop(field)} />;
 
   const abilityPick = (label: string) => (
     <>
@@ -153,7 +162,7 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
       <RechargeField path={`${path}.recharge`} value={action.recharge} onChange={(recharge) => set({ recharge: recharge as Action['recharge'] })} />
       {uses('attackNote') && !waiting.includes('attackNote') && (
         <Field label={PROSE_LABELS.attackNote}>
-          <EditText label={PROSE_LABELS.attackNote} path={`${path}.attackNote`} value={action.attackNote} placeholder="such as with Advantage if…" onChange={(attackNote) => set({ attackNote })} />
+          <RemovableText label={PROSE_LABELS.attackNote} path={`${path}.attackNote`} value={action.attackNote} placeholder="such as with Advantage if…" onChange={write('attackNote')} onRemove={drop('attackNote')} />
         </Field>
       )}
       {prose('onHit')}

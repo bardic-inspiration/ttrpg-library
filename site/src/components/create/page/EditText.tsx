@@ -2,6 +2,8 @@
 // underline for plain lines, or the shared rules-text editor for prose fields.
 import { useState } from 'preact/hooks';
 import RulesField from '../RulesField.tsx';
+import { RemoveButton } from './Field.tsx';
+import GhostAdd from './GhostAdd.tsx';
 
 export interface EditTextProps {
   /** Accessible name, from its printed label. */
@@ -87,6 +89,35 @@ export function EditList({ value = [], onChange, ...rest }: EditListProps) {
       onChange={(next) => {
         setTyped(next ?? '');
         onChange(parts(next ?? ''));
+      }}
+    />
+  );
+}
+
+/** A text an entry may leave out, with its ×: however empty it gets, its box stays until that takes it out. */
+export function RemovableText({ onRemove, ...props }: EditTextProps & { onRemove: () => void }) {
+  return (
+    <div class="page-optional-text">
+      <EditText {...props} />
+      <RemoveButton label={`Remove ${props.label.toLowerCase()}`} onClick={onRemove} />
+    </div>
+  );
+}
+
+/** A removable text behind a faint add, until it's added or has words. */
+export function OptionalText(props: EditTextProps) {
+  const [asked, setAsked] = useState(false);
+  if (props.value === undefined && !asked) return <GhostAdd label={props.label} onAdd={() => setAsked(true)} />;
+  return (
+    <RemovableText
+      {...props}
+      onChange={(next) => {
+        setAsked(true);
+        props.onChange(next);
+      }}
+      onRemove={() => {
+        setAsked(false);
+        props.onChange(undefined);
       }}
     />
   );

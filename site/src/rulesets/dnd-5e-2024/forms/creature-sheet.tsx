@@ -21,8 +21,8 @@ import { EditorEnvContext } from '#site/components/create/editor-env.ts';
 import { SuggestContext } from '#site/components/create/suggest-env.ts';
 import { LockContext } from '#site/components/create/lock-env.ts';
 import { ChipSet, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
-import EditText, { EditList } from '#site/components/create/page/EditText.tsx';
-import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditText, { EditList, OptionalText } from '#site/components/create/page/EditText.tsx';
+import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
@@ -212,19 +212,13 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
           <Field label="Spells">
             <SpellRows value={spell} records={records('spell')} onChange={setSpell} />
           </Field>
-          {spell.note === undefined ? (
-            <GhostAdd label="Note" onAdd={() => setSpell({ note: '' })} />
-          ) : (
-            <EditText label="Note" path="spellcasting.note" prose value={spell.note} onChange={(note) => setSpell({ note })} />
-          )}
+          <OptionalText label="Note" path="spellcasting.note" prose value={spell.note} onChange={(note) => setSpell({ note })} />
         </div>
       }
       actions={
         <>
           <LockToggle path="spellcasting" label="spellcasting" />
-          <Button variant="ghost" onClick={() => update({ spellcasting: undefined })}>
-            Remove
-          </Button>
+          <RemoveFromCard path="spellcasting" onRemove={() => update({ spellcasting: undefined })} />
         </>
       }
     >
@@ -517,9 +511,9 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                   </div>
                 }
                 actions={
-                  <Button variant="ghost" onClick={() => update({ legendaryActions: undefined })}>
+                  <RemoveFromCard path="legendary.0" item={() => document.querySelector('[data-card-path="legendary.0"]')?.parentElement} onRemove={() => update({ legendaryActions: undefined })}>
                     Remove legendary actions
-                  </Button>
+                  </RemoveFromCard>
                 }
               >
                 <PrintedText text={(d && safe(() => legendaryIntro({ ...legendary, intro: settled(legendary.intro) }, d))) || 'Legendary Action Uses'} />

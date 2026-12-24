@@ -270,3 +270,15 @@ describe('a table', () => {
     expect(tools()).toBeNull();
   });
 });
+
+describe('the selection bar', () => {
+  it('closes on Escape, which keeps the text focused and reaches nothing around it', async () => {
+    const { view } = await mount('Pick these words.');
+    await act(() => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
+    expect(host.querySelector('.rte-menu--bar')).toBeTruthy();
+    const event = await press(view.dom, 'Escape');
+    expect(host.querySelector('.rte-menu--bar')).toBeNull();
+    expect(event.defaultPrevented).toBe(true);
+    expect(view.state.selection.empty).toBe(true);
+  });
+});

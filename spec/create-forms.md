@@ -82,23 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Put the cursor where the author will type next
-
-Built by #948.
-
-- **Adding (E-7).** A card opened by an add focuses its first box and selects a placeholder name. One opened by pressing its line or a problem link behaves as it does now. On a phone the box gets focus, not Done. `setOpen` in `PageFormContext` takes the reason. “+ On a success” and every `GhostAdd` without a card focus what they added.
-- **Removing (A-23).** Focus goes to the item that took its place, then the one before, then the add. One helper in `c/page/`, used by `EntryList`, `Row`, `RemoveButton`, and `Optional`.
-- **Emptying a text (C-9).** An optional text keeps its box while it has focus, however empty, and has an ×. It is left out of the entry while empty. This covers an action's texts, a spellcasting note, and a tool's Craft.
-- **Focus kept (C-23)** after Escape on a suggestion, Tab out of a long list, and Escape on the selection bar, which closes.
-- **Skip link (E-24).** One “Skip to content” link, first in the site's shell, for every page. Locks and saves stay in the Tab order.
-
-**Order:**
-
-1. Failing tests, by keyboard.
-2. The reason in `setOpen`, then the removal helper, then optional texts, then the skip link.
-
-**Makes false:** `docs/site/create.md` “Page forms” (`GhostAdd`, `EntryList`); `docs/site/components.md` for the skip link.
-
 ## One damage form, which opens again
 
 Built by #949.

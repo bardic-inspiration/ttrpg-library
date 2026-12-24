@@ -1,11 +1,12 @@
 // The equipment create form's sheet (docs/site/create.md#the-equipment-form).
+import { keepFocus } from '#site/components/shared/focus.ts';
 import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { ABILITIES, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
-import EditText from '#site/components/create/page/EditText.tsx';
+import EditText, { OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import { Field, Fields, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
@@ -244,7 +245,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           />
           <div class="page-adds">
             <GhostAdd label="Variant" onAdd={addVariant} />
-            <Button variant="ghost" class="page-ghost-add" onClick={() => clearVariants()}>
+            <Button variant="ghost" class="page-ghost-add" onClick={(event: Event) => (keepFocus((event.currentTarget as Element).parentElement), clearVariants())}>
               Remove variants
             </Button>
           </div>
@@ -421,11 +422,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             </dd>
             <dt>Craft</dt>
             <dd>
-              {stats.tool.craft !== undefined ? (
-                <EditText prose hideLabel label="Craft" path="tool.craft" value={stats.tool.craft} onChange={(craft) => updateTool(craft === undefined ? without(stats.tool!, 'craft') : { ...stats.tool!, craft })} />
-              ) : (
-                <GhostAdd label="Craft" onAdd={() => updateTool({ ...stats.tool!, craft: '' })} />
-              )}
+              <OptionalText prose hideLabel label="Craft" path="tool.craft" value={stats.tool.craft} onChange={(craft) => updateTool(craft === undefined ? without(stats.tool!, 'craft') : { ...stats.tool!, craft })} />
             </dd>
           </>
         )}

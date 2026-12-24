@@ -11,7 +11,7 @@ import { isTool, type EquipmentRecord } from '#site/rulesets/dnd-5e-2024/forms/e
 import { AbilityChips, ToggleChip } from './Chips.tsx';
 import { PageFormContext } from './context.ts';
 import DiceField from './DiceField.tsx';
-import EditableLine from './EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton, Row } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
@@ -489,9 +489,7 @@ function Rows({ table, noun, prefix, label, path, value, onChange, start, lines 
                 </div>
               }
               actions={
-                <Button variant="ghost" onClick={remove}>
-                  Remove
-                </Button>
+                <RemoveFromCard path={`${path}.${index}`} onRemove={remove} />
               }
             >
               {spec ? ruleLine(spec, row, names) : row.kind}

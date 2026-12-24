@@ -301,7 +301,7 @@ caller styles it.
   `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
   line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A page
-  form's own lists are its `EntryList`.
+  form's own lists are its `EntryList`. Removing one keeps focus in the list (`shared/focus.ts`).
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
   shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
@@ -394,7 +394,7 @@ caller styles it.
   or Tab takes the active one, and Escape closes the list alone. Words that match nothing go back to the choice in force, unless `onText`
   takes them. With `suggest`, the options are only suggestions: every keystroke is the value, as in a text box.
   `PickList` is the same box and list for a popover that holds one choice, and `OptionList` the list alone, which the
-  rules-text editor's menus draw.
+  rules-text editor's menus draw. The list takes no Tab: arrows move through it from its box.
 - **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.
