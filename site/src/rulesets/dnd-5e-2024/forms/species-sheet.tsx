@@ -1,7 +1,7 @@
 // The species create form's sheet (docs/site/create.md#the-species-form):
 // Creature Type, Size (1 or 2 with heights), Speed, intro line, and special traits edited as species-trait components.
 import { slug } from '#lib/check/names.ts';
-import type { Grant, Modifier, Size, SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Size, SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
 import Facts from '#site/components/shared/Facts.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
@@ -9,7 +9,7 @@ import { Field, Fields, Optional } from '#site/components/create/page/Field.tsx'
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
-import RulesDataEditor, { RulesNote, type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
+import { PartRules } from '#site/components/create/page/FeatureCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -221,41 +221,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
                 prose="rules"
                 onChange={(text) => update({ ...trait, stats: { ...trait.stats, text: text ?? '' } })}
               />
-              <RulesNote />
-              <Field label="Modifiers" stacked>
-                <RulesDataEditor
-                  kind="modifiers"
-                  label="Modifiers"
-                  path={`traits.${index}.modifiers`}
-                  value={trait.stats.modifiers as ModifierRow[] | undefined}
-                  onChange={(modifiers) => {
-                    const nextStats = { ...trait.stats };
-                    if (modifiers && modifiers.length > 0) {
-                      nextStats.modifiers = modifiers as unknown as Modifier[];
-                    } else {
-                      delete nextStats.modifiers;
-                    }
-                    update({ ...trait, stats: nextStats });
-                  }}
-                />
-              </Field>
-              <Field label="Grants" stacked>
-                <RulesDataEditor
-                  kind="grants"
-                  label="Grants"
-                  path={`traits.${index}.grants`}
-                  value={trait.stats.grants as GrantRow[] | undefined}
-                  onChange={(grants) => {
-                    const nextStats = { ...trait.stats };
-                    if (grants && grants.length > 0) {
-                      nextStats.grants = grants as unknown as Grant[];
-                    } else {
-                      delete nextStats.grants;
-                    }
-                    update({ ...trait, stats: nextStats });
-                  }}
-                />
-              </Field>
+              <PartRules path={`traits.${index}`} stats={trait.stats} onChange={(stats) => update({ ...trait, stats })} />
             </Fields>
           )}
         />

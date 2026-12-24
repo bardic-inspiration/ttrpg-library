@@ -22,7 +22,7 @@ import EditableLine, { RemoveFromCard } from '#site/components/create/page/Edita
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
 import { Field, Fields, MoveButtons, RemoveButton } from '#site/components/create/page/Field.tsx';
-import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
+import FeatureList from '#site/components/create/page/FeatureList.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
@@ -542,29 +542,10 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
       <section class="statblock-section">
         <h3 class="statblock-section__title">Features</h3>
-        <EntryList
-          path="features"
-          label="Features"
-          noun="feature"
-          items={features}
+        <FeatureList
+          features={features}
           onChange={setFeatures}
           create={() => blankFeature(nextLevel())}
-          order={firstLevel}
-          controls={(index) => featureControls(`features.${index}`, features[index], index)}
-          summary={(feature, index) => {
-            const featureName = featureLabel(feature, index);
-            return (
-              <div class="class-sheet__feature">
-                <p>
-                  <strong class="page-feature__heading">
-                    {firstLevel(feature) === undefined ? featureName : featureHeading(featureName, feature.stats)}
-                  </strong>
-                </p>
-                {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
-              </div>
-            );
-          }}
-          render={(feature, index, update) => <FeatureCard path={`features.${index}`} feature={feature} onChange={update} />}
           {...(offers.length > 0 && { after: offers.map(({ label, make }) => <GhostAdd key={label} label={label} onAdd={() => insertFeature(make())} />) })}
         />
       </section>

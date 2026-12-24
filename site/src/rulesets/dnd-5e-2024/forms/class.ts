@@ -16,7 +16,7 @@ import { sayText, toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wo
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
-import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
+import { draftEntry, entryDraft, envelopeControl, partAt } from './envelope.ts';
 
 /** Every property of the class's stats, as `class.schema.json` lists them, in its order. */
 export const CLASS_FIELDS = [
@@ -323,8 +323,8 @@ export function controlOf(message: string): string | undefined {
 
 /** The feature or option component whose editor card is open, for Copy JSON; an option is found through the class's lists. */
 export function componentAt(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined {
-  const feature = /^features\.(\d+)$/.exec(open);
-  if (feature) return components.filter((c) => c.type === 'class-feature')[Number(feature[1])];
+  const feature = partAt('features', 'class-feature')(open, components);
+  if (feature) return feature;
   const option = /^optionLists\.(\d+)\.options\.(\d+)$/.exec(open);
   if (!option) return undefined;
   const lists = ((entry?.stats ?? {}) as Partial<ClassStats>).optionLists ?? [];

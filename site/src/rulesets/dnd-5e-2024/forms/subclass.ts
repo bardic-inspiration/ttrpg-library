@@ -9,7 +9,7 @@ import { prune } from './creature.ts';
 import SubclassSheet from './subclass-sheet.tsx';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
-import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
+import { draftEntry, entryDraft, envelopeControl, partAt } from './envelope.ts';
 
 /** Every property of the subclass's stats, as `subclass.schema.json` lists them. */
 export const SUBCLASS_FIELDS = ['class', 'tagline', 'text', 'features'] as const;
@@ -64,11 +64,7 @@ export function controlOf(message: string): string | undefined {
 }
 
 /** The feature component whose editor card is open, for Copy JSON. */
-export function componentAt(open: string, components: readonly Entry[]): Entry | undefined {
-  const match = /^features\.(\d+)$/.exec(open);
-  if (!match) return undefined;
-  return components.filter((c) => c.type === 'class-feature')[Number(match[1])];
-}
+export const componentAt = partAt('features', 'class-feature');
 
 const module: PageFormModule = {
   layout: 'page',
