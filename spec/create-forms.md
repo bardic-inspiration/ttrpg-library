@@ -60,22 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Edit an embedded stat block with the page's controls
-
-Built by #960.
-
-- **Controls.** `StatBlockEditor` uses `EditText` for printed lines, `Scrub` for scores, and `EntryList` for traits and actions.
-- **A list inside a card** opens its item **in place**, under its line, one at a time. `EntryList` gets the layout `inline` for it; a second card would hide the first on a phone. The grant editor in a trait already works this way, so follow it.
-- **`fields.tsx` goes.** `TextField`'s check for an SRD name moves to `EditText`, as `name`. `ArchetypeDialog` and `CompareDialog` use `ListPick`. `NumberField` stays for the calculator and the hex crawl. `RepeatList` is then used only by the style guide: leave it and its tests, and say so in the PR, since removing them is the owner's call.
-- It still edits a printed stat block, not a whole creature.
-
-**Order:**
-
-1. `EntryList`'s `inline` layout.
-2. The stat block editor, then the two dialogs, then delete `fields.tsx`.
-
-**Makes false:** `docs/site/create.md` “The stat block editor” and “Page forms” (`EntryList`).
-
 ## Keep help and Save in view
 
 Built by #961.

@@ -301,7 +301,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     <StatBlock name={`${draft.name || 'New creature'} stat block`} type="creature">
       <header class="statblock-header">
         <h2 class="statblock-header__name">
-          <EditText label="Name" path="name" value={draft.name} placeholder="Creature name" onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
+          <EditText name label="Name" path="name" value={draft.name} placeholder="Creature name" onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
         </h2>
         <div class="statblock-header__subtitle page-inline-row">
           <ListPick label="Size" path="size" value={sizes[0] ?? 'medium'} options={SIZE_OPTIONS} onChange={(size) => update({ size: [size, ...sizes.slice(1)] as CreatureStats['size'] })} />

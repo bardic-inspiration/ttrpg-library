@@ -1,8 +1,9 @@
 // The disclosure (docs/site/components.md#component-reference "Disclosure"): one toggle, its chevron on the
 // left, turning down when open. A button disclosure opens a panel the caller renders and names with
 // `controls`; a details disclosure holds its own panel. Astro pages render Details statically, its
-// `summary` the named slot.
+// `summary` the named slot. A button's `line` layout is the toggle under a printed line.
 import type { ComponentChildren, Ref } from 'preact';
+import Button from './Button.tsx';
 import './shared.css';
 
 /** The chevron every disclosure shows, on its left. */
@@ -22,9 +23,25 @@ export interface DisclosureButtonProps {
   class?: string;
   /** Optional ref to the button element, for returning focus when its panel closes. */
   buttonRef?: Ref<HTMLButtonElement>;
+  /**
+   * `line` lies under a printed line that opens its panel: no chevron and no words of its own, since the line names it
+   * (`labelledBy`) and its caller's class places it.
+   */
+  layout?: 'line';
+  /** The id of the printed line that names a `line` toggle. */
+  labelledBy?: string;
+  /** Control path for problem-link focus. */
+  path?: string;
 }
 
-export function DisclosureButton({ id, controls, open, onToggle, label, iconOnly = false, class: extra, buttonRef }: DisclosureButtonProps) {
+export function DisclosureButton({ id, controls, open, onToggle, label, iconOnly = false, class: extra, buttonRef, layout, labelledBy, path }: DisclosureButtonProps) {
+  if (layout === 'line') {
+    return (
+      <Button variant="ghost" {...(extra && { class: extra })} id={id} aria-expanded={open} aria-controls={controls} aria-labelledby={labelledBy} data-control-path={path} onClick={() => onToggle(!open)}>
+        {label}
+      </Button>
+    );
+  }
   return (
     <button
       ref={buttonRef}

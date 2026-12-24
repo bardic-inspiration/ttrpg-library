@@ -9,7 +9,7 @@ import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
-import { TextField } from '#site/components/create/fields.tsx';
+import EditText from '#site/components/create/page/EditText.tsx';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import type { TextKind } from '#site/lib/create/skeletons.ts';
 import { docFrom, nextSlot, slotsIn, textFrom } from '#site/lib/create/rules-text-schema.ts';
@@ -43,7 +43,7 @@ afterEach(() => act(() => render(null, host)));
 
 function mount(initial: string, props: { kind?: TextKind } = {}) {
   const values: (string | undefined)[] = [];
-  const Field = ({ value }: { value: string }) => h(EditorEnvContext.Provider, { value: env }, h(TextField, { label: 'Text', rows: 4, value, onChange: (v) => values.push(v), ...props }));
+  const Field = ({ value }: { value: string }) => h(EditorEnvContext.Provider, { value: env }, h(EditText, { label: 'Text', prose: props.kind ?? 'rules', value, onChange: (v) => values.push(v) }));
   return act(() => render(h(Field, { value: initial }), host)).then(() => values);
 }
 

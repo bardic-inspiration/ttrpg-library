@@ -84,6 +84,7 @@ export default function BackgroundSheet({ draft, onChange, library = [], rules }
       <header class="statblock-header">
         <h2 class="statblock-header__name">
           <EditText
+            name
             label="Name"
             path="name"
             value={draft.name}
