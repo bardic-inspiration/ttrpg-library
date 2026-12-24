@@ -4,12 +4,13 @@ import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2
 import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
+import { move } from '#site/lib/move.ts';
 import { ABILITIES, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import EditText, { OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
-import { Field, Fields, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
@@ -201,7 +202,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
               { key: 'storage', label: 'Storage' },
               { key: 'weight', label: 'Weight (lb.)' },
               { key: 'cost', label: 'Cost' },
-              { key: 'remove', label: <span class="visually-hidden">Remove</span> },
+              { key: 'remove', label: <span class="visually-hidden">Move or remove</span> },
             ]}
             rows={(stats.variants ?? []).map((v, i) => ({
               key: String(i),
@@ -241,7 +242,12 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                     <CostField label={`Variant ${i + 1} cost`} path={`variants.${i}.cost`} cost={v.cost ?? { amount: 1, unit: 'gp' }} onChange={(next) => updateVariant(i, { ...v, cost: next })} />
                   </Optional>
                 ),
-                remove: <RemoveButton label={`Remove variant ${i + 1}`} onClick={() => removeVariant(i)} />,
+                remove: (
+                  <span class="page-row-actions">
+                    {stats.variants!.length > 1 && <MoveButtons follow name={(at) => `variant ${at + 1}`} index={i} count={stats.variants!.length} onMove={(to) => patch({ variants: move(stats.variants!, i, to) })} />}
+                    <RemoveButton label={`Remove variant ${i + 1}`} onClick={() => removeVariant(i)} />
+                  </span>
+                ),
               },
             }))}
           />

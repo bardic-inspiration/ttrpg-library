@@ -10,6 +10,7 @@ import RefPick from '#site/components/create/page/RefPick.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import { EQUIPMENT_GROUPS } from '#site/components/create/page/RulesDataEditor.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
+import { move } from '#site/lib/move.ts';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
@@ -241,6 +242,7 @@ export default function BackgroundSheet({ draft, onChange, library = [], rules }
                 canRemove={options.length > 1}
                 onChange={(nextOption) => updateOption(i, nextOption)}
                 onRemove={() => removeOption(i)}
+                order={{ count: options.length, onMove: (to) => patch({ equipment: move(options, i, to) }) }}
                 worth={packageWorth(option, { rules, records: equipment })}
               />
             ))}

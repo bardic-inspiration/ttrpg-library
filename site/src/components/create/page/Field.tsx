@@ -48,6 +48,43 @@ export function RemoveButton({ label, onClick }: { label: string; onClick: () =>
   );
 }
 
+export interface MoveButtonsProps {
+  /** What moves, named by its place, such as "damage 2". */
+  name: (index: number) => string;
+  index: number;
+  count: number;
+  onMove: (to: number) => void;
+  /** A way the item can't go, where it would lose a part. */
+  blocked?: { earlier?: boolean; later?: boolean };
+  /** The item is a row that moves under the buttons, so focus goes with it. */
+  follow?: boolean;
+}
+
+/** ↑ and ↓, for a list whose order is printed. */
+export function MoveButtons({ name, index, count, onMove, blocked, follow }: MoveButtonsProps) {
+  const button = (word: 'Earlier' | 'Later', to: number, disabled: boolean | undefined) => (
+    <Button
+      variant="ghost"
+      label={`${word}: ${name(index)}`}
+      disabled={to < 0 || to >= count || disabled}
+      onClick={() => {
+        onMove(to);
+        if (!follow) return;
+        const other = word === 'Earlier' ? 'Later' : 'Earlier';
+        setTimeout(() => [word, other].map((each) => document.querySelector<HTMLButtonElement>(`[aria-label="${each}: ${name(to)}"]:not(:disabled)`)).find(Boolean)?.focus(), 50);
+      }}
+    >
+      {word === 'Earlier' ? '↑' : '↓'}
+    </Button>
+  );
+  return (
+    <>
+      {button('Earlier', index - 1, blocked?.earlier)}
+      {button('Later', index + 1, blocked?.later)}
+    </>
+  );
+}
+
 export interface RowProps {
   children: ComponentChildren;
   /** What the row's × removes; a row that stays has none. */

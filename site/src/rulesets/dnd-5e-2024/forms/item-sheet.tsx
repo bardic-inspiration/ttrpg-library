@@ -5,13 +5,14 @@ import { toPlain } from '#lib/wording/phrase.ts';
 import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
+import { move } from '#site/lib/move.ts';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import { DICE } from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
-import { Field, Fields, Optional, Row } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, Row } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import { PageFormContext } from '#site/components/create/page/context.ts';
 import ListPick from '#site/components/create/page/ListPick.tsx';
@@ -106,6 +107,12 @@ function followVariants(modifiers: Modifier[] | undefined, prev: readonly Varian
     const { variantValues, value, ...rest } = modifier;
     if (!variantValues) return next.length >= 2 ? { ...rest, variantValues: next.map((v): VariantValue => [v.variant, value ?? 1]) } : modifier;
     const at = rowsOf(prev, variantValues);
+    // Variants moved, not renamed: their values go with them.
+    if (next.length === prev.length && next.every((v) => prev.includes(v))) {
+      const places = at.filter((row) => row >= 0).sort((a, b) => a - b);
+      const ordered = next.map((v) => variantValues[at[prev.indexOf(v)]!]).filter((row) => row !== undefined);
+      return { ...rest, variantValues: variantValues.map((row, i) => (places.includes(i) ? ordered[places.indexOf(i)]! : row)) };
+    }
     if (next.length === prev.length) {
       const names = new Map(at.map((row, i) => [row, next[i]!.variant]));
       return { ...rest, variantValues: variantValues.map(([name, v], row): VariantValue => [names.get(row) ?? name, v]) };
@@ -482,6 +489,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                       options={RARITIES}
                       onChange={(rarity) => setVariants(variants.map((x, at) => (at === i ? { ...x, rarity } : x)))}
                     />
+                    {variants.length > 1 && <MoveButtons follow name={(at) => `variant ${at + 1}`} index={i} count={variants.length} onMove={(to) => setVariants(move(variants, i, to))} />}
                   </Row>
                 ))}
                 {oneVariant && (

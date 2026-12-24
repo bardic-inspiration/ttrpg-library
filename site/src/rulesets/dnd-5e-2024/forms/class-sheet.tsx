@@ -4,7 +4,9 @@
 // components. Rules data (grants, training) sits in the margin.
 import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useContext, useRef, useState } from 'preact/hooks';
+import { PageFormContext } from '#site/components/create/page/context.ts';
+import { move } from '#site/lib/move.ts';
 import { slug } from '#lib/check/names.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
 import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
@@ -19,7 +21,7 @@ import DiePick from '#site/components/create/page/DiePick.tsx';
 import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
-import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, RemoveButton } from '#site/components/create/page/Field.tsx';
 import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
@@ -203,6 +205,7 @@ function OptionSummary({ option, index }: { option: ClassOptionDraft; index: num
 }
 
 export default function ClassSheet({ draft, onChange, derived, library = [], focus, data, id }: PageProps) {
+  const { setOpen } = useContext(PageFormContext);
   const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
   const features = (draft.components?.['class-feature'] as ClassFeatureDraft[] | undefined) ?? [];
   const parentSlug = slug(draft.name) || 'untitled';
@@ -273,6 +276,13 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     const next = withColumns(replaceAt(columns, i, { ...columns[i]!, name }));
     onChange(renamed(next, 'column', i, columns[i]!.name, name, columns.map((column) => column.name)));
   };
+  const moveColumn = (from: number, to: number) => {
+    // Both are kept by a column's place.
+    renaming.current = undefined;
+    run.current = undefined;
+    setColumns(move(columns, from, to));
+    setOpen(`columns.${to}.heading`);
+  };
   /** The run of levels the cell being edited sets, which stays the run it began with while its value is typed. */
   const run = useRef<{ cell: string; end: number } | undefined>(undefined);
   const runOf = (cell: string, values: readonly unknown[], level: number): number => {
@@ -335,7 +345,10 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             </Fields>
           }
           actions={
-            <RemoveFromCard path={`columns.${i}.heading`} onRemove={() => setColumns(replaceAt(columns, i))} />
+            <>
+              <MoveButtons name={(at) => `column ${at + 1}`} index={i} count={columns.length} onMove={(to) => moveColumn(i, to)} />
+              <RemoveFromCard path={`columns.${i}.heading`} onRemove={() => setColumns(replaceAt(columns, i))} />
+            </>
           }
         >
           {column.name || <span class="page-placeholder">Column</span>}
@@ -571,6 +584,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               canRemove={options.length > 1}
               onChange={(next) => setOptions(replaceAt(options, i, next))}
               onRemove={() => setOptions(replaceAt(options, i))}
+              order={{ count: options.length, onMove: (to) => setOptions(move(options, i, to)) }}
             />
           ))}
           <GhostAdd label="Equipment option" openPath={`equipment.${options.length}`} onAdd={() => setOptions([...options, { items: [] }])} />

@@ -1,5 +1,6 @@
 // The fields of one trait, action, bonus action, reaction, or legendary action, as its editor card holds them
 // (docs/site/create.md#the-creature-form). They follow the action's kind, and the parts few actions have wait behind a ghost add.
+import type { ComponentChildren } from 'preact';
 import { useContext, useId, useState } from 'preact/hooks';
 import type { Ability, Action, CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { namedWeapon, type WeaponRow } from '#rulesets/dnd-5e-2024/weapons.ts';
@@ -11,10 +12,11 @@ import EditText, { RemovableText } from '#site/components/create/page/EditText.t
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import { Field, Fields, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
 import SlotEditor from '#site/components/create/SlotEditor.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
+import { move } from '#site/lib/move.ts';
 import { targetsArea } from '#site/lib/create/slots.ts';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
 import { RechargeField, UsesField } from './creature-fields.tsx';
@@ -32,7 +34,7 @@ const KIND_LABELS: Record<Action['kind'], string> = {
 type Damage = NonNullable<Action['damage']>[number];
 
 /** One of an action's damage rolls, the damage fields as a row, and the × that takes it out. */
-function ActionDamage({ name, damage, rider, mods, onChange, onRemove }: { name: string; damage: Damage; rider: boolean; mods: Record<Ability, number> | undefined; onChange: (damage: Damage) => void; onRemove: () => void }) {
+function ActionDamage({ name, damage, rider, mods, onChange, onRemove, order }: { name: string; damage: Damage; order: ComponentChildren; rider: boolean; mods: Record<Ability, number> | undefined; onChange: (damage: Damage) => void; onRemove: () => void }) {
   const { dice, amount, bonus, ...rest } = damage;
   return (
     <div class="page-damage-row" role="group" aria-label={name}>
@@ -55,7 +57,10 @@ function ActionDamage({ name, damage, rider, mods, onChange, onRemove }: { name:
           }
         />
       </div>
-      <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
+      <span class="page-row-actions">
+        {order}
+        <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
+      </span>
     </div>
   );
 }
@@ -271,6 +276,17 @@ export default function ActionFields({ path, list, action, derived, onChange, we
                 name={`Damage ${i + 1}`}
                 damage={d}
                 rider={i > 0}
+                order={damage.length > 1 && (
+                  <MoveButtons
+                    follow
+                    name={(at) => `damage ${at + 1}`}
+                    index={i}
+                    count={damage.length}
+                    // A rider's condition has no place on the first roll.
+                    blocked={{ earlier: i === 1 && d.condition !== undefined, later: i === 0 && damage[1]?.condition !== undefined }}
+                    onMove={(to) => setDamage(move(damage, i, to))}
+                  />
+                )}
                 mods={derived?.abilityMods}
                 onChange={(next) => setDamage(damage.map((it, at) => (at === i ? next : it)))}
                 // The first roll takes no condition, so the rider that becomes it drops its own.

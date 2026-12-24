@@ -657,6 +657,11 @@
   }
 
   /* A damage roll wraps beside its Remove. */
+  .page-row-actions {
+    display: inline-flex;
+    align-items: center;
+  }
+
   .page-damage-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

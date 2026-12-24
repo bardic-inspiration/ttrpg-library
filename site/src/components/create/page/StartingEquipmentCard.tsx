@@ -1,10 +1,12 @@
 // Starting-equipment option card (docs/site/create.md#the-background-form), shared by the
 // background and class page forms. Edits one lettered option's `items` and `gp` in the
 // `StartingOption` shape without mutating untouched entries.
+import { useContext } from 'preact/hooks';
+import { PageFormContext } from './context.ts';
 import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
-import { Field, Fields, Optional } from './Field.tsx';
+import { Field, Fields, MoveButtons, Optional } from './Field.tsx';
 import RefList from './RefList.tsx';
 import Scrub from './Scrub.tsx';
 import { refName } from '#site/lib/create/ref-name.ts';
@@ -24,6 +26,8 @@ export interface StartingEquipmentCardProps {
   /** Called to remove this option when `canRemove` is true. */
   onRemove?: () => void;
   canRemove?: boolean;
+  /** How many options there are, and how to take this one to another place, which is its letter. */
+  order?: { count: number; onMove: (to: number) => void };
   /** What the option is worth, printed faintly beside it. */
   worth?: string;
 }
@@ -58,8 +62,10 @@ export default function StartingEquipmentCard({
   onChange,
   onRemove,
   canRemove = false,
+  order,
   worth,
 }: StartingEquipmentCardProps) {
+  const { setOpen } = useContext(PageFormContext);
   const letter = optionLetter(index);
   const equipment = library
     .filter((r) => r.type === 'equipment')
@@ -101,9 +107,20 @@ export default function StartingEquipmentCard({
       controls={controls}
       {...(worth && { aside: worth })}
       actions={
-        canRemove && onRemove ? (
-          <RemoveFromCard path={path} onRemove={onRemove} />
-        ) : undefined
+        <>
+          {order && (
+            <MoveButtons
+              name={(at) => `equipment option ${optionLetter(at)}`}
+              index={index}
+              count={order.count}
+              onMove={(to) => {
+                order.onMove(to);
+                setOpen(path.replace(/\d+$/, String(to)));
+              }}
+            />
+          )}
+          {canRemove && onRemove && <RemoveFromCard path={path} onRemove={onRemove} />}
+        </>
       }
       editor={
         <Fields>

@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
-import type { BackgroundStats, CreatureStats, EquipmentStats, FeatStats, SpeciesStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { BackgroundStats, ClassStats, CreatureStats, ItemStats, EquipmentStats, FeatStats, SpeciesStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Draft, PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -97,5 +97,59 @@ describe('a value an entry may leave out', () => {
   it('is the most Dexterity an armor adds', async () => {
     const form = sheet<EquipmentStats>('equipment', { stats: { group: 'medium-armor', cost: { amount: 1, unit: 'gp' }, armor: { ac: 14, dex: true } } as never });
     await gone(form.el, '+ Max', 'Remove max', () => form.stats().armor!.dexMax);
+  });
+});
+
+describe('rows that print in their order', () => {
+  const blank = () => forms.creature!.blank!().stats as CreatureStats;
+
+  it('moves an action’s damage rolls, but never a conditional rider into first place', async () => {
+    const damage = [{ dice: '1d6', type: 'slashing' }, { dice: '2d6', type: 'fire' }, { dice: '1d4', type: 'cold', condition: 'if Prone' }];
+    const action = { name: 'Claw', kind: 'melee-attack', ability: 'str', reach: 5, damage };
+    const form = sheet<CreatureStats>('creature', { stats: { ...blank(), actions: [action] } as never });
+    const card = await openCard('actions.0');
+    await press('Later: damage 1', card);
+    expect(form.stats().actions![0]!.damage!.map((d) => d.type)).toEqual(['fire', 'slashing', 'cold']);
+    await press('Earlier: damage 3', card);
+    expect(form.stats().actions![0]!.damage!.map((d) => d.type)).toEqual(['fire', 'cold', 'slashing']);
+    // The rider with a condition is second now, and the first roll can hold none.
+    expect(card.querySelector<HTMLButtonElement>('[aria-label="Earlier: damage 2"]')!.disabled).toBe(true);
+    expect(card.querySelector<HTMLButtonElement>('[aria-label="Later: damage 1"]')!.disabled).toBe(true);
+  });
+
+  it('moves a class table’s columns', async () => {
+    const stats = { ...(forms.class!.blank!().stats as ClassStats), columns: [{ name: 'Rages', values: Array(20).fill('1') }, { name: 'Damage', values: Array(20).fill('2') }] };
+    const form = sheet<ClassStats>('class', { stats: stats as never });
+    await openCard('columns.0.heading');
+    await press('Later: column 1');
+    expect(form.stats().columns!.map((c) => c.name)).toEqual(['Damage', 'Rages']);
+  });
+
+  it('moves starting equipment options', async () => {
+    const stats = { ...(forms.background!.blank!().stats as BackgroundStats), equipment: [{ gp: 1 }, { gp: 2 }] };
+    const form = sheet<BackgroundStats>('background', { stats: stats as never });
+    await openCard('equipment.1');
+    await press('Earlier: equipment option B');
+    expect(form.stats().equipment).toEqual([{ gp: 2 }, { gp: 1 }]);
+  });
+
+  it('moves equipment variants', async () => {
+    const variants = [{ name: 'Arrow', cost: { amount: 1, unit: 'gp' } }, { name: 'Bolt', cost: { amount: 2, unit: 'gp' } }];
+    const form = sheet<EquipmentStats>('equipment', { stats: { group: 'ammunition', variants } as never });
+    await press('Later: variant 1');
+    expect(form.stats().variants!.map((v) => v.name)).toEqual(['Bolt', 'Arrow']);
+  });
+
+  it('moves an item’s variants with the values its modifiers give them', async () => {
+    const stats = {
+      ...(forms.item!.blank!().stats as ItemStats),
+      rarity: 'varies',
+      rarityVariants: [{ rarity: 'uncommon', variant: '+1' }, { rarity: 'rare', variant: '+2' }],
+      modifiers: [{ kind: 'attack-bonus', variantValues: [['+1', 1], ['+2', 2]] }],
+    };
+    const form = sheet<ItemStats>('item', { stats: stats as never });
+    await press('Later: variant 1');
+    expect(form.stats().rarityVariants!.map((v) => v.variant)).toEqual(['+2', '+1']);
+    expect((form.stats().modifiers![0] as unknown as { variantValues: unknown }).variantValues).toEqual([['+2', 2], ['+1', 1]]);
   });
 });
