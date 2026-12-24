@@ -9,11 +9,44 @@ const CONDITIONS =
   /\b(?:Prone|Restrained|Frightened|Blinded|Poisoned|Stunned|Paralyzed|Incapacitated|Charmed|Grappled|Speed|Deafened)\b|\{ref:condition\/[a-z]+\}/g;
 const REPEATING = /start of (?:each|the creature's|its) turn|ends its turn|first time on a turn|enters the (?:wall's )?area|each turn/i;
 
-/** The dice of every damage roll in the text: "8d6 Fire damage" in prose, or a `{dmg:8d6:fire}` token. */
+/** One roll in a text, and where it sits. */
+export interface Roll {
+  from: number;
+  to: number;
+  /** The dice alone: "8d6". */
+  dice: string;
+  /** A number written after the dice, "+ 3". */
+  bonus?: number;
+  /** The damage types the roll names, as written; none for dice that aren't damage, or a token without a type. */
+  types: string[];
+  /** A token's ability. */
+  ability?: string;
+  /** A `{dmg:…}` token in place of words. */
+  token?: true;
+}
+
+// A damage token; any other token, which holds no roll; or dice, with what's added and the damage they're said to deal.
+const ROLLS =
+  /\{dmg:(\d+d\d+)(?:\+([a-z]+))?(?::([a-z]+))?\}|\{[^{}]*\}|(\d+d\d+)( ?[+−-] ?\d+(?![\dd]))?(?: ([A-Z][a-z]+(?:,? (?:or |and )?[A-Z][a-z]+)*) damage)?/g;
+
+/** Every roll in a text: damage ("8d6 Fire damage", `{dmg:8d6:fire}`) and bare dice. The estimates and the editor both read it. */
+export function findRolls(text: string): Roll[] {
+  return [...text.matchAll(ROLLS)].flatMap((m) => {
+    const [all, tokenDice, ability, tokenType, dice, added, types] = m;
+    const place = { from: m.index, to: m.index + all.length };
+    if (tokenDice !== undefined) {
+      return [{ ...place, dice: tokenDice, ...(ability && { ability }), types: tokenType ? [tokenType] : [], token: true as const }];
+    }
+    if (dice === undefined) return [];
+    const bonus = added === undefined ? undefined : Number(added.replace(/[ +]/g, '').replace('−', '-'));
+    return [{ ...place, dice, ...(bonus !== undefined && { bonus }), types: types?.split(/,? (?:or |and )?/) ?? [] }];
+  });
+}
+
+/** The dice of the rolls that deal damage: words with a type and nothing added, then tokens. */
 function damageRolls(text: string): string[] {
-  const prose = [...text.matchAll(/(\d+d\d+) (?:[A-Z][a-z]+(?:,? (?:or |and )?[A-Z][a-z]+)*) damage/g)].map((m) => m[1]!);
-  const tokens = [...text.matchAll(/\{dmg:(\d+d\d+)(?:\+[a-z]+)?(?::[a-z]+)?\}/g)].map((m) => m[1]!);
-  return [...prose, ...tokens];
+  const rolls = findRolls(text);
+  return [...rolls.filter((r) => !r.token && r.bonus === undefined && r.types.length > 0), ...rolls.filter((r) => r.token)].map((r) => r.dice);
 }
 
 /** A draft's stats drop an empty field, so its `effect` may be missing. */
@@ -34,6 +67,7 @@ export function spellHints(stats: Pick<SpellStats, 'range'> & Partial<Pick<Spell
 export function itemHints(stats: Partial<Pick<ItemStats, 'effect'>>): ItemHints {
   const text = stats.effect ?? '';
   const bonus = /\+(\d) bonus to (?:attack|AC|Armor Class|saving)/i.exec(text);
-  const extra = /extra (\d+d\d+)/i.exec(text) ?? /\{dmg:(\d+d\d+)(?:\+[a-z]+)?(?::[a-z]+)?\}/.exec(text);
-  return { ...(bonus ? { flatBonus: Number(bonus[1]) } : {}), ...(extra ? { extraDamage: extra[1]! } : {}) };
+  const rolls = findRolls(text);
+  const extra = rolls.find((r) => !r.token && /extra $/i.test(text.slice(0, r.from))) ?? rolls.find((r) => r.token);
+  return { ...(bonus ? { flatBonus: Number(bonus[1]) } : {}), ...(extra ? { extraDamage: extra.dice } : {}) };
 }
