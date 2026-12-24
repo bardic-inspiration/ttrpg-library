@@ -570,7 +570,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
       <section class="statblock-section">
         <h3 class="statblock-section__title">{words.multiclassSection}</h3>
-        <EditText label={words.multiclassSection} hideLabel path="multiclass" value={stats.multiclass} prose onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
+        <EditText label={words.multiclassSection} hideLabel path="multiclass" value={stats.multiclass} prose="note" onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
       </section>
 
       {optionLists.map((list, i) => (
@@ -589,7 +589,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             label="Intro"
             path={`optionLists.${i}.text`}
             value={list.text}
-            prose
+            prose="lore"
             onChange={(text) => setOptionLists(replaceAt(optionLists, i, { ...list, text: text ?? '' }))}
           />
           <EntryList

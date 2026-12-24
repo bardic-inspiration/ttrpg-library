@@ -29,7 +29,7 @@ export interface Place {
   within: string;
 }
 
-const KEPT = ['prose', 'lore', 'wrap', 'step', 'steps', 'format', 'flat', 'bonus', 'one', 'max', 'text', 'count', 'fixed', 'placeholder', 'rows', 'type', 'remove', 'as'];
+const KEPT = ['prose', 'wrap', 'step', 'steps', 'format', 'flat', 'bonus', 'one', 'max', 'text', 'count', 'fixed', 'placeholder', 'rows', 'type', 'remove', 'as'];
 
 /** An attribute's source text, a string literal without its quotes. */
 function attribute(node: ts.JsxAttribute, source: ts.SourceFile): string {

@@ -24,6 +24,7 @@ import {
   ATOMS, blankTable, docFrom, DICE, inlineFrom, isCaption, joinCells, joinWrapped, menuTrigger, nextSlot, removeTable, schema, settleStep,
   slotsIn, startsAWord, surfaces, surfacesPlugin, tableAt, textFrom, type MenuTrigger, type SurfaceChange,
 } from '#site/lib/create/rules-text-schema.ts';
+import { rankItems } from '#site/lib/create/skeletons.ts';
 import Button from './Button.tsx';
 import { OptionList, PickList } from './Combobox.tsx';
 import Floating from './Floating.tsx';
@@ -43,6 +44,8 @@ export interface TokenItem {
   id: string;
   label: string;
   hint?: string;
+  /** Other words a search finds it by. */
+  keywords?: readonly string[];
   /** The token's inside, without braces: `dc:con`. */
   body: string;
   /** A slot it goes in as, so its form words it, where the field has one. */
@@ -54,6 +57,12 @@ export interface SnippetItem {
   id: string;
   label: string;
   hint?: string;
+  /** Other words a search finds it by. */
+  keywords?: readonly string[];
+  /** Offered before the blocks: the field's own phrase. */
+  first?: boolean;
+  /** A line a search shows under what it finds, not an item to pick: its `keywords` are what calls it up. */
+  note?: boolean;
   /** The markdown-subset text, with `{slot:<kind>:<label>}`s. */
   text: string;
 }
@@ -107,6 +116,7 @@ interface MenuItem {
   id: string;
   label: string;
   hint?: string;
+  keywords?: readonly string[];
   run: () => void;
 }
 
@@ -608,7 +618,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   // What is open, and where. One surface at a time: a trigger menu, the chip editor, the table tools, or the selection menu.
   const open = state ? surfaces.getState(state)! : null;
   const chip = open?.chip ?? null;
-  matches.current = (kind, query) => startsAWord(query, kind === 'ref' ? (refs?.(query) ?? []).map((hit) => hit.label) : [...Object.values(BLOCKS), ...snippets.map((s) => s.label), ...tokens.map((t) => t.label)]);
+  matches.current = (kind, query) => startsAWord(query, kind === 'ref' ? (refs?.(query) ?? []).map((hit) => hit.label) : [...Object.values(BLOCKS), ...snippets.filter((s) => !s.note).map((s) => s.label), ...tokens.map((t) => t.label)]);
   const trigger = state && focused ? menuTrigger(state, matches.current) : null;
   const triggerOpen = trigger && !open!.dismissed.includes(trigger.from) ? trigger : null;
   const link = state && linking && state.selection.from === linking.from && state.selection.to === linking.to ? linking : null;
@@ -657,7 +667,28 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         editor.focus();
       },
     });
+    const phrase = (snippet: SnippetItem): MenuItem => ({
+      id: `snippet-${snippet.id}`,
+      label: snippet.label,
+      ...(snippet.hint && { hint: snippet.hint }),
+      ...(snippet.keywords && { keywords: snippet.keywords }),
+      run: () => {
+        const content = docFrom(snippet.text).content;
+        // A single paragraph goes in as its inline content, so the phrase lands where the caret is.
+        const inline = marked(content.childCount === 1 && content.firstChild!.type.name === 'paragraph' ? content.firstChild!.content : content, marksAt(editor.state, from, to));
+        const tr = clear();
+        const size = tr.doc.content.size;
+        tr.replace(from, from, new Slice(Fragment.from(inline), 0, 0));
+        const end = from + tr.doc.content.size - size;
+        const slot = slotsIn(tr.doc).find((pos) => pos >= from && pos < end);
+        editor.dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(end), -1)).scrollIntoView());
+        editor.focus();
+        if (slot !== undefined) openSlot.current(slot);
+      },
+    });
+    const offered = snippets.filter((snippet) => !snippet.note);
     const items: MenuItem[] = [
+      ...offered.filter((snippet) => snippet.first).map(phrase),
       list('bullets', BLOCKS.bullets, 'One item per line', 'bullet_list'),
       list('numbers', BLOCKS.numbers, 'Steps in order', 'ordered_list'),
       block('table', BLOCKS.table, 'A grid with a header row', (tr) => {
@@ -672,27 +703,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         tr.insert(from, lead);
         tr.setSelection(TextSelection.create(tr.doc, from, from + 'Heading.'.length));
       }),
-      ...snippets.map((snippet) => ({
-        id: `snippet-${snippet.id}`,
-        label: snippet.label,
-        ...(snippet.hint && { hint: snippet.hint }),
-        run: () => {
-          const content = docFrom(snippet.text).content;
-          // A single paragraph goes in as its inline content, so the phrase lands where the caret is.
-          const inline = marked(content.childCount === 1 && content.firstChild!.type.name === 'paragraph' ? content.firstChild!.content : content, marksAt(editor.state, from, to));
-          const tr = clear();
-          const size = tr.doc.content.size;
-          tr.replace(from, from, new Slice(Fragment.from(inline), 0, 0));
-          const end = from + tr.doc.content.size - size;
-          const slot = slotsIn(tr.doc).find((pos) => pos >= from && pos < end);
-          editor.dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(end), -1)).scrollIntoView());
-          editor.focus();
-          if (slot !== undefined) openSlot.current(slot);
-        },
-      })),
+      ...offered.filter((snippet) => !snippet.first).map(phrase),
       ...tokens.map((token) => ({
         id: token.id,
         label: token.label,
+        ...(token.keywords && { keywords: token.keywords }),
         hint: token.hint ?? tokenText?.(token.body) ?? `{${token.body}}`,
         run: () => {
           const slot = token.opens && slotEditor?.(token.opens, () => undefined) ? token.opens : undefined;
@@ -701,14 +716,20 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         },
       })),
     ];
-    const needle = query.toLowerCase();
-    return items.filter((item) => `${item.label} ${item.hint ?? ''}`.toLowerCase().includes(needle));
+    return rankItems(items, query);
   };
 
-  let menu: { key: string; title: string; items: MenuItem[]; empty: string } | null = null;
+  /** The line a search shows for what `/` doesn't insert. */
+  const noteFor = (query: string): string | undefined => {
+    const needle = query.trim().toLowerCase();
+    if (needle.length < 3) return undefined;
+    return snippets.find((snippet) => snippet.note && snippet.keywords?.some((word) => word.startsWith(needle)))?.label;
+  };
+
+  let menu: { key: string; title: string; items: MenuItem[]; empty: string; note?: string | undefined } | null = null;
   if (editor && state) {
     const target = triggerOpen?.kind === 'ref' ? triggerOpen : link;
-    if (triggerOpen?.kind === 'slash') menu = { key: `slash-${triggerOpen.from}`, title: 'Insert', items: slashItems(triggerOpen.query, triggerOpen.from, triggerOpen.to), empty: 'Nothing matches.' };
+    if (triggerOpen?.kind === 'slash') menu = { key: `slash-${triggerOpen.from}`, title: 'Insert', items: slashItems(triggerOpen.query, triggerOpen.from, triggerOpen.to), empty: 'Nothing matches.', note: noteFor(triggerOpen.query) };
     else if (target) {
       menu = {
         key: `link-${target.from}`,
@@ -719,9 +740,9 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     }
   }
   // Words typed past the last match are text, not a search.
-  if (menu && triggerOpen?.query.includes(' ') && menu.items.length === 0) menu = null;
+  if (menu && triggerOpen?.query.includes(' ') && menu.items.length === 0 && !menu.note) menu = null;
   const menuKey = menu?.key ?? null;
-  useEffect(() => setIndex(0), [menuKey, menu?.items.length]);
+  useEffect(() => setIndex(0), [menuKey, menu?.items.length, triggerOpen?.query]);
   active.current = menu ? { key: menu.key, from: triggerOpen?.from, items: menu.items, index: Math.min(index, Math.max(0, menu.items.length - 1)) } : null;
 
   // Where the open surface hangs: the caret or the chip.
@@ -847,9 +868,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             label={menu.title}
             options={menu.items.map((item) => ({ value: item.id, label: item.label, ...(item.hint && { hint: item.hint }) }))}
             active={active.current?.index ?? 0}
+            onActive={setIndex}
             onPick={(_, i) => menu.items[i]?.run()}
-            empty={menu.empty}
+            empty={menu.note ?? menu.empty}
           />
+          {menu.note && menu.items.length > 0 && <p class="option-list__empty">{menu.note}</p>}
         </Floating>
       )}
       {caret && !menu && chip === null && !words && selecting && (

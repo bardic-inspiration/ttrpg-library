@@ -54,8 +54,8 @@ export default function OptionCard({ path, option, onChange }: OptionCardProps) 
       <Field label="Cost">
         <CostField path={`${path}.cost`} value={option.stats.cost} onChange={(value) => setPart('cost', value)} />
       </Field>
-      <EditText label="Prerequisite" path={`${path}.prerequisite`} value={option.stats.prerequisite} prose onChange={(value) => setPart('prerequisite', value)} />
-      <EditText label="Text" path={`${path}.text`} value={option.stats.text} prose onChange={(text) => onChange({ ...option, stats: { ...option.stats, text: text ?? '' } })} />
+      <EditText label="Prerequisite" path={`${path}.prerequisite`} value={option.stats.prerequisite} prose="note" onChange={(value) => setPart('prerequisite', value)} />
+      <EditText label="Text" path={`${path}.text`} value={option.stats.text} prose="rules" onChange={(text) => onChange({ ...option, stats: { ...option.stats, text: text ?? '' } })} />
       <Field label="More" stacked>
         <span>
           <ToggleChip
@@ -74,7 +74,7 @@ export default function OptionCard({ path, option, onChange }: OptionCardProps) 
             hideLabel
             path={`${path}.repeatable`}
             value={option.stats.repeatable}
-            prose
+            prose="note"
             onChange={(value) => onChange({ ...option, stats: { ...option.stats, repeatable: value ?? '' } })}
           />
         )}

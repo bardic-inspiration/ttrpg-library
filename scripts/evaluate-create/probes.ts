@@ -67,14 +67,14 @@ export const PROBES: Probe[] = [
   menuAfter('Shift+Tab out of a chip’s panel', then(item('condition'), keys('Shift+Tab', 'End'))),
   menuAfter('Tab out of a chip’s panel and a click back', then(item('condition'), keys('Tab', 'Tab', 'Tab'), (f) => effect(f).click(), keys('Control+End'))),
   menuAfter('Shift+Tab out, then deleting the chip', then(item('condition'), keys('Shift+Tab', 'Control+End', 'Backspace', 'Backspace'))),
-  menuAfter('/ Cantrip upgrade, Escape, and deleting it', then(item('cantrip upgrade'), keys('Escape', 'Control+a', 'Backspace')), ''),
-  menuAfter('/ Cantrip upgrade, deleting it, and a click away and back', then(item('cantrip upgrade'), keys('Control+a', 'Backspace'), (f) => f.page.locator('h3.callout__title').first().click(), (f) => effect(f).click()), ''),
+  menuAfter('/ Spell attack, Escape, and deleting it', then(item('spell attack'), keys('Escape', 'Control+a', 'Backspace')), ''),
+  menuAfter('/ Spell attack, deleting it, and a click away and back', then(item('spell attack'), keys('Control+a', 'Backspace'), (f) => f.page.locator('h3.callout__title').first().click(), (f) => effect(f).click()), ''),
   menuAfter('/ Healing, Escape, and deleting it', then(item('healing'), keys('Escape', 'Control+a', 'Backspace')), ''),
   {
-    name: 'focus after / Cantrip upgrade', type: 'spell', expect: 'its panel has focus, as every other slot’s does, and Escape closes it',
+    name: 'focus after / Spell attack', type: 'spell', expect: 'its panel has focus, as every other slot’s does, and Escape closes it',
     run: async (form) => {
       await start(form);
-      await item('cantrip upgrade')(form);
+      await item('spell attack')(form);
       const inPanel = await form.page.evaluate(`!!document.activeElement?.closest('.rte-menu--chip')`);
       await form.page.keyboard.press('Escape');
       await settled(form);

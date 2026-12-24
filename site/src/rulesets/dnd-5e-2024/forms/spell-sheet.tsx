@@ -428,7 +428,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
         <EditText
           label="Effect"
           path="effect"
-          prose
+          prose="rules"
           value={stats.effect}
           onChange={(effect) => update({ effect: effect ?? '' })}
         />
@@ -450,7 +450,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   <RemoveButton label={`Remove ${label}`} onClick={() => update({ [key]: undefined })} />
                 </div>
               )}
-              <EditText label={label} hideLabel path={key} prose value={text} onChange={(next) => update({ [key]: next })} />
+              <EditText label={label} hideLabel path={key} prose={key === 'cantripUpgrade' ? 'cantrip-upgrade' : 'higher-level'} value={text} onChange={(next) => update({ [key]: next })} />
             </section>
           );
         })}

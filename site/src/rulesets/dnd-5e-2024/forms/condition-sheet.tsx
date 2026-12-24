@@ -60,7 +60,7 @@ export default function ConditionSheet({ draft, onChange }: PageProps) {
               <EditText
                 label="Text"
                 path={`effects.${i}.text`}
-                prose
+                prose="rules"
                 value={item.text}
                 onChange={(text) => update({ ...item, text: text ?? '' })}
               />

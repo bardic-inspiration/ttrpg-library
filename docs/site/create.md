@@ -298,8 +298,10 @@ from the margin's Stat blocks panel, one card per stat block.
 
 - **On a selection:** Bold, Italic, Run-in heading (bold and italic together, the house style for a sub-section), and Link, which swaps the
   selection for a library ref.
-- **At `/`, after anything but a digit:** blocks (bulleted and numbered lists, a table, a run-in heading) and the ruleset's tokens, each
-  with its current value, and the slots and phrases below. **At `@`:** a search over the library, inserting a `{ref:…}`. Right after a
+- **At `/`, after anything but a digit:** blocks (bulleted and numbered lists, a table, a run-in heading), and what the caller offers: phrases, slots,
+  and tokens, each token with its current value. A search ranks an item by where it matches: the start of its name, the start of a word of it, its
+  hint, its keywords, then inside a word of the name. With nothing found the menu says so until a space is typed. One row is lit, the one Enter
+  takes, and the pointer moves it, as in every list. **At `@`:** a search over the library, inserting a `{ref:…}`. Right after a
   letter, either menu stays open only while nothing is typed or it starts a word of an item's name, so "and/or" is text. Escape closes a
   menu until its `/` or `@` is deleted, and closes the selection bar by letting go of the words.
 - **Chips:** a token shows its value through `renderToken`, a ref its name (or its own display text), and a [slot](#slots) what it asks for. Each has an × that
@@ -382,8 +384,21 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 
 - **`@`** searches the library's entries and the ruleset's rules by name (`refChoices` in `lib/create/editor-support.ts`) and inserts a
   `{ref:<type>/<id>}`. Text that names SRD content missing from the library stays plain.
-- **`/`** offers the values that go in as a [slot](#slots) (damage, dice, an area, an ability, a condition, a duration) and, in creature prose only, the tokens for an attack bonus, a save DC, a damage roll, an ability modifier, and the proficiency bonus; every type's prose also gets the
-  ruleset's skeletons. All but the proficiency bonus go in as a slot, which opens its form. The chips follow the draft a beat behind the typing, from `derive`.
+- **`/`** offers what suits the field's kind (`TextKind` in `lib/create/skeletons.ts`). The values that go in as a [slot](#slots) are damage, dice, an
+  area, an ability, a condition, a damage type, and a duration; in creature prose, tokens for an attack bonus, a save DC, a damage roll, an ability
+  modifier, and the proficiency bonus stand in for damage and dice. All but the proficiency bonus go in as a slot, which opens its form. The chips
+  follow the draft a beat behind the typing, from `derive`.
+
+  | Kind | Fields | `/` offers |
+  |---|---|---|
+  | `rules` | Features, options, traits, benefits, actions, effects, rules text | Blocks, values, and the type's phrases |
+  | `higher-level` | A spell's higher-level slot box | Its own phrase first, then blocks and values |
+  | `cantrip-upgrade` | A spell's cantrip upgrade box | Its own phrase first, then blocks and values |
+  | `note` | Multiclassing, Printed as, Prerequisite, Repeatable, last-charge text, Utilize, Craft, a spellcasting note | Blocks and values |
+  | `lore` | Descriptions and introductions | Blocks |
+
+  A `lore` field also has no tokens and no literal-number check. In creature rules text, a search for “attack” or “breath” also says that attacks are
+  added under Actions.
 - **Rule mentions:** a condition, equipment, or glossary name written exactly as the rules spell it is underlined, and one click links it, by the rules
   of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
   links at its first mention.
@@ -392,6 +407,8 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 - **Originality:** the blocklist's message shows under any field that matches, and the SRD-name rule's under the name.
 - **Skeletons:** `rulesets/<ruleset>/skeletons.json` ([Rulesets](../rulesets.md#the-ruleset-module)) lists phrases with `{slot:<kind>:<label>}`s; `/` inserts
   one and opens its first [slot](#slots).
+- **Starting values:** in a spell, “above level” starts at the spell's level, and a die (a cantrip's upgrade too) at the die of the first roll its
+  effect makes.
 
 ## Suggestions
 

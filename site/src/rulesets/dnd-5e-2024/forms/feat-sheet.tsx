@@ -182,7 +182,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
                   <EditText
                     label="Text"
                     path={`benefits.${i}.text`}
-                    prose
+                    prose="rules"
                     value={item.text}
                     onChange={(text) => update({ ...item, text: text ?? '' })}
                   />
@@ -195,7 +195,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
             <EditText
               label="Benefit"
               path="text"
-              prose
+              prose="rules"
               value={stats.text ?? ''}
               placeholder="Feat benefit text"
               onChange={(text) => patch({ text: text ?? '' })}
@@ -229,7 +229,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
               label={FEAT_REPEATABLE}
               hideLabel
               path="repeatable"
-              prose
+              prose="note"
               value={stats.repeatable ?? ''}
               onChange={(repeatable) => patch({ repeatable: repeatable ?? '' })}
             />

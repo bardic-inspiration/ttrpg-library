@@ -1,6 +1,7 @@
 // Inline editable text for page forms (docs/site/create.md#page-forms): a printed value with a dotted
 // underline for plain lines, or the shared rules-text editor for prose fields.
 import { useState } from 'preact/hooks';
+import type { TextKind } from '#site/lib/create/skeletons.ts';
 import RulesField from '../RulesField.tsx';
 import { RemoveButton } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
@@ -13,10 +14,8 @@ export interface EditTextProps {
   /** Control path for problem-link focus. */
   path?: string;
   placeholder?: string;
-  /** Prose fields mount the shared rules-text editor. */
-  prose?: boolean;
-  /** Lore and flavor prose: no tokens, no literal-number check. */
-  lore?: boolean;
+  /** Mounts the shared rules-text editor, for a field of this kind. */
+  prose?: TextKind;
   hint?: string;
   /** What's around a prose field already names it, such as a section's heading. */
   hideLabel?: boolean;
@@ -25,11 +24,11 @@ export interface EditTextProps {
   class?: string;
 }
 
-export default function EditText({ label, value, onChange, path, placeholder, prose, lore, hint, hideLabel, wrap, class: extra }: EditTextProps) {
+export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, class: extra }: EditTextProps) {
   if (prose) {
     return (
       <div class={['page-edit-text', 'page-edit-text--prose', extra].filter(Boolean).join(' ')} data-control-path={path}>
-        <RulesField label={label} value={value} onChange={onChange} {...(lore && { lore })} {...(hint && { hint })} {...(hideLabel && { hideLabel })} />
+        <RulesField label={label} value={value} onChange={onChange} kind={prose} {...(hint && { hint })} {...(hideLabel && { hideLabel })} />
       </div>
     );
   }

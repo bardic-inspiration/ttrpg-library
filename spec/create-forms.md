@@ -58,40 +58,15 @@ A value is an object when something depends on it, it changes with the entry, or
 
 | Value | Where | Control, to add and to reopen | Stored | Built by |
 |---|---|---|---|---|
-| A whole attack, a breath, an item's charges | – | Never text. Their `/` phrases go | – | #951 |
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
 ## Kinds of field
 
-Built by #951, but `line`, which is #952. This settles #928.
-
-A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
+Built by #952. The other kinds are in [the create page's docs](../docs/site/create.md#the-editor-in-the-forms).
 
 | Kind | Fields | `/` offers |
 |---|---|---|
-| `rules` | Features, options, traits, benefits, actions, effects | Blocks, values, and the type's phrases |
-| `higher-level` | A spell's higher-level slot and cantrip upgrade boxes | Its own phrase first, then blocks and values |
-| `note` | Multiclassing, Prerequisite, last-charge text, Utilize, Craft, a spellcasting note | Blocks and values |
-| `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
-
-## Offer each text the phrases that suit it
-
-Built by #951.
-
-- **Kinds of field (C-20).** `RulesField` takes `kind` (`rules`, `higher-level`, `note`, `lore`) in place of `lore`, by [Kinds of field](#kinds-of-field). A phrase in `skeletons.json` may name `fields`; without it, it is for `rules`. `snippetsFor(skeletons, type, kind)` puts the field's own phrases first.
-- **Phrases that go (C-2):** `attack-with-rider`, `recharge-breath`, and `charges-and-recharge`. An action has fields for the first two, and an item has fields for the third. Searching “attack” or “breath” in a creature gives one line, not an item: “Attacks are added under Actions.”
-- **Search (E-3, E-9).** Items rank by where the label matches: its start, then a word's start, then the hint, then `keywords`, a new optional list on phrases and values. “save”, “half”, “fire”, “dex”, “heal”, and “hurt” find something. With nothing found the menu stays, saying so, until a space.
-- **One row lit (E-2).** The pointer moves the highlight that Enter uses. In `OptionList`, so every list gains it.
-- **Starting values (B-12).** `slotSpecs` gets the draft's stats: “above” starts at the spell's level, and the die at the one the effect deals. A cantrip's upgrade phrase does the same.
-
-**Order:**
-
-1. `fields` and `keywords` in the skeletons and their check.
-2. `kind` on every rules text of the ten forms and the stat block editor.
-3. Search, the highlight, then starting values.
-
-**Makes false:** `docs/site/create.md` (the kinds of field, and what each offers); `docs/rulesets.md` (`skeletons.json`).
 
 ## Links in one-line texts, and one list of links
 

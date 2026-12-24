@@ -98,7 +98,7 @@ export default function FeatureCard({ path, feature, allowed, onChange }: Featur
           {following !== undefined && <GhostAdd label="Level" onAdd={() => setLevels([...levels, following])} />}
         </div>
       </Field>
-      <EditText label="Text" path={`${path}.text`} value={feature.stats.text} prose onChange={(text) => setStats({ text: text ?? '' })} />
+      <EditText label="Text" path={`${path}.text`} value={feature.stats.text} prose="rules" onChange={(text) => setStats({ text: text ?? '' })} />
       <Field label="Modifiers" stacked>
         <RulesDataEditor
           kind="modifiers"

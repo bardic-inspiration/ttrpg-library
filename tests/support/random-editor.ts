@@ -15,7 +15,7 @@ import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
 import { settle as settleDoc, type DocNode } from '#site/lib/create/markdown-subset.ts';
 import { docFrom, isCaption, schema, textFrom } from '#site/lib/create/rules-text-schema.ts';
-import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { snippetsFor, type Skeleton, type TextKind } from '#site/lib/create/skeletons.ts';
 import { slotSpecs } from '#site/lib/create/slots.ts';
 import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
@@ -45,7 +45,7 @@ const env = {
   refs: (q: string) => refChoices(q, records, rules),
   refLabel,
   mentions: mentionFinder(mentionTerms(rules)),
-  snippets: snippetsFor(read<Skeleton[]>('rulesets', RULESET, 'skeletons.json'), TYPE),
+  snippets: (kind: TextKind) => snippetsFor(read<Skeleton[]>('rulesets', RULESET, 'skeletons.json'), TYPE, kind),
   slots: slotSpecs({ type: TYPE, rules, ...(tokenText && { tokenText }) }),
   ...(tokenText && { tokenText, derived }),
 } as unknown as EditorEnv;

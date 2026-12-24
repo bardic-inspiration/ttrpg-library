@@ -216,7 +216,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
                 label="Text"
                 path={`traits.${index}.text`}
                 value={trait.stats.text}
-                prose
+                prose="rules"
                 onChange={(text) => update({ ...trait, stats: { ...trait.stats, text: text ?? '' } })}
               />
               <Field label="Modifiers" stacked>

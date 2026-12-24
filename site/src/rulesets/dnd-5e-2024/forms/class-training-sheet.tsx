@@ -32,7 +32,7 @@ function useProperties(): string[] {
 
 /** A set of training to one `Printed as` field, for what its parts can't say. */
 const PrintedAs = ({ path, value, onChange }: { path: string; value: string | undefined; onChange: (value: string | undefined) => void }) => (
-  <EditText label="Printed as" path={path} value={value} prose onChange={onChange} />
+  <EditText label="Printed as" path={path} value={value} prose="note" onChange={onChange} />
 );
 
 export default function TrainingLines({ stats, library, onChange }: { stats: ClassStats; library: readonly EquipmentRecord[]; onChange: (stats: ClassStats) => void }) {

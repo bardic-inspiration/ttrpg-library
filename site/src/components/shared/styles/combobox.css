@@ -68,7 +68,6 @@
     padding: var(--space-3xs) var(--space-2xs);
     border-radius: var(--radius-1);
     cursor: pointer;
-    &:hover,
     &[data-active] {
       background: color-mix(in srgb, var(--accent, var(--color-accent)) 14%, transparent);
     }

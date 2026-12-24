@@ -215,7 +215,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
           <Field label="Spells">
             <SpellRows value={spell} records={records('spell')} onChange={setSpell} />
           </Field>
-          <OptionalText label="Note" path="spellcasting.note" prose value={spell.note} onChange={(note) => setSpell({ note })} />
+          <OptionalText label="Note" path="spellcasting.note" prose="note" value={spell.note} onChange={(note) => setSpell({ note })} />
         </div>
       }
       actions={
@@ -510,7 +510,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                       <Scrub label="Uses" path="legendaryActions.uses" value={legendary.uses} min={1} max={9} onChange={(uses) => update({ legendaryActions: { ...legendary, uses } })} />, in lair{' '}
                       <Optional label="Uses in lair" path="legendaryActions.usesInLair" value={legendary.usesInLair} max={9} onChange={(usesInLair) => update({ legendaryActions: { ...legendary, usesInLair } })} />
                     </Field>
-                    <EditText label="Intro" path="legendaryActions.intro" prose value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
+                    <EditText label="Intro" path="legendaryActions.intro" prose="lore" value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
                   </div>
                 }
                 actions={
@@ -537,7 +537,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
       </div>
 
       <div class="creature-sheet__lore">
-        <EditText label="Description" path="description" prose lore value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
+        <EditText label="Description" path="description" prose="lore" value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
       </div>
     </StatBlock>
   );

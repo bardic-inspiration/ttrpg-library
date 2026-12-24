@@ -200,7 +200,7 @@ describe('the base item line', () => {
   it('reads as the item’s page words it, with the rules data’s names', () => {
     const base = lookupsFrom(lookupEntries(loadRules().filter((r) => r.ruleset === 'dnd-5e-2024'))).base;
     const draft = form.toDraft(weapon);
-    const html = renderToString(h(EditorEnvContext.Provider, { value: { baseItem: base } as EditorEnv }, h(form.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: [] })));
+    const html = renderToString(h(EditorEnvContext.Provider, { value: { baseItem: base, snippets: () => [] } as unknown as EditorEnv }, h(form.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: [] })));
     const text = html.replace(/<[^>]*>/g, '');
     expect(text).toContain('Any Simple or Martial');
     expect(text).not.toMatch(/simple-weapons|martial-weapons/);

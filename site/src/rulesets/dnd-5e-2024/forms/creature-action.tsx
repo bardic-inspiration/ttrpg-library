@@ -146,7 +146,7 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
   };
   const waiting = (Object.keys(PROSE_LABELS) as Prose[]).filter((field) => uses(field) && action[field] === undefined && !asked.has(field));
   const prose = (field: Exclude<Prose, 'attackNote'>) =>
-    uses(field) && !waiting.includes(field) && <RemovableText key={field} label={PROSE_LABELS[field]} path={`${path}.${field}`} prose value={action[field]} onChange={write(field)} onRemove={drop(field)} />;
+    uses(field) && !waiting.includes(field) && <RemovableText key={field} label={PROSE_LABELS[field]} path={`${path}.${field}`} prose="rules" value={action[field]} onChange={write(field)} onRemove={drop(field)} />;
 
   const setTargets = (targets: string | undefined) => set({ save: { ability: action.save?.ability ?? 'dex', targets: targets ?? '' } });
   const abilityPick = (label: string) => (
@@ -229,7 +229,7 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
       {prose('onFailure')}
       {prose('onSuccess')}
       {prose('onFailureOrSuccess')}
-      {uses('text') && <EditText label="Text" path={`${path}.text`} prose value={action.text} onChange={(text) => set({ text: text ?? '' })} />}
+      {uses('text') && <EditText label="Text" path={`${path}.text`} prose="rules" value={action.text} onChange={(text) => set({ text: text ?? '' })} />}
       {(uses('damage') || waiting.length > 0) && (
         <div class="page-chip-group">
           {uses('damage') && <GhostAdd label={damage.length ? 'More damage' : 'Damage'} onAdd={() => setDamage([...damage, { dice: '1d6', type: damage.at(-1)?.type ?? 'slashing' }])} />}

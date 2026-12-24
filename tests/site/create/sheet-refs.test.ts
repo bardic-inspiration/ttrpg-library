@@ -24,7 +24,7 @@ const env: EditorEnv = {
   refLabel: () => undefined,
   textRefs: textRefs([{ type: 'spell', id: 'detect-magic', name: 'Detect Magic' }], [{ key: 'glossary/long-rest', name: 'Long Rest', group: false, path: `${RULESET}/rules/glossary/#glossary-long-rest` }], RULESET),
   mentions: mentionFinder([]),
-  snippets: [],
+  snippets: () => [],
   blocklist: termMatcher([]),
 };
 

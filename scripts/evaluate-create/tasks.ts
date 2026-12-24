@@ -97,7 +97,7 @@ export const TASKS: readonly Task[] = [
       await w.key('Backspace');
     });
     await w.insert('/area', 'Area spell');
-    await w.key('Enter');
+    await w.tap(w.button('Insert'), 'Insert');
     await w.type('dex');
     await w.key('Enter');
     await w.type('8');
@@ -107,7 +107,7 @@ export const TASKS: readonly Task[] = [
     await w.tap(higher, 'Using a Higher-Level Spell Slot');
     await w.insert('/high', 'Higher-level slot');
     await w.key('Enter');
-    await w.key('Enter');
+    await w.tap(w.button('Insert'), 'Insert');
     await w.finish('A burst of cinders around a point.');
   } },
   { n: 5, type: 'spell', goal: 'A cantrip with an attack roll', route: 'two phrases', run: async (w) => {

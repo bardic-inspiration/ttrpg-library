@@ -92,7 +92,7 @@ describe('filling slots', () => {
       refLabel: refNames([], rules),
       textRefs: textRefs([], rules, RULESET),
       mentions: mentionFinder([]),
-      snippets: snippetsFor(skeletons, 'spell'),
+      snippets: (kind) => snippetsFor(skeletons, 'spell', kind),
       slots: slotSpecs({ type: 'spell', rules }),
     };
     let latest = 'A target must make {slot:ability:Ability} save or have the {slot:condition:Condition} condition, taking {slot:damage:Damage}.';

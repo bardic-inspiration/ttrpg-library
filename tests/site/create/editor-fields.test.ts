@@ -11,6 +11,7 @@ import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import { TextField } from '#site/components/create/fields.tsx';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
+import type { TextKind } from '#site/lib/create/skeletons.ts';
 import { docFrom, nextSlot, slotsIn, textFrom } from '#site/lib/create/rules-text-schema.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
@@ -32,7 +33,7 @@ const env: EditorEnv = {
   refLabel: refNames([], rules),
   textRefs: textRefs([], rules, 'dnd-5e-2024'),
   mentions: mentionFinder(mentionTerms(rules)),
-  snippets: [],
+  snippets: () => [],
   blocklist: termMatcher(['Waterdeep']),
 };
 
@@ -40,7 +41,7 @@ const host = document.createElement('div');
 document.body.append(host);
 afterEach(() => act(() => render(null, host)));
 
-function mount(initial: string, props: { lore?: boolean } = {}) {
+function mount(initial: string, props: { kind?: TextKind } = {}) {
   const values: (string | undefined)[] = [];
   const Field = ({ value }: { value: string }) => h(EditorEnvContext.Provider, { value: env }, h(TextField, { label: 'Text', rows: 4, value, onChange: (v) => values.push(v), ...props }));
   return act(() => render(h(Field, { value: initial }), host)).then(() => values);
@@ -66,7 +67,7 @@ describe('a prose field', () => {
   });
 
   it('does not check literal numbers in lore', async () => {
-    await mount('Make a DC 15 saving throw.', { lore: true });
+    await mount('Make a DC 15 saving throw.', { kind: 'lore' });
     expect(host.querySelector('.create-field__notes')).toBeNull();
   });
 
