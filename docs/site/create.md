@@ -465,7 +465,7 @@ another; the button says why. A part from an SRD entry is checked like anything 
 
 **Rescale** (a creature) moves the draft toward another challenge rating's row of `balance.json` (`lib/create/rescale.ts`). It changes inputs only: the
 ability scores that drive the main attack and save, Armor Class, hit dice, and the dice of the damage rolls that always apply, each stepped by a die more or fewer or one
-size up or down toward the middle of the row's damage per round. A value already inside its row stays, and so does an AC that comes from armor, which the dialog says. A Multiattack's text isn't rewritten. The dialog lists each change
+size up or down toward the middle of the row's damage per round. A value already inside its row stays. So does an AC that comes from armor (`armorAc` reads it), and the dialog says so. A Multiattack's text isn't rewritten. The dialog lists each change
 with its value now and after, and says what challenge rating `estimateCr` reads the result as; Apply writes it and Cancel changes nothing. A locked field or item is left as it is, and a
 locked challenge rating keeps Rescale from running.
 

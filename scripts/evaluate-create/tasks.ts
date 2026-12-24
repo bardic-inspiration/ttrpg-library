@@ -42,17 +42,13 @@ export const TASKS: readonly Task[] = [
     await w.done();
     await w.finish('A hound with a burning hide.');
   } },
-  { n: 2, type: 'creature', goal: 'An armored knight with a shield, and the right AC', route: 'AC, then Gear', run: async (w) => {
+  { n: 2, type: 'creature', goal: 'An armored knight with a shield, and the right AC', route: 'AC, then its chip', run: async (w) => {
     await name(w, 'Iron Warden');
     await w.choose(w.labeled('Type', w.sheet()), 'Humanoid', 'Type');
     await w.choose(w.labeled('Armor', w.sheet()), 'plate armor', 'Armor');
     await w.tap(w.button('Shield', w.sheet()), 'Shield');
-    // Nothing moves AC, so a newcomer stops here with 12. One who knows the rule types 20.
-    await w.add(w.button('+ Gear'), '+ Gear');
-    const search = w.labeled('Add to Gear from the library');
-    await w.find(search, 'plate', 'Plate Armor', 'gear search');
-    await w.find(search, 'shield', 'Shield', 'gear search');
-    await w.done();
+    await w.tap(w.button('Plate armor and shield give 20', w.sheet()), 'the armor chip');
+    await w.tap(w.button('Use 20'), 'Use 20');
     await w.finish('A knight in plate armor.');
   } },
   { n: 3, type: 'creature', goal: 'A breath weapon that recharges, and a Multiattack that uses it', route: 'three actions', run: async (w) => {

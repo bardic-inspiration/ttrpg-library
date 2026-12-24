@@ -15,10 +15,11 @@ export function chipText(chip: SuggestionChip): { label: string; detail: string;
   const { column, target, actual, estimate, chosen, miss, pieces = [], dex = 0 } = chip.facts;
   if (chip.kind === 'armor') {
     const names = pieces.map((p) => p.name).join(' and ');
-    const parts = pieces.map((p) => `${p.name} ${p.name === 'shield' ? `+${p.ac}` : p.ac}`).join(', ');
+    const bare = pieces.every((p) => p.name === 'shield');
+    const parts = [...(bare ? ['no armor 10'] : []), ...pieces.map((p) => `${p.name} ${p.name === 'shield' ? signed(p.ac) : p.ac}`), ...(dex ? [`Dexterity ${signed(dex)}`] : [])].join(', ');
     return {
       label: `${names.charAt(0).toUpperCase()}${names.slice(1)} ${pieces.length > 1 ? 'give' : 'gives'} ${target}`,
-      detail: `${parts}${dex ? `, Dexterity ${signed(dex)}` : ''}: ${target}. The AC says ${actual}.`,
+      detail: `By the equipment rules: ${parts}. The AC says ${actual}.`,
       use: `Use ${target}`,
     };
   }

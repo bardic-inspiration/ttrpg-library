@@ -17,8 +17,8 @@ export interface RescaleChange {
 export interface Rescaled {
   stats: CreatureStats;
   changes: RescaleChange[];
-  /** What it left alone, and why. */
-  kept: string[];
+  /** An AC it left alone because armor makes it, and what that armor gives the result. */
+  kept?: { ac: number; gives: number; armor: string[] };
   /** The composite estimate of the result, which confirms it landed near the target. */
   estimate: CrEstimate;
 }
@@ -59,8 +59,8 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
   const row: CreatureTarget | undefined = balance.creature.find((r) => r.cr === target);
   const next = structuredClone(stats);
   const changes: RescaleChange[] = [];
-  const kept: string[] = [];
-  if (!row) return { stats: next, changes, kept, estimate: estimateCr(next, balance, tables) };
+  let kept: Rescaled['kept'];
+  if (!row) return { stats: next, changes, estimate: estimateCr(next, balance, tables) };
   const note = (label: string, from: unknown, to: unknown) => {
     if (String(from) !== String(to)) changes.push({ label, from: String(from), to: String(to) });
   };
@@ -87,12 +87,9 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
   if (!locked('ac')) {
     const ac = clamp(next.ac.value, row.ac);
     const worn = armorAc(stats, armor);
-    if (worn?.ac !== stats.ac.value) {
+    if (!worn) {
       note('Armor Class', next.ac.value, ac);
       next.ac = { ...next.ac, value: ac };
-    } else if (ac !== worn.ac) {
-      const names = [worn.armor, worn.shield].flatMap((piece) => (piece ? [piece.name.toLowerCase()] : []));
-      kept.push(`Armor Class stays ${worn.ac}, from ${names.join(' and ')}.`);
     }
   }
 
@@ -160,7 +157,13 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
     }
   }
 
+  // Armor's AC is left alone. It is worth a line when the row wanted another, or the armor now gives another.
+  const worn = locked('ac') ? undefined : armorAc(next, armor);
+  if (worn && (worn.ac !== next.ac.value || clamp(next.ac.value, row.ac) !== next.ac.value)) {
+    kept = { ac: next.ac.value, gives: worn.ac, armor: [worn.armor, worn.shield].flatMap((piece) => (piece ? [piece.name.toLowerCase()] : [])) };
+  }
+
   note('Challenge rating', stats.cr, next.cr);
   changes.sort((a, b) => Number(b.label === 'Challenge rating') - Number(a.label === 'Challenge rating'));
-  return { stats: next, changes, kept, estimate: estimateCr(next, balance, tables) };
+  return { stats: next, changes, ...(kept && { kept }), estimate: estimateCr(next, balance, tables) };
 }

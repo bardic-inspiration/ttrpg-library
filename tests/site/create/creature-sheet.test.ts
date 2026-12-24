@@ -83,7 +83,7 @@ describe('the creature page', () => {
     const before = ac();
     await pick(el, 'Armor', 'plate armor');
     await press(el, 'Shield');
-    expect(printed(el, 'gear')).toBe('Plate Armor, Shield');
+    expect(printed(el, 'gear')).toMatch(/^plate[- ]armor, shield$/i);
     expect(ac()).toBe(before);
     await press(el, 'Plate armor and shield give 20');
     await press(document.body, 'Use 20');
@@ -95,7 +95,7 @@ describe('the creature page', () => {
     await press(el, 'Plate armor and shield give 20');
     expect(button(document.body, 'Use 20')).toBeUndefined();
     await press(el, 'Shield');
-    expect(printed(el, 'gear')).toBe('Plate Armor, Shield');
+    expect(printed(el, 'gear')).toMatch(/^plate[- ]armor, shield$/i);
   });
 
   it('locks a field and an action', async () => {

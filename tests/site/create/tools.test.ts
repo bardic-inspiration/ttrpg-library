@@ -166,7 +166,10 @@ describe('rescale', () => {
     const result = rescale(troll, 1, balance, tables, () => false, armor);
     expect(result.stats.ac.value).toBe(18);
     expect(result.changes.map((c) => c.label)).not.toContain('Armor Class');
-    expect(result.kept).toEqual(['Armor Class stays 18, from plate armor.']);
+    expect(result.kept).toEqual({ ac: 18, gives: 18, armor: ['plate armor'] });
+    const off = rescale({ ...troll, ac: { value: 16, note: 'plate armor' } }, 1, balance, tables, () => false, armor);
+    expect(off.stats.ac.value).toBe(16);
+    expect(off.kept).toMatchObject({ ac: 16, gives: 18 });
   });
 
   it('changes nothing for a creature already inside the target row', () => {
