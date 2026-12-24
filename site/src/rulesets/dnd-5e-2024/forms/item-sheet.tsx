@@ -16,8 +16,8 @@ import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import { PageFormContext } from '#site/components/create/page/context.ts';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
-import RefPick, { type RefRecord as LibraryRecord } from '#site/components/create/page/RefPick.tsx';
-import RefSearch from '#site/components/create/page/RefSearch.tsx';
+import type { RefRecord as LibraryRecord } from '#site/components/create/page/RefPick.tsx';
+import RefList from '#site/components/create/page/RefList.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import useKept from '#site/components/create/page/useKept.ts';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
@@ -118,29 +118,6 @@ function followVariants(modifiers: Modifier[] | undefined, prev: readonly Varian
   });
 }
 
-/** A list of equipment refs, each picked from the library by name, with its note. */
-function EquipmentRefs({ path, label, add, refs, equipment, onChange }: { path: string; label: string; add: string; refs: Ref[]; equipment: LibraryRecord[]; onChange: (refs: Ref[] | undefined) => void }) {
-  const set = (next: Ref[]) => onChange(next.length ? next : undefined);
-  const at = (i: number, ref: Ref) => set(refs.map((r, j) => (j === i ? ref : r)));
-  return (
-    <div class="page-rows" role="group" aria-label={label} data-control-path={path}>
-      {refs.map((ref, i) => (
-        <Row key={i} remove={`Remove ${label.toLowerCase()} ${i + 1}`} onRemove={() => set(refs.filter((_, j) => j !== i))}>
-          <RefPick label={`${label} ${i + 1}`} path={`${path}.${i}`} value={ref.ref} records={equipment} placeholder="Choose equipment…" onChange={(next) => at(i, { ...ref, ref: next })} />
-          <EditText
-            label={`${label} ${i + 1} note`}
-            path={`${path}.${i}.note`}
-            value={ref.note}
-            placeholder="note"
-            onChange={(note) => at(i, { ref: ref.ref, ...(note && { note }) })}
-          />
-        </Row>
-      ))}
-      <RefSearch label={add} records={equipment} onRef={(ref) => set([...refs, { ref }])} />
-    </div>
-  );
-}
-
 /** The base item as the item's type line words it ("Any Medium or Heavy Armor"). */
 function baseItemSummary(base: BaseItem | undefined, lookup: BaseLookup): string {
   if (!base) return 'base item';
@@ -171,17 +148,26 @@ function BaseItemEditor({ base, library, onChange }: { base: BaseItem | undefine
         />
       </Field>
       <Field label={mode === 'oneOf' ? 'Items' : 'Groups or items'} stacked>
-        <EquipmentRefs path="baseItem.list" label={mode === 'oneOf' ? 'Item' : 'Group or item'} add={mode === 'oneOf' ? 'Item' : 'Group or item'} refs={list} equipment={equipment} onChange={setList} />
+        <RefList<Ref>
+          path="baseItem.list"
+          label={mode === 'oneOf' ? 'Item' : 'Group or item'}
+          add={mode === 'oneOf' ? 'Item' : 'Group or item'}
+          rows={list}
+          records={equipment}
+          onChange={(refs) => setList(refs.length ? refs : undefined)}
+          noted
+        />
       </Field>
       {mode === 'any' && (
         <Field label="Except" stacked>
-          <EquipmentRefs
+          <RefList<Ref>
             path="baseItem.except"
             label="Except"
             add="Exception"
-            refs={base?.except ?? []}
-            equipment={equipment}
-            onChange={(except) => onChange({ any: list, ...(except && { except }) })}
+            rows={base?.except ?? []}
+            records={equipment}
+            onChange={(except) => onChange({ any: list, ...(except.length && { except }) })}
+            noted
           />
         </Field>
       )}
@@ -318,57 +304,32 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
   );
 }
 
-/** One of an item's spells in the Spells card: a library spell with its note, or one named in text, then what a casting costs and its numbers. */
-function ItemSpellFields({ index, spell, spells, onChange, onRemove }: { index: number; spell: ItemSpell; spells: LibraryRecord[]; onChange: (patch: Partial<ItemSpell>) => void; onRemove: () => void }) {
+/** What a casting of one of an item's spells costs, and its numbers. */
+function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: ItemSpell; onChange: (patch: Partial<ItemSpell>) => void }) {
   const path = `spells.${index}`;
-  const value = spell.spell;
-  const named = typeof value === 'string';
   return (
-    <div class="page-row-block" role="group" aria-label={`Spell ${index + 1}`} data-control-path={path}>
-      <Row remove={`Remove spell ${index + 1}`} onRemove={onRemove}>
-        <RefPick
-          label={`Spell ${index + 1}`}
-          path={`${path}.spell`}
-          value={named ? '' : value.ref}
-          records={spells}
-          placeholder="Choose a spell…"
-          onChange={(ref) => onChange({ spell: named ? { ref } : { ...value, ref } })}
-          onText={(name) => onChange({ spell: name })}
-          {...(named && { text: value })}
+    <div class="page-adds">
+      <Optional label="Charges" present={spell.chargeCost !== undefined} onAdd={() => onChange({ chargeCost: 1 })} onRemove={() => onChange({ chargeCost: undefined, maxChargeCost: undefined })}>
+        <span class="page-field__label">Charges</span>
+        <RangeField
+          label="Charges per casting"
+          path={`${path}.chargeCost`}
+          mostPath={`${path}.maxChargeCost`}
+          least={spell.chargeCost ?? 1}
+          most={spell.maxChargeCost}
+          min={1}
+          max={99}
+          onChange={(chargeCost, maxChargeCost) => onChange({ chargeCost, maxChargeCost })}
         />
-        {!named && (
-          <EditText
-            label={`Spell ${index + 1} note`}
-            path={`${path}.spell.note`}
-            value={value.note}
-            placeholder="note"
-            onChange={(note) => onChange({ spell: { ref: value.ref, ...(note && { note }) } })}
-          />
-        )}
-      </Row>
-      <div class="page-adds">
-        <Optional label="Charges" present={spell.chargeCost !== undefined} onAdd={() => onChange({ chargeCost: 1 })} onRemove={() => onChange({ chargeCost: undefined, maxChargeCost: undefined })}>
-          <span class="page-field__label">Charges</span>
-          <RangeField
-            label="Charges per casting"
-            path={`${path}.chargeCost`}
-            mostPath={`${path}.maxChargeCost`}
-            least={spell.chargeCost ?? 1}
-            most={spell.maxChargeCost}
-            min={1}
-            max={99}
-            onChange={(chargeCost, maxChargeCost) => onChange({ chargeCost, maxChargeCost })}
-          />
-        </Optional>
-        <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc: 13 })} onRemove={() => onChange({ saveDc: undefined })}>
-          <span class="page-field__label">Save DC</span>
-          <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? 13} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
-        </Optional>
-        <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus: 5 })} onRemove={() => onChange({ attackBonus: undefined })}>
-          <span class="page-field__label">Attack bonus</span>
-          <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? 5} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
-        </Optional>
-      </div>
+      </Optional>
+      <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc: 13 })} onRemove={() => onChange({ saveDc: undefined })}>
+        <span class="page-field__label">Save DC</span>
+        <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? 13} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
+      </Optional>
+      <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus: 5 })} onRemove={() => onChange({ attackBonus: undefined })}>
+        <span class="page-field__label">Attack bonus</span>
+        <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? 5} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
+      </Optional>
     </div>
   );
 }
@@ -398,10 +359,6 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
       rarityVariants: next.length ? next : undefined,
       ...(synced && { modifiers: synced as ItemStats['modifiers'] }),
     });
-  };
-
-  const setSpell = (i: number, patch: Partial<ItemSpell>) => {
-    update({ spells: spells.map((s, at) => (at === i ? { ...s, ...patch } : s)) });
   };
 
   const spellControls = spells.map((_, i) => `spells.${i}`);
@@ -583,28 +540,23 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                 label="Spells"
                 controls={spellControls}
                 editor={
-                  <div class="page-rows">
-                    {spells.map((spell, i) => (
-                      <ItemSpellFields
-                        key={i}
-                        index={i}
-                        spell={spell}
-                        spells={spellRecords}
-                        onChange={(patch) => setSpell(i, patch)}
-                        onRemove={() => {
-                          const next = spells.filter((_, at) => at !== i);
-                          update({ spells: next.length ? next : undefined });
-                        }}
-                      />
-                    ))}
-                    <RefSearch
-                      autoFocus={spells.length === 0}
-                      label="Add a spell from the library"
-                      records={spellRecords}
-                      onRef={(ref) => update({ spells: [...spells, { spell: { ref } }] })}
-                      onText={(typed) => update({ spells: [...spells, { spell: typed }] })}
-                    />
-                  </div>
+                  <RefList<ItemSpell>
+                    label="Spells"
+                    row="Spell"
+                    path="spells"
+                    keys={{ link: 'spell', note: 'spell.note' }}
+                    add="Add a spell from the library"
+                    rows={spells}
+                    read={(spell) => spell.spell}
+                    write={(spell, item) => ({ ...spell, spell: item })}
+                    make={(item) => ({ spell: item })}
+                    onChange={(next) => update({ spells: next.length ? next : undefined })}
+                    records={spellRecords}
+                    autoFocus={spells.length === 0}
+                    noted
+                    text={{}}
+                    below={(spell, _name, set) => <ItemSpellCasting index={spells.indexOf(spell)} spell={spell} onChange={(patch) => set({ ...spell, ...patch })} />}
+                  />
                 }
               >
                 {spells.map((spell) => spellText(spell, spellNames) || 'Unnamed spell').join('; ') || <span class="page-placeholder">spells</span>}

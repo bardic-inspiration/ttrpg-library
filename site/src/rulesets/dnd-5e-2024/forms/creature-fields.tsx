@@ -7,9 +7,9 @@ import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import type { RefRecord } from '#site/components/create/page/RefPick.tsx';
-import { RefRowItem } from '#site/components/create/page/RefRows.tsx';
-import RefSearch from '#site/components/create/page/RefSearch.tsx';
+import RefList from '#site/components/create/page/RefList.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import { refName } from '#site/lib/create/ref-name.ts';
 import { ARMOR, ARMOR_OPTIONS } from './creature-options.ts';
 
 /** A labeled row of a card. */
@@ -156,29 +156,70 @@ const sameLists = (a: SpellLists, b: SpellLists) => JSON.stringify([a.atWill ?? 
 export function SpellRows({ value, records, onChange }: { value: SpellLists; records: readonly RefRecord[]; onChange: (lists: SpellLists) => void }) {
   const [kept, setKept] = useState(() => spellRows(value));
   const rows = sameLists(spellLists(kept), value) ? kept : spellRows(value);
-  const set = (next: SpellRow[]) => {
-    setKept(next);
-    onChange(spellLists(next));
-  };
-  // A list is usually entered a budget at a time, so the next spell takes the last one's.
-  const add = (spell: RefOrText) => set([...rows, { spell, uses: rows.at(-1)?.uses ?? 0 }]);
   return (
-    <div class="page-ref-rows page-ref-rows--items" role="group" aria-label="Spells" data-control-path="spellcasting.spells">
-      {rows.map(({ spell, uses }, i) => {
-        const name = `Spell ${i + 1}`;
-        return (
-          <RefRowItem
-            key={i}
-            name={name}
-            item={spell}
-            onChange={(next) => set(rows.map((row, at) => (at === i ? { ...row, spell: next as RefOrText } : row)))}
-            onRemove={() => set(rows.filter((_, at) => at !== i))}
-          >
-            <Scrub label={`${name} uses per day, 0 for at will`} value={uses} min={0} max={99} format={(n) => (n ? `${n}/day` : 'at will')} onChange={(n) => set(rows.map((row, at) => (at === i ? { ...row, uses: n } : row)))} />
-          </RefRowItem>
-        );
-      })}
-      <RefSearch label="Add a spell from the library" records={records} onRef={(ref) => add({ ref })} onText={add} />
-    </div>
+    <RefList<SpellRow>
+      label="Spells"
+      row="Spell"
+      path="spellcasting.spells"
+      add="Add a spell from the library"
+      rows={rows}
+      read={(row) => row.spell}
+      write={(row, spell) => ({ ...row, spell: spell as RefOrText })}
+      // A list is usually entered a budget at a time, so the next spell takes the last one's.
+      make={(spell) => ({ spell: spell as RefOrText, uses: rows.at(-1)?.uses ?? 0 })}
+      onChange={(next) => {
+        setKept(next);
+        onChange(spellLists(next));
+      }}
+      records={records}
+      noted
+      text={{}}
+      extra={(row, name, set) => (
+        <Scrub label={`${name} uses per day, 0 for at will`} value={row.uses} min={0} max={99} format={(n) => (n ? `${n}/day` : 'at will')} onChange={(n) => set({ ...row, uses: n })} />
+      )}
+    />
+  );
+}
+
+type ConditionRef = NonNullable<NonNullable<CreatureStats['immunities']>['conditions']>[number];
+
+/** The condition immunities as a chip each, in the order they print, and a note for one that's qualified ("with Mind Blank"). */
+export function ConditionChips({ value = [], records, onChange }: { value: ConditionRef[] | undefined; records: readonly RefRecord[]; onChange: (conditions: ConditionRef[] | undefined) => void }) {
+  /** The one a note was asked for, whose box stays while it's empty. */
+  const [asked, setAsked] = useState<string>();
+  const listed = records.map((record) => ({ ref: `${record.type}/${record.id}`, name: record.name })).sort((a, b) => a.name.localeCompare(b.name));
+  const nameOf = (ref: string) => listed.find((condition) => condition.ref === ref)?.name ?? refName(ref);
+  // One the library no longer holds stays a chip, so it can be taken off.
+  const all = [...listed, ...value.filter(({ ref }) => !listed.some((each) => each.ref === ref)).map(({ ref }) => ({ ref, name: nameOf(ref) }))];
+  const store = (next: ConditionRef[]) => onChange(next.length ? next : undefined);
+  const toggle = (ref: string, on: boolean) => {
+    if (!on) return store(value.filter((each) => each.ref !== ref));
+    const after = value.findIndex((each) => nameOf(each.ref).localeCompare(nameOf(ref)) > 0);
+    store(value.toSpliced(after < 0 ? value.length : after, 0, { ref }));
+  };
+  const noted = value.filter((each) => each.note !== undefined || each.ref === asked);
+  const bare = value.filter((each) => !noted.includes(each));
+  return (
+    <>
+      <div class="page-chip-group" role="group" aria-label="Condition immunities" data-control-path="immunities.conditions">
+        {all.map(({ ref, name }) => (
+          <ToggleChip key={ref} label={name} value={value.some((each) => each.ref === ref)} onChange={(on) => toggle(ref, on)} />
+        ))}
+      </div>
+      {noted.map((each) => (
+        <Field key={each.ref} label={`${nameOf(each.ref)} note`}>
+          <EditText
+            label={`${nameOf(each.ref)} note`}
+            value={each.note}
+            placeholder="such as with Mind Blank"
+            onChange={(note) => {
+              setAsked(each.ref);
+              store(value.map((other) => (other === each ? { ref: each.ref, ...(note && { note }) } : other)));
+            }}
+          />
+        </Field>
+      ))}
+      {bare.length > 0 && <ListPick label="Add a note to a condition" value="" placeholder="+ note" options={bare.map(({ ref }) => ({ value: ref, label: nameOf(ref) }))} onChange={setAsked} />}
+    </>
   );
 }

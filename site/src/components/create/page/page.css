@@ -657,43 +657,6 @@
     min-inline-size: 0;
   }
 
-  .page-ref-rows__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-3xs) var(--space-xs);
-  }
-
-  /* Items line up in columns: the name, its count or budget, its note, and Remove. */
-  .page-ref-rows--items {
-    display: grid;
-    grid-template-columns: fit-content(60%) auto minmax(0, 1fr) auto;
-    column-gap: var(--space-xs);
-
-    & > * {
-      grid-column: 1 / -1;
-    }
-
-    & > .page-ref-rows__row {
-      display: grid;
-      grid-template-columns: subgrid;
-    }
-
-    & .page-ref-rows__extra {
-      grid-column: 2;
-      white-space: nowrap;
-    }
-
-    & .page-ref-rows__note {
-      grid-column: 3;
-      justify-self: start;
-    }
-
-    & .page-remove {
-      grid-column: 4;
-    }
-  }
-
   /* A damage roll wraps beside its Remove. */
   .page-damage-row {
     display: grid;
@@ -703,11 +666,6 @@
     & > .page-inline-row {
       min-inline-size: 0;
     }
-  }
-
-  .page-ref-rows__note {
-    font-style: italic;
-    color: var(--color-text-secondary);
   }
 
   /* The library search and its matches. */
@@ -827,11 +785,6 @@
   /* A card in a column stays inside it, a long picker included. */
   .creature-sheet .facts[data-layout='lines'] {
     grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .creature-sheet .page-ref-rows__row > * {
-    min-inline-size: 0;
-    max-inline-size: 100%;
   }
 
   .creature-sheet__lore {

@@ -6,9 +6,9 @@ import { EditorEnvContext } from '#site/components/create/editor-env.ts';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
-import { Field, Fields, Row } from '#site/components/create/page/Field.tsx';
+import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import { PrintedInline } from '#site/components/create/page/PrintedText.tsx';
-import RefSearch from '#site/components/create/page/RefSearch.tsx';
+import RefList from '#site/components/create/page/RefList.tsx';
 import { ARMOR_GROUPS, WEAPON_GROUPS } from '#site/components/create/page/rules-fields.ts';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import { sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
@@ -129,12 +129,18 @@ export default function TrainingLines({ stats, library, onChange }: { stats: Cla
         editor={
           <Fields>
             <Field label="Tools" stacked>
-              {tools.named.map((ref) => (
-                <Row key={ref} remove={`Remove ${nameOf(ref)}`} onRemove={() => setTools({ named: tools.named.filter((each) => each !== ref) })}>
-                  <span>{nameOf(ref)}</span>
-                </Row>
-              ))}
-              <RefSearch label="Add a tool" path="tools.add" records={toolRecords.filter((record) => !tools.named.includes(`equipment/${record.id}`))} onRef={(ref) => setTools({ named: [...tools.named, ref] })} />
+              <RefList
+                label="Tools the class trains"
+                row="Tool"
+                path="tools.add"
+                add="Add a tool"
+                rows={tools.named}
+                read={(ref) => ({ ref })}
+                write={(_ref, item) => (item as { ref: string }).ref}
+                make={(item) => (item as { ref: string }).ref}
+                onChange={(named) => setTools({ named: [...new Set(named)] })}
+                records={toolRecords}
+              />
             </Field>
             <Field label="Choose">
               <Scrub label="Tools to choose" path="tools.choose" value={tools.choose} min={1} max={9} onChange={(choose) => setTools({ choose })} />

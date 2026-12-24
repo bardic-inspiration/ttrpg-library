@@ -16,8 +16,6 @@ import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton, Row } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
 import ListPick from './ListPick.tsx';
-import RefPick from './RefPick.tsx';
-import RefSearch from './RefSearch.tsx';
 import {
   ARMOR_GROUPS,
   blankRow,
@@ -37,6 +35,7 @@ import {
   type RuleRow,
 } from './rules-fields.ts';
 import { ruleLine, trainingLine } from './rules-line.ts';
+import RefList from './RefList.tsx';
 import Scrub from './Scrub.tsx';
 import SuggestText from './SuggestText.tsx';
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
@@ -116,36 +115,26 @@ function ChipSet({ label, ids, words, value, onChange }: { label: string; ids: r
 /** Chips hand back picks in click order; a new pick sorts them into the order of `all`. */
 const inOrder = (next: string[], all: readonly string[]): string[] => [...next].sort((a, b) => all.indexOf(a) - all.indexOf(b));
 
-/** A list of refs, each a picker with an optional note, and a picker that adds one. */
-function RefList({ label, value, type, noted, onChange }: { label: string; value: readonly RefValue[]; type: 'equipment' | 'class' | 'spell'; noted?: boolean; onChange: (next: RefValue[]) => void }) {
+/** A modifier's or a grant's links: equipment with a note each, classes, or spells. */
+function Links({ label, value, type, noted, onChange }: { label: string; value: readonly RefValue[]; type: 'equipment' | 'class' | 'spell'; noted?: boolean; onChange: (next: RefValue[]) => void }) {
   const { records } = useContext(PageFormContext);
   const rules = useRuleNames(`${type}/`);
   const own = records.filter((r) => r.type === type);
   const choices = [...own, ...rules.filter((rule) => !own.some((r) => r.id === rule.id))];
-  const update = (index: number, next: RefValue) => onChange(value.map((item, i) => (i === index ? next : item)));
   // Before anything is typed: the tools, or every class. The spells are too many to list.
   const offer = type === 'equipment' ? choices.filter(isTool) : type === 'class' ? choices : [];
-  const groups = type === 'equipment' ? { groups: EQUIPMENT_GROUPS } : {};
   return (
-    <div class="page-rows" role="group" aria-label={label}>
-      {value.map((item, index) => (
-        <Row key={index} remove={`Remove ${label} ${index + 1}`} onRemove={() => onChange(value.filter((_, i) => i !== index))}>
-          <RefPick label={`${label} ${index + 1}`} value={item.ref} records={choices} {...groups} onChange={(ref) => ref && update(index, { ...item, ref })} />
-          {noted && (
-            <EditText
-              label={`${label} ${index + 1} note`}
-              value={item.note}
-              placeholder="note"
-              onChange={(note) => {
-                const { note: _note, ...rest } = item;
-                update(index, note ? { ...rest, note } : rest);
-              }}
-            />
-          )}
-        </Row>
-      ))}
-      <RefSearch label={`Add to ${label} from the library`} records={choices} offer={offer} onRef={(ref) => onChange([...value, { ref }])} />
-    </div>
+    <RefList<RefValue>
+      label={label}
+      rows={value}
+      read={(row) => row}
+      write={(_row, item) => item as RefValue}
+      onChange={onChange}
+      records={choices}
+      offer={offer}
+      {...(type === 'equipment' && { groups: EQUIPMENT_GROUPS })}
+      {...(noted && { noted })}
+    />
   );
 }
 
@@ -341,7 +330,7 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
     case 'class-refs': {
       const refs = (Array.isArray(value) ? value : []) as RefValue[];
       const equipment = field.control === 'equipment-refs';
-      return <RefList label={label} value={refs} type={equipment ? 'equipment' : 'class'} noted={equipment} onChange={emitList} />;
+      return <Links label={label} value={refs} type={equipment ? 'equipment' : 'class'} noted={equipment} onChange={emitList} />;
     }
     case 'spells-by-level':
       return (
@@ -352,7 +341,7 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
           max={MAX_LEVEL}
           blank={() => []}
           onChange={onChange}
-          render={(item, update, rowLabel, remove) => <RefList label={`${rowLabel} spells`} value={item} type="spell" onChange={(next) => (next.length > 0 ? update(next) : remove())} />}
+          render={(item, update, rowLabel, remove) => <Links label={`${rowLabel} spells`} value={item} type="spell" onChange={(next) => (next.length > 0 ? update(next) : remove())} />}
         />
       );
     case 'levels':
