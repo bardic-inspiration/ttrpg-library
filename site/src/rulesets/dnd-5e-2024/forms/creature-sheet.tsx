@@ -51,6 +51,7 @@ import { Adjusted, ArmorPick, Feet, Field, Optional, SpellRows } from './creatur
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 import type { PageProps } from './types.ts';
+import { SENSE_ORDER, SPEED_ORDER } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 
 type ListKey = 'traits' | 'actions' | 'bonusActions' | 'reactions';
 
@@ -332,7 +333,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 inline
                 editor={
                   <div class="page-card-fields">
-                    {(['fly', 'swim', 'climb', 'burrow'] as const).map((mode) => (
+                    {(SPEED_ORDER).map((mode) => (
                       <Feet key={mode} label={word('speedMode', mode)} path={`speed.${mode}`} value={speed?.[mode]} onChange={(value) => update({ speed: { ...speed, [mode]: value } })} />
                     ))}
                     <ToggleChip label="Hover" value={speed?.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />
@@ -445,7 +446,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               'Senses',
               d && safe(() => sensesLine(stats, d)),
               <>
-                {(['darkvision', 'blindsight', 'tremorsense', 'truesight'] as const).map((sense) => (
+                {(SENSE_ORDER).map((sense) => (
                   <Feet key={sense} label={word('sense', sense)} path={`senses.${sense}`} value={senses[sense]} onChange={(value) => update({ senses: { ...senses, [sense]: value } })} />
                 ))}
                 <Field label="Note">

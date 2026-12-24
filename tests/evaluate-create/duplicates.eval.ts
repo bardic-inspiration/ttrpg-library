@@ -9,17 +9,17 @@ import { dirname, join } from 'node:path';
 import { h, render } from 'preact';
 import { signed as derivedSigned } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { BackgroundStats, ClassStats, EquipmentStats, ItemStats, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import { formatStartingOption } from '#site/components/create/page/StartingEquipmentCard.tsx';
+import { printedOption } from '#site/components/create/page/StartingEquipmentCard.tsx';
 import { refTargetNames } from '#site/lib/create/editor-support.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
-import { itemSpellLine, modifierLine } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
+import { modifierLine } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
 import { backgroundLines } from '#site/rulesets/dnd-5e-2024/lib/background.ts';
 import { propertiesText } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
-import { spellLine } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
+import { spellLine, spellText } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
 import { startingEquipment } from '#site/rulesets/dnd-5e-2024/lib/starting-equipment.ts';
 
 const RULESET = 'dnd-5e-2024';
@@ -62,7 +62,7 @@ it('compares the words the sheets and the pages each write', () => {
     const options = ((entry.stats as Partial<BackgroundStats & ClassStats>).equipment ?? []) as StartingOption[];
     // The page's sentence, cut into its options.
     const page = plain(startingEquipment(options, names)).replace(/^Choose [^:]*: /, '').split(/; (?:or )?(?=\([A-Z]\) )/);
-    options.forEach((option, i) => compare('a starting equipment option', entry, formatStartingOption(option, i, names), page[i] ?? ''));
+    options.forEach((option, i) => compare('a starting equipment option', entry, printedOption(option, i, names), page[i] ?? ''));
   }
   for (const entry of library.background!) {
     const lines = new Map(backgroundLines(entry.stats as BackgroundStats, names).map((line) => [line.label, plain(line.value)]));
@@ -77,7 +77,7 @@ it('compares the words the sheets and the pages each write', () => {
   for (const entry of library.item!) {
     for (const spell of (entry.stats as ItemStats).spells ?? []) {
       const { markdown, notes } = spellLine(spell, names);
-      compare("an item's spell", entry, itemSpellLine(spell, records), `${plain(markdown)}${notes ? `, ${notes}` : ''}`);
+      compare("an item's spell", entry, spellText(spell, names), `${plain(markdown)}${notes ? `, ${notes}` : ''}`);
     }
   }
   const minus = {

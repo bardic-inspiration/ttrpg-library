@@ -57,6 +57,11 @@ read from the page form's `data-type`, and marks the sheet's rule, the chips, an
 damage. A list, or a part with several fields, prints as a line that opens a card, and the card is a popover, so opening one
 never moves the page. A value an entry may leave out is a faint add where it would print, and has an × once it's there.
 
+**The ruleset's lists and words.** A picker's choices are read from the ruleset: the phrase book's vocabularies (`valuesOf` and
+`optionsOf` in `lib/wording.ts`), the CR table, and the weapon rules' entries; a form keeps a list of its own only where the words
+or the order are its own. A line the detail page also words, such as starting equipment or an item's spell, is worded by the page's
+own composer.
+
 - **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it; a card closed by a press outside it leaves focus where the press put it.
 - **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out.
 - **`useKept`** (`useKept.ts`): what a part held before it was turned off (a class's cantrips, a spell's material and its cost, who may attune), given back when it's turned on again. Held while the sheet is open.

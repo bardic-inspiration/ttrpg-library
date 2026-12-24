@@ -15,6 +15,7 @@ import {
 import { deriveCreature, diceAverage } from '#rulesets/dnd-5e-2024/derive.ts';
 import { itemHints, spellHints } from '#rulesets/dnd-5e-2024/hints.ts';
 import type { CreatureStats, ItemStats, SpellStats, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import { formatCr } from '#lib/format.ts';
 
 /** A calibration row (`data/<ruleset>/calibration/<type>.json`). */
 export type Row = { id: string; name: string; official: boolean } & Record<string, unknown>;
@@ -31,8 +32,6 @@ export interface SuggestionChip {
 }
 
 export const COLUMN_LABEL: Record<CreatureColumn, string> = { ac: 'AC', hp: 'HP', dpr: 'Damage per round', attackBonus: 'Attack bonus', saveDc: 'Save DC' };
-const CR_LABELS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
-export const crLabel = (cr: number): string => CR_LABELS[cr] ?? String(cr);
 const span = ([min, max]: [number, number]): string => (min === max ? String(min) : `${min}–${max}`);
 
 /** The numbers a creature's CR columns are measured on. */
@@ -57,7 +56,7 @@ export function creatureChips(stats: CreatureStats, balance: Balance, tables: Ta
     id: `cr:${column}`,
     field: column,
     kind: 'column',
-    facts: { column, target: span(target[column]), actual: String(numbers[column] ?? 'none'), estimate: crLabel(estimate.cr), chosen: crLabel(stats.cr) },
+    facts: { column, target: span(target[column]), actual: String(numbers[column] ?? 'none'), estimate: formatCr(estimate.cr), chosen: formatCr(stats.cr) },
   }));
 }
 
@@ -174,7 +173,7 @@ export function creatureNeighbourhood(stats: CreatureStats, tables: Tables, rows
     numbers: { cr: stats.cr, ac: numbers.ac, hp: numbers.hp, dpr: numbers.dpr },
     distance: (row) => Math.abs(Math.log2(((row.cr as number) || 0.0625) / (stats.cr || 0.0625))) * 1000 + Math.abs((row.hp as number) - (numbers.hp ?? 0)),
     facts: [
-      { label: 'CR', column: 'cr', show: (v) => crLabel(v as number) },
+      { label: 'CR', column: 'cr', show: (v) => formatCr(v as number) },
       { label: 'AC', column: 'ac' },
       { label: 'HP', column: 'hp' },
       { label: 'Damage', column: 'dpr' },
@@ -261,7 +260,7 @@ export function suggestionsFor(type: string, stats: unknown, ctx: SuggestionCont
     for (const [column, value] of Object.entries(numbers) as [CreatureColumn, number | undefined][]) {
       if (value === undefined) continue;
       const result = percentileOf(own, (row) => row.cr === creature.cr, column, value, exclude);
-      if (result) add(column, [], { text: percentileText(COLUMN_LABEL[column], value, result, `at CR ${crLabel(creature.cr)}`), value, result });
+      if (result) add(column, [], { text: percentileText(COLUMN_LABEL[column], value, result, `at CR ${formatCr(creature.cr)}`), value, result });
     }
     return { fields, neighbours: creatureNeighbourhood(creature, tables, own, exclude) };
   }

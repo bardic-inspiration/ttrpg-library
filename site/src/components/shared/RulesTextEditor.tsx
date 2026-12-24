@@ -28,6 +28,7 @@ import Button from './Button.tsx';
 import { OptionList, PickList } from './Combobox.tsx';
 import Floating from './Floating.tsx';
 import './shared.css';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 /** A library entry the `@` menu can link. `body` is the ref token's inside, such as `ref:condition/prone`. */
 export interface RefHit {
@@ -115,7 +116,6 @@ const marked = (content: Fragment, marks: readonly Mark[]): Fragment => {
 const marksAt = (state: EditorState, from: number, to: number): readonly Mark[] =>
   state.storedMarks ?? state.doc.resolve(from).marksAcross(state.doc.resolve(to)) ?? [];
 
-const titleCase = (text: string) => text.replace(/-/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 interface ChipActions {
   props: () => Pick<RulesTextEditorProps, 'tokenText' | 'refLabel'>;
@@ -135,7 +135,7 @@ function chipView(node: PMNode, { props, open, remove }: ChipActions): NodeView 
     text = slotLabel(body);
     dom.className = 'rte-chip rte-chip--slot chip chip--type';
   } else if (kind === 'ref') {
-    text = props().refLabel?.(body) ?? titleCase(body.split('/').pop() ?? body);
+    text = props().refLabel?.(body) ?? refName(body);
     dom.className = 'rte-chip chip chip--rule';
   } else {
     const value = props().tokenText?.(body);

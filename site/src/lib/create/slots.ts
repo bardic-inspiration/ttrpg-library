@@ -4,7 +4,7 @@
 import type { SlotKind } from '#lib/slots.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import type { LookupEntry } from '#site/lib/rules/lookups.ts';
-import { markdown, name as wordFor, phrases, sayMarkdown, sayText, toMarkdown, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { markdown, name as wordFor, optionsOf, sayMarkdown, sayText, toMarkdown, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 /** One choice of a list: what it reads as, and the stored text it writes. */
 export interface SlotOption {
@@ -41,14 +41,12 @@ export interface SlotContext {
   level?: number;
 }
 
-const vocabulary = phrases.vocabulary as Record<string, Record<string, string>>;
-const words = (group: string) => Object.entries(vocabulary[group] ?? {}).map(([value, label]) => ({ value, label }));
-const labels = (group: string): string[] => words(group).map((word) => word.label);
+const labels = (group: string): string[] => optionsOf(group).map((word) => word.label);
 const plain = (options: readonly string[]): SlotOption[] => options.map((label) => ({ label, text: label }));
 
-const SHAPES = words('areaShape');
-const DAMAGE_TYPES = words('damageType');
-const ABILITIES = words('ability');
+const SHAPES = optionsOf('areaShape');
+const DAMAGE_TYPES = optionsOf('damageType');
+const ABILITIES = optionsOf('ability');
 
 /** An area as the rules word its shape: "a 20-foot-radius Sphere", "a 60-foot-long, 5-foot-wide Line". `shapeText` is the shape's word or link, as stored text. */
 export function areaText(shape: string, size: number, second: number, shapeText: string): string {
@@ -149,7 +147,7 @@ export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Recor
     duration: {
       control: 'pick',
       // Only a spell has an end of its own to last until.
-      options: plain(words('slotDuration').filter((d) => d.value !== 'spell' || type === 'spell').map((d) => d.label)),
+      options: plain(optionsOf('slotDuration').filter((d) => d.value !== 'spell' || type === 'spell').map((d) => d.label)),
     },
     feet: number('Distance', 5, { min: 5, max: 5280, step: 5, unit: 'ft.' }),
     'spell-level': number('Spell level', 1, { min: 1, max: 9 }),

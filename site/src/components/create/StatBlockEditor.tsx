@@ -6,8 +6,9 @@ import NumberField from '#site/components/shared/NumberField.tsx';
 import RepeatList from '#site/components/shared/RepeatList.tsx';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
 import { STAT_BLOCK_LINES, STAT_BLOCK_LISTS } from '#site/rulesets/dnd-5e-2024/forms/stat-block.ts';
+import { valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
-const ABILITIES: readonly Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+const ABILITIES = valuesOf<Ability>('ability');
 
 const LINE_LABELS: Record<(typeof STAT_BLOCK_LINES)[number], string> = {
   ac: 'AC',

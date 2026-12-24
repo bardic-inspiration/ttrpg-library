@@ -23,7 +23,7 @@ export interface TokenMatch {
 
 const TOKEN = /\{([^{}]*)\}/g;
 const ADJUST = /^[+-]?[1-9]\d*$/;
-const DICE = /^[1-9]\d*d(4|6|8|10|12|20|100)$/;
+export const DICE = /^[1-9]\d*d(4|6|8|10|12|20|100)$/;
 const AUTHORED_DC = /^[1-9]\d*$/;
 
 /** Parses the inside of one `{...}` token. */

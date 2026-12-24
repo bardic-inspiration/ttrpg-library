@@ -4,6 +4,7 @@
 // `readTools` reads back.
 import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { list, toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { ARMOR_GROUPS } from '#site/components/create/page/rules-fields.ts';
 
 type Training = ClassStats['training']['start'];
 export type ArmorGroup = NonNullable<Training['armor']>[number];
@@ -12,7 +13,7 @@ export type WeaponGroup = WeaponTraining['group'];
 
 export const NO_TRAINING = 'None';
 
-export const ARMOR_ORDER = ['light-armor', 'medium-armor', 'heavy-armor', 'shields'] as const satisfies readonly ArmorGroup[];
+export const ARMOR_ORDER = ARMOR_GROUPS.map((group) => group.id);
 const ARMOR_WORDS: Record<Exclude<ArmorGroup, 'shields'>, string> = { 'light-armor': 'Light', 'medium-armor': 'Medium', 'heavy-armor': 'Heavy' };
 export const WEAPON_ORDER = ['simple-weapons', 'martial-weapons'] as const satisfies readonly WeaponGroup[];
 const WEAPON_WORDS: Record<WeaponGroup, string> = { 'simple-weapons': 'Simple', 'martial-weapons': 'Martial' };

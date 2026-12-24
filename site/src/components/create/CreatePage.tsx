@@ -71,6 +71,7 @@ import { displayName } from '#site/lib/user-library/view.ts';
 import Callout from '#site/components/shared/Callout.tsx';
 import PageForm from './page/PageForm.tsx';
 import './create.css';
+import { formatCr } from '#lib/format.ts';
 
 const rulesetModules = import.meta.glob<{ ruleset: RulesetModule; tables?: Tables }>('@library/rulesets/*/index.ts');
 const skeletonFiles = import.meta.glob<{ default: Skeleton[] }>('@library/rulesets/*/skeletons.json');
@@ -173,8 +174,6 @@ const isPhone = (): boolean => {
   }
 };
 
-const CR_FRACTIONS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
-const crText = (cr: number): string => CR_FRACTIONS[cr] ?? String(cr);
 
 const today = () => new Date().toISOString().slice(0, 10);
 /** How long after the last edit the draft autosaves, in milliseconds. */
@@ -902,7 +901,7 @@ export default function CreatePage(props: CreatePageProps) {
           crs={balance.creature.map((row) => row.cr)}
           current={(open.draft.stats as CreatureStats).cr}
           locked={isLocked(open.draft, 'cr')}
-          label={crText}
+          label={formatCr}
           preview={(cr) => rescale(open.draft.stats as CreatureStats, cr, balance as Balance, loaded.tables!, (path) => isLocked(open.draft, path))}
           apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
         />
@@ -914,7 +913,7 @@ export default function CreatePage(props: CreatePageProps) {
           onClose={() => setStarting(false)}
           choices={startChoices((loaded.calibration.creature ?? []) as unknown as CreatureRow[], loaded.profiles, balance as Balance)}
           crs={balance.creature.map((row) => row.cr)}
-          crLabel={crText}
+          crLabel={formatCr}
           replaces={JSON.stringify(open.draft.stats) !== JSON.stringify(form.blank?.().stats)}
           start={startFromChoice}
         />

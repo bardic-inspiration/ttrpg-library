@@ -3,7 +3,7 @@
 // challenge rating), never a derived value, and leaves every locked field and item as it is. The result is a preview: nothing
 // is applied until the author says so.
 import { creatureDpr, estimateCr, type Balance, type CreatureTarget, type CrEstimate } from '#rulesets/dnd-5e-2024/balance.ts';
-import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
+import { deriveCreature, PLAIN_DICE } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { Ability, Action, Damage, CreatureStats, DerivedAction, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 
 export interface RescaleChange {
@@ -49,7 +49,6 @@ function located(stats: CreatureStats, tables: Tables): Located[] {
 
 const best = (found: Located[]): Located | undefined => found.reduce<Located | undefined>((a, b) => (a && a.damage >= b.damage ? a : b), undefined);
 
-const DICE = /^(\d+)d(\d+)$/;
 const SIZES = [4, 6, 8, 10, 12];
 
 /** Moves `stats` toward the target challenge rating. `locked` says which fields and items are off limits. */
@@ -109,7 +108,7 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
       (next[list] ?? []).flatMap((action, index) =>
         locked(`${list}.${index}`) || action.recharge || action.uses || action.kind === 'other'
           ? []
-          : (action.damage ?? []).flatMap((damage, at) => (damage.dice && !damage.condition && DICE.test(damage.dice) ? [{ key: `${list}.${index}.${at}`, damage }] : [])),
+          : (action.damage ?? []).flatMap((damage, at) => (damage.dice && !damage.condition && PLAIN_DICE.test(damage.dice) ? [{ key: `${list}.${index}.${at}`, damage }] : [])),
       ),
     );
   const dprNow = () => creatureDpr(next, tables).dpr;
@@ -119,7 +118,7 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
     const middleOf = middle(row.dpr);
     const factor = middleOf / before;
     for (const { damage } of slots()) {
-      const [, count, die] = DICE.exec(damage.dice!)!;
+      const [, count, die] = PLAIN_DICE.exec(damage.dice!)!;
       damage.dice = `${Math.min(99, Math.max(1, Math.round(Number(count) * factor)))}d${die}`;
     }
     for (let step = 0; step < 120 && !within(dprNow(), row.dpr); step++) {
@@ -127,7 +126,7 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
       const gapNow = Math.abs(dprNow() - middleOf);
       for (const { damage } of slots()) {
         const original = damage.dice!;
-        const [, count, die] = DICE.exec(original)!;
+        const [, count, die] = PLAIN_DICE.exec(original)!;
         const at = SIZES.indexOf(Number(die));
         const variants = [
           `${Number(count) + 1}d${die}`,

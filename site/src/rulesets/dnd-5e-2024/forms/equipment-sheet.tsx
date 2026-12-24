@@ -18,6 +18,7 @@ import '#site/components/templates/parts/statblock.css';
 import { numberText, propertyDetail } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
 import { EQUIPMENT_LEAF_GROUPS, blankEquipment, changeGroup, withDamage, withProperty } from './equipment.ts';
 import type { PageProps } from './types.ts';
+import { optionsOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 type Weapon = NonNullable<EquipmentStats['weapon']>;
 type Armor = NonNullable<EquipmentStats['armor']>;
@@ -26,55 +27,17 @@ type Mount = NonNullable<EquipmentStats['mount']>;
 type Vehicle = NonNullable<EquipmentStats['vehicle']>;
 type Variant = NonNullable<EquipmentStats['variants']>[number];
 
-const COST_UNITS: readonly { value: CostUnit; label: string }[] = [
-  { value: 'cp', label: 'CP' },
-  { value: 'sp', label: 'SP' },
-  { value: 'ep', label: 'EP' },
-  { value: 'gp', label: 'GP' },
-  { value: 'pp', label: 'PP' },
-];
+const COST_UNITS = optionsOf<CostUnit>('coin');
 
-const DAMAGE_TYPES: readonly { value: string; label: string }[] = [
-  { value: 'acid', label: 'Acid' },
-  { value: 'bludgeoning', label: 'Bludgeoning' },
-  { value: 'cold', label: 'Cold' },
-  { value: 'fire', label: 'Fire' },
-  { value: 'force', label: 'Force' },
-  { value: 'lightning', label: 'Lightning' },
-  { value: 'necrotic', label: 'Necrotic' },
-  { value: 'piercing', label: 'Piercing' },
-  { value: 'poison', label: 'Poison' },
-  { value: 'psychic', label: 'Psychic' },
-  { value: 'radiant', label: 'Radiant' },
-  { value: 'slashing', label: 'Slashing' },
-  { value: 'thunder', label: 'Thunder' },
-];
+const DAMAGE_TYPES = optionsOf('damageType');
 
-const WEAPON_PROPERTIES: readonly { id: string; label: string }[] = [
-  { id: 'ammunition', label: 'Ammunition' },
-  { id: 'finesse', label: 'Finesse' },
-  { id: 'heavy', label: 'Heavy' },
-  { id: 'light', label: 'Light' },
-  { id: 'loading', label: 'Loading' },
-  { id: 'range', label: 'Range' },
-  { id: 'reach', label: 'Reach' },
-  { id: 'thrown', label: 'Thrown' },
-  { id: 'two-handed', label: 'Two-Handed' },
-  { id: 'versatile', label: 'Versatile' },
-];
+// The weapon rules' entries, each in the order of its id: what a weapon's properties and mastery are picked from.
+const RULES = Object.values(import.meta.glob<{ type: string; id: string; name: string }>('@library/rulesets/dnd-5e-2024/rules/{weapon,mastery}-property/*.json', { eager: true, import: 'default' }));
+const WEAPON_PROPERTIES = RULES.filter((rule) => rule.type === 'weapon-property').map(({ id, name }) => ({ id, label: name }));
 
 const PROPERTY_LABELS = new Map(WEAPON_PROPERTIES.map((p) => [p.id, p.label]));
 
-const MASTERY_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: 'mastery-property/cleave', label: 'Cleave' },
-  { value: 'mastery-property/graze', label: 'Graze' },
-  { value: 'mastery-property/nick', label: 'Nick' },
-  { value: 'mastery-property/push', label: 'Push' },
-  { value: 'mastery-property/sap', label: 'Sap' },
-  { value: 'mastery-property/slow', label: 'Slow' },
-  { value: 'mastery-property/topple', label: 'Topple' },
-  { value: 'mastery-property/vex', label: 'Vex' },
-];
+const MASTERY_OPTIONS = RULES.filter((rule) => rule.type === 'mastery-property').map(({ id, name }) => ({ value: `mastery-property/${id}`, label: name }));
 
 /** The SRD's ammunition, as a weapon names one piece of it, and what each comes in. */
 const AMMUNITION = ['Arrow', 'Bolt', 'Bullet', 'Needle'];

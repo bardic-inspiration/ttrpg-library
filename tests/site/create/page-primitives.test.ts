@@ -40,6 +40,21 @@ afterEach(() => {
 });
 
 describe('Scrub', () => {
+  it('reads a number typed with the page’s minus sign', async () => {
+    const changes: number[] = [];
+    const el = mount(h(Scrub<number>, { label: 'Bonus', value: 1, onChange: (next) => changes.push(next) }));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    spin.focus();
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = '\u22123';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    expect(changes).toEqual([-3]);
+  });
+
   it('steps with ArrowUp/ArrowDown, Shift for 10, clamps to min/max, and accepts typed values', async () => {
     function Harness() {
       const [val, setVal] = useState(10);

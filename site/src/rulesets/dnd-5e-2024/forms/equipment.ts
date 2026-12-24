@@ -11,6 +11,7 @@ import EquipmentSheet from './equipment-sheet.tsx';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
 import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
+import { valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 /** Every property of equipment stats, as `equipment.schema.json` lists them. */
 export const EQUIPMENT_FIELDS = [
@@ -60,7 +61,7 @@ type Armor = NonNullable<EquipmentStats['armor']>;
 const armorDex = (group: string): Pick<Armor, 'dex' | 'dexMax'> =>
   group === 'light-armor' ? { dex: true } : group === 'medium-armor' ? { dex: true, dexMax: 2 } : {};
 
-const VERSATILE_DICE = ['d4', 'd6', 'd8', 'd10', 'd12'];
+const VERSATILE_DICE = valuesOf('hitDie');
 
 /** The damage two hands deal: the next die up from the weapon's own. */
 export const stepUp = (damage: string): string =>

@@ -24,30 +24,17 @@ import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { EditorEnvContext } from '#site/components/create/editor-env.ts';
-import { baseItemPhrase, chargesLine, type BaseLookup } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
+import { baseItemPhrase, chargesLine, spellText, type BaseLookup } from '#site/rulesets/dnd-5e-2024/lib/item.ts';
 import type { ModifierDraft, VariantValue } from './item.ts';
 import type { PageProps } from './types.ts';
+import { WEAPON_WORDS, WHILE_WORDS } from '#site/components/create/page/rules-fields.ts';
+import { optionsOf, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
-const CATEGORIES = [
-  { value: 'armor', label: 'Armor' },
-  { value: 'potion', label: 'Potion' },
-  { value: 'ring', label: 'Ring' },
-  { value: 'rod', label: 'Rod' },
-  { value: 'scroll', label: 'Scroll' },
-  { value: 'staff', label: 'Staff' },
-  { value: 'wand', label: 'Wand' },
-  { value: 'weapon', label: 'Weapon' },
-  { value: 'wondrous-item', label: 'Wondrous Item' },
-] as const;
+const CATEGORIES = optionsOf('itemCategory');
 
-const RARITIES = [
-  { value: 'common', label: 'Common' },
-  { value: 'uncommon', label: 'Uncommon' },
-  { value: 'rare', label: 'Rare' },
-  { value: 'very-rare', label: 'Very Rare' },
-  { value: 'legendary', label: 'Legendary' },
-  { value: 'artifact', label: 'Artifact' },
-] as const;
+const RARITIES = optionsOf('rarity').filter((r) => r.value !== 'varies');
 
 const RARITY_OPTIONS = [...RARITIES, { value: 'varies', label: 'Rarity Varies' }] as const;
 const RARITY_LABEL = new Map<string, string>(RARITY_OPTIONS.map((r) => [r.value, r.label]));
@@ -55,33 +42,24 @@ const RARITY_LABEL = new Map<string, string>(RARITY_OPTIONS.map((r) => [r.value,
 const words = (value: string): string => capitalize(value.replace(/-/g, ' '));
 export const rarityLabel = (rarity: string): string => RARITY_LABEL.get(rarity) ?? words(rarity);
 
-const ABILITIES: readonly Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-const KINDS = ['ac-bonus', 'save-bonus', 'check-bonus', 'ability-set', 'attack-bonus', 'damage-bonus'] as const;
-const WEAPONS: readonly ModifierWeapon[] = ['ranged', 'melee', 'one-handed-melee', 'monk'];
-const WHILES: readonly ModifierWhile[] = ['unarmored', 'armored', 'no-heavy-armor', 'no-shield'];
-const KIND_LABELS: Record<(typeof KINDS)[number], string> = {
+const ABILITIES = valuesOf<Ability>('ability');
+const WEAPONS = Object.keys(WEAPON_WORDS) as ModifierWeapon[];
+const WHILES = Object.keys(WHILE_WORDS) as ModifierWhile[];
+/** A modifier's kinds in the item's words and order. */
+const KIND_LABELS = {
   'ac-bonus': 'Armor Class bonus',
   'save-bonus': 'Saving throw bonus',
   'check-bonus': 'Ability check bonus',
   'ability-set': 'Sets an ability score',
   'attack-bonus': 'Attack roll bonus',
   'damage-bonus': 'Damage roll bonus',
-};
+} as const;
+const KINDS = Object.keys(KIND_LABELS) as (keyof typeof KIND_LABELS)[];
 const BASE_MODES = ['oneOf', 'any'] as const;
 
 type Modifier = ModifierDraft & { ability?: Ability; weapon?: ModifierWeapon; while?: ModifierWhile[]; value?: number };
 type Mode = (typeof BASE_MODES)[number];
 type Variant = { rarity: string; variant: string };
-
-const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
-
-/** An item spell's printed line. */
-export const itemSpellLine = (spell: ItemSpell, library: LibraryRecord[]): string => {
-  const value = spell.spell;
-  const name = typeof value === 'string' ? value : (library.find((r) => `${r.type}/${r.id}` === value.ref)?.name ?? value.ref);
-  const cost = spell.chargeCost === undefined ? '' : spell.maxChargeCost ? `, ${spell.chargeCost}–${spell.maxChargeCost} charges` : `, ${spell.chargeCost} ${spell.chargeCost === 1 ? 'charge' : 'charges'}`;
-  return `${name || 'Unnamed spell'}${cost}`;
-};
 
 /** A modifier's printed line: what it adds, and over its variants the least and most: "Attack roll bonus, +1 to +3 by variant". */
 export const modifierLine = (modifier: Modifier): string => {
@@ -428,6 +406,8 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
 
   const spellControls = spells.map((_, i) => `spells.${i}`);
   const spellRecords = library.filter((r) => r.type === 'spell');
+  const names = new Map(library.map((r) => [`${r.type}/${r.id}`, r.name]));
+  const spellNames = new Map(spells.flatMap(({ spell }) => (typeof spell === 'string' ? [] : [[spell.ref, refName(spell.ref, names)] as const])));
 
   return (
     <StatBlockView name={`${draft.name || 'Item'} magic item`} type="item" rarity={stats.rarity}>
@@ -630,7 +610,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                   </div>
                 }
               >
-                {spells.map((spell) => itemSpellLine(spell, library)).join('; ') || <span class="page-placeholder">spells</span>}
+                {spells.map((spell) => spellText(spell, spellNames) || 'Unnamed spell').join('; ') || <span class="page-placeholder">spells</span>}
               </EditableLine>
             ) : (
               <GhostAdd label="Spells" onAdd={() => {}} openPath="spells" path="spells" />
