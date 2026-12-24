@@ -254,8 +254,12 @@ const TOOLS: Probe[] = [
       await box.getByRole('button', { name: 'Delete' }).first().click();
       await wait(form);
       const asked = (await form.page.getByRole('dialog').allInnerTexts()).some((t) => /undo|sure|can.t be|cancel/i.test(t));
+      const undo = form.page.locator('#toast button', { hasText: 'Undo' });
+      const offered = await undo.isVisible();
+      if (offered) await undo.click();
+      await wait(form);
       const kept = (await form.stored()).length;
-      return { ok: asked || kept > 0, saw: `asked: ${asked}; ${kept} drafts left after one press` };
+      return { ok: asked || kept > 0, saw: `asked: ${asked}; Undo offered: ${offered}; ${kept} drafts after it` };
     },
   },
   {
@@ -265,7 +269,8 @@ const TOOLS: Probe[] = [
       await form.press('Save');
       await more(form, 'Drafts');
       await dialog(form, 'Saved drafts').getByRole('button', { name: 'Delete' }).first().click();
-      await dialog(form, 'Saved drafts').getByRole('button', { name: 'Close' }).click();
+      const close = dialog(form, 'Saved drafts').getByRole('button', { name: 'Close' });
+      if (await close.isVisible()) await close.click();
       await form.editor('Effect', form.sheet()).click();
       await form.page.keyboard.type('Written after.');
       await wait(form, 2500);
@@ -353,7 +358,8 @@ const TOOLS: Probe[] = [
       await wait(form, 2400);
       const all = JSON.stringify(await form.stored());
       const both = all.includes('From the second tab.') && all.includes('Written in the first tab.');
-      return { ok: both, saw: `second tab’s text kept: ${all.includes('From the second tab.')}; first tab’s: ${all.includes('Written in the first tab.')}` };
+      const told = (await form.page.getByRole('alert').filter({ hasText: 'changed in another tab' }).count()) > 0;
+      return { ok: both || (told && all.includes('From the second tab.')), saw: `second tab’s text kept: ${all.includes('From the second tab.')}; first tab’s: ${all.includes('Written in the first tab.')}; first tab told: ${told}` };
     },
   },
   {

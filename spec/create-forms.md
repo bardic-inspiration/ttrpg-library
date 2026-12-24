@@ -82,26 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Never lose a draft
-
-Built by #941.
-
-In `c/CreatePage.tsx` and `lib/create/drafts.ts`.
-
-- **Unnamed drafts (A-9).** Autosave drops its wait for a name. An unnamed draft is kept as `untitled`, then `untitled-2`; its first Save still moves it to the id of its name. A blank page with no edit writes nothing.
-- **Address (A-15).** The first autosave or save sets `?draft=<key>` with `replaceState`, in place of `?from=`. A copy that hasn't been edited keeps `?from=`.
-- **Two tabs (A-10).** The page remembers when its record last changed (`changedAt`). Before each write it compares that with the store; the storage event does the same at once. When the store is newer, this tab stops writing and shows a notice under the header: “This draft was changed in another tab.” **Load that version** reads it; **Keep both** saves this tab's as a fork. Nothing is merged.
-- **Delete (A-16).** Deletes at once, with a toast: “Deleted Cinder Hound.” and **Undo**, through `showToast`'s `action`. Undo writes the whole record back: both slots, their dates, and `forkOf`.
-- **Start from (A-29).** On a draft with content, the dialog says what it will replace, in one line, and that Undo brings it back.
-- **Save (E-22).** The toast reads “Saved Cinder Hound” with a link to Your library. The header names the draft once it has a name.
-
-**Order:**
-
-1. Failing tests for each finding.
-2. Autosave and the address, then the two-tab check, then Delete, Start from, and Save.
-
-**Makes false:** `docs/site/create.md` “Drafts” and “Saving”: an unnamed draft is kept, the address, two tabs. `docs/site/user-library.md` if it says when a record is first written.
-
 ## Show every problem from the first visit, in a player's words
 
 Built by #942.

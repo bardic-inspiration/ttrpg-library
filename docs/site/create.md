@@ -17,7 +17,7 @@ Both links render only for a type whose registry entry has a `form`, and `create
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
 `components/create/CreatePage.tsx`, which is a hero over a [page form](#page-forms):
 
-- **Hero** (a `tool` [PageHero](components.md#component-reference)): "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a blank creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems) and, on one line that scrolls, a link to the control of each of the first five fields with one.
+- **Hero** (a `tool` [PageHero](components.md#component-reference)): "Create", with the draft's name once it has one; "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a new creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems) and, on one line that scrolls, a link to the control of each of the first five fields with one.
 - **Sheet and margin**: the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest). On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
 
 Ctrl/Cmd+Z and Shift+Z step through the last 50 states of the draft, as the header's Undo and Redo do
@@ -407,7 +407,8 @@ and components that differ (`lib/create/changes.ts`). The submission view's Chan
 
 ## Archetype starts
 
-**Start from** on a blank creature page opens a dialog: a creature type, a role, and a challenge rating. It fills the draft's unlocked fields
+**Start from**, on a creature draft that is neither a copy nor saved, opens a dialog: a creature type, a role, and a challenge rating.
+On a draft whose stat block has been written in, the dialog says it will be replaced and that Undo brings it back. It fills the draft's unlocked fields
 from `calibration/creature.json` (`lib/create/archetype.ts`): the type's profile gives the median ability scores and the senses and immunities
 at least half of its creatures have, the nearest library creature of the type and role (by challenge rating) gives its size, alignment,
 speed, and actions, and `rescale` places the numbers in the target row of `balance.json`. Nothing is written by hand: a role is read from each
@@ -418,8 +419,9 @@ row than its Armor Class is), or skirmisher. A type with no creature of a role d
 
 A draft is a record in the active profile's [user library](user-library.md), keyed `<ruleset>/<type>/<id>`. `lib/create/drafts.ts`
 keeps the create page's names for it (`listDrafts`, `loadDraft`, `autosaveDraft`, `saveDraft`, `forkDraft`, `freeId`, `groupForks`,
-`deleteDraft`) over the user-library provider; each reads a record's working copy, else its saved one. **More › Drafts** lists the
-profile's records of the type, so two profiles never see each other's. A draft's first write never replaces another record: when its
+`deleteDraft`, `restoreDraft`) over the user-library provider; each reads a record's working copy, else its saved one. **More › Drafts** lists the
+profile's records of the type, so two profiles never see each other's. **Delete** there closes the dialog and deletes at once, with a
+toast whose **Undo** puts the whole record back (under a free id if another draft has taken its key since). A draft's first write never replaces another record: when its
 id is taken, it gets `-2`, then `-3`, and so on. For a class, subclass, or species, the record's copy also holds `components`, the
 component entries the parent lists, in order; whenever the draft's id changes (a first save, a fork, a move), their ids and the
 parent's refs follow it, and so do the `{ref:…}` tokens in the text that name the parent's own components.
@@ -427,11 +429,16 @@ parent's refs follow it, and so do the `{ref:…}` tokens in the text that name 
 ## Saving
 
 Every edit autosaves into the record's working copy two seconds after the last one, and the header says "Autosaved" for a moment.
-**Save** autosaves and then moves the working copy into the saved slot; reopening `?draft=<key>` shows the working copy, else the saved
+**Save** autosaves and then moves the working copy into the saved slot, and its toast links Your library. The first autosave or save
+sets the address to `?draft=<key>` in place of `?from=`, so a reload opens the draft; reopening shows the working copy, else the saved
 one. The envelope comes from `lib/create/meta.ts`: the `id` is fixed at the first **Save**, which moves the draft to the free id of its
-name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it (a draft whose name is
-still too short for an id waits to autosave). A page writes only into the profile it was opened under (a guest who signs in is
+name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it; a draft whose name is
+still too short for an id is `untitled`, then `untitled-2`. A page with no edit writes nothing. A page writes only into the profile it was opened under (a guest who signs in is
 followed), and an edit still waiting when the page is left is written then.
+
+A draft open in two tabs is never overwritten by the older one. A page remembers when its record last changed, and checks that before
+each write and whenever the library changes; once another tab has written, it stops writing and says "This draft was changed in another
+tab." **Load that version** reads that one (Undo brings this tab's back), and **Keep both** keeps this tab's as a fork. Nothing is merged.
 `author` is the Author field, `createdAt` is the date of the first write, and
 `meta.source.kind` is `user`. Signed in, the Author field (`AuthorField`, in a page form's margin too) is the account's username,
 read-only, with "Your username"; a guest types one, remembered in local storage. For a parent with components, autosave and Save

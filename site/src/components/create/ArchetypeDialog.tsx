@@ -14,11 +14,13 @@ export interface ArchetypeDialogProps {
   /** The challenge ratings the balance targets have. */
   crs: number[];
   crLabel: (cr: number) => string;
+  /** Whether the draft holds anything the start would replace, which the dialog then says. */
+  replaces: boolean;
   /** Fills the draft; resolves when the donors have loaded. */
   start: (choice: { type: string; role: Role; cr: number }) => Promise<void>;
 }
 
-export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, start }: ArchetypeDialogProps) {
+export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, replaces, start }: ArchetypeDialogProps) {
   const [type, setType] = useState<string>();
   const [role, setRole] = useState<Role>();
   const [cr, setCr] = useState<number>(crs.includes(1) ? 1 : crs[0]!);
@@ -38,6 +40,7 @@ export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, 
             <SelectField label="Challenge rating" value={String(cr)} options={crs.map(String)} format={(value) => crLabel(Number(value))} onChange={(value) => value && setCr(Number(value))} />
           </>
         )}
+        {replaces && <p>Replaces the stat block you’ve written, except locked fields. Undo brings it back.</p>}
         <div class="rescale__actions">
           <Button
             variant="primary"
