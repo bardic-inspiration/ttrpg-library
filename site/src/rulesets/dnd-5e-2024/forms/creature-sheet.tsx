@@ -26,7 +26,7 @@ import { ChipSet, CycleChip, ToggleChip } from '#site/components/create/page/Chi
 import EditText, { EditList, OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
-import { Field, Fields } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, Optional } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
@@ -51,7 +51,7 @@ import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
-import { ArmorPick, Feet, Optional, SpellRows, ConditionChips } from './creature-fields.tsx';
+import { ArmorPick, DashNumber, Feet, SpellRows, ConditionChips } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction, spellRefs } from './creature.ts';
 import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
@@ -321,7 +321,15 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             editor={
               <Fields>
                 <Field label="Or size">
-                  <ListPick label="Or size" path="size.1" value={sizes[1] ?? ''} placeholder="none" options={SIZE_OPTIONS.filter((o) => o.value !== sizes[0])} onChange={(size) => update({ size: (size ? [sizes[0]!, size] : [sizes[0]!]) as CreatureStats['size'] })} />
+                  <Optional
+                    label="Second size"
+                    path="size.1"
+                    present={sizes[1] !== undefined}
+                    onAdd={() => update({ size: [sizes[0] ?? 'medium', sizes[0] === 'small' ? 'medium' : 'small'] as CreatureStats['size'] })}
+                    onRemove={() => update({ size: [sizes[0]!] })}
+                  >
+                    <ListPick label="Or size" path="size.1" value={sizes[1] ?? ''} options={SIZE_OPTIONS.filter((o) => o.value !== sizes[0])} onChange={(size) => update({ size: [sizes[0]!, size] as CreatureStats['size'] })} />
+                  </Optional>
                 </Field>
                 <Field label="Swarm of">
                   <ListPick label="Swarm of" path="swarm" value={stats.swarm ?? ''} placeholder="not a swarm" options={SIZE_OPTIONS} onChange={(swarm) => update({ swarm: (swarm || undefined) as (typeof SIZES)[number] | undefined })} />
@@ -568,7 +576,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                   <Fields>
                     <Field label="Uses">
                       <Scrub label="Uses" path="legendaryActions.uses" value={legendary.uses} min={1} max={9} onChange={(uses) => update({ legendaryActions: { ...legendary, uses } })} />, in lair{' '}
-                      <Optional label="Uses in lair" path="legendaryActions.usesInLair" value={legendary.usesInLair} max={9} onChange={(usesInLair) => update({ legendaryActions: { ...legendary, usesInLair } })} />
+                      <DashNumber label="Uses in lair" path="legendaryActions.usesInLair" value={legendary.usesInLair} max={9} onChange={(usesInLair) => update({ legendaryActions: { ...legendary, usesInLair } })} />
                     </Field>
                     <EditText label="Intro" path="legendaryActions.intro" prose="lore" value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
                   </Fields>

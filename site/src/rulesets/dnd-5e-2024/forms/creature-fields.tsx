@@ -12,8 +12,8 @@ import Scrub from '#site/components/create/page/Scrub.tsx';
 import { refName } from '#site/lib/create/ref-name.ts';
 import { ARMOR, ARMOR_OPTIONS } from './creature-options.ts';
 
-/** An optional whole number: 0 is none, printed as a dash. */
-export const Optional = ({ value, onChange, max = 99, step, ...rest }: { label: string; path?: string; value: number | undefined; max?: number; step?: number; onChange: (value: number | undefined) => void }) => (
+/** A whole number where 0 is none, printed as a dash. */
+export const DashNumber = ({ value, onChange, max = 99, step, ...rest }: { label: string; path?: string; value: number | undefined; max?: number; step?: number; onChange: (value: number | undefined) => void }) => (
   <Scrub {...rest} value={value ?? 0} min={0} max={max} {...(step && { step })} format={(n) => (n ? String(n) : '—')} onChange={(next) => onChange(next || undefined)} />
 );
 
@@ -21,7 +21,7 @@ export const Optional = ({ value, onChange, max = 99, step, ...rest }: { label: 
 export const Feet = ({ label, ...rest }: { label: string; value: number | undefined; path?: string; onChange: (value: number | undefined) => void }) => (
   <Field label={label}>
     <span>
-      <Optional label={`${label} (ft)`} max={1000} step={5} {...rest} /> ft.
+      <DashNumber label={`${label} (ft)`} max={1000} step={5} {...rest} /> ft.
     </span>
   </Field>
 );
@@ -105,12 +105,12 @@ export function UsesField({ path, value, onChange }: { path: string; value: stri
   return (
     <Field label="Uses">
       <span>
-        <Optional label="Uses per day" path={path} value={uses} onChange={(n) => set(n, lair)} />
+        <DashNumber label="Uses per day" path={path} value={uses} onChange={(n) => set(n, lair)} />
         /day
       </span>
       {uses > 0 && (
         <span>
-          <Optional label="Uses per day in lair" value={lair} onChange={(n) => set(uses, n)} />
+          <DashNumber label="Uses per day in lair" value={lair} onChange={(n) => set(uses, n)} />
           /day in lair
         </span>
       )}

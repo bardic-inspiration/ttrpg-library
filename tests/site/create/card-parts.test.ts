@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
-import type { BackgroundStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { BackgroundStats, CreatureStats, EquipmentStats, FeatStats, SpeciesStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Draft, PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -53,5 +53,49 @@ describe('a set of chips', () => {
     await press('Survival', card);
     await press('History', card);
     expect(form.stats().skills).toEqual(['arcana', 'history']);
+  });
+});
+
+describe('a value an entry may leave out', () => {
+  const gone = async (card: ParentNode, add: string, remove: string, held: () => unknown) => {
+    expect(held()).toBeUndefined();
+    await press(add, card);
+    expect(held()).toBeDefined();
+    await press(remove);
+    expect(held()).toBeUndefined();
+  };
+
+  it('is a creature’s long range: an add, then the number and ×', async () => {
+    const action = { name: 'Sling', kind: 'ranged-attack', ability: 'dex', range: { normal: 30 }, damage: [{ dice: '1d4', type: 'bludgeoning' }] };
+    const blank = forms.creature!.blank!();
+    const form = sheet<CreatureStats>('creature', { stats: { ...(blank.stats as CreatureStats), actions: [action] } as never });
+    const card = await openCard('actions.0');
+    await gone(card, '+ Long range', 'Remove long range', () => form.stats().actions![0]!.range!.long);
+  });
+
+  it('is a spell’s area', async () => {
+    const form = sheet<SpellStats>('spell');
+    await gone(form.el, '+ Area', 'Remove area', () => form.stats().range.area);
+  });
+
+  it('is a creature’s second size', async () => {
+    const form = sheet<CreatureStats>('creature');
+    const card = await openCard('type');
+    await gone(card, '+ Second size', 'Remove second size', () => form.stats().size![1]);
+  });
+
+  it('is a species’ second size', async () => {
+    const form = sheet<SpeciesStats>('species');
+    await gone(form.el, '+ Second size', 'Remove second size', () => form.stats().sizes[1]);
+  });
+
+  it('is a feat’s Repeatable', async () => {
+    const form = sheet<FeatStats>('feat');
+    await gone(form.el, '+ Repeatable', 'Remove repeatable', () => form.stats().repeatable);
+  });
+
+  it('is the most Dexterity an armor adds', async () => {
+    const form = sheet<EquipmentStats>('equipment', { stats: { group: 'medium-armor', cost: { amount: 1, unit: 'gp' }, armor: { ac: 14, dex: true } } as never });
+    await gone(form.el, '+ Max', 'Remove max', () => form.stats().armor!.dexMax);
   });
 });

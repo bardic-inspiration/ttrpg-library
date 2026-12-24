@@ -260,21 +260,15 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               options={RANGE_OPTIONS}
               onChange={onRangeSelect}
             />
-            <ToggleChip
+            <Optional
               label="Area"
               path="range.area"
-              value={range.area !== undefined}
-              onChange={(on) =>
-                update({
-                  range: {
-                    ...range,
-                    area: on ? { shape: 'sphere', size: 20 } : undefined,
-                  },
-                })
-              }
-            />
-            {range.area && (
-              <span class="page-inline-group">
+              present={range.area !== undefined}
+              onAdd={() => update({ range: { ...range, area: { shape: 'sphere', size: 20 } } })}
+              onRemove={() => update({ range: { ...range, area: undefined } })}
+            >
+              {range.area && (
+              <span class="page-inline-group" data-control-path="range.area">
                 <Scrub
                   label="Area size (feet)"
                   path="range.area.size"
@@ -314,6 +308,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                 ))}
               </span>
             )}
+            </Optional>
           </dd>
         </>
 

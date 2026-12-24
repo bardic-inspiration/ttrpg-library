@@ -11,13 +11,13 @@ import EditText, { RemovableText } from '#site/components/create/page/EditText.t
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
 import SlotEditor from '#site/components/create/SlotEditor.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
 import { targetsArea } from '#site/lib/create/slots.ts';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
-import { Optional, RechargeField, UsesField } from './creature-fields.tsx';
+import { RechargeField, UsesField } from './creature-fields.tsx';
 import { ABILITY_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 
@@ -232,8 +232,17 @@ export default function ActionFields({ path, list, action, derived, onChange, we
           )}
           {uses('range') && (
             <span>
-              range <Scrub label="Range (ft)" path={`${path}.range`} value={action.range?.normal ?? 5} min={5} max={1000} step={5} onChange={(normal) => set({ range: { ...action.range, normal } })} />/
-              <Optional label="Long range (ft)" value={action.range?.long} max={4000} step={5} onChange={(long) => set({ range: { normal: action.range?.normal ?? 5, long } })} /> ft.
+              range <Scrub label="Range (ft)" path={`${path}.range`} value={action.range?.normal ?? 5} min={5} max={1000} step={5} onChange={(normal) => set({ range: { ...action.range, normal } })} />
+              {action.range?.long === undefined && ' ft. '}
+              <Optional
+                label="Long range"
+                present={action.range?.long !== undefined}
+                onAdd={() => set({ range: { normal: action.range?.normal ?? 5, long: (action.range?.normal ?? 5) * 4 } })}
+                onRemove={() => set({ range: { normal: action.range?.normal ?? 5 } })}
+              >
+                /
+                <Scrub label="Long range (ft)" value={action.range?.long ?? 5} min={5} max={4000} step={5} onChange={(long) => set({ range: { normal: action.range?.normal ?? 5, long } })} /> ft.
+              </Optional>
             </span>
           )}
         </Field>

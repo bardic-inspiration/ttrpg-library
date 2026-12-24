@@ -358,17 +358,16 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                     onChange={(dex) => updateArmor(dex ? { ...stats.armor!, dex: true } : without(stats.armor!, 'dex', 'dexMax'))}
                   />
                   {stats.armor.dex && (
-                    <span class="page-inline-group">
-                      <ToggleChip
-                        label="max"
-                        path="armor.dexMax-toggle"
-                        value={stats.armor.dexMax !== undefined}
-                        onChange={(capped) => updateArmor(capped ? { ...stats.armor!, dexMax: 2 } : without(stats.armor!, 'dexMax'))}
-                      />
-                      {stats.armor.dexMax !== undefined && (
-                        <Scrub label="Most the Dexterity modifier adds" path="armor.dexMax" value={stats.armor.dexMax} min={1} onChange={(dexMax) => updateArmor({ ...stats.armor!, dexMax })} />
-                      )}
-                    </span>
+                    <Optional
+                      label="Max"
+                      path="armor.dexMax"
+                      present={stats.armor.dexMax !== undefined}
+                      onAdd={() => updateArmor({ ...stats.armor!, dexMax: 2 })}
+                      onRemove={() => updateArmor(without(stats.armor!, 'dexMax'))}
+                    >
+                      <span aria-hidden="true">max</span>
+                      <Scrub label="Most the Dexterity modifier adds" path="armor.dexMax" value={stats.armor.dexMax ?? 2} min={1} onChange={(dexMax) => updateArmor({ ...stats.armor!, dexMax })} />
+                    </Optional>
                   )}
                 </>
               )}

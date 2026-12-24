@@ -72,17 +72,30 @@ export interface OptionalProps {
   present: boolean;
   onAdd: () => void;
   onRemove: () => void;
+  /** Prose: its box takes the width, with the × beside it. */
+  stacked?: boolean;
+  /** Control path of the add, so a problem that the value is missing leads here. */
+  path?: string;
   /** The value's controls. */
   children: ComponentChildren;
 }
 
 /** A value an entry may leave out: a faint add while it does, then its controls and an ×. */
-export function Optional({ label, present, onAdd, onRemove, children }: OptionalProps) {
-  if (!present) return <GhostAdd label={label} onAdd={onAdd} />;
+export function Optional({ label, present, onAdd, onRemove, stacked, path, children }: OptionalProps) {
+  if (!present) return <GhostAdd label={label} path={path} onAdd={onAdd} />;
+  const remove = <RemoveButton label={`Remove ${label.toLowerCase()}`} onClick={onRemove} />;
+  if (stacked) {
+    return (
+      <div class="page-optional-text">
+        {children}
+        {remove}
+      </div>
+    );
+  }
   return (
     <span class="page-inline-group">
       {children}
-      <RemoveButton label={`Remove ${label.toLowerCase()}`} onClick={onRemove} />
+      {remove}
     </span>
   );
 }
