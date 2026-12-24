@@ -60,6 +60,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
       <header class="statblock-header">
         <h2 class="statblock-header__name">
           <EditText
+            name
             label="Name"
             path="name"
             value={draft.name}

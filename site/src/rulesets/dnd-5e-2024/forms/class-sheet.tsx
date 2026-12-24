@@ -460,7 +460,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     <StatBlock name={`${draft.name || 'Class'} class`} type="class">
       <header class="statblock-header">
         <h2 class="statblock-header__name">
-          <EditText label="Name" path="name" value={draft.name} placeholder="Class name" onChange={(next) => onChange({ ...draft, name: next ?? '' })} />
+          <EditText name label="Name" path="name" value={draft.name} placeholder="Class name" onChange={(next) => onChange({ ...draft, name: next ?? '' })} />
         </h2>
         <div class="statblock-header__subtitle">Class</div>
       </header>

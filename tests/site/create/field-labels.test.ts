@@ -10,18 +10,17 @@ const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '
 
 describe('the stat block editor', () => {
   const html = renderToString(h(StatBlockEditor, { id: 'block', block: { ...blankStatBlock(), traits: [{ name: 'Keen', text: 'Smells well.' }] }, onChange: () => {} }));
-  const fields = [...html.matchAll(/<(label|div)\b[^>]*class="create-field[ "][^>]*>/g)];
+  const fields = [...html.matchAll(/<div\b[^>]*class="page-field"[^>]*>/g)];
 
   it('has fields', () => expect(fields.length).toBeGreaterThan(10));
 
   it('names every field by its visible label', () => {
-    for (const match of fields) {
-      const start = match.index! + match[0].length;
-      const label = /<span class="create-field__label"(?: aria-hidden="true")?>([^<]*)<\/span>/.exec(html.slice(start, start + 400));
-      expect(label, match[0]).not.toBeNull();
-      if (match[1] === 'div') expect(match[0]).toContain(`aria-label="${label![1]}"`);
-      else expect(match[1]).toBe('label'); // a <label> wrapping its control names it by the label's text
+    fields.forEach((match, i) => {
+      const field = html.slice(match.index!, fields[i + 1]?.index);
+      const label = /<span class="page-field__label"(?: aria-hidden="true")?>([^<]*)<\/span>/.exec(field);
+      expect(label, field).not.toBeNull();
+      expect(field).toContain(`aria-label="${label![1]}"`);
       expect(text(label![1]!).length).toBeGreaterThan(0);
-    }
+    });
   });
 });

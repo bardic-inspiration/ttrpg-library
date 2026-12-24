@@ -1,7 +1,10 @@
 // Inline editable text for page forms (docs/site/create.md#page-forms): a printed value with a dotted
 // underline for plain lines, or the shared rules-text editor for prose fields.
-import { useState } from 'preact/hooks';
+import { useContext, useId, useState } from 'preact/hooks';
+import { blocklistMessages, srdNameMessages } from '#site/lib/create/editor-support.ts';
 import type { TextKind } from '#site/lib/create/skeletons.ts';
+import { EditorEnvContext } from '../editor-env.ts';
+import { problemText } from '../problem-text.ts';
 import RulesField from '../RulesField.tsx';
 import { Optional } from './Field.tsx';
 
@@ -22,10 +25,14 @@ export interface EditTextProps {
   wrap?: boolean;
   /** A one-line text that can hold a link: the link shows as its target's name. */
   links?: boolean;
+  /** An entry's own name, which says under it when it's an SRD name or on the blocklist. */
+  name?: boolean;
   class?: string;
 }
 
-export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, links, class: extra }: EditTextProps) {
+export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, links, name, class: extra }: EditTextProps) {
+  const env = useContext(EditorEnvContext);
+  const notesId = useId();
   if (prose) {
     return (
       <div class={['page-edit-text', 'page-edit-text--prose', extra].filter(Boolean).join(' ')} data-control-path={path}>
@@ -59,11 +66,13 @@ export default function EditText({ label, value, onChange, path, placeholder, pr
       />
     );
   }
-  return (
+  const notes = name ? [...blocklistMessages(value ?? '', env?.blocklist), ...srdNameMessages(value ?? '', env?.srdNames)] : [];
+  const box = (
     <input
       type="text"
       class={['page-edit-text', extra].filter(Boolean).join(' ')}
       aria-label={label}
+      aria-describedby={notes.length > 0 ? notesId : undefined}
       value={value ?? ''}
       placeholder={placeholder}
       data-control-path={path}
@@ -72,6 +81,19 @@ export default function EditText({ label, value, onChange, path, placeholder, pr
         onChange(next === '' ? undefined : next);
       }}
     />
+  );
+  if (!name) return box;
+  return (
+    <>
+      {box}
+      {notes.length > 0 && (
+        <span class="page-edit-text__notes" id={notesId}>
+          {notes.map((note) => (
+            <span key={note}>{problemText(note).replace(/^Name: /, '')}</span>
+          ))}
+        </span>
+      )}
+    </>
   );
 }
 

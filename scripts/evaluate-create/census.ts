@@ -29,7 +29,7 @@ export const STANDARDS = {
   cost: { control: 'CostField (an amount and a coin)', file: `${SHEETS}/equipment-sheet.tsx`, needs: 'A shared file' },
   'one link': { control: 'RefPick', file: `${PAGE}/RefPick.tsx`, needs: 'The author\'s own library, for a subclass\'s class' },
   'a list of links': { control: 'RefList (a RefPick or plain words, a count, a note, and × per row, over a RefSearch)', file: `${PAGE}/RefList.tsx`, needs: 'Nothing' },
-  name: { control: 'EditText', file: `${PAGE}/EditText.tsx`, needs: 'The name checks TextField has, for an entry\'s own name' },
+  name: { control: 'EditText', file: `${PAGE}/EditText.tsx`, needs: 'Nothing' },
   prose: { control: 'EditText with `prose` (RulesField, RulesTextEditor)', file: `${PAGE}/EditText.tsx`, needs: 'Nothing' },
   'an optional value': { control: 'Optional (a faint + add, then the value and ×)', file: `${PAGE}/Field.tsx`, needs: 'Nothing' },
   'an ordered list': { control: 'EntryList', file: `${PAGE}/EntryList.tsx`, needs: 'Nothing' },
@@ -50,7 +50,6 @@ const CONTROL = {
   DiePick: { shown: 'A drawn die', edited: 'A menu of dice', cleared: 'Can\'t be' },
   SlotForm: { shown: 'Labeled fields in a popover, with the words they make', edited: 'Fields, then Insert or Enter', cleared: 'Can\'t be' },
   'number box': { shown: 'A plain number box', edited: 'Type or the browser\'s arrows; no drag', cleared: 'Emptied, Insert does nothing' },
-  NumberField: { shown: 'A labeled number box', edited: 'Drag, type, or the browser\'s arrows', cleared: 'Emptied, the old number comes back' },
   ListPick: { shown: 'The word in force, underlined, with an arrow', edited: 'The browser\'s own list', cleared: 'Only where the list has a "none"' },
   PickList: { shown: 'A search box over its choices, in a popover', edited: 'Type, arrow, Enter', cleared: '×' },
   chips: { shown: 'A chip per choice, filled when on', edited: 'Press a chip', cleared: 'Press it again' },
@@ -61,9 +60,7 @@ const CONTROL = {
   RefPick: { shown: 'The entry\'s name, with an arrow', edited: 'Type a name and pick', cleared: 'Empty it' },
   RefList: { shown: 'A row per entry: its picker, a count, a note, ×', edited: 'The row\'s picker, count, and note', cleared: 'Remove every row' },
   prose: { shown: 'A box with the text as it prints', edited: 'The rules-text editor', cleared: 'Empty it' },
-  TextField: { shown: 'A labeled box', edited: 'Type', cleared: 'Empty it' },
   EntryList: { shown: 'A paragraph per item', edited: 'Click it for its card; ↑ and ↓ in the card', cleared: 'Remove every item' },
-  RepeatList: { shown: 'A folded line per item', edited: 'Unfold it; ↑, ↓, and × beside it', cleared: 'Remove every item' },
   rows: { shown: 'A row per item', edited: 'In the row; no reordering', cleared: 'Remove every row' },
   DamageFields: { shown: 'Dice, die, what\'s added, and type, under labels in a popover or as a row in a card', edited: 'The fields; in a popover, then Insert or Update. Pressing the value opens them again', cleared: 'Can\'t be' },
   'plain words': { shown: 'Plain words', edited: 'Typed over as text', cleared: 'Backspace' },
@@ -128,7 +125,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('whole number', 'feat', 'Least level and ability score', 'Scrub', 'always', 'follows', '', 'feat-sheet/FeatSheet|Scrub'),
   row('whole number', RULES, 'Every number of a modifier or grant, and the levels of its rows', 'Scrub', 'always', 'follows', '', 'RulesDataEditor/FieldControl|Scrub', 'RulesDataEditor/ModifierValue|Scrub', 'RulesDataEditor/LevelRows|Scrub', 'RulesDataEditor/FieldControl|LevelRows', 'RulesDataEditor/FieldControl|ModifierValue'),
   row('whole number', 'creature class background', 'How many of an item: gear, starting equipment', 'Scrub', 'always', 'follows', '', 'RefList/RefList|Scrub'),
-  row('whole number', BLOCK, 'An embedded stat block\'s ability scores', 'NumberField', 'always', 'change', 'Scrub, as on the creature sheet', 'StatBlockEditor/StatBlockEditor|NumberField'),
+  row('whole number', BLOCK, 'An embedded stat block\'s ability scores', 'Scrub', 'always', 'follows', '', 'StatBlockEditor/StatBlockEditor|Scrub'),
   row('whole number', 'all', 'A number a phrase asks for: a count, a spell level', 'number box', 'words', 'change', 'Scrub in the slot form', 'SlotEditor/Field|input'),
   row('whole number', 'all', 'How many dice, and what is added', 'DiceField', 'always', 'change', 'Scrub inside DiceField, which keeps taking a whole roll typed into it', 'DiceField/DiceField|input'),
 
@@ -147,7 +144,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('damage', 'creature', 'Damage in text from /, "Damage roll", or typed', 'DamageFields', 'slash', 'follows', '', 'SlotEditor/SlotForm|DamageFields'),
   row('damage', 'all but creature', 'Damage in text', 'DamageFields', 'words', 'follows', '', 'SlotEditor/SlotForm|DamageFields'),
   row('damage', 'equipment', 'A weapon\'s damage', 'DamageFields', 'always', 'follows', '', 'equipment-sheet/EquipmentSheet|DamageFields'),
-  row('damage', BLOCK, 'Damage in an embedded stat block', 'DamageFields', 'words', 'follows', '', 'StatBlockEditor/StatBlockEditor|TextField|Text'),
+  row('damage', BLOCK, 'Damage in an embedded stat block', 'DamageFields', 'words', 'follows', '', 'StatBlockEditor/StatBlockEditor|EditText|Text'),
 
   // --- DC and attack bonus
   row('DC', 'creature', 'An action\'s save, and Spellcasting\'s', 'Adjusted', 'always', 'follows', '', 'creature-action/ActionFields|Adjusted|Save DC', 'creature-sheet/CreatureSheet|Adjusted|Spell save'),
@@ -225,11 +222,11 @@ export const CENSUS: readonly CensusRow[] = [
   // --- Names and prose
   row('name', 'all', 'The entry\'s name', 'EditText', 'always', 'follows', '', 'creature-sheet/CreatureSheet|EditText|Name', 'spell-sheet/SpellSheet|EditText|Name', 'item-sheet/ItemSheet|EditText|Name', 'equipment-sheet/EquipmentSheet|EditText|Name', 'class-sheet/ClassSheet|EditText|Name', 'subclass-sheet/SubclassSheet|EditText|Name', 'species-sheet/SpeciesSheet|EditText|Name', 'background-sheet/BackgroundSheet|EditText|Name', 'feat-sheet/FeatSheet|EditText|Name', 'condition-sheet/ConditionSheet|EditText|Name'),
   row('name', 'creature item equipment class subclass species feat condition', 'A part\'s name: an action, a feature, a variant, a column', 'EditText', 'always', 'follows', '', 'creature-action/ActionFields|EditText|Name', 'item-sheet/ItemSheet|EditText|`Variant', 'item-sheet/ModifierEditor|EditText', 'equipment-sheet/EquipmentSheet|EditText|`Variant', 'class-sheet/ClassSheet|EditText|Column', 'class-sheet/ClassSheet|EditText|`Option', 'FeatureCard/FeatureCard|EditText|Feature', 'OptionCard/OptionCard|EditText|Option', 'species-sheet/SpeciesSheet|EditText|Trait name', 'feat-sheet/FeatSheet|EditText|`Benefit', 'condition-sheet/ConditionSheet|EditText|`Effect', 'RulesDataEditor/OptionEditor|EditText', 'creature-sheet/CreatureEntryFields'),
-  row('name', BLOCK, 'An embedded stat block\'s name, type line, and printed lines', 'TextField', 'empty', 'change', 'EditText, in the page form\'s look; it has the older boxed fields', 'StatBlockEditor/StatBlockEditor|TextField|Name', 'StatBlockEditor/StatBlockEditor|TextField|Type', 'StatBlockEditor/StatBlockEditor|TextField|LINE', 'fields/TextField'),
+  row('name', BLOCK, 'An embedded stat block\'s name, type line, and printed lines', 'EditText', 'empty', 'follows', '', 'StatBlockEditor/StatBlockEditor|EditText|Name', 'StatBlockEditor/StatBlockEditor|EditText|Type', 'StatBlockEditor/StatBlockEditor|EditText|LINE'),
   row('name', 'creature', 'Tags and languages, several names on one line', 'EditList', 'empty', 'change', 'Languages have rows with suggestions in a species or feat; use those. Tags stay a line', 'creature-sheet/CreatureSheet|EditList', 'EditText/EditList'),
   row('prose', 'all', 'The main rules text', 'prose', 'always', 'follows', '', 'creature-action/ActionFields|EditText|Text', 'spell-sheet/SpellSheet|EditText|Effect', 'item-sheet/ItemSheet|EditText|Effect', 'equipment-sheet/EquipmentSheet|EditText|Rules', 'class-sheet/ClassSheet|EditText|words', 'class-sheet/ClassSheet|EditText|Intro', 'subclass-sheet/SubclassSheet|EditText|Intro', 'FeatureCard/FeatureCard|EditText|Text', 'OptionCard/OptionCard|EditText|Text', 'species-sheet/SpeciesSheet|EditText|Text', 'background-sheet/BackgroundSheet|EditText|Description', 'feat-sheet/FeatSheet|EditText|Benefit', 'feat-sheet/FeatSheet|EditText|Text', 'condition-sheet/ConditionSheet|EditText|Text', 'equipment-sheet/EquipmentSheet|EditText|Utilize', 'class-training-sheet/PrintedAs', 'class-training-sheet/TrainingLines|PrintedAs', 'creature-sheet/CreatureSheet|EditText|Intro', 'item-sheet/ItemSheet|EditText|When', 'spell-sheet/SpellSheet|EditText|higher', 'spell-sheet/SpellSheet|EditText|cantrip', 'creature-action/ActionFields|EditText|PROSE_LABELS[field]', 'OptionCard/OptionCard|EditText|Prerequisite', 'OptionCard/OptionCard|EditText|OPTION', 'feat-sheet/FeatSheet|EditText|FEAT', 'equipment-sheet/EquipmentSheet|EditText|Craft', 'creature-sheet/CreatureSheet|EditText|Note'),
   row('prose', 'all', 'The description', 'prose', 'always', 'follows', '', 'Margin/Margin|EditText|Description', 'creature-sheet/CreatureSheet|EditText|Description'),
-  row('prose', BLOCK, 'An embedded stat block\'s traits and actions', 'prose', 'always', 'follows', 'The same editor under an older label', 'StatBlockEditor/StatBlockEditor|TextField|Text'),
+  row('prose', BLOCK, 'An embedded stat block\'s traits and actions', 'prose', 'always', 'follows', '', 'StatBlockEditor/StatBlockEditor|EditText|Text'),
   row('prose', 'spell class background', 'A short text that holds links: a casting trigger, a starting equipment line', 'prose', 'empty', 'follows', 'The editor\'s one-line form', 'spell-sheet/SpellSheet|EditText|Trigger', 'RefList/RefList|EditText|name'),
 
   // --- Optional values
@@ -248,7 +245,7 @@ export const CENSUS: readonly CensusRow[] = [
 
   // --- Ordered lists
   row('an ordered list', 'creature class subclass species feat condition', 'Actions, features, options, traits, benefits, effects', 'EntryList', 'card', 'follows', '', 'creature-sheet/CreatureSheet|EntryList', 'creature-sheet/CreatureSheet|GhostAdd|capitalize', 'class-sheet/ClassSheet|EntryList', 'class-sheet/ClassSheet|GhostAdd|`${blank', 'FeatureList/FeatureList|EntryList', 'species-sheet/SpeciesSheet|EntryList', 'feat-sheet/FeatSheet|EntryList', 'feat-sheet/FeatSheet|GhostAdd', 'condition-sheet/ConditionSheet|EntryList', 'EntryList/EntryList'),
-  row('an ordered list', BLOCK, 'An embedded stat block\'s traits and actions', 'RepeatList', 'card', 'change', 'EntryList', 'StatBlockEditor/StatBlockEditor|RepeatList'),
+  row('an ordered list', BLOCK, 'An embedded stat block\'s traits and actions', 'EntryList', 'card', 'follows', '', 'StatBlockEditor/StatBlockEditor|EntryList'),
   row('an ordered list', 'creature', 'An action\'s damage rolls', 'rows', 'row', 'follows', '', 'creature-action/ActionFields|GhostAdd|Damage', 'creature-action/ActionFields|MoveButtons'),
   row('an ordered list', 'item equipment class background', 'Rows whose order prints: variants, equipment options, columns', 'rows', 'row', 'follows', '', 'item-sheet/ItemSheet|GhostAdd|Variant', 'item-sheet/ItemSheet|Row', 'item-sheet/ItemSheet|MoveButtons', 'equipment-sheet/EquipmentSheet|GhostAdd|Variant', 'equipment-sheet/EquipmentSheet|RemoveButton', 'equipment-sheet/EquipmentSheet|MoveButtons', 'class-sheet/ClassSheet|GhostAdd|', 'class-sheet/ClassSheet|MoveButtons', 'background-sheet/BackgroundSheet|GhostAdd', 'StartingEquipmentCard/StartingEquipmentCard|MoveButtons'),
   row('an ordered list', `item equipment ${RULES}`, 'Rows whose order doesn\'t print: modifiers, grants, stat blocks, option lists', 'rows', 'row', 'keep', 'Nothing printed follows their order', 'item-sheet/ModifierEditor|Row', 'item-sheet/ModifierEditor|GhostAdd', 'item-sheet/ItemModifiersMargin', 'RulesDataEditor/Rows|', 'RulesDataEditor/OptionEditor|Row', 'RulesDataEditor/LevelRows|', 'RulesDataEditor/FieldControl|Row', 'RulesDataEditor/FieldControl|GhostAdd', 'StatBlocksPanel/StatBlocksPanel', 'class-sheet/ClassSheet|RemoveButton|`Remove ${list', 'FeatureCard/FeatureCard|GhostAdd', 'FeatureCard/FeatureCard|RemoveButton'),
@@ -263,6 +260,6 @@ export const CENSUS: readonly CensusRow[] = [
 ];
 
 /** Controls that hold no value of the entry: a primitive's own insides, and the tools' dialogs. */
-export const NOT_PLACES: readonly string[] = ['DamageFields/', 'Scrub/Scrub', 'EditText/EditText', 'ListPick/ListPick', 'Field/Row', 'DiceField/DiceField', 'CompareDialog/', 'PartsBin/', 'RescaleDialog/', 'Suggest/', 'fields/SelectField'];
+export const NOT_PLACES: readonly string[] = ['DamageFields/', 'Scrub/Scrub', 'EditText/EditText', 'ListPick/ListPick', 'Field/Row', 'DiceField/DiceField', 'CompareDialog/', 'ArchetypeDialog/', 'PartsBin/', 'RescaleDialog/', 'Suggest/'];
 
 export const describe = (r: CensusRow) => ({ ...CONTROL[r.control], ...PRESENCE[r.presence] });

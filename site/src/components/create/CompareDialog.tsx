@@ -5,6 +5,7 @@ import type { ComponentChildren } from 'preact';
 import Dialog from '#site/components/shared/Dialog.tsx';
 import Button from '#site/components/shared/Button.tsx';
 import { Segmented } from '#site/components/shared/Controls.tsx';
+import ListPick from './page/ListPick.tsx';
 import { differingPaths, linesOf, markDiffering } from '#site/lib/create/compare.ts';
 import type { Slot } from '#site/lib/user-library/types.ts';
 
@@ -38,15 +39,7 @@ function SidePicker({ label, value, options, onChange }: { label: string; value:
   return (
     <label class="create-field">
       <span class="create-field__label">{label}</span>
-      <select value={value} onChange={(event) => onChange(event.currentTarget.value)}>
-        {groups.map((group) => (
-          <optgroup key={group} label={group}>
-            {options.filter((option) => option.group === group).map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
+      <ListPick label={label} value={value} options={groups.map((group) => ({ group, options: options.filter((option) => option.group === group) }))} onChange={onChange} />
     </label>
   );
 }
