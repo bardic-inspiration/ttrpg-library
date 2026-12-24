@@ -77,7 +77,9 @@ describe('the compared text', () => {
     const form = (await import(`#site/rulesets/dnd-5e-2024/forms/${type}.ts`)).default;
     const meta = metaFor({ ruleset: RULESET, type, name: '', author: '' });
     const entry = form.toEntry(form.blank?.() ?? { name: '', summary: '', stats: {}, rest: {} }, meta) as Entry;
-    expect(drawn(type, entry, []).querySelector('.statblock')).not.toBeNull();
+    const page = drawn(type, entry, []);
+    expect(page.querySelector('.statblock')).not.toBeNull();
+    expect(RAW.exec(page.body.textContent!)?.[0]).toBeUndefined();
   });
 
   it('names a changed field as a name', () => {

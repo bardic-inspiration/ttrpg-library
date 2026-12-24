@@ -89,6 +89,7 @@ await Promise.all([
     const dialog = page.locator('#create-compare');
     await dialog.waitFor();
     await page.waitForFunction(() => document.querySelectorAll('#create-compare .create-compare__side .statblock').length >= 2, undefined, { timeout: 15000 }).catch(() => undefined);
+    await page.waitForTimeout(1000);
     const other = await dialog.locator('select').nth(1).inputValue();
     const fromNearest = { marked: await dialog.locator('[data-differs]').count(), pickers: await dialog.locator('select').count() };
     await dialog.getByRole('button', { name: 'Close' }).last().click();

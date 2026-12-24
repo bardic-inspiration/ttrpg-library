@@ -457,8 +457,8 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
   none. The entry the draft was opened from, and the draft itself, aren't counted.
 - **Neighbours**, the margin's **Nearest** panel: the 3 nearest rows by CR
   then HP (creature), level then school (spell), or category then rarity (item), with the numbers that differ from the draft's marked.
-  Compare opens the draft's stat block and the neighbour's side by side. Borrow lists the neighbour's parts the draft can hold and takes
-  the one picked, as the [parts bin](#the-parts-bin) does.
+  Compare opens [Compare](#fork-and-compare) with the neighbour as its other side. Take lists the neighbour's parts the draft can hold,
+  as the [parts bin](#the-parts-bin) does (`PartsList.tsx`).
 
 The damage dice, area, save, and riders a spell or item reads as come from its prose through `hints.ts`, the same parser the calibration
 rows use.
@@ -479,7 +479,7 @@ stays at its place when the item is edited (`remapLocks`).
 
 **Parts** opens a dialog (a drawer on a desktop, a bottom sheet on a phone) with a search over every entry of the library by name. An entry picked shows
 its stat block and the parts of it the draft can hold, each with a **Take** button: a creature's traits, actions, bonus actions, reactions, legendary actions, and
-spellcasting; an item's spells; and the stat blocks of a spell or an item. A creature draft takes the creature kinds, a spell draft stat blocks, and an item draft stat
+spellcasting; an item's spells; and the stat blocks of a spell or an item. Taking leaves the list open and says what was taken. A creature draft takes the creature kinds, a spell draft stat blocks, and an item draft stat
 blocks and spells. Take copies the part into the end of the draft's list (`takePart`). In a part taken from a
 creature, the text calls it by the draft's short name, or "the creature" while the draft has no name. A draft that already has spellcasting, or has it locked, can't take
 another; the button says why. A part from an SRD entry is checked like anything the author types: a proper noun it carries shows in the problems count, as the
@@ -487,7 +487,7 @@ another; the button says why. A part from an SRD entry is checked like anything 
 
 ### Rescale
 
-**Rescale** (a creature) moves the draft toward another challenge rating's row of `balance.json` (`lib/create/rescale.ts`). It changes inputs only: the
+**Rescale** (a creature) moves the draft toward the row, picked from a list, of another challenge rating in `balance.json` (`lib/create/rescale.ts`). It changes inputs only: the
 ability scores that drive the main attack and save, Armor Class, hit dice, and the dice of the damage rolls that always apply, each stepped by a die more or fewer or one
 size up or down toward the middle of the row's damage per round. A value already inside its row stays. So does an AC that comes from armor (`armorAc` reads it), and the dialog says so. A Multiattack's text isn't rewritten. The dialog lists each change
 with its value now and after, and says what challenge rating `estimateCr` reads the result as; Apply writes it and Cancel changes nothing. A locked field or item is left as it is, and a
@@ -504,8 +504,10 @@ library entry of the type. Where the form module names `target`, as the creature
 two sides, or that one side lacks, are marked (`lib/create/compare.ts` matches them by their `data-field` path, from
 `forms/targets.ts`; the detail page passes no target, so its HTML carries none). Otherwise a line above the two names the fields
 and components that differ (`lib/create/changes.ts`). The submission view's Changes since uses the same helpers
-([user-library.md](user-library.md#reading-a-submission)). `EntryWithParts` draws each side: a type with a page template of its own
-(class, subclass, species) as the generic block, then each of its components.
+([user-library.md](user-library.md#reading-a-submission)). `EntryWithParts` draws each side, with links as their names: a class,
+subclass, or species with `PageEntry`, its page template's lines, texts, and tables as far as the entry and its own components give them
+(a class's spell list and subclasses need the library, so they aren't drawn); any other type as its stat block, with each component as a
+generic block.
 
 ## Archetype starts
 

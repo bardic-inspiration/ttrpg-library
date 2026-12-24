@@ -205,8 +205,8 @@ sends nothing.
 
 `SubmissionView` is a `Dialog` from the right (from the bottom below 56rem) titled "Review mode · v<n> by @<username>". It
 renders the snapshot's entry through the type's own `StatBlockView`, its refs printed as the names the library and the rules data have, with the ruleset module's derived values,
-read-only. A type with a page template of its own (class, subclass, species) shows as the
-generic block, and each component follows as a generic block of its own. Authors open it from **View submitted version**; moderators from a queue row's name.
+read-only. `EntryWithParts` draws it, as [Compare](create.md#fork-and-compare) does: a type with a page template of its own (class,
+subclass, species) with that page's lines, texts, and tables. Authors open it from **View submitted version**; moderators from a queue row's name.
 
 - **Changes since**, a toggle for version 2 and later and for an update, compares the snapshot with the previous version's
   (`previousVersion`, whatever became of it) or, for an update, with the live entry from `data/<ruleset>/<type>/<id>.json`.

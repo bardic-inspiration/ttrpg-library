@@ -48,9 +48,11 @@ function Component({ part, refs, level }: { part: Entry; refs: TextRefs; level: 
 function ClassTraits({ entry, components, derived, refs, level }: Omit<Props, 'template'> & { level: number }) {
   const s = entry.stats as ClassStats;
   const byKey = new Map<string, LinkedEntry>(components.map((c) => [keyOf(c), c]));
+  // The table's title is bold markdown, which a draft with no name yet would leave as bare stars.
+  const called = entry.name || 'Class';
   // A draft too unfinished to derive has no table yet.
   const table = derived.proficiencyBonus
-    ? featuresTable(entry.name, s, { ...(derived as unknown as DerivedClass), ...deriveClassLinked(entry.id, s, { entries: [], resolve: (key) => byKey.get(key) }) })
+    ? featuresTable(called, s, { ...(derived as unknown as DerivedClass), ...deriveClassLinked(entry.id, s, { entries: [], resolve: (key) => byKey.get(key) }) })
     : undefined;
   const words = classWords(entry.name);
   return (
@@ -78,12 +80,13 @@ export default function PageEntry({ template, entry, components, derived, refs, 
   const type = template.slice(0, -'-page'.length);
   const subclass = entry.stats as SubclassStats;
   const species = entry.stats as SpeciesStats;
+  const parent = refs.names.get(subclass.class?.ref ?? '');
   return (
     <StatBlock name={`${entry.name} ${type}`} type={type} mode="screen">
       {template === 'class-page' && <StatBlockHeader name={entry.name} subtitle="Class" level={level} />}
       {template === 'subclass-page' && (
         <>
-          <StatBlockHeader name={subclassHeading(refs.names.get(subclass.class?.ref ?? '') ?? '', entry.name)} subtitle={subclass.tagline} level={level} />
+          <StatBlockHeader name={parent ? subclassHeading(parent, entry.name) : entry.name || 'Subclass'} subtitle={subclass.tagline} level={level} />
           {present(subclass.text) && <RulesTextBody text={subclass.text} refs={refs} />}
         </>
       )}
