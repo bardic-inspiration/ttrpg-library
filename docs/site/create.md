@@ -273,8 +273,7 @@ from the margin's Stat blocks panel, one card per stat block.
 ## The rules-text editor
 
 `components/shared/RulesTextEditor.tsx` is the one editor for prose. It shows the text as the detail page renders it, and stores the
-[markdown subset](../content-model.md#text-fields) (`lib/create/markdown-subset.ts`; `serialize(parse(text))` is `text` for every prose field
-in the library, a test). There is no toolbar:
+[markdown subset](../content-model.md#text-fields) (`lib/create/markdown-subset.ts`). There is no toolbar:
 
 - **On a selection:** Bold, Italic, Run-in heading (bold and italic together, the house style for a sub-section), and Link, which swaps the
   selection for a library ref.
@@ -285,7 +284,21 @@ in the library, a test). There is no toolbar:
   reads it, points a link somewhere else, or fills a slot. In creature prose, typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
 - **An empty line** shows a faint hint of `/` and `@`.
 - **On a phone**, a menu is placed against the visual viewport, so the on-screen keyboard is never under it; it flips above the caret when there is more room there. Menu items are at least 24px tall, a wide table scrolls inside its field, and the caret's line scrolls back into view when the keyboard opens.
+- **Shift+Enter** breaks a line, except in a table cell, which is one line.
+- **A paste** keeps bold and italic however its source writes them; a table cell's paragraphs, and lines that stop mid-sentence (as a PDF's do), are joined.
 - **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die, picked by its icon, and adds or removes the table's title (a bold paragraph above it).
+
+### What is stored
+
+Nothing typed comes back changed or prints a mark nobody typed. `serialize(doc)` writes the **settled** form of a document (`settle`), and
+`parse` reads it back as that form, a test over random documents; `serialize(parse(text))` is `text` for every prose field in the library, a test
+too.
+
+- **Settled:** no blank paragraph, no space or break at a line's end, adjoining lists of one kind joined, and each bold or italic mark moved off
+  the spaces and punctuation where Markdown can't open or close it. When focus leaves the editor, its document is replaced with the settled one,
+  as a step Undo skips.
+- **Escaped:** what Markdown would read as markup, including a marker that would start a list, heading, quote, or table. Braces and `‹` are
+  written as character references (`&#123;`), so neither the tokens nor the slots read them.
 
 ### Slots
 

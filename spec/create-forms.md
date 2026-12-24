@@ -82,37 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Store text as it is shown
-
-Built by #939.
-
-`serialize` and `parse` in `site/src/lib/create/markdown-subset.ts`. For any document the editor can hold, `parse(serialize(doc))` is that document in its **settled** form, and nothing prints that the author didn't type.
-
-| Case | Stored as |
-|---|---|
-| Line break at the end of a paragraph, list item, or cell | Nothing (A-1) |
-| Marks on a space at either edge of a run | The space goes outside the marks. A run of spaces alone has none (A-5) |
-| A mark's edge Markdown can't close there, such as bold ending in a period right before a letter | The edge moves off the punctuation |
-| A line, at the start of a block or after a break, that would read as a list, heading, or quote | Its marker escaped as Markdown reads it: `2\.`, `1\)`, `\-`. Leading spaces go first (A-6, A-8) |
-| A line break in a table cell | A space. Shift+Enter in a cell does nothing (A-7) |
-| Typed `{`, `}`, `‹`, `›`, `~~` | Escaped, so they come back as typed. Check that `lib/check/text.ts` and `renderMarkdown` read the escape as a literal; where the text rules refuse one, their message stays (A-31) |
-| Two paragraphs in one list item | A loose item, with its blank line |
-
-**Settled form.** Add `settle(doc)` beside `serialize`: no blank paragraph, no trailing break, adjoining lists of one kind joined. The editor replaces its document with the settled one when focus leaves it, as one step that Undo skips (A-32).
-
-**The sheet's first list.** A trait or action whose text starts with a list prints the name on its own line, then the list (A-22). Fix it where the name is joined to the text, so the detail page and the sheet agree.
-
-**Paste.** The schema's marks also read `b`, `i`, and `font-weight` and `font-style` in a style attribute. A pasted cell with two paragraphs becomes one, with a space (A-26). Lines from a PDF that end without punctuation, each its own paragraph, join into one.
-
-**Order:**
-
-1. Move lens A's document generator (`scripts/evaluate-create/random.ts`) or a small one of its own under `tests/support/`, and write the property test. Watch it fail.
-2. Rewrite `serializeInline` and `serializeBlock`, then `parse` where it must match.
-3. Add `settle`, and call it on blur.
-4. Fix the sheet's first list, then paste.
-
-**Makes false:** `docs/site/create.md` “The rules-text editor”: what is settled when focus leaves.
-
 ## Make the text editor's menus and panels always open and close
 
 Built by #940.

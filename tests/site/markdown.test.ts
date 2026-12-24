@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderMarkdown, withDice } from '#site/lib/entries/markdown.ts';
+import { renderMarkdown, runIn, withDice } from '#site/lib/entries/markdown.ts';
 
 describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
   it('renders the subset: paragraphs, bold, italic, and lists', () => {
@@ -54,5 +54,15 @@ describe('renderMarkdown (docs/content-model.md#text-fields)', () => {
     expect(table).toContain('data-die="d6"');
     expect(table).toContain('data-die="d12"');
     expect(table).toContain('5<span class="die"');
+  });
+});
+
+describe('a text led by its name', () => {
+  it('follows the name on its line', () => {
+    expect(renderMarkdown(runIn('Bite', 'It bites.'))).toBe('<p><em><strong>Bite.</strong></em> It bites.</p>\n');
+  });
+
+  it.each(['- one\n- two', '1. one\n2. two', '| A |\n|---|\n| 1 |'])('puts %j under the name', (text) => {
+    expect(renderMarkdown(runIn('Bite', text))).toBe(`<p><em><strong>Bite.</strong></em></p>\n${renderMarkdown(text)}`);
   });
 });

@@ -20,7 +20,7 @@ import {
 import { dieNode } from '#site/icons/die.ts';
 import { Decoration, DecorationSet, EditorView, type NodeView } from 'prosemirror-view';
 import { parseSlot, slotLabel, type Slot } from '#lib/slots.ts';
-import { blankTable, docFrom, DICE, inlineFrom, isCaption, menuTrigger, nextSlot, schema, slotsIn, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
+import { blankTable, docFrom, DICE, inlineFrom, isCaption, joinCells, joinWrapped, menuTrigger, nextSlot, schema, settleStep, slotsIn, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
 import Button from './Button.tsx';
 import { OptionList, PickList } from './Combobox.tsx';
 import Floating from './Floating.tsx';
@@ -183,6 +183,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     setChip(typedOver ? null : pos);
     if (typedOver) editor.focus();
   };
+  const chipOpen = useRef(false);
+  chipOpen.current = chip !== null;
   const openSlot = useRef(openAt);
   openSlot.current = openAt;
   const chipViews = () => {
@@ -244,6 +246,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         ),
         'Shift-Tab': chainCommands(goToNextCell(-1), liftListItem(q('list_item'))),
         'Shift-Enter': (state, dispatch) => {
+          // A cell is one line.
+          if (/^table_(cell|header)$/.test(state.selection.$from.node(-1)?.type.name ?? '')) return true;
           dispatch?.(state.tr.replaceSelectionWith(q('hard_break').create({ soft: false })).scrollIntoView());
           return true;
         },
@@ -292,10 +296,18 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       }),
     ];
     const state = EditorState.create({ doc: docFrom(value), plugins });
+    /** Whether the paste in hand was copied from an editor of this kind, which keeps its own paragraphs. */
+    let ownPaste = false;
     const editor = new EditorView(el, {
       state,
       nodeViews: chipViews(),
       attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, class: 'rte__content rules-text' },
+      transformPastedHTML: (html) => {
+        ownPaste = html.includes('data-pm-slice');
+        return ownPaste || !/<t[dh][\s>]/i.test(html) ? html : joinCells(html);
+      },
+      transformPastedText: (text) => ((ownPaste = false), text),
+      transformPasted: (slice) => (ownPaste ? slice : joinWrapped(slice)),
       handleKeyDown: (_v, event) => {
         const menu = active.current;
         if (!menu || menu.items.length === 0) return false;
@@ -331,11 +343,13 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         },
       },
       dispatchTransaction(tr: Transaction) {
+        const before = editor.state.doc;
         const next = editor.state.apply(tr);
         editor.updateState(next);
         setSnap(next);
-        if (tr.docChanged) {
-          const text = textFrom(next.doc);
+        // An edit the stored text doesn't hold, such as a new blank line, sends nothing.
+        const text = tr.docChanged ? textFrom(next.doc) : undefined;
+        if (text !== undefined && text !== textFrom(before)) {
           pending.current.push(text);
           latest.current.onChange(text);
         }
@@ -344,9 +358,32 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     view.current = editor;
     if (viewRef) viewRef.current = editor;
     setSnap(editor.state);
-    const release = () => setDragging(false);
+    let pressed = false;
+    const press = () => (pressed = true);
+    const release = () => {
+      pressed = false;
+      setDragging(false);
+    };
+    document.addEventListener('mousedown', press, true);
     document.addEventListener('mouseup', release);
+    // Focus gone from the editor and its panels leaves the document as it is stored. A press that took it there
+    // finishes first, so nothing moves from under the pointer.
+    const settleIfLeft = () =>
+      setTimeout(() => {
+        if (view.current !== editor || wrap.current?.contains(document.activeElement) || chipOpen.current) return;
+        const step = settleStep(editor.state);
+        if (step) editor.dispatch(step);
+      });
+    const left = () => {
+      if (pressed) document.addEventListener('mouseup', settleIfLeft, { once: true });
+      else settleIfLeft();
+    };
+    const root = wrap.current;
+    root?.addEventListener('focusout', left);
     return () => {
+      root?.removeEventListener('focusout', left);
+      document.removeEventListener('mouseup', settleIfLeft);
+      document.removeEventListener('mousedown', press, true);
       document.removeEventListener('mouseup', release);
       editor.destroy();
       view.current = null;

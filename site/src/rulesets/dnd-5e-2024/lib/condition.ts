@@ -3,7 +3,7 @@
 
 import type { Primitive } from '#lib/rules.ts';
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import { renderMarkdown, runIn, type TextRefs } from '#site/lib/entries/markdown.ts';
 import type { RulesContext } from '#site/lib/rules/data.ts';
 import type { RulesListBucket, RulesListEntry, RulesListItem } from '#site/lib/rules/list.ts';
 import { nounFor, pluralOf, sayText, titleCase } from './wording.ts';
@@ -169,7 +169,7 @@ export function conditionListItems(ctx: RulesContext, primitives: Primitive[]): 
       summary: stats.effects.map((e) => e.name).join(' · '),
       includes: conditionIncludes(stats).map((id) => ({ id, name: ctx.names.get(`condition/${id}`) ?? titleCase(id) })),
       intro: conditionIntro(primitive.name, stats),
-      bodyHtml: stats.effects.map((e) => renderMarkdown(`***${escapeMarkdown(e.name)}.*** ${e.text}`, refs)),
+      bodyHtml: stats.effects.map((e) => renderMarkdown(runIn(e.name, e.text), refs)),
       related: causedByGroup(conditionCausedBy(primitive.id, ctx)),
     };
   });
