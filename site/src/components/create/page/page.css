@@ -234,7 +234,6 @@
     }
   }
 
-  /* In running text the line has no box of its own: its button sits in the text. */
   /* Beside the line while there's room for both, and under it when there isn't. */
   .page-line:has(> .page-line__aside) {
     display: flex;
@@ -255,6 +254,7 @@
     text-align: end;
   }
 
+  /* In running text the line has no box of its own: its button sits in the text. */
   .page-line--inline {
     display: contents;
   }

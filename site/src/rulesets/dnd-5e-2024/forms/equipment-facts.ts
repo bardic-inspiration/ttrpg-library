@@ -27,6 +27,9 @@ function priceOf(ref: string, { rules, records }: Sources): number | undefined {
 /** A text line that is one link and nothing else, which has that entry's price. */
 const LINK_LINE = /^\{ref:(equipment\/[a-z0-9-]+)(?:\s+([^{}]+))?\}$/;
 
+/** A quantity written as a note: the SRD's "Parchment (10 sheets)". */
+const SHEETS = /^(\d+) sheets$/;
+
 /**
  * A starting-equipment option's worth, its coins included: "62.5 GP", then each item that has no price by name,
  * "44 GP and a Prayer Book". Nothing for an option of coins alone, or one with no price to add up.
@@ -42,7 +45,7 @@ export function packageWorth(option: StartingOption, sources: Sources): string |
     const link = typeof item === 'string' ? LINK_LINE.exec(item) : null;
     const ref = typeof item === 'string' ? link?.[1] : item.ref;
     const price = ref === undefined ? undefined : priceOf(ref, sources);
-    const count = typeof item === 'string' ? 1 : (item.count ?? 1);
+    const count = typeof item === 'string' ? 1 : (item.count ?? Number(SHEETS.exec(item.note ?? '')?.[1] ?? 1));
     if (price !== undefined) {
       total += price * count;
       priced = true;

@@ -195,6 +195,11 @@ describe('a background’s starts', () => {
     expect(line(1)).toBe('1.5 GP, 20 Arrows, and a Gaming Set');
     expect(line(2)).toBeUndefined();
   });
+
+  it('counts the sheets an item’s note names, as the SRD writes Parchment', () => {
+    const page = draft({ equipment: [{ items: [{ ref: 'equipment/parchment', note: '10 sheets' }, { ref: 'equipment/book', note: 'prayers' }], gp: 8 }, { gp: 50 }] });
+    expect(page.el.querySelector('[data-card-path="equipment.0"] .page-inline-note')?.textContent).toBe('34 GP');
+  });
 });
 
 describe('a feat’s starts', () => {
