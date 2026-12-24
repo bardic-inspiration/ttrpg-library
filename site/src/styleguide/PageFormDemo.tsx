@@ -188,7 +188,7 @@ function SampleMargin({ draft, onChange }: PageProps) {
 const sampleModule: PageFormModule = {
   layout: 'page',
   Sheet: SampleSheet,
-  margin: SampleMargin,
+  marginPanels: [{ id: 'rules', title: 'Rules data', Panel: SampleMargin }],
   controlOf: (message) => (message.includes('Name') ? 'name' : message.includes('Note') ? 'note.text' : undefined),
   toDraft: (entry) => ({ name: entry.name, summary: entry.summary, stats: entry.stats, rest: {} }),
   toEntry: (draft, meta) => ({ ...meta, name: draft.name, summary: draft.summary, stats: draft.stats }),

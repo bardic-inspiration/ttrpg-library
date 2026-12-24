@@ -47,18 +47,15 @@ export interface SelectFieldProps<T extends string> {
   label: string;
   value: T | undefined;
   options: readonly T[];
-  /** The text of the empty choice; without it the field always holds an option. */
-  none?: string;
   format?: (option: T) => string;
   onChange: (value: T | undefined) => void;
 }
 
-export function SelectField<T extends string>({ label, value, options, none, format = cap, onChange }: SelectFieldProps<T>) {
+export function SelectField<T extends string>({ label, value, options, format = cap, onChange }: SelectFieldProps<T>) {
   return (
     <label class="create-field">
       <span class="create-field__label">{label}</span>
       <select value={value ?? ''} onChange={(event) => onChange((event.currentTarget.value || undefined) as T | undefined)}>
-        {none !== undefined && <option value="">{none}</option>}
         {options.map((option) => (
           <option key={option} value={option}>
             {format(option)}

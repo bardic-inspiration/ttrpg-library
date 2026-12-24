@@ -10,7 +10,6 @@ import { RemoveButton } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import useKept from '#site/components/create/page/useKept.ts';
-import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { cantripUpgradeLabel, higherLevelsLabel } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
@@ -466,9 +465,4 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
       </div>
     </StatBlockView>
   );
-}
-
-export function SpellMargin({ draft, onChange }: PageProps) {
-  const stats = draft.stats as SpellStats;
-  return <StatBlocksPanel blocks={stats.statBlocks} onChange={(statBlocks) => onChange({ ...draft, stats: { ...stats, statBlocks } })} />;
 }

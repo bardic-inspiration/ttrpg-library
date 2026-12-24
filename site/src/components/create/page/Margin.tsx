@@ -1,5 +1,5 @@
-// The page form's margin (docs/site/create.md#page-forms): four panels beside the sheet (or below
-// it on a phone) — Problems, Entry (summary, author, description), Rules data, and Nearest.
+// The page form's margin (docs/site/create.md#page-forms): panels beside the sheet (or below
+// it on a phone): Problems, Entry (summary, author, description), the form's own, and Nearest.
 import type { ComponentChildren } from 'preact';
 import type { Issue } from '#lib/check/index.ts';
 import type { Draft } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -19,11 +19,7 @@ export interface MarginProps {
   /** Errors and warnings, each with the words to show when the message alone doesn't give them. */
   problems: readonly (Issue & { text?: string })[];
   onProblemClick: (issue: Issue) => void;
-  /** Optional Rules data (or Stat blocks) panel from the form module's `margin` component. */
-  rulesData?: ComponentChildren;
-  /** Heading for the `rulesData` panel; defaults to "Rules data". */
-  rulesDataTitle?: string;
-  /** Optional list of margin panels when a form has more than one. */
+  /** The form module's own panels, in order. */
   panels?: { id: string; title: string; content: ComponentChildren }[];
   /** The form module's own fields in the Entry panel. */
   entryFields?: ComponentChildren;
@@ -33,7 +29,7 @@ export interface MarginProps {
   neighbours?: ComponentChildren;
 }
 
-export default function Margin({ draft, onChange, author, user, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', panels, entryFields, descriptionOnSheet, neighbours }: MarginProps) {
+export default function Margin({ draft, onChange, author, user, onAuthorChange, problems, onProblemClick, panels, entryFields, descriptionOnSheet, neighbours }: MarginProps) {
   const errors = problems.filter((issue) => issue.level === 'error');
   const notes = problems.filter((issue) => issue.level === 'warning');
   const list = (issues: typeof errors, labelledBy?: string) => (
@@ -96,13 +92,6 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
           )}
         </div>
       </section>
-
-      {rulesData && (
-        <section class="page-margin__panel" aria-labelledby="page-margin-rules">
-          <h2 class="page-margin__heading" id="page-margin-rules">{rulesDataTitle}</h2>
-          {rulesData}
-        </section>
-      )}
 
       {panels?.map((panel) => (
         <section key={panel.id} class="page-margin__panel" aria-labelledby={`page-margin-${panel.id}`}>

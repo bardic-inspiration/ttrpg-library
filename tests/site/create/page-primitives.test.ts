@@ -275,12 +275,18 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
   const testModule: PageFormModule = {
     layout: 'page',
     Sheet: TestSheet,
-    margin: ({ draft, onChange }) =>
-      h(RulesDataEditor, {
-        kind: 'training',
-        value: (draft.rest.training as { armor?: ('light-armor')[] } | undefined) ?? undefined,
-        onChange: (training) => onChange({ ...draft, rest: { ...draft.rest, training } }),
-      }),
+    marginPanels: [
+      {
+        id: 'rules',
+        title: 'Rules data',
+        Panel: ({ draft, onChange }) =>
+          h(RulesDataEditor, {
+            kind: 'training',
+            value: (draft.rest.training as { armor?: ('light-armor')[] } | undefined) ?? undefined,
+            onChange: (training) => onChange({ ...draft, rest: { ...draft.rest, training } }),
+          }),
+      },
+    ],
     controlOf: (message) => {
       if (message.includes('note')) return 'first.note';
       if (message.includes('name')) return 'name';

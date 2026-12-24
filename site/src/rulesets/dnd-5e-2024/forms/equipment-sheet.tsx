@@ -1,5 +1,5 @@
 // The equipment create form's sheet (docs/site/create.md#the-equipment-form).
-import type { Ability, Cost, CostUnit, EquipmentStats, Ref } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';

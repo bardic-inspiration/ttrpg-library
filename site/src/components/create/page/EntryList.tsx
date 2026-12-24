@@ -32,7 +32,6 @@ export interface EntryListProps<T> {
   actions?: (index: number) => ComponentChildren;
   /** Printed after the items and before the add button, such as a creature's Spellcasting. */
   after?: ComponentChildren;
-  class?: string;
 }
 
 /**
@@ -62,7 +61,6 @@ export default function EntryList<T>({
   controls,
   actions,
   after,
-  class: extra,
 }: EntryListProps<T>) {
   const { setOpen, focus } = useContext(PageFormContext);
   const latest = useRef({ items, onChange });
@@ -112,7 +110,7 @@ export default function EntryList<T>({
   };
 
   return (
-    <div class={['page-entry-list', extra].filter(Boolean).join(' ')} role="group" aria-label={label} data-control-path={path}>
+    <div class="page-entry-list" role="group" aria-label={label} data-control-path={path}>
       {items.map((item, index) => {
         const itemPath = `${path}.${index}`;
         return (

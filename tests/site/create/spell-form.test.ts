@@ -43,7 +43,7 @@ describe('the spell form', () => {
   it('uses the page layout and takes parts', () => {
     expect(form.layout).toBe('page');
     expect(form.takesParts).toBe(true);
-    expect(form.marginTitle).toBe('Stat blocks');
+    expect(form.marginPanels?.map((panel) => panel.title)).toEqual(['Stat blocks']);
   });
 
   it('opens a blank spell that is valid once named and given an effect', () => {

@@ -74,7 +74,6 @@ export interface EditListProps {
   onChange: (value: string[]) => void;
   path?: string;
   placeholder?: string;
-  class?: string;
 }
 
 /** A printed list typed as one comma-separated line. The text stays as typed until the value changes from elsewhere. */

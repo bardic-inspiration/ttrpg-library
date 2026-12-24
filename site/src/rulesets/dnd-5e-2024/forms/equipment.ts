@@ -9,6 +9,8 @@ import type { Cost, EquipmentStats, Ref } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
 import EquipmentSheet from './equipment-sheet.tsx';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
+import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
 
 /** Every property of equipment stats, as `equipment.schema.json` lists them. */
 export const EQUIPMENT_FIELDS = [
@@ -50,9 +52,6 @@ export const EQUIPMENT_LEAF_GROUPS: readonly { id: string; name: string }[] = AL
 
 /** Which category block (if any) a leaf group holds, from the ruleset's equipment rules. */
 export const equipmentBlockForGroup = (group: string): EquipmentBlock | undefined => blockForGroup(GROUP_TREE, group);
-
-/** The entry-level fields the form edits through the draft's own fields. */
-const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
 
 type Weapon = NonNullable<EquipmentStats['weapon']>;
 type Armor = NonNullable<EquipmentStats['armor']>;
@@ -143,82 +142,37 @@ export const blankEquipment = (): EquipmentStats => ({
   cost: { amount: 1, unit: 'gp' },
 });
 
-function pickObject<T>(value: unknown, fields: readonly string[]): T | undefined {
-  if (!value || typeof value !== 'object') return undefined;
-  const source = value as Record<string, unknown>;
-  return Object.fromEntries(
-    fields.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-  ) as T;
+const pickCost = (value: unknown): Cost => pick<Cost>(value, COST_FIELDS);
+
+function pickVariants(value: unknown): EquipmentStats['variants'] {
+  const variants = each<NonNullable<EquipmentStats['variants']>[number]>(value, VARIANT_FIELDS);
+  if (Array.isArray(variants)) for (const variant of variants) if ('cost' in variant) variant.cost = pickCost(variant.cost);
+  return variants;
 }
 
-function pickRef(value: unknown): Ref | undefined {
-  return pickObject<Ref>(value, REF_FIELDS);
-}
-
-function pickVariant(value: unknown): NonNullable<EquipmentStats['variants']>[number] {
-  const source = (value ?? {}) as Record<string, unknown>;
-  return Object.fromEntries(
-    VARIANT_FIELDS.filter((key) => key in source).map((key) => {
-      if (key === 'cost') return [key, pickObject<Cost>(source.cost, COST_FIELDS)];
-      return [key, structuredClone(source[key])];
-    }),
-  ) as NonNullable<EquipmentStats['variants']>[number];
-}
-
-function pickWeapon(value: unknown): EquipmentStats['weapon'] {
-  if (!value || typeof value !== 'object') return undefined;
-  const source = value as Record<string, unknown>;
-  return Object.fromEntries(
-    WEAPON_FIELDS.filter((key) => key in source).map((key) => {
-      if (key === 'damage') return [key, pickObject(source.damage, WEAPON_DAMAGE_FIELDS)];
-      if (key === 'range') return [key, pickObject(source.range, WEAPON_RANGE_FIELDS)];
-      if (key === 'mastery') return [key, pickRef(source.mastery)];
-      if (key === 'properties' && Array.isArray(source.properties)) {
-        return [key, source.properties.map(pickRef).filter((r): r is Ref => r !== undefined)];
-      }
-      return [key, structuredClone(source[key])];
-    }),
-  ) as EquipmentStats['weapon'];
+function pickWeapon(value: unknown): Weapon {
+  const weapon = pick<Weapon>(value, WEAPON_FIELDS);
+  if ('damage' in weapon) weapon.damage = pick(weapon.damage, WEAPON_DAMAGE_FIELDS);
+  if ('range' in weapon) weapon.range = pick(weapon.range, WEAPON_RANGE_FIELDS);
+  if ('mastery' in weapon) weapon.mastery = pick(weapon.mastery, REF_FIELDS);
+  if ('properties' in weapon) weapon.properties = each(weapon.properties, REF_FIELDS);
+  return weapon;
 }
 
 export function toDraft(entry: Entry): Draft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    EQUIPMENT_FIELDS.filter((key) => key in source).map((key) => {
-      if (key === 'cost') return [key, pickObject<Cost>(source.cost, COST_FIELDS)];
-      if (key === 'variants' && Array.isArray(source.variants)) return [key, source.variants.map(pickVariant)];
-      if (key === 'weapon') return [key, pickWeapon(source.weapon)];
-      if (key === 'armor') return [key, pickObject(source.armor, ARMOR_FIELDS)];
-      if (key === 'tool') return [key, pickObject(source.tool, TOOL_FIELDS)];
-      if (key === 'mount') return [key, pickObject(source.mount, MOUNT_FIELDS)];
-      if (key === 'vehicle') return [key, pickObject(source.vehicle, VEHICLE_FIELDS)];
-      return [key, structuredClone(source[key])];
-    }),
-  ) as unknown as EquipmentStats;
-  return {
-    name: entry.name,
-    summary: entry.summary,
-    ...(entry.description !== undefined && { description: entry.description }),
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OWN.has(key))),
-  };
+  const stats = pick<EquipmentStats>(entry.stats, EQUIPMENT_FIELDS);
+  if ('cost' in stats) stats.cost = pickCost(stats.cost);
+  if ('variants' in stats) stats.variants = pickVariants(stats.variants);
+  if ('weapon' in stats) stats.weapon = pickWeapon(stats.weapon);
+  if ('armor' in stats) stats.armor = pick(stats.armor, ARMOR_FIELDS);
+  if ('tool' in stats) stats.tool = pick(stats.tool, TOOL_FIELDS);
+  if ('mount' in stats) stats.mount = pick(stats.mount, MOUNT_FIELDS);
+  if ('vehicle' in stats) stats.vehicle = pick(stats.vehicle, VEHICLE_FIELDS);
+  return entryDraft(entry, stats);
 }
 
 export function toEntry(draft: Draft, meta: DraftMeta): Entry {
-  const raw = (draft.stats ?? {}) as EquipmentStats;
-  const stats = (prune(raw) ?? {}) as Record<string, unknown>;
-  return {
-    ...draft.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: meta.type,
-    id: meta.id,
-    name: draft.name,
-    summary: draft.summary,
-    ...(draft.description !== undefined && draft.description !== '' && { description: draft.description }),
-    stats,
-    meta: meta.meta,
-  };
+  return draftEntry(draft, meta, prune(draft.stats) ?? {});
 }
 
 /** The control path an equipment problem's message concerns, for margin problem links. */
@@ -258,9 +212,7 @@ export function controlOf(message: string): string | undefined {
   const statField = /^stats\.(group|cost|weight|weightNote|text)\b/.exec(message);
   if (statField) return statField[1];
 
-  const own = /^(name|summary|description|author)\b/.exec(message);
-  if (own) return own[1];
-  return undefined;
+  return envelopeControl(message);
 }
 
 const module: PageFormModule = {
