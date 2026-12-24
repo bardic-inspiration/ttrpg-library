@@ -9,6 +9,7 @@ import { rankOptions } from '#site/lib/search/search.ts';
 import DiceField from './page/DiceField.tsx';
 import ListPick from './page/ListPick.tsx';
 import PrintedText from './page/PrintedText.tsx';
+import Scrub from './page/Scrub.tsx';
 
 export interface SlotEditorProps {
   /** What the slot asks for: "Ability". */
@@ -25,15 +26,7 @@ function Field({ field, value, onChange }: { field: SlotField; value: string | n
     case 'number':
       return (
         <span class="slot-editor__number">
-          <input
-            type="number"
-            aria-label={field.label}
-            min={field.min}
-            max={field.max}
-            step={field.step ?? 1}
-            value={value}
-            onInput={(event) => onChange(event.currentTarget.value)}
-          />
+          <Scrub label={field.label} value={Number(value)} min={field.min} max={field.max} step={field.step ?? 1} onChange={onChange} />
           {field.unit && <span>{field.unit}</span>}
         </span>
       );
@@ -47,8 +40,10 @@ function Field({ field, value, onChange }: { field: SlotField; value: string | n
 function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorProps & { spec: Extract<SlotSpec, { control: 'form' }> }) {
   const form = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<SlotValues>(spec.start);
+  /** The values as they are now: Enter in a number's box commits it and inserts before the next draw. */
+  const latest = useRef(values);
+  const set = (key: string, value: string | number) => setValues((latest.current = { ...latest.current, [key]: value }));
   const fields = spec.fields.filter((field) => !field.when || field.when(values));
-  const complete = fields.every((field) => field.control !== 'number' || (values[field.key] !== '' && Number(values[field.key]) >= field.min && Number(values[field.key]) <= field.max));
   return (
     <form
       ref={form}
@@ -56,7 +51,7 @@ function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorPro
       aria-label={label}
       onSubmit={(event) => {
         event.preventDefault();
-        if (complete) onFill(spec.text(values));
+        onFill(spec.text(latest.current));
       }}
       onKeyDown={(event) => {
         // Enter in a list or a box puts the value in, as in any form.
@@ -69,12 +64,12 @@ function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorPro
         {fields.map((field) => (
           <div key={field.key} class="slot-editor__field">
             <span class="page-field__label" aria-hidden="true">{field.label}</span>
-            <Field field={field} value={values[field.key] ?? ''} onChange={(value) => setValues({ ...values, [field.key]: value })} />
+            <Field field={field} value={values[field.key] ?? ''} onChange={(value) => set(field.key, value)} />
           </div>
         ))}
       </div>
       <div class="slot-editor__foot">
-        <span class="slot-editor__words">{complete && <PrintedText text={reads(spec.text(values))} />}</span>
+        <span class="slot-editor__words"><PrintedText text={reads(spec.text(values))} /></span>
         <Button variant="primary" onClick={() => form.current?.requestSubmit()}>Insert</Button>
       </div>
     </form>

@@ -224,9 +224,6 @@
     display: inline-flex;
     align-items: baseline;
     gap: var(--space-3xs);
-    & > input {
-      inline-size: var(--slot-number-width);
-    }
   }
   .slot-editor__foot {
     display: flex;

@@ -18,14 +18,15 @@ export interface PopoverProps {
   active?: boolean;
   /** The button's content. */
   trigger: ComponentChildren;
-  /** The panel's content; a function gets `close`, which closes the panel and returns focus to its button. */
-  children: ComponentChildren | ((close: () => void) => ComponentChildren);
+  /** The panel's content; a function gets `close`, which closes the panel and returns focus to its button, and whether a key opened it. */
+  children: ComponentChildren | ((close: () => void, byKey: boolean) => ComponentChildren);
 }
 
 /** A button and its popover. Changing a value inside keeps it open, unless the content closes it. */
 export default function Popover({ id, label, class: wrapper, buttonClass, panelClass, active, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const byKey = useRef(false);
 
   const close = () => {
     setOpen(false);
@@ -41,7 +42,11 @@ export default function Popover({ id, label, class: wrapper, buttonClass, panelC
         aria-expanded={open}
         aria-controls={popoverId}
         data-active={active || undefined}
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          // A click a key made counts no presses.
+          byKey.current = event.detail === 0;
+          setOpen(!open);
+        }}
       >
         {trigger}
       </button>
@@ -61,7 +66,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, panelC
         <p class="floating__label" aria-hidden="true">
           {label}
         </p>
-        {typeof children === 'function' ? children(close) : children}
+        {typeof children === 'function' ? children(close, byKey.current) : children}
       </Floating>
     </div>
   );
