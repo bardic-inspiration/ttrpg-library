@@ -82,28 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Make the text editor's menus and panels always open and close
-
-Built by #940.
-
-In `RulesTextEditor.tsx`, `rules-text-schema.ts`, and `SlotEditor.tsx`.
-
-- **Plugin state.** The open chip and the dismissed trigger move from `useState` into one ProseMirror plugin, mapped through each transaction. A chip that is deleted closes its panel; a dismissed trigger is forgotten once its character is gone, and dismisses only itself (A-13, A-18).
-- **Focus.** A panel takes focus when it opens, on its first control of any kind: today a form with no box, such as Cantrip upgrade, never does, so Escape doesn't reach it. When focus leaves a panel for anywhere but its own menus, it closes (A-13, A-14).
-- **Trigger** (`menuTrigger`): after anything but a digit. After a letter, `/` stays open while the query is empty or starts a word of an item's label, so “and/or” is text (A-2).
-- **The value box (E-6).** From reading the code: Enter closes the panel and moves focus without stopping the key, so the text takes the same Enter; and nothing writes the value on close. Confirm that first. Enter stops the event. Closing by Tab, Done, or a press elsewhere writes a valid value; Escape leaves the old one.
-- **Typing after a value chip** puts a space first when the key is a letter or a digit. Not after a link, whose “s” is its plural (A-3).
-- **Tables.** Backspace in an empty table, or at the start of the block after one, selects the table; a second press deletes it. Delete does the same from the block before (A-4). The table strip stays until the press that leaves it is over, so the button under the pointer gets it (A-19).
-- **Marks.** A chip goes in with the marks in force (A-20).
-
-**Order:**
-
-1. Write the failing tests, E-6 first.
-2. Add the plugin state, and derive the panel and the menu from it.
-3. Focus and closing, then the trigger, then the rest.
-
-**Makes false:** `docs/site/create.md` “The rules-text editor”: where `/` and `@` open.
-
 ## Never lose a draft
 
 Built by #941.

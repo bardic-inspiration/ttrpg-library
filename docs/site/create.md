@@ -277,16 +277,23 @@ from the margin's Stat blocks panel, one card per stat block.
 
 - **On a selection:** Bold, Italic, Run-in heading (bold and italic together, the house style for a sub-section), and Link, which swaps the
   selection for a library ref.
-- **At `/` at a line start, after a space, or after a chip:** blocks (bulleted and numbered lists, a table, a run-in heading) and the ruleset's tokens, each
-  with its current value, and the slots and phrases below. **At `@`:** a search over the library, inserting a `{ref:…}`.
+- **At `/`, after anything but a digit:** blocks (bulleted and numbered lists, a table, a run-in heading) and the ruleset's tokens, each
+  with its current value, and the slots and phrases below. **At `@`:** a search over the library, inserting a `{ref:…}`. Right after a
+  letter, either menu stays open only while nothing is typed or it starts a word of an item's name, so "and/or" is text. Escape closes a
+  menu until its `/` or `@` is deleted.
 - **Chips:** a token shows its value through `renderToken`, a ref its name (or its own display text), and a [slot](#slots) what it asks for. Each has an × that
   takes it out. Clicking a chip's words, or Enter once the arrow keys reach it, edits a token's value, checked as the ruleset
   reads it, points a link somewhere else, or fills a slot. In creature prose, typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
+  A chip's panel takes focus as it opens and closes when focus leaves it, its chip is deleted, or a press lands elsewhere; a value
+  typed into it is kept unless Escape closed it. A letter typed against a value or a blank starts a new word; against a link it joins it.
+  A chip goes in with the bold and italic in force.
 - **An empty line** shows a faint hint of `/` and `@`.
 - **On a phone**, a menu is placed against the visual viewport, so the on-screen keyboard is never under it; it flips above the caret when there is more room there. Menu items are at least 24px tall, a wide table scrolls inside its field, and the caret's line scrolls back into view when the keyboard opens.
 - **Shift+Enter** breaks a line, except in a table cell, which is one line.
 - **A paste** keeps bold and italic however its source writes them; a table cell's paragraphs, and lines that stop mid-sentence (as a PDF's do), are joined.
 - **Tables** are grids. While the caret is in one, a strip under the box adds and removes rows and columns, names the first header a die, picked by its icon, and adds or removes the table's title (a bold paragraph above it).
+  Backspace in an empty table, or after one, selects it, and again removes it; Delete does the same from before. At a cell's edge either key
+  steps to the next cell.
 
 ### What is stored
 
