@@ -22,7 +22,8 @@ import { templateFor } from '#site/lib/entries/template.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import { ATTUNEMENT_FIELDS, CHARGES_FIELDS, ITEM_FIELDS, ITEM_SPELL_FIELDS, MODIFIER_FIELDS, VARIANT_FIELDS, controlOf, pickModifier } from '#site/rulesets/dnd-5e-2024/forms/item.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
-import ItemSheet, { ItemModifiersMargin, ItemStatBlocksMargin } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
+import ItemSheet, { ItemModifiersMargin } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
+import StatBlocksMargin from '#site/rulesets/dnd-5e-2024/forms/stat-blocks-margin.tsx';
 import type { PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle } from './helpers.ts';
 

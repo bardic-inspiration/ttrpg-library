@@ -192,7 +192,6 @@ export default function PageForm({
   if (goToProblem) goToProblem.current = handleProblemClick;
 
   const Sheet = form.Sheet;
-  const MarginRules = form.margin;
 
   return (
     <PageFormContext.Provider value={contextValue}>
@@ -208,8 +207,6 @@ export default function PageForm({
           onAuthorChange={onAuthorChange}
           problems={problems}
           onProblemClick={handleProblemClick}
-          {...(MarginRules && { rulesData: <MarginRules {...pageProps} /> })}
-          {...(form.marginTitle && { rulesDataTitle: form.marginTitle })}
           {...(form.marginPanels && {
             panels: form.marginPanels.map((p) => ({ id: p.id, title: p.title, content: <p.Panel {...pageProps} /> })),
           })}

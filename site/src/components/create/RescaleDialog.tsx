@@ -18,10 +18,9 @@ export interface RescaleDialogProps {
   preview: (cr: number) => Rescaled;
   apply: (result: Rescaled) => void;
   label: (cr: number) => string;
-  returnFocus?: () => HTMLElement | null | undefined;
 }
 
-export default function RescaleDialog({ open, onClose, crs, current, locked, preview, apply, label, returnFocus }: RescaleDialogProps) {
+export default function RescaleDialog({ open, onClose, crs, current, locked, preview, apply, label }: RescaleDialogProps) {
   const [target, setTarget] = useState<number>();
   const result = target !== undefined && target !== current && !locked ? preview(target) : undefined;
   const close = () => {
@@ -29,7 +28,7 @@ export default function RescaleDialog({ open, onClose, crs, current, locked, pre
     onClose();
   };
   return (
-    <Dialog id="create-rescale" class="create-dialog" label="Rescale" open={open} onClose={close} {...(returnFocus && { returnFocus })}>
+    <Dialog id="create-rescale" class="create-dialog" label="Rescale" open={open} onClose={close}>
       <div class="rescale">
         <h2>Rescale to another challenge rating</h2>
         {locked ? <p>The challenge rating is locked. Unlock it to rescale.</p> : (

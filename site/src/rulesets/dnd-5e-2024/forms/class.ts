@@ -15,6 +15,8 @@ import { prune } from './creature.ts';
 import { toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
+import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
 
 /** Every property of the class's stats, as `class.schema.json` lists them, in its order. */
 export const CLASS_FIELDS = [
@@ -49,14 +51,11 @@ export const COLUMN_FIELDS = ['name', 'values'] as const;
 /** Every property of `stats.spellcasting`, as `class.schema.json` lists them. */
 export const SPELLCASTING_FIELDS = ['ability', 'progression', 'cantrips', 'prepared'] as const;
 
-/** Every property of a ref (`ClassFeatureRef`), as `common.schema.json` lists them. */
-const REF_FIELDS = ['ref'] as const;
+/** Every property of a ref (`ClassFeatureRef`, `ClassOptionRef`, `SpellRef`), as `common.schema.json` lists them. */
+export const REF_FIELDS = ['ref'] as const;
 
 /** The stats properties the schema requires: kept while empty, so the schema names what's missing. */
 const REQUIRED = new Set<string>(['primaryAbility', 'hitDie', 'savingThrows', 'skills', 'weapons', 'armor', 'equipment', 'multiclass', 'features', 'subclassLevels', 'training']);
-
-/** The entry-level fields the class form edits through the draft's own fields. */
-const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
 
 /** The levels of a class's table. */
 export const LEVELS = 20;
@@ -109,40 +108,23 @@ export const blankSpellcasting = (): NonNullable<ClassStats['spellcasting']> => 
   prepared: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
 });
 
-const pick = <T>(value: unknown, fields: readonly string[]): T | undefined => {
-  if (!value || typeof value !== 'object') return undefined;
-  const source = value as Record<string, unknown>;
-  return Object.fromEntries(fields.filter((key) => key in source).map((key) => [key, structuredClone(source[key])])) as T;
-};
+function pickOptionLists(value: unknown): ClassStats['optionLists'] {
+  const lists = each<NonNullable<ClassStats['optionLists']>[number]>(value, OPTION_LIST_FIELDS);
+  if (Array.isArray(lists)) for (const list of lists) if ('options' in list) list.options = each(list.options, REF_FIELDS);
+  return lists;
+}
 
 export function toDraft(entry: Entry): Draft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    CLASS_FIELDS.filter((key) => key in source).map((key) => {
-      const value = source[key];
-      if (key === 'primaryAbility') return [key, pick(value, PRIMARY_ABILITY_FIELDS)];
-      if (key === 'skills') return [key, pick(value, SKILLS_FIELDS)];
-      if (key === 'equipment') return [key, pickEquipment(value)];
-      if (key === 'features') return [key, Array.isArray(value) ? value.map((ref) => pick(ref, REF_FIELDS)) : []];
-      if (key === 'columns') return [key, Array.isArray(value) ? value.map((column) => pick(column, COLUMN_FIELDS)) : value];
-      if (key === 'spellcasting') return [key, pick(value, SPELLCASTING_FIELDS)];
-      if (key === 'optionLists') {
-        return [key, Array.isArray(value) ? value.map((list) => {
-          const picked = pick<Record<string, unknown>>(list, OPTION_LIST_FIELDS) ?? {};
-          return Array.isArray(picked.options) ? { ...picked, options: picked.options.map((ref) => pick(ref, REF_FIELDS)) } : picked;
-        }) : value];
-      }
-      if (key === 'spells') return [key, Array.isArray(value) ? value.map((ref) => pick(ref, REF_FIELDS)) : value];
-      return [key, structuredClone(value)];
-    }),
-  ) as unknown as ClassStats;
-  return {
-    name: entry.name,
-    summary: entry.summary,
-    ...(entry.description !== undefined && { description: entry.description }),
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OWN.has(key))),
-  };
+  const stats = pick<ClassStats>(entry.stats, CLASS_FIELDS);
+  if ('primaryAbility' in stats) stats.primaryAbility = pick(stats.primaryAbility, PRIMARY_ABILITY_FIELDS);
+  if ('skills' in stats) stats.skills = pick(stats.skills, SKILLS_FIELDS);
+  if ('equipment' in stats) stats.equipment = pickEquipment(stats.equipment);
+  if ('features' in stats) stats.features = each(stats.features, REF_FIELDS);
+  if ('columns' in stats) stats.columns = each(stats.columns, COLUMN_FIELDS);
+  if ('spellcasting' in stats) stats.spellcasting = pick(stats.spellcasting, SPELLCASTING_FIELDS);
+  if ('optionLists' in stats) stats.optionLists = pickOptionLists(stats.optionLists);
+  if ('spells' in stats) stats.spells = each(stats.spells, REF_FIELDS);
+  return entryDraft(entry, stats);
 }
 
 /** A column as saved: its name and every cell, an emptied cell kept in place as "" so the next ones don't shift a level. */
@@ -217,18 +199,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
       return value === undefined ? [] : [[key, value]];
     }),
   );
-  return {
-    ...draft.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: meta.type,
-    id: meta.id,
-    name: draft.name,
-    summary: draft.summary,
-    ...(draft.description !== undefined && draft.description !== '' && { description: draft.description }),
-    stats,
-    meta: meta.meta,
-  };
+  return draftEntry(draft, meta, stats);
 }
 
 /** The build output the class form reads: every library spell as its spell list's row, for the spell list. */
@@ -312,9 +283,7 @@ export function controlOf(message: string): string | undefined {
 
   const statField = /^stats\.(hitDie|savingThrows|weapons|armor|tools|multiclass|subclassLevels)\b/.exec(message);
   if (statField) return statField[1];
-  const own = /^(name|summary|description|author)\b/.exec(message);
-  if (own) return own[1];
-  return optionControlOf(message) ?? featureControlOf(message);
+  return envelopeControl(message) ?? optionControlOf(message) ?? featureControlOf(message);
 }
 
 /** The feature or option component whose editor card is open, for Copy JSON; an option is found through the class's lists. */
@@ -350,7 +319,7 @@ const module: PageFormModule = {
     return { list: optionLists.map((list) => list.name).filter(Boolean), column: columns.map((column) => column.name).filter(Boolean) };
   },
   Sheet: ClassSheet,
-  margin: ClassMargin,
+  marginPanels: [{ id: 'rules', title: 'Rules data', Panel: ClassMargin }],
 };
 
 export default module;

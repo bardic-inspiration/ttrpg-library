@@ -18,6 +18,15 @@ export interface Draft {
   components?: Record<string, unknown[]>;
 }
 
+/** One component as a parent's draft edits it. */
+export interface PartDraft<S> {
+  /** Existing id when opened from a library entry or saved draft; `assignIds` recomputes it from the parent. */
+  id?: string;
+  name: string;
+  stats: S;
+  rest: Record<string, unknown>;
+}
+
 /** The envelope fields a save writes (`lib/create/meta.ts`). */
 export type DraftMeta = Pick<Entry, 'ruleset' | 'type' | 'id' | 'author' | 'meta'>;
 
@@ -88,11 +97,7 @@ export interface PageFormModule extends FormModuleBase {
   descriptionOnSheet?: boolean;
   /** The entry's page, edited in place. */
   Sheet: ComponentType<PageProps>;
-  /** Optional Rules data (or Stat blocks) panel rendered inside the margin. */
-  margin?: ComponentType<PageProps>;
-  /** Heading for the `margin` panel; defaults to "Rules data". */
-  marginTitle?: string;
-  /** Optional list of margin panels when a form has more than one (e.g. Rules data and Stat blocks). */
+  /** The margin's own panels, such as an item's Rules data and Stat blocks. */
   marginPanels?: MarginPanel[];
   /** Names the draft gives its own parts, by the rules-data field that takes one, such as a class's option lists (`list`). */
   own?(draft: Draft): Readonly<Record<string, readonly string[]>>;

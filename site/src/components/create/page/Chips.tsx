@@ -10,18 +10,17 @@ export interface ToggleChipProps {
   value: boolean;
   onChange: (next: boolean) => void;
   path?: string;
-  class?: string;
 }
 
 /** A chip that turns one value on and off, with `aria-pressed`. */
-export function ToggleChip({ label, value, onChange, path, class: extra }: ToggleChipProps) {
+export function ToggleChip({ label, value, onChange, path }: ToggleChipProps) {
   return (
     <Chip
       as="toggle"
       tone="type"
       pressed={value}
       onChange={onChange}
-      class={['page-chip', extra].filter(Boolean).join(' ')}
+      class="page-chip"
       data-control-path={path}
     >
       {label}
@@ -41,11 +40,10 @@ export interface CycleChipProps<T = string> {
   options: readonly (T | CycleOption<T>)[];
   onChange: (next: T) => void;
   path?: string;
-  class?: string;
 }
 
 /** A chip that cycles through a small list of values on click and announces its new value. */
-export function CycleChip<T = string>({ label, value, options, onChange, path, class: extra }: CycleChipProps<T>) {
+export function CycleChip<T = string>({ label, value, options, onChange, path }: CycleChipProps<T>) {
   const [announcement, setAnnouncement] = useState('');
   const normalized: CycleOption<T>[] = options.map((opt) =>
     typeof opt === 'object' && opt !== null && 'value' in opt ? (opt as CycleOption<T>) : { value: opt as T, label: String(opt) },
@@ -61,7 +59,7 @@ export function CycleChip<T = string>({ label, value, options, onChange, path, c
   };
 
   return (
-    <span class={['page-cycle-chip', extra].filter(Boolean).join(' ')}>
+    <span class="page-cycle-chip">
       <Chip
         as="toggle"
         tone="type"
@@ -88,8 +86,6 @@ export const ABILITIES = [
   { id: 'cha', label: 'CHA', name: 'Charisma' },
 ] as const;
 
-export type AbilityId = (typeof ABILITIES)[number]['id'];
-
 export interface AbilityChipsProps {
   /** Accessible group name. */
   label: string;
@@ -100,11 +96,10 @@ export interface AbilityChipsProps {
   /** Optional join word printed beside the picks (e.g. "either one", "both"). */
   join?: string;
   path?: string;
-  class?: string;
 }
 
 /** The six ability chips, with optional `max` picks and an optional join word. */
-export function AbilityChips({ label, value, onChange, max, join, path, class: extra }: AbilityChipsProps) {
+export function AbilityChips({ label, value, onChange, max, join, path }: AbilityChipsProps) {
   const toggle = (id: string, pressed: boolean) => {
     if (pressed) {
       if (value.includes(id)) return;
@@ -116,7 +111,7 @@ export function AbilityChips({ label, value, onChange, max, join, path, class: e
   };
 
   return (
-    <div class={['page-ability-chips', extra].filter(Boolean).join(' ')} role="group" aria-label={label} data-control-path={path}>
+    <div class="page-ability-chips" role="group" aria-label={label} data-control-path={path}>
       {ABILITIES.map((ab) => {
         const pressed = value.includes(ab.id);
         return (

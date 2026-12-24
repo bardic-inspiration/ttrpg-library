@@ -1,6 +1,7 @@
 // The embedded stat block's model (docs/site/create.md#the-stat-block-editor), shared by spells and items. Each property
 // of the `StatBlock` def is copied by name, so nothing rides along unseen and the round-trip test says what is lost.
 import type { StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
 
 /** Every property of the schema's `StatBlock`. */
 export const STAT_BLOCK_FIELDS = [
@@ -14,20 +15,13 @@ export const STAT_BLOCK_LISTS = ['traits', 'actions', 'bonusActions', 'reactions
 /** The stat block's one-line fields, as printed. */
 export const STAT_BLOCK_LINES = ['ac', 'initiative', 'hp', 'speed', 'skills', 'vulnerabilities', 'resistances', 'immunities', 'gear', 'senses', 'languages', 'cr'] as const;
 
-const ITEM_FIELDS = ['name', 'text'] as const;
-
-const pick = (source: unknown, keys: readonly string[]): Record<string, unknown> =>
-  Object.fromEntries(
-    keys.filter((key) => source !== null && typeof source === 'object' && key in (source as object)).map((key) => [key, structuredClone((source as Record<string, unknown>)[key])]),
-  );
+/** Every property of one of a list's named items, as the schema's `StatBlockItem` lists them. */
+export const STAT_BLOCK_ITEM_FIELDS = ['name', 'text'] as const;
 
 /** A stat block opened for editing: each property of the schema and of its items, copied by name. */
 export function pickStatBlock(block: unknown): StatBlock {
   const out = pick(block, STAT_BLOCK_FIELDS);
-  for (const list of STAT_BLOCK_LISTS) {
-    const items = out[list];
-    if (Array.isArray(items)) out[list] = items.map((item) => pick(item, ITEM_FIELDS));
-  }
+  for (const list of STAT_BLOCK_LISTS) if (list in out) out[list] = each(out[list], STAT_BLOCK_ITEM_FIELDS);
   return out as unknown as StatBlock;
 }
 

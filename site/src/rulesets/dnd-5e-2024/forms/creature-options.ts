@@ -25,5 +25,3 @@ export const SIZE_OPTIONS = SIZES.map((value) => ({ value, label: word('size', v
 export const TYPE_OPTIONS = CREATURE_TYPES.map((value) => ({ value, label: word('creatureType', value) }));
 export const DAMAGE_OPTIONS = DAMAGE_TYPES.map((value) => ({ value, label: word('damageType', value) }));
 export const ABILITY_OPTIONS = ABILITY_IDS.map((value) => ({ value, label: value.toUpperCase() }));
-
-export const signedText = (n: number): string => (n < 0 ? String(n) : `+${n}`);

@@ -82,28 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## One reader and writer for every form
-
-Built by #945.
-
-| New | Holds | Keep the version from |
-|---|---|---|
-| `lib/create/pick.ts` | `pick` and `each`: copy named properties of an object, or of each in a list. A value that isn't an object gives nothing | `f/item.ts` |
-| `f/envelope.ts` | `entryDraft` and `draftEntry` for an entry's own fields; `partDrafts` and `partEntries` for a component's; `envelopeControl(message)`, the lines all ten `controlOf`s share | `f/condition.ts`, `f/class-option.ts` |
-
-- Each form passes only its stats, and **keeps its own list of properties**: that list is how the round trip finds a loss.
-- Each form keeps its own `controlOf` patterns. Only the shared lines move (D-14); one table for all ten was considered and left out.
-- **Panels (D-16).** `marginPanels` replaces `margin` with `marginTitle`. `SpellMargin` and `ItemStatBlocksMargin` become one.
-- **Leftovers (D-17).** Remove the exports nothing uses (`AbilityId`, `isSavedDraft`, `signedText`), the props lens D lists that nothing gives, and the phrases `list.noneYet` and `class.progressionPbValue`. Leave `layout: 'page'`, exports only tests use, and `TextField`'s props, which #960 settles.
-
-**Order:**
-
-1. Extend the schema comparison first so the merge is guarded.
-2. `pick`, then the envelope, form by form, simplest first: condition, feat, background, equipment, spell, item, creature, species, subclass, class.
-3. Panels, then leftovers.
-
-**Makes false:** `docs/site/create.md` “Form modules”: `margin` and `marginTitle` go.
-
 ## Take lists and printed words from the ruleset
 
 Built by #946.

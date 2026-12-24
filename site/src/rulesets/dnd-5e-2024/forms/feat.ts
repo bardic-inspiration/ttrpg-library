@@ -6,6 +6,8 @@ import type { FeatStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from './creature.ts';
 import FeatSheet, { FeatMargin } from './feat-sheet.tsx';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
+import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
 
 /** Every property of the feat's stats, as `feat.schema.json` lists them. */
 export const FEAT_FIELDS = [
@@ -26,49 +28,17 @@ export const FEAT_BENEFIT_FIELDS = ['name', 'text'] as const;
 /** Every property of the feat's `requires` object, as `feat.schema.json` lists them. */
 export const FEAT_REQUIRES_FIELDS = ['abilities', 'min', 'join'] as const;
 
-/** The entry-level fields the form edits through the draft's own fields. */
-const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
-
 /** A new feat's stats: general category with empty body text. */
 export const blankFeat = (): FeatStats => ({
   category: 'general',
   text: '',
 });
 
-function pickBenefits(value: unknown): FeatStats['benefits'] {
-  if (!Array.isArray(value)) return undefined;
-  return value.map((item) => {
-    const source = (item ?? {}) as Record<string, unknown>;
-    return Object.fromEntries(
-      FEAT_BENEFIT_FIELDS.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-    ) as NonNullable<FeatStats['benefits']>[number];
-  });
-}
-
-function pickRequires(value: unknown): FeatStats['requires'] {
-  if (!value || typeof value !== 'object') return undefined;
-  const source = value as Record<string, unknown>;
-  return Object.fromEntries(
-    FEAT_REQUIRES_FIELDS.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-  ) as NonNullable<FeatStats['requires']>;
-}
-
 export function toDraft(entry: Entry): Draft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    FEAT_FIELDS.filter((key) => key in source).map((key) => {
-      if (key === 'benefits') return [key, pickBenefits(source[key])];
-      if (key === 'requires') return [key, pickRequires(source[key])];
-      return [key, structuredClone(source[key])];
-    }),
-  ) as unknown as FeatStats;
-  return {
-    name: entry.name,
-    summary: entry.summary,
-    ...(entry.description !== undefined && { description: entry.description }),
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OWN.has(key))),
-  };
+  const stats = pick<FeatStats>(entry.stats, FEAT_FIELDS);
+  if ('benefits' in stats) stats.benefits = each(stats.benefits, FEAT_BENEFIT_FIELDS);
+  if ('requires' in stats) stats.requires = pick(stats.requires, FEAT_REQUIRES_FIELDS);
+  return entryDraft(entry, stats);
 }
 
 export function toEntry(draft: Draft, meta: DraftMeta): Entry {
@@ -78,18 +48,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   if (raw.repeatable !== undefined && stats.repeatable === undefined) {
     stats.repeatable = raw.repeatable;
   }
-  return {
-    ...draft.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: meta.type,
-    id: meta.id,
-    name: draft.name,
-    summary: draft.summary,
-    ...(draft.description !== undefined && draft.description !== '' && { description: draft.description }),
-    stats,
-    meta: meta.meta,
-  };
+  return draftEntry(draft, meta, stats);
 }
 
 /** The control path a feat problem's message concerns, for margin problem links. */
@@ -106,9 +65,7 @@ export function controlOf(message: string): string | undefined {
   if (/^stats\.requires\b/.test(message)) return 'requires';
   const statField = /^stats\.(category|level|prerequisite|text|repeatable|modifiers|grants)\b/.exec(message);
   if (statField) return statField[1];
-  const own = /^(name|summary|description|author)\b/.exec(message);
-  if (own) return own[1];
-  return undefined;
+  return envelopeControl(message);
 }
 
 const module: PageFormModule = {
@@ -118,7 +75,7 @@ const module: PageFormModule = {
   toEntry,
   controlOf,
   Sheet: FeatSheet,
-  margin: FeatMargin,
+  marginPanels: [{ id: 'rules', title: 'Rules data', Panel: FeatMargin }],
 };
 
 export default module;

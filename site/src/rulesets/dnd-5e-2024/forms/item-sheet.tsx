@@ -20,7 +20,6 @@ import RefPick, { type RefRecord as LibraryRecord } from '#site/components/creat
 import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import useKept from '#site/components/create/page/useKept.ts';
-import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
@@ -706,10 +705,4 @@ export function ItemModifiersMargin({ draft, onChange, focus }: PageProps) {
       <GhostAdd label="Modifier" onAdd={addModifier} openPath={`modifiers.${modifiers.length}`} />
     </div>
   );
-}
-
-/** Margin: Stat blocks panel (embedded creature stat blocks). */
-export function ItemStatBlocksMargin({ draft, onChange }: PageProps) {
-  const stats = draft.stats as ItemStats;
-  return <StatBlocksPanel blocks={stats.statBlocks} onChange={(statBlocks) => onChange({ ...draft, stats: { ...stats, statBlocks } })} />;
 }

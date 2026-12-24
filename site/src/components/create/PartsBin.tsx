@@ -36,12 +36,11 @@ export interface PartsBinProps {
   /** Whether the draft's type takes this part's kind at all; the others aren't listed. */
   takes: (part: Part) => boolean;
   take: (part: Part) => void;
-  returnFocus?: () => HTMLElement | null | undefined;
 }
 
 const MAX_RESULTS = 20;
 
-export default function PartsBin({ open, onClose, phone, records, typeLabel, load, render, whyNot, reasonText, takes, take, returnFocus }: PartsBinProps) {
+export default function PartsBin({ open, onClose, phone, records, typeLabel, load, render, whyNot, reasonText, takes, take }: PartsBinProps) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Entry>();
   const [taken, setTaken] = useState<string>();
@@ -62,7 +61,6 @@ export default function PartsBin({ open, onClose, phone, records, typeLabel, loa
       label="Parts bin"
       open={open}
       onClose={onClose}
-      {...(returnFocus && { returnFocus })}
       head={<Button onClick={onClose}>Done</Button>}
     >
       <div class="parts-bin">

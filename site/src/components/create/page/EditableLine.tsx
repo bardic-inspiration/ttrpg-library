@@ -87,10 +87,9 @@ export interface EditableLineProps {
   actions?: ComponentChildren;
   /** A line inside running text, such as the type line: it reads inline, as its own button, so it prints no links. */
   inline?: boolean;
-  class?: string;
 }
 
-export default function EditableLine({ path, label, controls, children, editor, actions, inline, class: extra }: EditableLineProps) {
+export default function EditableLine({ path, label, controls, children, editor, actions, inline }: EditableLineProps) {
   const { open, setOpen, registerCard } = useContext(PageFormContext);
   const contentId = useId();
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -121,7 +120,7 @@ export default function EditableLine({ path, label, controls, children, editor, 
   } as const;
 
   return (
-    <div class={['page-line', inline && 'page-line--inline', isOpen && 'page-line--open', extra].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
+    <div class={['page-line', inline && 'page-line--inline', isOpen && 'page-line--open'].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
       {inline ? (
         <Button {...trigger}>
           <span class="page-line__content">{children}</span>

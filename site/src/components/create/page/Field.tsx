@@ -46,15 +46,12 @@ export interface RowProps {
   /** What the row's × removes; a row that stays has none. */
   remove?: string;
   onRemove?: () => void;
-  path?: string;
-  /** The row's accessible name, when it holds more than one control. */
-  label?: string;
 }
 
 /** One item of a list: its controls on a line, then its ×. */
-export function Row({ children, remove, onRemove, path, label }: RowProps) {
+export function Row({ children, remove, onRemove }: RowProps) {
   return (
-    <div class="page-row" data-control-path={path} {...(label && { role: 'group', 'aria-label': label })}>
+    <div class="page-row">
       <div class="page-row__controls">{children}</div>
       {remove && onRemove && <RemoveButton label={remove} onClick={onRemove} />}
     </div>
