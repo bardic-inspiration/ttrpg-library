@@ -16,7 +16,8 @@ import { causeOf, edits, say, shrink, type Alphabet, type Edit } from '#scripts/
 import RulesField from '#site/components/create/RulesField.tsx';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, refChoices, refNames } from '#site/lib/create/editor-support.ts';
-import { docFrom, textFrom } from '#site/lib/create/rules-text-schema.ts';
+import { settle as settleDoc, type DocNode } from '#site/lib/create/markdown-subset.ts';
+import { docFrom, schema, textFrom } from '#site/lib/create/rules-text-schema.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { slotSpecs } from '#site/lib/create/slots.ts';
 import { renderMarkdown } from '#site/lib/entries/markdown.ts';
@@ -260,8 +261,10 @@ async function broken(typed: boolean): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   const { state } = field.view;
   const text = textFrom(state.doc);
+  /** The document as it is stored: the form the editor takes when focus leaves it. */
+  const doc = schema.nodeFromJSON(settleDoc(state.doc.toJSON() as DocNode));
   if (text.replace(/\s/g, '') !== field.text.replace(/\s/g, '')) out['saved-differs'] = `saved ${JSON.stringify(field.text)}, editor holds ${JSON.stringify(text)}`;
-  const a = shown(state.doc);
+  const a = shown(doc);
   const b = printed(text);
   const see = `shows ${JSON.stringify(a)}, prints ${JSON.stringify(b)}, stored ${JSON.stringify(text)}`;
   if (flat(a) !== flat(b)) out['prints-other-text'] = see;
@@ -271,7 +274,7 @@ async function broken(typed: boolean): Promise<Record<string, string>> {
   const again = textFrom(reopened);
   if (again !== text) out[again.replace(/\s/g, '') === text.replace(/\s/g, '') ? 'resave-moves-space' : 'resave-changes-text'] = `${JSON.stringify(text)} → ${JSON.stringify(again)}`;
   if (flat(shown(reopened)) !== flat(a)) out['reopens-as-other-text'] = `shows ${JSON.stringify(a)}, reopens as ${JSON.stringify(shown(reopened))}`;
-  else if (structure(reopened) !== structure(state.doc)) out['reopens-as-other-lists'] = `${structure(state.doc) || 'none'} → ${structure(reopened) || 'none'}, stored ${JSON.stringify(text)}`;
+  else if (structure(reopened) !== structure(doc)) out['reopens-as-other-lists'] = `${structure(doc) || 'none'} → ${structure(reopened) || 'none'}, stored ${JSON.stringify(text)}`;
   if (!typed) {
     const raw = /[{}\\]|undefined|NaN|\*/.exec(b.join('¶'));
     if (raw) out['prints-raw-syntax'] = `${JSON.stringify(raw[0])} in ${JSON.stringify(b)}, stored ${JSON.stringify(text)}`;

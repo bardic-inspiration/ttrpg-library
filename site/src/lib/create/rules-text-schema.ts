@@ -1,11 +1,11 @@
 // The rules-text editor's document model (docs/site/create.md#the-rules-text-editor): ProseMirror's schema for exactly the
 // markdown subset's nodes, plus the `token`, `ref`, and `slot` atoms, and the pure helpers the editor's menus and
 // table tools build on. No DOM here, so the tests run it without a browser.
-import { Fragment, Schema, type Mark, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
+import { Fragment, Schema, Slice, type Mark, type Node as PMNode, type NodeSpec } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
-import type { EditorState } from 'prosemirror-state';
+import type { EditorState, Transaction } from 'prosemirror-state';
 import { dieNames } from '#site/icons/die.ts';
-import { parse, serialize, type DocNode } from './markdown-subset.ts';
+import { parse, serialize, settle, type DocNode } from './markdown-subset.ts';
 
 const atom = (kind: 'token' | 'ref' | 'slot'): NodeSpec => ({
   inline: true,
@@ -34,8 +34,16 @@ export const schema = new Schema({
     text: { group: 'inline' },
   },
   marks: {
-    em: { parseDOM: [{ tag: 'em' }], toDOM: () => ['em', 0] },
-    strong: { parseDOM: [{ tag: 'strong' }], toDOM: () => ['strong', 0] },
+    // Other editors write bold and italic as `b` and `i`, or as a style alone; Google Docs wraps a whole paste in a `b` that isn't bold.
+    em: { parseDOM: [{ tag: 'em' }, { tag: 'i', getAttrs: (dom) => (dom as HTMLElement).style.fontStyle !== 'normal' && null }, { style: 'font-style=italic' }], toDOM: () => ['em', 0] },
+    strong: {
+      parseDOM: [
+        { tag: 'strong' },
+        { tag: 'b', getAttrs: (dom) => !/^(normal|[1-4]00)$/.test((dom as HTMLElement).style.fontWeight) && null },
+        { style: 'font-weight', getAttrs: (value) => /^(bold(er)?|[6-9]00)$/.test(value) && null },
+      ],
+      toDOM: () => ['strong', 0],
+    },
   },
 });
 
@@ -44,6 +52,72 @@ export const docFrom = (source: string): PMNode => schema.nodeFromJSON(parse(sou
 
 /** The stored text for an editor document. */
 export const textFrom = (doc: PMNode): string => serialize(doc.toJSON() as DocNode);
+
+/** Makes `from`'s content read as `to`'s, by the smallest replacements, so the caret and the history stay with their words. */
+function patch(tr: Transaction, from: PMNode, to: PMNode, pos: number): void {
+  if (!from.inlineContent && from.childCount === to.childCount && to.content.content.every((child, i) => child.sameMarkup(from.child(i)))) {
+    // Last child first, so the positions before it still hold.
+    let end = pos + from.content.size;
+    for (let i = from.childCount - 1; i >= 0; i--) {
+      const child = from.child(i);
+      end -= child.nodeSize;
+      if (!child.eq(to.child(i))) patch(tr, child, to.child(i), end + 1);
+    }
+    return;
+  }
+  const start = from.content.findDiffStart(to.content);
+  if (start === null) return;
+  let { a, b } = from.content.findDiffEnd(to.content)!;
+  const overlap = start - Math.min(a, b);
+  if (overlap > 0) {
+    a += overlap;
+    b += overlap;
+  }
+  tr.replace(pos + start, pos + a, to.slice(start, b));
+}
+
+/**
+ * The step that puts the editor's document in the form its stored text holds (`settle`), or null when it
+ * already is. Undo skips it: it takes out only what was never stored.
+ */
+export function settleStep(state: EditorState): Transaction | null {
+  const settled = schema.nodeFromJSON(settle(state.doc.toJSON() as DocNode));
+  if (settled.eq(state.doc)) return null;
+  const tr = state.tr;
+  patch(tr, state.doc, settled, 0);
+  if (!tr.doc.eq(settled)) tr.replaceWith(0, tr.doc.content.size, settled.content);
+  return tr.setMeta('addToHistory', false);
+}
+
+/** A sentence's end, and whatever closes around it. */
+const ENDED = /[.!?:]["'’”)\]]*\s*$/;
+
+/**
+ * Pasted paragraphs, with the lines a PDF wrapped joined up: a paragraph that stops without ending its
+ * sentence runs on into the next. A paragraph that is all bold is a heading, and stays on its own.
+ */
+export function joinWrapped(slice: Slice): Slice {
+  const heading = (node: PMNode) => node.content.content.every((c) => c.marks.some((m) => m.type.name === 'strong'));
+  const plain = (node: PMNode) => node.type.name === 'paragraph' && node.childCount > 0 && !heading(node);
+  const out: PMNode[] = [];
+  slice.content.forEach((node) => {
+    const last = out[out.length - 1];
+    if (last && plain(last) && plain(node) && !ENDED.test(last.textContent)) {
+      out[out.length - 1] = last.copy(last.content.addToEnd(schema.text(' ')).append(node.content));
+    } else out.push(node);
+  });
+  return new Slice(Fragment.from(out), slice.openStart, slice.openEnd);
+}
+
+/** A table cell holds one paragraph, so the paragraphs and breaks of a pasted one are joined with spaces. */
+export function joinCells(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const cell of doc.querySelectorAll('td, th')) {
+    for (const br of cell.querySelectorAll('br')) br.replaceWith(' ');
+    for (const block of [...cell.querySelectorAll('p, div, li, ul, ol')]) block.replaceWith(' ', ...block.childNodes, ' ');
+  }
+  return doc.body.innerHTML;
+}
 
 /** The inline content of stored text that is one paragraph, each piece also carrying `marks`: what fills a slot. */
 export function inlineFrom(source: string, marks: readonly Mark[] = []): Fragment {

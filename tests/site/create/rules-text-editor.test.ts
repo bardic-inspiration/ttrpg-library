@@ -181,6 +181,58 @@ describe('the editor', () => {
   });
 });
 
+describe('what leaving the editor and pasting into it do', () => {
+  /** Focus to a button outside, then the wait the editor gives a press to finish. */
+  const leave = () =>
+    act(async () => {
+      const outside = document.createElement('button');
+      host.append(outside);
+      outside.focus();
+      await new Promise((done) => setTimeout(done, 5));
+    });
+  const paste = (view: EditorView, html: string) => act(() => void view.pasteHTML(html));
+
+  it('settles the document when focus leaves, as a step Undo skips', async () => {
+    const { view, changes } = await mount('');
+    view.focus();
+    await typeAtEnd(view, 'One ');
+    await act(() => void view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
+    expect(view.state.doc.childCount).toBe(2);
+    await leave();
+    expect(view.state.doc.childCount).toBe(1);
+    expect(view.state.doc.textContent).toBe('One');
+    expect(changes.at(-1)).toBe('One');
+    await act(() => void view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true })));
+    expect(view.state.doc.textContent).toBe('');
+  });
+
+  it('does nothing on Shift+Enter in a table cell', async () => {
+    const { view } = await mount('| A |\n|---|\n| one |');
+    await act(() => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, view.state.doc.content.size - 4))));
+    const before = view.state.doc;
+    await act(() => void view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true })));
+    expect(view.state.doc.eq(before)).toBe(true);
+  });
+
+  it.each([
+    ['b and i', '<p><b>Bold</b> and <i>slanted</i></p>', '**Bold** and *slanted*'],
+    ['styles', '<p><span style="font-weight:700">Bold</span> and <span style="font-style:italic">slanted</span></p>', '**Bold** and *slanted*'],
+    ['a b that is not bold', '<b style="font-weight:normal"><p>Plain.</p></b>', 'Plain.'],
+    ['a cell of two paragraphs', '<table><tr><th>A</th></tr><tr><td><p>one</p><p>two</p></td></tr></table>', '| A |\n|---|\n| one two |'],
+    ['lines a PDF wrapped', '<p>The target takes</p><p>a creature of its</p><p>choice.</p><p>Then it ends.</p>', 'The target takes a creature of its choice.\n\nThen it ends.'],
+  ])('reads a paste of %s', async (_name, html, stored) => {
+    const { view, changes } = await mount('');
+    await paste(view, html);
+    expect(changes.at(-1)).toBe(stored);
+  });
+
+  it('keeps the paragraphs of its own copy', async () => {
+    const { view, changes } = await mount('');
+    await paste(view, '<p data-pm-slice="1 1 []">One</p><p>Two</p>');
+    expect(changes.at(-1)).toBe('One\n\nTwo');
+  });
+});
+
 describe('the document helpers', () => {
   it('finds a menu trigger only at a line start or after a space', () => {
     const at = (text: string) => {

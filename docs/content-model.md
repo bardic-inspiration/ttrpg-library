@@ -114,6 +114,8 @@ allows them, `stats` text may also hold directives ([Directives](#directives)).
 - A schema marks these fields with the `markdownSubset: true` keyword: the
   envelope's `description` and the ruleset's `Text` definition. A field that
   uses `Text` gets the check with no code change.
+- A brace that is text, not part of a token, is written `&#123;` or `&#125;`
+  ([What is stored](site/create.md#what-is-stored)).
 - Rendering is sanitized ([site.md](site/templates.md#templates)).
 - A ruleset may define tokens that render derived values inside text
   ([rulesets.md](rulesets.md#text-tokens)), and any text may link to another
