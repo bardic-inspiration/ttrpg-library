@@ -48,6 +48,8 @@
     "spell.trigger": "{time}, which you take {trigger}",
     "spell.ritual": "{time} or Ritual",
     "spell.area": "{range} ({size}-foot {shape})",
+    "spell.areaWide": "{range} ({size}-foot {shape}, {width} wide)",
+    "spell.areaHigh": "{range} ({size}-foot {shape}, {height} high)",
     "spell.concentration": "Concentration, up to {span}",
     "spell.upTo": "Up to {span}",
     "spell.noComponents": "None",
@@ -525,6 +527,7 @@
     }
   },
   "plurals": {
+    "foot": "feet",
     "undead": "undead",
     "fey": "fey",
     "subclass": "subclasses",

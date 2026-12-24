@@ -5,9 +5,11 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import { stringsIn } from '#lib/check/text.ts';
 import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
-import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import registryJson from '@library/config/types.json' with { type: 'json' };
+import type { Registry } from '#lib/registry.ts';
+import { ruleset, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
-import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { CreatureStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import RulesField from '#site/components/create/RulesField.tsx';
 import { CREATURE_TOKENS, mentionFinder, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
@@ -15,7 +17,11 @@ import { editableAreas, slotSpecs, targetsArea, type SlotSpec, type SlotValues }
 import { loadEntries } from '#site/lib/data/library.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
-import { read, RULESET } from './helpers.ts';
+import { checkEntry } from '#lib/check/index.ts';
+import { contextFromBundle } from '#lib/check/bundle.ts';
+import { withShape } from '#site/rulesets/dnd-5e-2024/forms/spell-sheet.tsx';
+import { formatRange } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
+import { checkBundle, read, RULESET } from './helpers.ts';
 
 const rules = lookupEntries(loadRules().filter((r) => r.ruleset === RULESET));
 const stats = (read('content', RULESET, 'creature', 'jackal.json') as { stats: CreatureStats }).stats;
@@ -190,5 +196,31 @@ describe('in the editor', () => {
     await new Promise((done) => setTimeout(done, 10));
     expect(editor.panel()).toBeNull();
     expect(editor.el.querySelector('.rte-chip__remove')).not.toBeNull();
+  });
+});
+
+describe('a spell’s Range line', () => {
+  const range = (area: Record<string, unknown>) => ({ kind: 'distance', feet: 120, area }) as SpellStats['range'];
+
+  it('prints a Line’s width and a Cylinder’s height when given', () => {
+    expect(formatRange(range({ shape: 'line', size: 60, width: 5 }))).toBe('120 feet (60-foot Line, 5 feet wide)');
+    expect(formatRange(range({ shape: 'cylinder', size: 20, height: 40 }))).toBe('120 feet (20-foot Cylinder, 40 feet high)');
+    expect(formatRange(range({ shape: 'line', size: 60 }))).toBe('120 feet (60-foot Line)');
+  });
+
+  it('takes a width only on a Line and a height only on a Cylinder', () => {
+    const context = contextFromBundle(checkBundle(), ruleset, registryJson as unknown as Registry, new Set());
+    const spell = read('content', RULESET, 'spell', 'fire-bolt.json') as { stats: SpellStats } & Record<string, unknown>;
+    const problems = (area: Record<string, unknown>) => checkEntry({ ...spell, stats: { ...spell.stats, range: range(area) } }, context).filter((i) => /range\.area/.test(i.message));
+    expect(problems({ shape: 'line', size: 60, width: 10 })).toEqual([]);
+    expect(problems({ shape: 'cylinder', size: 20, height: 40 })).toEqual([]);
+    expect(problems({ shape: 'cone', size: 15, width: 5 })).not.toEqual([]);
+    expect(problems({ shape: 'line', size: 60, height: 5 })).not.toEqual([]);
+    expect(problems({ shape: 'line', size: 60, width: 0 })).not.toEqual([]);
+  });
+
+  it('keeps a width and a height with their own shape alone', () => {
+    expect(withShape({ shape: 'line', size: 60, width: 10 }, 'cone')).toEqual({ shape: 'cone', size: 60 });
+    expect(withShape({ shape: 'line', size: 60, width: 10 }, 'line')).toEqual({ shape: 'line', size: 60, width: 10 });
   });
 });

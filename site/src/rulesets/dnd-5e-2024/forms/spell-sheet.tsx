@@ -3,10 +3,11 @@ import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
+import { AREA_FIELDS } from '#site/lib/create/slots.ts';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
-import { RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import useKept from '#site/components/create/page/useKept.ts';
@@ -43,6 +44,21 @@ type Duration = SpellStats['duration'];
 type CastingUnit = SpellStats['castingTime']['unit'];
 type DurationUnit = NonNullable<Duration['unit']>;
 type AreaShape = NonNullable<Range['area']>['shape'];
+
+type Area = NonNullable<Range['area']>;
+
+/** The second measure a shape may give, which the line leaves out until asked for. */
+const AREA_EXTRAS = [
+  { key: 'width', shape: 'line', field: AREA_FIELDS[2], words: 'wide', start: 5 },
+  { key: 'height', shape: 'cylinder', field: AREA_FIELDS[3], words: 'high', start: 40 },
+] as const;
+
+/** An area with its shape changed: only a Line keeps a width, and only a Cylinder a height. */
+export function withShape(area: Area, shape: AreaShape): Area {
+  const extra = AREA_EXTRAS.find((each) => each.shape === shape);
+  const kept = extra && area[extra.key];
+  return { shape, size: area.size, ...(extra && kept !== undefined && { [extra.key]: kept }) };
+}
 
 /** A range with its distance fields following its kind: only a distance range has feet or miles. */
 export function withRangeKind(range: Range, kind: Range['kind']): Range {
@@ -272,9 +288,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   label="Area size (feet)"
                   path="range.area.size"
                   value={range.area.size}
-                  min={5}
-                  max={9999}
-                  step={5}
+                  min={AREA_FIELDS[0].min}
+                  max={AREA_FIELDS[0].max}
+                  step={AREA_FIELDS[0].step}
                   format={(n) => `${n}-foot`}
                   onChange={(size) => update({ range: { ...range, area: { ...range.area!, size } } })}
                 />
@@ -283,8 +299,28 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   path="range.area.shape"
                   value={range.area.shape}
                   options={AREA_SHAPES}
-                  onChange={(shape) => update({ range: { ...range, area: { ...range.area!, shape: shape as AreaShape } } })}
+                  onChange={(shape) => update({ range: { ...range, area: withShape(range.area!, shape as AreaShape) } })}
                 />
+                {AREA_EXTRAS.filter((extra) => extra.shape === range.area!.shape).map(({ key, field, words, start }) => (
+                  <Optional
+                    key={key}
+                    label={field.label}
+                    present={range.area![key] !== undefined}
+                    onAdd={() => update({ range: { ...range, area: { ...range.area!, [key]: start } } })}
+                    onRemove={() => update({ range: { ...range, area: { ...range.area!, [key]: undefined } } })}
+                  >
+                    <Scrub
+                      label={`Area ${key} (feet)`}
+                      path={`range.area.${key}`}
+                      value={range.area![key] ?? start}
+                      min={field.min}
+                      max={field.max}
+                      step={field.step}
+                      format={(n) => `${n} feet ${words}`}
+                      onChange={(value) => update({ range: { ...range, area: { ...range.area!, [key]: value } } })}
+                    />
+                  </Optional>
+                ))}
               </span>
             )}
           </dd>
