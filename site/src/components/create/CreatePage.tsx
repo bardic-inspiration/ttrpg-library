@@ -25,13 +25,14 @@ import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
 import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
-import Neighbours, { type BorrowOption } from './Neighbours.tsx';
+import Neighbours from './Neighbours.tsx';
+import PartsList from './PartsList.tsx';
 import type { ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
 import type { WeaponRow } from '#rulesets/dnd-5e-2024/weapons.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { suggestionsFor, visibleChips, type Row } from '#site/lib/create/suggestions.ts';
-import { isLocked, keepLocked, partsOf, remapLocks, takePart, takes, toggleLock, whyNot, type Part } from '#site/lib/create/tools.ts';
+import { isLocked, keepLocked, partsOf, remapLocks, takePart, takes, toggleLock, whyNot, type Part, type WhyNot } from '#site/lib/create/tools.ts';
 import { rescale, type Rescaled } from '#site/lib/create/rescale.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import PartsBin from './PartsBin.tsx';
@@ -286,7 +287,8 @@ export default function CreatePage(props: CreatePageProps) {
   const [, bump] = useState(0);
   const [bin, setBin] = useState(false);
   const [rescaling, setRescaling] = useState(false);
-  const [comparing, setComparing] = useState(false);
+  /** Compare, while it's open; `other` is the side Nearest opens it on. */
+  const [comparing, setComparing] = useState<{ other?: string }>();
   const [starting, setStarting] = useState(false);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const [openCard, setOpenCard] = useState<string | undefined>(undefined);
@@ -806,11 +808,19 @@ export default function CreatePage(props: CreatePageProps) {
     { label: 'Copy JSON', onSelect: () => void copy() },
     ...(showParts ? [{ label: 'Parts', onSelect: () => setBin(true) }] : []),
     { label: 'Fork', onSelect: fork },
-    { label: 'Compare', onSelect: () => setComparing(true) },
+    { label: 'Compare', onSelect: () => setComparing({}) },
     ...(canStart ? [{ label: 'Start from', onSelect: () => setStarting(true) }] : []),
     ...(type === 'creature' && loaded.tables ? [{ label: 'Rescale', onSelect: () => setRescaling(true) }] : []),
     { label: 'Drafts', onSelect: () => setMenu(true) },
   ];
+
+  /** What the parts bin and Nearest's parts list both take with. */
+  const takeProps = {
+    whyNot: (part: Part) => whyNot(open.draft, type, part),
+    reasonText: (why: WhyNot) => whyNotText(why, type),
+    takes: (part: Part) => takes(type, part),
+    take: (part: Part) => changeByTool(takePart(open.draft, type, part)),
+  };
 
   const neighboursNode =
     suggestions && suggestions.neighbours.length > 0 ? (
@@ -820,17 +830,8 @@ export default function CreatePage(props: CreatePageProps) {
           const response = await fetchFresh(`${base}data/${ruleset}/${type}/${id}.json`);
           return response.ok ? ((await response.json()) as Entry) : undefined;
         }}
-        render={(other) => (
-          <StatBlockView template={template} entry={other} derived={deriveFor(other.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />
-        )}
-        draft={<StatBlockView template={template} entry={entry} derived={derived} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} />}
-        borrowable={(other: Entry): BorrowOption[] =>
-          partsOf(other)
-            .filter((part) => takes(type, part))
-            .map((part) => {
-              const reason = whyNot(open.draft, type, part);
-              return { label: `${part.name} (${part.kind})`, ...(reason && { disabled: whyNotText(reason, type) }), take: () => changeByTool(takePart(open.draft, type, part)) };
-            })}
+        onCompare={(id) => setComparing({ other: `library:${id}` })}
+        {...(showParts && { parts: (other: Entry) => <PartsList key={other.id} entry={other} {...takeProps} /> })}
       />
     ) : undefined;
 
@@ -920,10 +921,7 @@ export default function CreatePage(props: CreatePageProps) {
             </PreviewBoundary>
           ) : null;
         }}
-        whyNot={(part) => whyNot(open.draft, type, part)}
-        reasonText={(why) => whyNotText(why, type)}
-        takes={(part) => takes(type, part)}
-        take={(part: Part) => changeByTool(takePart(open.draft, type, part))}
+        {...takeProps}
       />
       {loaded.tables && type === 'creature' && (
         <RescaleDialog
@@ -937,7 +935,7 @@ export default function CreatePage(props: CreatePageProps) {
           apply={(result: Rescaled) => changeByTool({ ...open.draft, stats: result.stats })}
         />
       )}
-      <CompareDialog open={comparing} onClose={() => setComparing(false)} phone={phone} options={compareOptions} load={loadSide} render={renderSide} {...(!form.target && { changes: changesBetween })} />
+      <CompareDialog open={comparing !== undefined} onClose={() => setComparing(undefined)} phone={phone} options={compareOptions} {...(comparing?.other && { other: comparing.other })} load={loadSide} render={renderSide} {...(!form.target && { changes: changesBetween })} />
       {canStart && (
         <ArchetypeDialog
           open={starting}

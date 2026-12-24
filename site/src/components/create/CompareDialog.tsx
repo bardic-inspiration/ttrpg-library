@@ -23,6 +23,8 @@ export interface CompareDialogProps {
   onClose: () => void;
   phone: boolean;
   options: CompareOption[];
+  /** The option the right side opens on; without one, each side stays as it was. */
+  other?: string;
   /** The entry an option names. */
   load: (value: string) => Promise<Slot | undefined>;
   /** The entry's stat block and its components', with the preview's paths so lines can be matched. */
@@ -49,7 +51,7 @@ function SidePicker({ label, value, options, onChange }: { label: string; value:
   );
 }
 
-export default function CompareDialog({ open, onClose, phone, options, load, render, changes }: CompareDialogProps) {
+export default function CompareDialog({ open, onClose, phone, options, other, load, render, changes }: CompareDialogProps) {
   const [sides, setSides] = useState<[string, string]>(['current', '']);
   const [entries, setEntries] = useState<[Slot | undefined, Slot | undefined]>([undefined, undefined]);
   const [shown, setShown] = useState<'a' | 'b'>('a');
@@ -57,9 +59,13 @@ export default function CompareDialog({ open, onClose, phone, options, load, ren
   loadRef.current = load;
   const refs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)] as const;
 
-  // The other side starts at the first option that isn't the current draft.
-  const other = options.find((option) => option.value !== 'current')?.value ?? '';
-  const [a, b] = [sides[0], sides[1] || other];
+  useEffect(() => {
+    if (open && other) setSides(['current', other]);
+  }, [open, other]);
+
+  // The right side starts at the first option that isn't the current draft.
+  const first = options.find((option) => option.value !== 'current')?.value ?? '';
+  const [a, b] = [sides[0], sides[1] || first];
 
   useEffect(() => {
     if (!open) return;

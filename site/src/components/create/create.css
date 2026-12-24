@@ -327,16 +327,6 @@
     color: var(--accent);
     font-weight: var(--font-weight-strong);
   }
-  .neighbours__compare {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
-    gap: var(--space-m);
-  }
-  .neighbours__borrow {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
 }
 
 /* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and Rescale's dialog. */
@@ -382,8 +372,7 @@
   }
   .parts-bin__type,
   .parts-bin__why,
-  .parts-bin__empty,
-  .neighbours__why {
+  .parts-bin__empty {
     font-size: var(--text-small);
     color: var(--color-text-secondary);
   }
