@@ -108,8 +108,7 @@
   }
   .create-field--prose > .create-field__label,
   .page-field__label,
-  .page-margin__label,
-  .page-card-label {
+  .page-margin__label {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-style: normal;

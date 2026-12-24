@@ -385,10 +385,14 @@
     }
   }
 
-  .page-fields > .page-edit-text--prose,
-  .page-fields > .page-rules-data {
+  /* What isn't a labeled field, such as prose, a set of chips, or an add, takes the card's width. */
+  .page-fields > :not(.page-field) {
     grid-column: 1 / -1;
     min-inline-size: 0;
+  }
+
+  .page-fields > .page-ghost-add {
+    justify-self: start;
   }
 
   .page-field__control {
@@ -501,32 +505,12 @@
   }
 
   /* Fields inside a card, and the rows and notes the sheets set inline. */
-  .page-card-fields {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-xs);
-  }
-
   .page-inline-row,
   .page-inline-group {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-2xs) var(--space-xs);
-  }
-
-  /* A card's labeled rows line up their controls in one column. */
-  .page-card-row {
-    display: grid;
-    grid-template-columns: var(--create-card-label-width) minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: var(--space-xs);
-  }
-
-  .page-card-row > .page-inline-row {
-    display: flex;
-    min-inline-size: 0;
   }
 
   .page-inline-note {
@@ -662,11 +646,6 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-xs);
-  }
-
-  /* A card whose rows and lists take its width. */
-  .page-card-fields--stretch {
-    align-items: stretch;
   }
 
   .page-ref-rows {

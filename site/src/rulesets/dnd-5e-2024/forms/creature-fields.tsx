@@ -1,24 +1,16 @@
 // The small controls of the creature sheet and its cards (docs/site/create.md#the-creature-form), each reading and writing one stored
 // value: a derived number typed over to adjust it, armor, a recharge, daily uses, and the spells with their daily budgets.
-import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { CreatureStats, RefOrText } from '#rulesets/dnd-5e-2024/types.ts';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
+import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import type { RefRecord } from '#site/components/create/page/RefPick.tsx';
 import RefList from '#site/components/create/page/RefList.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import { refName } from '#site/lib/create/ref-name.ts';
 import { ARMOR, ARMOR_OPTIONS } from './creature-options.ts';
-
-/** A labeled row of a card. */
-export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
-  <div class="page-card-row">
-    <span class="page-card-label">{label}</span>
-    <div class="page-inline-row">{children}</div>
-  </div>
-);
 
 /** An optional whole number: 0 is none, printed as a dash. */
 export const Optional = ({ value, onChange, max = 99, step, ...rest }: { label: string; path?: string; value: number | undefined; max?: number; step?: number; onChange: (value: number | undefined) => void }) => (
@@ -208,7 +200,7 @@ export function ConditionChips({ value = [], records, onChange }: { value: Condi
           <ToggleChip key={ref} label={name} value={value.some((each) => each.ref === ref)} onChange={(on) => toggle(ref, on)} />
         ))}
       </div>
-      {noted.map((each) => (
+      {noted.length > 0 && <Fields>{noted.map((each) => (
         <Field key={each.ref} label={`${nameOf(each.ref)} note`}>
           <EditText
             label={`${nameOf(each.ref)} note`}
@@ -220,7 +212,7 @@ export function ConditionChips({ value = [], records, onChange }: { value: Condi
             }}
           />
         </Field>
-      ))}
+      ))}</Fields>}
       {bare.length > 0 && <ListPick label="Add a note to a condition" value="" placeholder="+ note" options={bare.map(({ ref }) => ({ value: ref, label: nameOf(ref) }))} onChange={setAsked} />}
     </>
   );

@@ -51,7 +51,7 @@ export default function RulesField({ label, hint, value, onChange, kind = 'rules
   };
   return (
     <div class="create-field create-field--prose" role="group" aria-label={label}>
-      {!hideLabel && <span class="create-field__label">{label}</span>}
+      {!hideLabel && <span class="create-field__label" aria-hidden="true">{label}</span>}
       <div class="create-field__body">
       <RulesTextEditor
         label={label}

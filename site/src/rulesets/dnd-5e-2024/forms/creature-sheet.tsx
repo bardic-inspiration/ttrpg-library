@@ -26,6 +26,7 @@ import { ChipSet, CycleChip, ToggleChip } from '#site/components/create/page/Chi
 import EditText, { EditList, OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
+import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
@@ -50,7 +51,7 @@ import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
-import { ArmorPick, Feet, Field, Optional, SpellRows, ConditionChips } from './creature-fields.tsx';
+import { ArmorPick, Feet, Optional, SpellRows, ConditionChips } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction, spellRefs } from './creature.ts';
 import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
@@ -112,7 +113,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     <>
       <dt>{label}</dt>
       <dd>
-        <EditableLine path={path} label={label} {...(controls && { controls })} editor={<div class="page-card-fields page-card-fields--stretch">{editor}</div>}>
+        <EditableLine path={path} label={label} {...(controls && { controls })} editor={<Fields>{editor}</Fields>}>
           {value || <span class="page-placeholder">none</span>}
         </EditableLine>
       </dd>
@@ -237,7 +238,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
       path="spellcasting"
       label="Spellcasting"
       editor={
-        <div class="page-card-fields page-card-fields--stretch">
+        <Fields>
           <Field label="Ability">
             <ListPick label="Spellcasting ability" path="spellcasting.ability" value={spell.ability} options={ABILITY_OPTIONS} onChange={(ability) => setSpell({ ability: ability as Ability })} />
             <Adjusted
@@ -267,7 +268,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             <SpellRows value={spell} records={records('spell')} onChange={setSpells} />
           </Field>
           <OptionalText label="Note" path="spellcasting.note" prose="note" value={spell.note} onChange={(note) => setSpell({ note })} />
-        </div>
+        </Fields>
       }
       actions={
         <>
@@ -318,14 +319,14 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             controls={['size.1', 'swarm']}
             inline
             editor={
-              <div class="page-card-fields">
+              <Fields>
                 <Field label="Or size">
                   <ListPick label="Or size" path="size.1" value={sizes[1] ?? ''} placeholder="none" options={SIZE_OPTIONS.filter((o) => o.value !== sizes[0])} onChange={(size) => update({ size: (size ? [sizes[0]!, size] : [sizes[0]!]) as CreatureStats['size'] })} />
                 </Field>
                 <Field label="Swarm of">
                   <ListPick label="Swarm of" path="swarm" value={stats.swarm ?? ''} placeholder="not a swarm" options={SIZE_OPTIONS} onChange={(swarm) => update({ swarm: (swarm || undefined) as (typeof SIZES)[number] | undefined })} />
                 </Field>
-              </div>
+              </Fields>
             }
           >
             <span class="page-inline-note">Second size, swarm…</span>
@@ -381,7 +382,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 label="Other speeds"
                 inline
                 editor={
-                  <div class="page-card-fields">
+                  <Fields>
                     {(SPEED_ORDER).map((mode) => (
                       <Feet
                         key={mode}
@@ -396,7 +397,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                     <Field label="Note">
                       <EditText label="Speed note" value={speed?.note} placeholder="such as 40 ft. (wolf form only)" onChange={(note) => update({ speed: { ...speed, note } })} />
                     </Field>
-                  </div>
+                  </Fields>
                 }
               >
                 {otherSpeeds || <span class="page-inline-note">+ other speeds</span>}
@@ -477,14 +478,16 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 'Immunities',
                 defenseValue('Immunities'),
                 <>
-                  <span class="page-card-label">Damage</span>
-                  <ChipSet label="Damage immunities" path="immunities.damage" options={DAMAGE_OPTIONS} value={stats.immunities?.damage} other="Other damage immunity" onChange={(damage) => update({ immunities: { ...stats.immunities, damage: damage.length ? damage : undefined } })} />
-                  <span class="page-card-label">Conditions</span>
-                  <ConditionChips
+                  <Field label="Damage" stacked>
+                    <ChipSet label="Damage immunities" path="immunities.damage" options={DAMAGE_OPTIONS} value={stats.immunities?.damage} other="Other damage immunity" onChange={(damage) => update({ immunities: { ...stats.immunities, damage: damage.length ? damage : undefined } })} />
+                  </Field>
+                  <Field label="Conditions" stacked>
+                    <ConditionChips
                     value={stats.immunities?.conditions}
                     records={records('condition')}
                     onChange={(conditions) => update({ immunities: { ...stats.immunities, conditions } })}
                   />
+                  </Field>
                 </>,
               )}
             {optional('gear', hasGear) &&
@@ -562,13 +565,13 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 label="Legendary action uses"
                 controls={['legendaryActions.uses', 'legendaryActions.usesInLair', 'legendaryActions.intro']}
                 editor={
-                  <div class="page-card-fields page-card-fields--stretch">
+                  <Fields>
                     <Field label="Uses">
                       <Scrub label="Uses" path="legendaryActions.uses" value={legendary.uses} min={1} max={9} onChange={(uses) => update({ legendaryActions: { ...legendary, uses } })} />, in lair{' '}
                       <Optional label="Uses in lair" path="legendaryActions.usesInLair" value={legendary.usesInLair} max={9} onChange={(usesInLair) => update({ legendaryActions: { ...legendary, usesInLair } })} />
                     </Field>
                     <EditText label="Intro" path="legendaryActions.intro" prose="lore" value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
-                  </div>
+                  </Fields>
                 }
                 actions={
                   <RemoveFromCard path="legendary.0" item={() => document.querySelector('[data-card-path="legendary.0"]')?.parentElement} onRemove={() => update({ legendaryActions: undefined })}>

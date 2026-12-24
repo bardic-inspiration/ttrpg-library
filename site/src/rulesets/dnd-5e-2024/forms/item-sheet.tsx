@@ -316,7 +316,7 @@ function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: It
   return (
     <div class="page-adds">
       <Optional label="Charges" present={spell.chargeCost !== undefined} onAdd={() => onChange({ chargeCost: 1 })} onRemove={() => onChange({ chargeCost: undefined, maxChargeCost: undefined })}>
-        <span class="page-field__label">Charges</span>
+        <span class="page-field__label" aria-hidden="true">Charges</span>
         <RangeField
           label="Charges per casting"
           path={`${path}.chargeCost`}
@@ -329,11 +329,11 @@ function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: It
         />
       </Optional>
       <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc })} onRemove={() => onChange({ saveDc: undefined })}>
-        <span class="page-field__label">Save DC</span>
+        <span class="page-field__label" aria-hidden="true">Save DC</span>
         <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? saveDc} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
       </Optional>
       <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus })} onRemove={() => onChange({ attackBonus: undefined })}>
-        <span class="page-field__label">Attack bonus</span>
+        <span class="page-field__label" aria-hidden="true">Attack bonus</span>
         <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? attackBonus} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
       </Optional>
     </div>
