@@ -19,7 +19,7 @@ import { draftProblems } from '#site/lib/create/problems.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { blankFeature, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import { blankOption, type ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
-import classForm, { blankClass, componentAt, controlOf, copy, links, runEnd, setRun, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
+import classForm, { blankClass, componentAt, controlOf, copy, links, runEnd, setFirstCantrips, setRun, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
 import { spellListTabsData, spellRowRecords } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle, read, RULESET, offeredBy, pickOption } from './helpers.ts';
@@ -558,5 +558,13 @@ describe('class sheet', () => {
     const rows = Array.from(section.querySelectorAll('tbody tr'));
     expect(rows).toHaveLength(page[0]!.spells.length);
     expect(rows.every((row) => row.textContent?.includes('Added'))).toBe(true);
+  });
+});
+
+describe('level 1 cantrips', () => {
+  it('raise the later levels that had fewer, so the count never falls', () => {
+    const cantrips = [2, 2, 3, 3, 5];
+    expect(setFirstCantrips(cantrips, runEnd(cantrips, 0), 4)).toEqual([4, 4, 4, 4, 5]);
+    expect(setFirstCantrips(cantrips, runEnd(cantrips, 0), 1)).toEqual([1, 1, 3, 3, 5]);
   });
 });

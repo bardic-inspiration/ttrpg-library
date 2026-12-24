@@ -83,12 +83,13 @@ The targets by rarity are in [`balance.json`](../balance.json) under `item`: `fl
 
 More guidance:
 
-- **Attunement.** Any item with a flat bonus of +2 or more, a spell of 3rd
-  level or higher, or a power usable at will in combat requires attunement.
+- **Attunement.** An item with a flat bonus of +2 or more, a spell of 3rd
+  level or higher, or a power usable at will in combat usually requires
+  attunement.
   Set `attunement.requirement` only to limit who can attune ("by a
   spellcaster").
-- **Charges.** Recharge on a die roll at dawn ("1d6 + 1 daily at dawn"), with
-  the recharge no more than half of `max`. A `depletion` risk ("roll 1d20; on
+- **Charges.** Recharge on a die roll at dawn ("1d6 + 1 daily at dawn"),
+  usually about half to all of `max`. A `depletion` risk ("roll 1d20; on
   a 1, the wand crumbles") suits wands and staffs.
 - **Spells.** `spells[].saveDc` and `spells[].attackBonus` are authored and
   come from this table. Omit them when the item uses the wielder's own save DC

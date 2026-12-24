@@ -139,7 +139,8 @@ export function checkBaseItem(base: BaseItem, rules: RulesData | undefined, cate
         const group = isGroup(r.ref) ? idOf(r.ref) : (primitive(r.ref)?.stats as unknown as EquipmentStats | undefined)?.group;
         // What the rules don't hold, such as a homebrew piece of equipment, can't be told.
         if (group === undefined || (wanted === 'weapons' && idOf(r.ref) === AMMUNITION) || groupsUp(tree, group).includes(wanted)) return;
-        issues.push({ level: 'warning', path: `stats.baseItem.${list}[${i}]`, message: `${r.ref} isn't ${wanted === 'armor' ? 'armor' : 'a weapon'}: choose ${wanted === 'armor' ? 'armor' : 'a weapon'}, or change the category` });
+        const name = tree.byId.get(idOf(r.ref))?.name ?? primitive(r.ref)?.name ?? r.ref;
+        issues.push({ level: 'warning', path: `stats.baseItem.${list}[${i}]`, message: `${name} isn't ${wanted === 'armor' ? 'armor' : 'a weapon'}: choose ${wanted === 'armor' ? 'armor' : 'a weapon'}, or change the category` });
       });
     }
   }

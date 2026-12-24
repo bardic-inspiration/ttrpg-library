@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
+import { problemText } from '#site/components/create/problem-text.ts';
 import { rulesData } from '#site/lib/rules/data.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -74,6 +75,14 @@ describe('a contradicting entry', () => {
   it.each(Object.entries(CASES))('warns of %s, and not on a sound entry', (_, { type, says, broken, sound }) => {
     expect(warnings(type, broken).filter((w) => says.test(w))).toHaveLength(1);
     expect(warnings(type, sound).filter((w) => says.test(w))).toEqual([]);
+  });
+});
+
+describe('a warning on the create page', () => {
+  it.each(Object.entries(CASES))('leads with a field’s name, not a path, for %s', (_, { type, says, broken }) => {
+    const [warning] = warnings(type, broken).filter((w) => says.test(w));
+    const [lead] = problemText(warning!, { stats: broken }).split(': ');
+    expect(lead).not.toMatch(/ (value|damage|kind|max|one of|any|choose|size|long|charge cost)\b|stats\./);
   });
 });
 

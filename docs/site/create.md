@@ -268,7 +268,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   Features column (each feature opens its card; subclass levels read "Subclass feature", the first until the class has its own "<Class> Subclass" feature), the class's columns (each heading opens a card
   that renames or removes it, each cell is `EditText`, and "+ Column" adds one with a dash at every level), the Cantrips and Prepared columns as
   per-level `Scrub` cells, and the slots the ruleset derives from the progression, read-only and never saved. A value set at a level, in
-  any column, holds for the levels after it that had the same (`setRun`);
+  any column, holds for the levels after it that had the same (`setRun`) (setting level 1's cantrips also raises the later levels that had fewer);
 - renaming an option list or a column renames it in every `options` grant and option cost that names it, in the same step of Undo
   (`class-names.ts`); a name that two lists or columns share renames nothing;
 - the features as an `EntryList` of `class-feature` component entries, each headed by its levels and edited in a `FeatureCard`; while the

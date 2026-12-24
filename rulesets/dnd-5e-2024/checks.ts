@@ -353,7 +353,7 @@ export function checkSpell(stats: SpellStats): Issue[] {
   }
   const { area } = range;
   const named = areasIn(effect);
-  if (area && named.length > 0 && !named.some((a) => a.shape === area.shape && a.size === area.size)) {
+  if (area?.shape && area.size && named.length > 0 && !named.some((a) => a.shape === area.shape && a.size === area.size)) {
     const said = named.map((a) => `${a.size}-foot ${a.shape}`).join(', ');
     warning('stats.range.area.size', `the Range line says ${area.size}-foot ${area.shape}, but the text says ${said}: make them match`);
   }
