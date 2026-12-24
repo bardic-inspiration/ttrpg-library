@@ -1,7 +1,7 @@
 // Renaming a class's option list or table column renames it wherever the draft names it (docs/site/create.md#the-class-form):
 // a `options` grant names a list and may count from a column, and an option's cost may be counted in a column.
 import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { costText } from '#site/components/create/page/CostField.tsx';
+import { costText } from '#site/components/create/page/OptionCostField.tsx';
 import type { ClassFeatureDraft } from './class-feature.ts';
 import type { ClassOptionDraft } from './class-option.ts';
 import type { Draft } from './types.ts';

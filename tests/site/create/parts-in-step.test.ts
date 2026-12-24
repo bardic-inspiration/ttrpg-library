@@ -9,7 +9,7 @@ import { plural } from '#lib/wording/grammar.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import type { ClassStats, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { blankRow, changeKind, GRANT_TABLE, MODIFIER_TABLE } from '#site/components/create/page/rules-fields.ts';
-import { costText } from '#site/components/create/page/CostField.tsx';
+import { costText } from '#site/components/create/page/OptionCostField.tsx';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { assignIds } from '#site/lib/create/components.ts';
 import { partsOf, takePart } from '#site/lib/create/tools.ts';
