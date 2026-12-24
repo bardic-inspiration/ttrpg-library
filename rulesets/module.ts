@@ -99,6 +99,8 @@ export interface RefLabels {
 export interface Calibration {
   rows: ({ id: string; name: string; official: boolean } & Record<string, unknown>)[];
   profiles?: Record<string, unknown>;
+  /** The armor and shields a creature's Armor Class can be worked out from. */
+  armor?: unknown[];
 }
 
 export interface RulesetModule {

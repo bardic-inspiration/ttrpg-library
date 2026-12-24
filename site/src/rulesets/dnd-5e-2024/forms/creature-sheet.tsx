@@ -10,6 +10,7 @@ import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { Chip } from '#site/components/shared/Controls.tsx';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { namedArmor } from '#rulesets/dnd-5e-2024/armor.ts';
 import { proficiencyMultiplier } from '#rulesets/dnd-5e-2024/derive.ts';
 import { parseToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import Heading from '#site/components/templates/parts/Heading.tsx';
@@ -95,6 +96,15 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   // The list's own spelling, however the entry was capitalized.
   const alignment = ALIGNMENT_OPTIONS.find((o) => o.value === stats.alignment?.toLowerCase())?.value ?? stats.alignment ?? '';
   const locked = (path: string) => locks?.has(path) === true;
+  const suggest = useContext(SuggestContext);
+
+  /** The AC line's note, and in Gear the armor or shield just picked for it, when it isn't there. */
+  const wear = (note: string | undefined, worn: string | undefined) => {
+    const key = worn ? namedArmor(worn, suggest?.armor ?? [])?.key : undefined;
+    const gear = stats.gear ?? [];
+    const add = key !== undefined && !gear.some((item) => typeof item !== 'string' && item.ref === key);
+    update({ ac: { value: stats.ac?.value ?? 10, note }, ...(add && { gear: [...gear, { ref: key }] }) });
+  };
 
   /** A labeled line whose editor card opens under it; an optional one with nothing to print shows only while open. */
   const line = (path: string, label: string, value: ComponentChildren, editor: ComponentChildren, controls?: readonly string[]) => (
@@ -289,8 +299,9 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             <dd>
               <Scrub label="Armor Class" path="ac" value={stats.ac?.value ?? 10} min={1} max={30} onChange={(value) => update({ ac: { ...stats.ac, value } })} />
 {' '}
-              <ArmorPick note={stats.ac?.note} onChange={(note) => update({ ac: { value: stats.ac?.value ?? 10, note } })} />
+              <ArmorPick note={stats.ac?.note} onChange={wear} />
               <LockToggle path="ac" label="Armor Class" />
+              <Suggest field="armor" onApply={locked('ac') ? undefined : (value) => update({ ac: { ...stats.ac, value } })} />
             </dd>
             <dt>Initiative</dt>
             <dd>
@@ -546,7 +557,7 @@ export function CreatureBalance() {
   const env = useContext(SuggestContext);
   const fields = ['ac', 'hp', 'dpr', 'attackBonus', 'saveDc'].filter((field) => {
     const found = env?.field(field);
-    return found && (found.chips.length > 0 || found.percentile);
+    return found && (found.chips.length > 0 || found.percentile || found.uncounted);
   });
   if (fields.length === 0) return <p class="page-margin__empty">Nothing to compare yet.</p>;
   return (

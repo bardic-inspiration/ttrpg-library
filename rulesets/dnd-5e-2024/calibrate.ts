@@ -4,6 +4,7 @@
 
 import type { Calibration, LinkedEntry } from '../module.ts';
 import type { RulesData } from '#lib/rules.ts';
+import { armorRows } from './armor.ts';
 import { creatureDpr } from './balance.ts';
 import { deriveCreature } from './derive.ts';
 import { itemHints, spellHints } from './hints.ts';
@@ -111,9 +112,9 @@ function itemRows(entries: LinkedEntry[], resolve: (key: string) => LinkedEntry 
   });
 }
 
-export function calibrate(type: string, entries: LinkedEntry[], _rules?: RulesData): Calibration | undefined {
+export function calibrate(type: string, entries: LinkedEntry[], rules?: RulesData): Calibration | undefined {
   const own = entries.filter((e) => e.type === type).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (type === 'creature') return { rows: creatureRows(own), profiles: creatureProfiles(own) };
+  if (type === 'creature') return { rows: creatureRows(own), profiles: creatureProfiles(own), armor: armorRows(entries, rules) };
   if (type === 'spell') return { rows: spellRows(own) };
   if (type === 'item') {
     const byKey = new Map(entries.map((e) => [`${e.type}/${e.id}`, e]));

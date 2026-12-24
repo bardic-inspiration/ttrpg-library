@@ -60,25 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Suggest a creature's AC, and say what its damage leaves out
-
-Built by #953.
-
-- **`armorAc(stats, rules)`** (new, in `rulesets/dnd-5e-2024/`): the AC from the armor and shield the AC line names, or else those in the gear, by each one's formula in the equipment rules, with DEX. Natural armor and anything unknown give nothing. Homebrew armor in the library counts.
-- **The chip (B-1).** Beside AC, when the two differ: “Chain shirt and shield give 17”. Its popover says how, and **Use 17** sets it. `SuggestionChip` gains the kind `armor` and an optional value to apply, which other chips can use later. A locked AC shows no button.
-- **Gear (B-4).** Picking armor or Shield beside AC adds it to Gear when it isn't there. Taking it off AC leaves Gear alone.
-- **Which way (E-19).** The CR chip says it on its face: “AC 12 is below CR 1's 13”. It waits while the armor chip shows, so the page never gives two answers.
-- **Rescale.** It leaves an AC that comes from armor, and says so in its list.
-- **Damage per round (B-2).** One line under the number: “Not counted: Fire Aura (3d6), 4 spells.” It reads prose with `findRolls`. When all of a creature's damage is in prose, the line shows in place of nothing. The estimate doesn't change. A CR 0 creature's XP counts damage in prose (`xpFor`).
-
-**Order:**
-
-1. `armorAc`, checked against the library.
-2. The chip and its button, Gear, then Rescale.
-3. The Balance line and XP.
-
-**Makes false:** `docs/site/create.md` “Suggestions”, “The creature form”, and “Rescale”; `rulesets/dnd-5e-2024/guidelines/creature.md` only if it says how AC is chosen.
-
 ## Start creatures, spells, and items from the right values
 
 Built by #954.

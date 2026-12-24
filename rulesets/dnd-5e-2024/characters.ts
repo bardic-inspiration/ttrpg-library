@@ -4,6 +4,7 @@
 import type { LinkedEntry, LinkedLibrary } from '../module.ts';
 import { dieSize, fixedHp, levelOf } from './classes.ts';
 import { abilityMod, attackBonus, saveDc, withModifier } from './derive.ts';
+import { armorDex } from './armor.ts';
 import { categoryOf } from './equipment.ts';
 import type {
   Ability,
@@ -289,9 +290,8 @@ export function deriveCharacterLinked(stats: CharacterStats, library: LinkedLibr
 
   // Armor Class: the highest formula that applies (the equipped armor's with its Dexterity rule, or
   // 10 + Dexterity, or a modifier's), then the shield and each bonus.
-  const dexToAc = (a: NonNullable<EquipmentStats['armor']>) => (a.dex ? Math.min(mods.dex, a.dexMax ?? Infinity) : 0);
   const formulas = [
-    armor ? armor.stats.armor!.ac + dexToAc(armor.stats.armor!) : 10 + mods.dex,
+    armor ? armor.stats.armor!.ac + armorDex(armor.stats.armor!, mods.dex) : 10 + mods.dex,
     ...ofKind('ac-formula').filter((c) => holds(c.modifier)).map((c) => c.modifier.base + (c.modifier.abilities ?? []).reduce((t, a) => t + mods[a], 0)),
   ];
   const ac = {

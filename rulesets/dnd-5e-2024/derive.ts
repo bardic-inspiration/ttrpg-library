@@ -16,6 +16,7 @@ import type {
   Tables,
 } from './types.ts';
 import { ACTION_LISTS } from './types.ts';
+import { proseDamage } from './hints.ts';
 
 export const abilityMod = (score: number): number => Math.floor((score - 10) / 2);
 
@@ -101,7 +102,7 @@ const allActions = (stats: CreatureStats): Action[] => [
  * traits or actions deals damage, else 0.
  */
 function xpFor(row: ChallengeRatingRow, stats: CreatureStats): number {
-  if (row.xpWithDamage !== undefined && allActions(stats).some((a) => (a.damage ?? []).length > 0)) {
+  if (row.xpWithDamage !== undefined && allActions(stats).some((a) => (a.damage ?? []).length > 0 || proseDamage(a).length > 0)) {
     return row.xpWithDamage;
   }
   return row.xp;

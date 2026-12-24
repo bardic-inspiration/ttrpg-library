@@ -52,6 +52,9 @@ export default function RescaleDialog({ open, onClose, crs, current, locked, pre
                 ))}
               </ul>
             )}
+            {result.kept.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
             <p>The result reads as challenge rating {label(result.estimate.cr)}.</p>
           </div>
         )}

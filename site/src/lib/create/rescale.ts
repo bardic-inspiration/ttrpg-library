@@ -2,6 +2,7 @@
 // the author starts from numbers that fit. It changes inputs only (ability scores, Armor Class, hit dice, damage dice, the
 // challenge rating), never a derived value, and leaves every locked field and item as it is. The result is a preview: nothing
 // is applied until the author says so.
+import { armorAc, type ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
 import { creatureDpr, estimateCr, type Balance, type CreatureTarget, type CrEstimate } from '#rulesets/dnd-5e-2024/balance.ts';
 import { deriveCreature, PLAIN_DICE } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { Ability, Action, Damage, CreatureStats, DerivedAction, Tables } from '#rulesets/dnd-5e-2024/types.ts';
@@ -16,6 +17,8 @@ export interface RescaleChange {
 export interface Rescaled {
   stats: CreatureStats;
   changes: RescaleChange[];
+  /** What it left alone, and why. */
+  kept: string[];
   /** The composite estimate of the result, which confirms it landed near the target. */
   estimate: CrEstimate;
 }
@@ -52,11 +55,12 @@ const best = (found: Located[]): Located | undefined => found.reduce<Located | u
 const SIZES = [4, 6, 8, 10, 12];
 
 /** Moves `stats` toward the target challenge rating. `locked` says which fields and items are off limits. */
-export function rescale(stats: CreatureStats, target: number, balance: Balance, tables: Tables, locked: (path: string) => boolean = () => false): Rescaled {
+export function rescale(stats: CreatureStats, target: number, balance: Balance, tables: Tables, locked: (path: string) => boolean = () => false, armor: readonly ArmorRow[] = []): Rescaled {
   const row: CreatureTarget | undefined = balance.creature.find((r) => r.cr === target);
   const next = structuredClone(stats);
   const changes: RescaleChange[] = [];
-  if (!row) return { stats: next, changes, estimate: estimateCr(next, balance, tables) };
+  const kept: string[] = [];
+  if (!row) return { stats: next, changes, kept, estimate: estimateCr(next, balance, tables) };
   const note = (label: string, from: unknown, to: unknown) => {
     if (String(from) !== String(to)) changes.push({ label, from: String(from), to: String(to) });
   };
@@ -82,8 +86,14 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
 
   if (!locked('ac')) {
     const ac = clamp(next.ac.value, row.ac);
-    note('Armor Class', next.ac.value, ac);
-    next.ac = { ...next.ac, value: ac };
+    const worn = armorAc(stats, armor);
+    if (worn?.ac !== stats.ac.value) {
+      note('Armor Class', next.ac.value, ac);
+      next.ac = { ...next.ac, value: ac };
+    } else if (ac !== worn.ac) {
+      const names = [worn.armor, worn.shield].flatMap((piece) => (piece ? [piece.name.toLowerCase()] : []));
+      kept.push(`Armor Class stays ${worn.ac}, from ${names.join(' and ')}.`);
+    }
   }
 
   if (!locked('hitDice')) {
@@ -152,5 +162,5 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
 
   note('Challenge rating', stats.cr, next.cr);
   changes.sort((a, b) => Number(b.label === 'Challenge rating') - Number(a.label === 'Challenge rating'));
-  return { stats: next, changes, estimate: estimateCr(next, balance, tables) };
+  return { stats: next, changes, kept, estimate: estimateCr(next, balance, tables) };
 }

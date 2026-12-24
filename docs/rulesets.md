@@ -48,9 +48,10 @@ adding a ruleset is adding a folder:
 | `balance.ts` | `balance.json`'s types, and the estimators over it ([Balance](#balance)) |
 | `skeletons.json` | Phrase skeletons the create forms' editor inserts at `/`: `id`, `label`, the `types` that offer it, the `fields` (kinds of text field, rules text without it), the `keywords` a search also finds it by, and `text` in the markdown subset with `{slot:<kind>:<label>}` [slots](site/create.md#slots), checked against `schemas/skeletons.schema.json` |
 | `hints.ts` | `spellHints(stats)` and `itemHints(stats)`: the damage dice, area, save, riders, bonus, and extra damage read from a spell's or item's prose (plain dice or a `{dmg:...}` token), which feed `estimateSpellLevel` and `estimateRarity`. The calibration rows and the create page both read them |
-| `calibrate.ts` | `calibrate(type, entries, rules)`: for creature, spell, and item, a row of numbers per library entry (a spell's and an item's carry the hints `hints.ts` reads from their prose) and, for creatures, a profile per creature type of 3 or more creatures. The index build writes them to `data/<ruleset>/calibration/<type>.json`; a ruleset without `calibrate` writes none |
+| `calibrate.ts` | `calibrate(type, entries, rules)`: for creature, spell, and item, a row of numbers per library entry (a spell's and an item's carry the hints `hints.ts` reads from their prose) and, for creatures, a profile per creature type of 3 or more creatures and the armor `armorRows` lists. The index build writes them to `data/<ruleset>/calibration/<type>.json`; a ruleset without `calibrate` writes none |
 | `phrases.json` | The phrase book: the fixed sentences templates fill, the display name of each enum value, and irregular plurals and articles ([Wording](site.md#wording)) |
 | `derive.ts` | Pure functions, one per type, computing derived values from `stats` (equipment's in `equipment.ts`, classes' in `classes.ts`, characters' in `characters.ts`) |
+| `armor.ts` | `armorAc(stats, rows)`: the AC a creature's armor and shield make, which the create page offers; nothing is derived from it |
 | `tokens.ts` | Text tokens that render derived values inside prose |
 | `checks.ts` | Consistency checks a schema can't express (equipment's and classes' beside their derivations) |
 | `refs.ts` | `refLabels(type, path)`: how detail pages name a ref from each end |

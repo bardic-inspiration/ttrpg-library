@@ -160,6 +160,15 @@ describe('rescale', () => {
     expect(result.changes[0]!.label).toBe('Challenge rating');
   });
 
+  it('keeps an AC that comes from armor, and says so', () => {
+    const armor = [{ key: 'equipment/plate-armor', name: 'Plate Armor', ac: 18 }];
+    const troll = { ...(read('creature', 'troll').stats as CreatureStats), ac: { value: 18, note: 'plate armor' } };
+    const result = rescale(troll, 1, balance, tables, () => false, armor);
+    expect(result.stats.ac.value).toBe(18);
+    expect(result.changes.map((c) => c.label)).not.toContain('Armor Class');
+    expect(result.kept).toEqual(['Armor Class stays 18, from plate armor.']);
+  });
+
   it('changes nothing for a creature already inside the target row', () => {
     const once = rescale(read('creature', 'troll').stats as CreatureStats, 8, balance, tables);
     const again = rescale(once.stats, 8, balance, tables);

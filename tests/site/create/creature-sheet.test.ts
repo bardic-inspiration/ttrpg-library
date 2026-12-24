@@ -73,6 +73,31 @@ describe('the creature page', () => {
     expect(spin(el, 'Hit dice').textContent).toBe(before);
   });
 
+  it('offers the armor’s AC beside AC, adds the armor to Gear, and undoes both', async () => {
+    const armor = [
+      { key: 'equipment/plate-armor', name: 'Plate Armor', ac: 18 },
+      { key: 'equipment/shield', name: 'Shield', ac: 2, shield: true },
+    ];
+    const el = await openPage('', { 'creature.json': { rows: [], armor }, 'lookups.json': armor.map((a) => ({ key: a.key, name: a.name, group: false, path: `${RULESET}/rules/armor/#${a.key.replace('/', '-')}` })) });
+    const ac = () => spin(el, 'Armor Class').textContent;
+    const before = ac();
+    await pick(el, 'Armor', 'plate armor');
+    await press(el, 'Shield');
+    expect(printed(el, 'gear')).toBe('Plate Armor, Shield');
+    expect(ac()).toBe(before);
+    await press(el, 'Plate armor and shield give 20');
+    await press(document.body, 'Use 20');
+    expect(ac()).toBe('20');
+    expect(el.querySelector('.suggest[data-field="armor"]')).toBeNull();
+    await press(el, 'Undo');
+    expect(ac()).toBe(before);
+    await press(el, 'Lock Armor Class');
+    await press(el, 'Plate armor and shield give 20');
+    expect(button(document.body, 'Use 20')).toBeUndefined();
+    await press(el, 'Shield');
+    expect(printed(el, 'gear')).toBe('Plate Armor, Shield');
+  });
+
   it('locks a field and an action', async () => {
     const el = await openPage('?from=jackal');
     await press(el, 'Lock Armor Class');
