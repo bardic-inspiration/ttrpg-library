@@ -4,8 +4,8 @@
 const BOX = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled), textarea, select, [contenteditable="true"], [role="spinbutton"]';
 const CONTROL = `${BOX}, button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])`;
 
-/** After the redraw and the effects that follow it, such as a panel taking focus as it opens. */
-const later = (run: () => void) => setTimeout(run, 50);
+/** After the redraw and the effects that follow it, such as a panel taking focus as it opens; nothing once the page is gone. */
+const later = (run: () => void) => setTimeout(() => typeof document !== 'undefined' && run(), 50);
 
 const controlIn = (el: Element | undefined): HTMLElement | null =>
   !el ? null : el.matches(CONTROL) ? (el as HTMLElement) : el.querySelector<HTMLElement>(CONTROL);
