@@ -82,24 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Keep a class's, subclass's, and species' parts in step
-
-Built by #944.
-
-- **Linking a new part (A-17).** `ownParts` in `CreatePage.tsx` reads the built components, which have ids, in place of the drafts, which don't until a save. When a part is renamed, `assignIds` rewrites the links to it in the draft's text too.
-- **Renaming a list (B-18).** Renaming an option list, or a class table's column, renames it in every grant and option cost that names it, in the same step of Undo.
-- **Changing a grant's kind (A-27)** keeps only fields that mean the same in both. `count` of skills isn't `count` of spells: `rules-fields.ts` marks what a shared name means.
-- **Level order (E-11).** A new feature, and one whose level changes, goes to its place by level. Features at one level keep the author's order. Its card stays open on it.
-- **Plurals (A-33).** `plural` in `lib/wording/grammar.ts` adds “es” after s, x, z, ch, and sh. This also corrects published pages.
-- **Taking a part (B-19).** `takePart` swaps the source creature's short name in the text for the draft's, or for “the creature” when it has none.
-
-**Order:**
-
-1. A failing test for each.
-2. Grammar first, then parts, then lists and grants.
-
-**Makes false:** `docs/site/create.md` “The class form” and “The parts bin”, which says a part is copied unchanged.
-
 ## One reader and writer for every form
 
 Built by #945.

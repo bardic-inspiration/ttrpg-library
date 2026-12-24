@@ -35,6 +35,8 @@ export interface RuleField {
   label: string;
   control: RuleControl;
   optional?: boolean;
+  /** Set where another kind's field of this name and control means something else, so a change of kind doesn't carry it. */
+  means?: string;
   min?: number;
   max?: number;
 }
@@ -117,14 +119,14 @@ export const MODIFIER_TABLE: readonly RuleKind[] = [
   {
     kind: 'ac-formula',
     label: 'Armor Class formula',
-    fields: [f('base', 'Base', 'integer', { min: 0 }), f('abilities', 'Add the modifiers of', 'abilities', opt), WHILE],
+    fields: [f('base', 'Base', 'integer', { min: 0 }), f('abilities', 'Add the modifiers of', 'abilities', { ...opt, means: 'added' }), WHILE],
     blank: { base: 10 },
   },
   {
     kind: 'ability-bonus',
     label: 'Ability score increase',
     fields: [
-      f('abilities', 'Abilities', 'abilities'),
+      f('abilities', 'Abilities', 'abilities', { means: 'raised' }),
       f('value', 'Each rises by', 'count'),
       f('total', 'Points to place', 'count'),
       f('from', 'Places among', 'abilities', opt),
@@ -159,7 +161,7 @@ export const MODIFIER_TABLE: readonly RuleKind[] = [
   {
     kind: 'attack-ability',
     label: 'Attack ability',
-    fields: [f('abilities', 'Abilities', 'abilities'), WEAPON, WHILE],
+    fields: [f('abilities', 'Abilities', 'abilities', { means: 'attacks' }), WEAPON, WHILE],
     blank: { abilities: ['dex'], ...weapons },
   },
   valued('attack-bonus', 'Attack roll bonus', [WEAPON], weapons),
@@ -206,10 +208,10 @@ export const GRANT_TABLE: readonly RuleKind[] = [
     fields: [
       f('cantrips', 'Cantrip picks', 'count', opt),
       f('level1', 'Level 1 picks', 'count', opt),
-      f('count', 'Cantrip or slot-level picks', 'count', opt),
+      f('count', 'Cantrip or slot-level picks', 'count', { ...opt, means: 'spells' }),
       f('levels', 'Picks by spell level', 'levels', opt),
       f('pickByLevel', 'One pick per class level', 'pick-by-level', opt),
-      f('from', 'From class lists', 'class-refs', opt),
+      f('from', 'From class lists', 'class-refs', { ...opt, means: 'picked from' }),
       f('byLevel', 'Spells by level', 'spells-by-level'),
     ],
     blank: {},
@@ -243,7 +245,7 @@ export function changeKind(table: readonly RuleKind[], row: RuleRow, kind: strin
   const prev = specOf(table, row.kind);
   const kept = Object.fromEntries(
     next.fields
-      .filter((field) => row[field.name] !== undefined && prev?.fields.some((p) => p.name === field.name && p.control === field.control))
+      .filter((field) => row[field.name] !== undefined && prev?.fields.some((p) => p.name === field.name && p.control === field.control && p.means === field.means))
       .map((field) => [field.name, row[field.name]]),
   );
   const side = next.sides?.find((s) => s.fields.some((name) => name in kept)) ?? next.sides?.[0];

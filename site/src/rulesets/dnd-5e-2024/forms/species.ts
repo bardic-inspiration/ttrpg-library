@@ -2,7 +2,7 @@
 // stats, every property of `species.schema.json` copied by name, and its `components['species-trait']` holds
 // each trait's draft, every property of `species-trait.schema.json` copied by name.
 import type { SpeciesStats, SpeciesTraitStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { componentId } from '#site/lib/create/components.ts';
+import { componentId, newPartId } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { prune } from './creature.ts';
 import SpeciesSheet from './species-sheet.tsx';
@@ -51,6 +51,7 @@ export const blankSpecies = (): SpeciesStats => ({
 
 /** A new blank species-trait component draft. */
 export const blankTrait = (): SpeciesTraitDraft => ({
+  id: newPartId(),
   name: '',
   stats: { text: '' },
   rest: {},

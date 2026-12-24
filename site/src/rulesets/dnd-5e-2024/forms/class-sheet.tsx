@@ -36,11 +36,12 @@ import '#site/components/templates/parts/statblock.css';
 import { classProgressionData, classWords, featureHeading, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
+import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
 import { blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
 import TrainingLines, { useRefName } from './class-training-sheet.tsx';
 import { withTraining } from './class-training.ts';
-import type { PageProps } from './types.ts';
+import type { Draft, PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
 
@@ -219,18 +220,35 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
   // Option lists: each list's heading and intro in `stats`, its options' drafts in `components['class-option']`.
   const optionLists = optionListDrafts(stats.optionLists ?? [], (draft.components?.['class-option'] as ClassOptionDraft[] | undefined) ?? []);
-  const setOptionLists = (next: OptionListDraft[]) => {
+  const withOptionLists = (next: OptionListDraft[]): Draft => {
     const { optionLists: stored, options } = storeOptionLists(next, parentSlug);
     const { optionLists: _optionLists, ...rest } = stats;
-    onChange({
+    return {
       ...draft,
       stats: stored.length > 0 ? { ...rest, optionLists: stored } : rest,
       components: { ...draft.components, 'class-option': options },
-    });
+    };
+  };
+  const setOptionLists = (next: OptionListDraft[]) => onChange(withOptionLists(next));
+  const renameList = (i: number, name: string) => {
+    const next = withOptionLists(replaceAt(optionLists, i, { ...optionLists[i]!, name }));
+    onChange(renamed(next, 'list', i, optionLists[i]!.name, name, optionLists.map((list) => list.name)));
   };
   const setSpells = (spells: ClassStats['spells']) => {
     const { spells: _spells, ...rest } = stats;
     onChange({ ...draft, stats: spells ? { ...rest, spells } : rest });
+  };
+
+  /** The name being typed: the draft it started from, and the one this sheet last made of it. */
+  const renaming = useRef<{ at: string; was: Draft; from: string; made: Draft } | undefined>(undefined);
+  /** `next`, with the list or column at `index` renamed from `name` wherever the draft names it, unless another has that name. */
+  const renamed = (next: Draft, kind: NamedKind, index: number, name: string, to: string, names: readonly string[]): Draft => {
+    const at = `${kind}.${index}`;
+    const held = renaming.current?.at === at && renaming.current.made === draft ? renaming.current : { at, was: draft, from: name };
+    const shared = ((held.was.stats as ClassStats)[kind === 'list' ? 'optionLists' : 'columns'] ?? []).filter((item) => item.name === held.from).length > 1;
+    const made = shared || names.length === 0 ? next : renameNamed(next, held.was, kind, held.from, to);
+    renaming.current = { ...held, made };
+    return made;
   };
 
   // Core traits.
@@ -248,9 +266,14 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
   // Table.
   const columns = stats.columns ?? [];
-  const setColumns = (next: ClassStats['columns']) => {
+  const withColumns = (next: ClassStats['columns']): Draft => {
     const { columns: _columns, ...rest } = stats;
-    onChange({ ...draft, stats: next && next.length > 0 ? { ...rest, columns: next } : rest });
+    return { ...draft, stats: next && next.length > 0 ? { ...rest, columns: next } : rest };
+  };
+  const setColumns = (next: ClassStats['columns']) => onChange(withColumns(next));
+  const renameColumn = (i: number, name: string) => {
+    const next = withColumns(replaceAt(columns, i, { ...columns[i]!, name }));
+    onChange(renamed(next, 'column', i, columns[i]!.name, name, columns.map((column) => column.name)));
   };
   /** The run of levels the cell being edited sets, which stays the run it began with while its value is typed. */
   const run = useRef<{ cell: string; end: number } | undefined>(undefined);
@@ -297,7 +320,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
                   path={`columns.${i}.name`}
                   value={column.name}
                   placeholder="Column name"
-                  onChange={(next) => setColumns(replaceAt(columns, i, { ...column, name: next ?? '' }))}
+                  onChange={(next) => renameColumn(i, next ?? '')}
                 />
               </Field>
             </Fields>
@@ -502,6 +525,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
           items={features}
           onChange={setFeatures}
           create={() => blankFeature(nextLevel())}
+          order={firstLevel}
           controls={(index) => featureControls(`features.${index}`, features[index], index)}
           summary={(feature, index) => {
             const featureName = featureLabel(feature, index);
@@ -559,7 +583,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               path={`optionLists.${i}.name`}
               value={list.name}
               placeholder="Option list name"
-              onChange={(name) => setOptionLists(replaceAt(optionLists, i, { ...list, name: name ?? '' }))}
+              onChange={(name) => renameList(i, name ?? '')}
             />
             <RemoveButton label={`Remove ${list.name || 'option list'}`} onClick={() => setOptionLists(replaceAt(optionLists, i))} />
           </h3>

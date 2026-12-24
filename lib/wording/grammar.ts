@@ -36,12 +36,16 @@ export type Plurals = Record<string, string>;
 
 /**
  * A noun's plural: an irregular or unchanging one from `irregular`, matched ignoring case and
- * keeping the noun's capital, else "y" after a consonant → "ies", else an added "s".
+ * keeping the noun's capital, else "y" after a consonant → "ies", else "es" after s, x, z, ch, and sh,
+ * else an added "s".
  */
 export function plural(noun: string, irregular: Plurals = {}): string {
   const known = irregular[noun.toLowerCase()];
+  // An unchanging noun keeps every capital it came with.
+  if (known === noun.toLowerCase()) return noun;
   if (known !== undefined) return noun.charAt(0) === noun.charAt(0).toUpperCase() ? capitalize(known) : known;
-  return /[^aeiou]y$/i.test(noun) ? `${noun.slice(0, -1)}ies` : `${noun}s`;
+  if (/[^aeiou]y$/i.test(noun)) return `${noun.slice(0, -1)}ies`;
+  return /(?:[sxz]|[cs]h)$/i.test(noun) ? `${noun}es` : `${noun}s`;
 }
 
 /** "1 hour", "10 minutes": a count and its noun, plural unless it's 1. */

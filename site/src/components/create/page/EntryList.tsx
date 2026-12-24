@@ -1,7 +1,7 @@
 // Repeating paragraphs for page forms (docs/site/create.md#page-forms): each item is an EditableLine
 // that opens an EditorCard with move and remove actions, followed by a GhostAdd button.
 import type { ComponentChildren } from 'preact';
-import { useContext } from 'preact/hooks';
+import { useContext, useRef } from 'preact/hooks';
 import { capitalize } from '#lib/wording/grammar.ts';
 import Button from '#site/components/shared/Button.tsx';
 import { move } from '#site/components/shared/RepeatList.tsx';
@@ -20,6 +20,8 @@ export interface EntryListProps<T> {
   onChange: (next: T[]) => void;
   /** Creates a new blank item when "+ Add <noun>" is pressed. Without it the list has no add of its own, for a sheet that puts one elsewhere. */
   create?: () => T;
+  /** A number the list is kept in order by, such as a feature's level: a new item, and one whose number changes, goes to its place. */
+  order?: (item: T) => number | undefined;
   /** Printed summary of one item on the sheet. */
   summary: (item: T, index: number) => ComponentChildren;
   /** Editor fields for one item inside its EditorCard. */
@@ -33,6 +35,20 @@ export interface EntryListProps<T> {
   class?: string;
 }
 
+/**
+ * Where the item at `index` belongs: where it is while its number is between its neighbours', else after the others whose
+ * number is no greater, so items at one number keep the author's order.
+ */
+function placeOf<T>(items: readonly T[], index: number, order: (item: T) => number | undefined): number {
+  const value = order(items[index]!);
+  if (value === undefined) return index;
+  const others = items.filter((_, i) => i !== index).map(order);
+  const fits = others.slice(0, index).every((n) => n === undefined || n <= value) && others.slice(index).every((n) => n === undefined || n >= value);
+  if (fits) return index;
+  const later = others.findIndex((n) => n !== undefined && n > value);
+  return later === -1 ? others.length : later;
+}
+
 export default function EntryList<T>({
   path,
   label,
@@ -40,6 +56,7 @@ export default function EntryList<T>({
   items,
   onChange,
   create,
+  order,
   summary,
   render,
   controls,
@@ -47,10 +64,31 @@ export default function EntryList<T>({
   after,
   class: extra,
 }: EntryListProps<T>) {
-  const { setOpen } = useContext(PageFormContext);
+  const { setOpen, focus } = useContext(PageFormContext);
+  const latest = useRef({ items, onChange });
+  latest.current = { items, onChange };
+
+  /** Moves the item at `index` to its place, keeping its card open and the focus on the same control of it. */
+  const settle = (list: readonly T[], index: number) => {
+    const to = placeOf(list, index, order!);
+    if (to === index) return latest.current.onChange([...list]);
+    const control = document.activeElement?.getAttribute('data-control-path');
+    latest.current.onChange(move([...list], index, to));
+    const from = `${path}.${index}.`;
+    if (control?.startsWith(from)) focus(`${path}.${to}.${control.slice(from.length)}`);
+    else setOpen(`${path}.${to}`);
+  };
 
   const updateAt = (index: number, next: T) => {
-    onChange(items.map((item, i) => (i === index ? next : item)));
+    const list = items.map((item, i) => (i === index ? next : item));
+    if (!order || order(items[index]!) === order(next)) return onChange(list);
+    // A number being dragged passes others on the way: the item moves once it's let go.
+    if (document.querySelector('[data-scrubbing]')) {
+      onChange(list);
+      window.addEventListener('pointerup', () => settle(latest.current.items, index), { once: true });
+      return;
+    }
+    settle(list, index);
   };
 
   const moveItem = (from: number, to: number) => {
@@ -67,8 +105,10 @@ export default function EntryList<T>({
   const add = () => {
     const nextIndex = items.length;
     if (!create) return;
-    onChange([...items, create()]);
-    setOpen(`${path}.${nextIndex}`);
+    const list = [...items, create()];
+    const to = order ? placeOf(list, nextIndex, order) : nextIndex;
+    onChange(to === nextIndex ? list : move(list, nextIndex, to));
+    setOpen(`${path}.${to}`);
   };
 
   return (

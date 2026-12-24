@@ -2,7 +2,7 @@
 // property of `class-option.schema.json` by name. The class's `optionLists` hold each list's heading and intro and its options'
 // refs; the drafts ride in `components['class-option']` as one list, in the order the option lists name them.
 import type { ClassOptionStats, ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { componentId } from '#site/lib/create/components.ts';
+import { componentId, newPartId } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { ComponentSpec, DraftMeta } from './types.ts';
 
@@ -32,7 +32,7 @@ export interface OptionListDraft {
 }
 
 /** A new blank class-option draft. */
-export const blankOption = (): ClassOptionDraft => ({ name: '', stats: { text: '' }, rest: {} });
+export const blankOption = (): ClassOptionDraft => ({ id: newPartId(), name: '', stats: { text: '' }, rest: {} });
 
 function optionToDraft(entry: Entry): ClassOptionDraft {
   const source = (entry.stats ?? {}) as Record<string, unknown>;

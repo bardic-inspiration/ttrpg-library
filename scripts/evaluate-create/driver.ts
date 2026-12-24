@@ -243,19 +243,7 @@ export class Form {
             if (part.length !== 2) await keys.press('Control+i');
             if (part.length !== 1) await keys.press('Control+b');
           };
-          // A link taken while italic is on comes out plain and turns italic off, so it's put in first and marked after.
-          if (parts[i + 1]?.startsWith('{') && parts[i + 2] === part) {
-            await atom(parts[i + 1]!, source);
-            await keys.press('Shift+ArrowLeft');
-            await this.page.waitForTimeout(40);
-            await toggle();
-            await this.page.waitForTimeout(40);
-            await keys.press('ArrowRight');
-            await this.page.waitForTimeout(40);
-            // What's typed after a marked link is marked too, until the mark is turned off.
-            await toggle();
-            i += 2;
-          } else await toggle();
+          await toggle();
         } else if (part === '\\\n' || part === '\n') await keys.press('Shift+Enter');
         else if (part.startsWith('{')) await atom(part, source);
         else await words(part);

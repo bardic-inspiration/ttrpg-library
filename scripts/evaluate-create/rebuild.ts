@@ -32,7 +32,6 @@ const title = (id: string): string => id.replace(/-/g, ' ').replace(/\b[a-z]/g, 
 /** Everything one rebuild needs to say about itself. */
 class Rebuild {
   readonly notes: string[] = [];
-  private carried: Locator | undefined;
   constructor(readonly form: Form, readonly entry: EntryFile, readonly parts: EntryFile[], readonly url: string) {}
   get stats(): Json { return this.entry.stats; }
   get sheet(): Locator { return this.form.sheet(); }
@@ -57,13 +56,6 @@ class Rebuild {
     this.notes.push(`${label}: no option for ${item.ref}`);
     await options.first().click();
   }
-  async reopen(): Promise<void> {
-    await this.form.press('Save');
-    await this.form.page.waitForTimeout(200);
-    const { id } = await this.form.entry();
-    await this.form.page.goto(`${this.url}dnd-5e-2024/create/${this.form.type}/?draft=${encodeURIComponent(`dnd-5e-2024/${this.form.type}/${id}`)}`);
-    await this.form.ready();
-  }
   /** Sets the toggles of a named group to exactly `on`. */
   async chips(group: string, on: readonly string[], within: Locator): Promise<void> {
     const chips = within.getByRole('group', { name: group, exact: true }).locator('visible=true').first().locator('button[aria-pressed]');
@@ -84,10 +76,6 @@ class Rebuild {
     for (const [i, row] of (rows ?? []).entries()) {
       const label = `${noun} ${i + 1}`;
       await this.form.press(`+ ${noun}`, within);
-      if (!lines && (await within.getByLabel(`${label} kind`, { exact: true }).count()) === 0) {
-        this.notes.push(`the first press of + ${noun} did nothing`);
-        await this.form.press(`+ ${noun}`, within);
-      }
       const at = lines ? this.form.card(`${lines}.${i}`) : within;
       if (lines) await at.waitFor();
       const kinds: Record<string, string> = {
@@ -113,14 +101,6 @@ class Rebuild {
         await this.form.fill(`${label} option list`, String(row.list), at);
         if (row.column) await this.form.fill(`${label} count from column`, String(row.column), at);
       }
-      // Going from Skill picks to Spells carries its "1" along, as a spell pick nobody asked for.
-      if (kind === 'spells' && row.count === undefined) {
-        const carried = at.getByRole('button', { name: `Remove ${label} cantrip or slot-level picks`, exact: true });
-        if (await carried.count()) {
-          this.notes.push(`${label}: changing the kind brought a "Cantrip or slot-level picks 1" along`);
-          if (row.byLevel === undefined) this.carried = carried;
-        }
-      }
       if (kind === 'spells' && row.byLevel) {
         await this.form.select(`${label} form`, 'Always prepared', at);
         const group = `${label} spells by level`;
@@ -141,8 +121,6 @@ class Rebuild {
           await this.form.number(`${group} row ${n + 1} level`, level, at);
           await this.form.number(`${group} row ${n + 1} spell level`, pick, at);
         }
-        if (this.carried) await this.carried.click();
-        this.carried = undefined;
         const cantrips = at.getByRole('button', { name: `Remove ${label} cantrip picks`, exact: true });
         if (await cantrips.count()) await cantrips.click();
       }
@@ -178,7 +156,9 @@ class Rebuild {
     const parts = this.parts.filter((p) => p.type === 'class-feature');
     for (const [i, part] of parts.entries()) {
       await this.form.press('+ Feature', this.sheet);
-      const card = await this.form.openCard(`${prefix}.${i}`);
+      // A feature moves to its place by level and its card goes with it, so it's read as the one that's open.
+      await this.form.card(`${prefix}.${i}`).or(this.form.page.locator(`[data-card-body^="${prefix}."]`)).first().waitFor();
+      const card = this.form.page.locator(`[data-card-body^="${prefix}."]`);
       await this.form.fill('Feature name', part.name, card);
       const levels = part.stats.levels as (number | { level: number; note?: string })[];
       for (const [n, item] of levels.entries()) {
@@ -377,11 +357,6 @@ const builders: Record<string, Builder> = {
         await r.form.done();
       }
       at -= list.options.length;
-      if (list.options.length > 1) {
-        // A new option is offered by `@` only once the draft has been saved and opened again.
-        await r.reopen();
-        r.notes.push('saved and opened the draft again so its options could link each other');
-      }
       // Named first, so one option can link another further down the list.
       for (let j = 0; j < list.options.length; j++, at++) {
         const part = options[at]!;
@@ -482,8 +457,9 @@ const builders: Record<string, Builder> = {
     for (const [i, spell] of spells.entries()) {
       if (i === 0) await r.form.press('+ Spells', r.sheet);
       const card = await r.form.openCard('spells');
-      if (i > 0) await r.search('Add a spell from the library', spell.spell, card);
-      else await r.form.pick('Spell 1', nameOf(spell.spell.ref), card.locator('.page-row').first());
+      const first = card.getByLabel('Spell 1', { exact: true });
+      if (i > 0 || (await first.count()) === 0) await r.search('Add a spell from the library', spell.spell, card);
+      else await r.form.pick('Spell 1', nameOf(spell.spell.ref), card);
       const row = card.getByRole('group', { name: `Spell ${i + 1}`, exact: true });
       if (spell.chargeCost) {
         await r.form.press('+ Charges', row);
