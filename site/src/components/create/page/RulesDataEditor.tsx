@@ -8,7 +8,7 @@ import Button from '#site/components/shared/Button.tsx';
 import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { EditorEnvContext } from '../editor-env.ts';
 import { isTool, type EquipmentRecord } from '#site/rulesets/dnd-5e-2024/forms/equipment-groups.ts';
-import { AbilityChips, ToggleChip } from './Chips.tsx';
+import { AbilityChips, ChipSet, ToggleChip } from './Chips.tsx';
 import { PageFormContext } from './context.ts';
 import DiceField from './DiceField.tsx';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
@@ -96,24 +96,8 @@ function useRuleNames(prefix: string): { id: string; name: string; type: string 
   return [...(names ?? [])].filter(([key]) => key.startsWith(prefix)).map(([key, name]) => ({ type, id: key.slice(prefix.length), name }));
 }
 
-/** `value` with `id` turned on or off. A new pick sorts the list into the order of `all`. */
-const toggled = (list: readonly string[], id: string, on: boolean, all: readonly string[]): string[] => {
-  if (!on) return list.filter((item) => item !== id);
-  return [...list, id].sort((a, b) => all.indexOf(a) - all.indexOf(b));
-};
-
-function ChipSet({ label, ids, words, value, onChange }: { label: string; ids: readonly string[]; words: (id: string) => string; value: readonly string[]; onChange: (next: string[]) => void }) {
-  return (
-    <div class="page-chip-group" role="group" aria-label={label}>
-      {ids.map((id) => (
-        <ToggleChip key={id} label={words(id)} value={value.includes(id)} onChange={(on) => onChange(toggled(value, id, on, ids))} />
-      ))}
-    </div>
-  );
-}
-
-/** Chips hand back picks in click order; a new pick sorts them into the order of `all`. */
-const inOrder = (next: string[], all: readonly string[]): string[] => [...next].sort((a, b) => all.indexOf(a) - all.indexOf(b));
+/** Ids as chips' options, each with its word. */
+const worded = (ids: readonly string[], word: (id: string) => string) => ids.map((value) => ({ value, label: word(value) }));
 
 /** A modifier's or a grant's links: equipment with a note each, classes, or spells. */
 function Links({ label, value, type, noted, onChange }: { label: string; value: readonly RefValue[]; type: 'equipment' | 'class' | 'spell'; noted?: boolean; onChange: (next: RefValue[]) => void }) {
@@ -288,22 +272,22 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
         />
       );
     case 'abilities':
-      return <AbilityChips label={label} value={list} onChange={(next) => emitList(inOrder(next, ABILITY_IDS))} />;
+      return <AbilityChips label={label} value={list} onChange={emitList} />;
     case 'abilities-or-all':
       return (
         <span class="page-inline-group">
           <ToggleChip label="All" value={value === 'all'} onChange={(on) => onChange(on ? 'all' : [ABILITY_IDS[0]])} />
-          {value !== 'all' && <AbilityChips label={label} value={list} onChange={(next) => emitList(inOrder(next, ABILITY_IDS))} />}
+          {value !== 'all' && <AbilityChips label={label} value={list} onChange={emitList} />}
         </span>
       );
     case 'skills':
-      return <ChipSet label={label} ids={SKILLS} words={(id) => vocabularyName('skill', id)} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(SKILLS, (id) => vocabularyName('skill', id))} value={list} onChange={emitList} />;
     case 'categories':
-      return <ChipSet label={label} ids={CATEGORIES} words={(id) => vocabularyName('featCategory', id)} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(CATEGORIES, (id) => vocabularyName('featCategory', id))} value={list} onChange={emitList} />;
     case 'modes':
-      return <ChipSet label={label} ids={SPEED_MODES} words={(id) => vocabularyName('speedMode', id)} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(SPEED_MODES, (id) => vocabularyName('speedMode', id))} value={list} onChange={emitList} />;
     case 'while':
-      return <ChipSet label={label} ids={Object.keys(WHILE_WORDS)} words={(id) => WHILE_WORDS[id]!} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(Object.keys(WHILE_WORDS), (id) => WHILE_WORDS[id]!)} value={list} onChange={emitList} />;
     case 'expertise':
       return <ToggleChip label="Expertise" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
     case 'with-tools':
@@ -541,8 +525,7 @@ function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' 
           <Field label="Armor">
             <ChipSet
               label="Armor"
-              ids={ARMOR_GROUPS.map((group) => group.id)}
-              words={(id) => ARMOR_GROUPS.find((group) => group.id === id)!.label}
+              options={ARMOR_GROUPS.map(({ id, label }) => ({ value: id, label }))}
               value={armor}
               onChange={(next) => emit(next as TrainingData['armor'], weapons)}
             />
@@ -564,20 +547,16 @@ function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' 
               </Row>
               <Fields>
                 <Field label="Only with">
-                  <div class="page-chip-group" role="group" aria-label={`Weapon group ${index + 1} properties`}>
-                    {[...ids, ...chosen.map((p) => p.ref).filter((ref) => !ids.includes(ref))].map((ref) => (
-                      <ToggleChip
-                        key={ref}
-                        label={properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? refName(ref)}
-                        value={chosen.some((p) => p.ref === ref)}
-                        onChange={(on) => {
-                          const next = on ? [...chosen, { ref }] : chosen.filter((p) => p.ref !== ref);
-                          const { properties: _properties, ...rest } = weapon;
-                          update(next.length > 0 ? { ...rest, properties: next } : rest);
-                        }}
-                      />
-                    ))}
-                  </div>
+                  <ChipSet
+                    label={`Weapon group ${index + 1} properties`}
+                    options={[...ids, ...chosen.map((p) => p.ref).filter((ref) => !ids.includes(ref))].map((ref) => ({ value: ref, label: properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? refName(ref) }))}
+                    value={chosen.map((p) => p.ref)}
+                    onChange={(refs) => {
+                      const next = refs.map((ref) => chosen.find((p) => p.ref === ref) ?? { ref });
+                      const { properties: _properties, ...rest } = weapon;
+                      update(next.length > 0 ? { ...rest, properties: next } : rest);
+                    }}
+                  />
                 </Field>
               </Fields>
             </div>

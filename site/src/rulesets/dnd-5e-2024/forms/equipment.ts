@@ -79,7 +79,7 @@ const hasProperty = (weapon: Weapon, id: string): boolean => (weapon.properties 
 export function withProperty(weapon: Weapon, id: string, on: boolean): Weapon {
   const ref = `weapon-property/${id}`;
   const current = weapon.properties ?? [];
-  const properties: Ref[] = !on ? current.filter((p) => p.ref !== ref) : hasProperty(weapon, id) ? current : [...current, { ref }];
+  const properties: Ref[] = !on ? current.filter((p) => p.ref !== ref) : hasProperty(weapon, id) ? current : [...current, { ref }].sort((a, b) => a.ref.localeCompare(b.ref));
   const next: Weapon = { ...weapon, properties };
   if (properties.length === 0) delete next.properties;
 

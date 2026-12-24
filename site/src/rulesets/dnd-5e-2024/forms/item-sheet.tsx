@@ -6,7 +6,7 @@ import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierW
 import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
-import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import { DICE } from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
@@ -286,19 +286,13 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
       )}
       {modifier.kind !== 'ability-set' && (
         <Field label="Only while">
-          <div class="page-chip-group" role="group" aria-label="Only while" data-control-path={`${path}.while`}>
-            {WHILES.map((w) => (
-              <ToggleChip
-                key={w}
-                label={words(w)}
-                value={modifier.while?.includes(w) ?? false}
-                onChange={(on) => {
-                  const next = WHILES.filter((x) => (x === w ? on : modifier.while?.includes(x)));
-                  set({ while: next.length ? next : undefined });
-                }}
-              />
-            ))}
-          </div>
+          <ChipSet
+            label="Only while"
+            path={`${path}.while`}
+            options={WHILES.map((value) => ({ value, label: words(value) }))}
+            value={modifier.while}
+            onChange={(next) => set({ while: next.length ? (next as ModifierWhile[]) : undefined })}
+          />
         </Field>
       )}
     </Fields>

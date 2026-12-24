@@ -4,7 +4,7 @@ import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
 import { AREA_FIELDS } from '#site/lib/create/slots.ts';
-import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import { Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
@@ -93,11 +93,6 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
   const classOptions = [...new Set([...classNamesById.keys(), ...classIds])].sort();
   const classLabel = (id: string) => refName(id, classNamesById);
 
-  const toggleClass = (id: string, on: boolean) => {
-    const next = on ? [...new Set([...classIds, id])] : classIds.filter((c) => c !== id);
-    update({ classes: next.map((c) => ({ ref: `class/${c}` })) });
-  };
-
   const showCastAmount = castingTime.unit === 'minute' || castingTime.unit === 'hour' || castingTime.amount > 1;
   const showTrigger = castingTime.unit === 'reaction' || castingTime.unit === 'bonus-action' || Boolean(castingTime.trigger);
 
@@ -177,16 +172,12 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
             inline
             label="Classes"
             editor={
-              <div class="page-chip-group" role="group" aria-label="Classes">
-                {classOptions.map((id) => (
-                  <ToggleChip
-                    key={id}
-                    label={classLabel(id)}
-                    value={classIds.includes(id)}
-                    onChange={(on) => toggleClass(id, on)}
-                  />
-                ))}
-              </div>
+              <ChipSet
+                label="Classes"
+                options={classOptions.map((id) => ({ value: id, label: classLabel(id) }))}
+                value={classIds}
+                onChange={(next) => update({ classes: next.map((id) => ({ ref: `class/${id}` })) })}
+              />
             }
           >
             ({classIds.length > 0 ? classIds.map(classLabel).join(', ') : <span class="page-placeholder">classes</span>})

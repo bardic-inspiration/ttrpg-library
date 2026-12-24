@@ -2,7 +2,7 @@
 // value: a derived number typed over to adjust it, armor, a recharge, daily uses, and the spells with their daily budgets.
 import { useState } from 'preact/hooks';
 import type { CreatureStats, RefOrText } from '#rulesets/dnd-5e-2024/types.ts';
-import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
@@ -184,22 +184,19 @@ export function ConditionChips({ value = [], records, onChange }: { value: Condi
   const listed = records.map((record) => ({ ref: `${record.type}/${record.id}`, name: record.name })).sort((a, b) => a.name.localeCompare(b.name));
   const nameOf = (ref: string) => listed.find((condition) => condition.ref === ref)?.name ?? refName(ref);
   // One the library no longer holds stays a chip, so it can be taken off.
-  const all = [...listed, ...value.filter(({ ref }) => !listed.some((each) => each.ref === ref)).map(({ ref }) => ({ ref, name: nameOf(ref) }))];
+  const all = [...listed, ...value.filter(({ ref }) => !listed.some((each) => each.ref === ref)).map(({ ref }) => ({ ref, name: nameOf(ref) }))].sort((a, b) => a.name.localeCompare(b.name));
   const store = (next: ConditionRef[]) => onChange(next.length ? next : undefined);
-  const toggle = (ref: string, on: boolean) => {
-    if (!on) return store(value.filter((each) => each.ref !== ref));
-    const after = value.findIndex((each) => nameOf(each.ref).localeCompare(nameOf(ref)) > 0);
-    store(value.toSpliced(after < 0 ? value.length : after, 0, { ref }));
-  };
   const noted = value.filter((each) => each.note !== undefined || each.ref === asked);
   const bare = value.filter((each) => !noted.includes(each));
   return (
     <>
-      <div class="page-chip-group" role="group" aria-label="Condition immunities" data-control-path="immunities.conditions">
-        {all.map(({ ref, name }) => (
-          <ToggleChip key={ref} label={name} value={value.some((each) => each.ref === ref)} onChange={(on) => toggle(ref, on)} />
-        ))}
-      </div>
+      <ChipSet
+        label="Condition immunities"
+        path="immunities.conditions"
+        options={all.map(({ ref, name }) => ({ value: ref, label: name }))}
+        value={value.map(({ ref }) => ref)}
+        onChange={(refs) => store(refs.map((ref) => value.find((each) => each.ref === ref) ?? { ref }))}
+      />
       {noted.length > 0 && <Fields>{noted.map((each) => (
         <Field key={each.ref} label={`${nameOf(each.ref)} note`}>
           <EditText

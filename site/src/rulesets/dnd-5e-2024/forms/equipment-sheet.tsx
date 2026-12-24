@@ -4,7 +4,7 @@ import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2
 import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
-import { ABILITIES, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ABILITIES, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import EditText, { OptionalText } from '#site/components/create/page/EditText.tsx';
@@ -86,10 +86,13 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   // --- Weapon helpers -------------------------------------------------------------------------
   const updateWeapon = (next: Weapon) => patch({ weapon: next });
 
-  const hasProperty = (weapon: Weapon, id: string): boolean =>
-    (weapon.properties ?? []).some((p) => p.ref === `weapon-property/${id}`);
-
-  const toggleProperty = (weapon: Weapon, id: string, pressed: boolean) => updateWeapon(withProperty(weapon, id, pressed));
+  const propertyIds = (weapon: Weapon): string[] => (weapon.properties ?? []).map((p) => p.ref.replace('weapon-property/', ''));
+  /** The one chip pressed or released, with what it brings or takes along. */
+  const setProperties = (weapon: Weapon, next: string[]) => {
+    const held = propertyIds(weapon);
+    const added = next.find((id) => !held.includes(id));
+    updateWeapon(withProperty(weapon, added ?? held.find((id) => !next.includes(id))!, added !== undefined));
+  };
 
   // --- Armor helpers --------------------------------------------------------------------------
   const updateArmor = (next: Armor) => patch({ armor: next });
@@ -278,11 +281,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 controls={['weapon.range', 'weapon.range.normal', 'weapon.range.long', 'weapon.ammunition', 'weapon.versatile']}
                 editor={
                   <>
-                    <div class="page-chip-group" role="group" aria-label="Weapon properties">
-                      {WEAPON_PROPERTIES.map((prop) => (
-                        <ToggleChip key={prop.id} label={prop.label} value={hasProperty(stats.weapon!, prop.id)} onChange={(pressed) => toggleProperty(stats.weapon!, prop.id, pressed)} />
-                      ))}
-                    </div>
+                    <ChipSet label="Weapon properties" options={WEAPON_PROPERTIES.map(({ id, label }) => ({ value: id, label }))} value={propertyIds(stats.weapon)} onChange={(next) => setProperties(stats.weapon!, next)} />
                     {(stats.weapon.range || stats.weapon.ammunition !== undefined || stats.weapon.versatile !== undefined) && (
                       <Fields>
                         {stats.weapon.range && (
