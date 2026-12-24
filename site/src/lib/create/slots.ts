@@ -3,7 +3,10 @@
 // Pure, so the tests fill every kind without a browser.
 import type { SlotKind } from '#lib/slots.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import { attackBonus, saveDc, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { findRolls, type Roll } from '#rulesets/dnd-5e-2024/hints.ts';
+import { parseToken } from '#rulesets/dnd-5e-2024/tokens.ts';
+import type { Ability, DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import type { LookupEntry } from '#site/lib/rules/lookups.ts';
 import { markdown, name as wordFor, optionsOf, sayMarkdown, sayText, toMarkdown, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
@@ -21,6 +24,8 @@ export type SlotField = { key: string; label: string; when?: (values: SlotValues
   | { control: 'number'; min: number; max: number; step?: number; unit?: string }
   | { control: 'dice'; bonus?: boolean; one?: boolean }
   | { control: 'options'; options: readonly { value: string; label: string }[] }
+  /** A number the ruleset gives from the other values; typed over, the field holds the difference. */
+  | { control: 'adjusted'; derived: (values: SlotValues) => number; format: (total: number) => string }
 );
 
 /** What a place that takes damage allows beyond dice and a type (`components/create/DamageFields.tsx`). */
@@ -65,6 +70,8 @@ export interface SlotContext {
   rules: readonly LookupEntry[];
   /** The text a creature token shows, for the value beside a choice. */
   tokenText?: (body: string) => string | undefined;
+  /** The creature's derived values, which a DC, an attack bonus, and a modifier are worked out from. */
+  derived?: DerivedCreature;
   /** A spell's level, which its damage starts from. */
   level?: number;
 }
@@ -109,6 +116,23 @@ const wholeRoll = (text: string): Roll | undefined => findRolls(text).find((roll
 /** A roll in words as the dice box writes it, "2d6 + 3". A number taken away has no box, so it isn't read. */
 const wordDice = ({ dice, bonus }: Roll): string | undefined => (bonus === undefined ? dice : bonus > 0 ? `${dice} + ${bonus}` : undefined);
 
+/** The DC form's choice of no ability: the number as typed. */
+const FIXED = 'fixed';
+
+/** The parser asks only which abilities there are of a DC, an attack bonus, and a modifier. */
+const TOKEN_TABLES = { abilities: ABILITIES.map((a) => a.value), damageTypes: DAMAGE_TYPES.map((t) => t.value) } as unknown as Tables;
+
+function readCheck(kind: 'dc' | 'atk' | 'mod', text: string): SlotValues | undefined {
+  const body = /^\{([^{}]*)\}$/.exec(text)?.[1];
+  const token = body === undefined ? undefined : parseToken(body, TOKEN_TABLES).token;
+  if (!token) return undefined;
+  if (token.kind === 'authored-dc') return kind === 'dc' ? { ability: FIXED, adjust: 0, value: token.value } : undefined;
+  if (token.kind !== kind) return undefined;
+  if (token.kind === 'mod') return { ability: token.ability };
+  if (token.kind === 'dc') return { ability: token.ability, adjust: token.adjust, value: 15 };
+  return token.kind === 'atk' ? { ability: token.ability, adjust: token.adjust } : undefined;
+}
+
 function readDamage(text: string, creature: boolean): SlotValues | undefined {
   const roll = wholeRoll(text);
   if (!roll || roll.token !== (creature || undefined)) return undefined;
@@ -132,13 +156,44 @@ export function editableRolls(text: string): { from: number; to: number; kind: '
 }
 
 /** The control each kind of slot opens, for the prose of one entry type. */
-export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Record<SlotKind, SlotSpec> {
+export function slotSpecs({ type, rules, tokenText, derived, level }: SlotContext): Record<SlotKind, SlotSpec> {
   const creature = type === 'creature';
   const names = new Map(rules.map((rule) => [rule.key, rule.name]));
   const linked = (key: string, word: string) => (names.has(key) ? `{ref:${key}}` : word);
-  const hint = (body: string) => {
-    const text = tokenText?.(body);
-    return text === undefined ? {} : { hint: text };
+  /** A creature's DC, attack bonus, or modifier: the ability, each with the number it gives now, and for two of them the adjustment. */
+  const check = (kind: 'dc' | 'atk' | 'mod', ability: string): SlotSpec => {
+    const fixed = (v: SlotValues) => v.ability === FIXED;
+    const gives = (a: string) => tokenText?.(`${kind}:${a}`);
+    const options = ABILITIES.map((a) => ({ value: a.value, label: gives(a.value) === undefined ? a.label : `${a.label} (${gives(a.value)})` }));
+    const modOf = (v: SlotValues) => derived?.abilityMods[v.ability as Ability] ?? 0;
+    const adjusted: SlotField[] =
+      kind === 'mod' || !derived
+        ? []
+        : [
+            {
+              key: 'adjust',
+              label: kind === 'dc' ? 'DC' : 'Bonus',
+              control: 'adjusted',
+              derived: (v) => (kind === 'dc' ? saveDc(derived.pb, modOf(v)) : attackBonus(derived.pb, modOf(v))),
+              format: kind === 'dc' ? (n) => `DC ${n}` : signed,
+              when: (v) => !fixed(v),
+            },
+          ];
+    return {
+      control: 'form',
+      fields: [
+        { key: 'ability', label: 'Ability', control: 'options', options: kind === 'dc' ? [...options, { value: FIXED, label: 'Fixed' }] : options },
+        ...adjusted,
+        ...(kind === 'dc' ? [{ key: 'value', label: 'DC', control: 'number', min: 1, max: 40, when: fixed } as const] : []),
+      ],
+      start: { ability, ...(kind !== 'mod' && { adjust: 0 }), ...(kind === 'dc' && { value: 15 }) },
+      text: (v) => {
+        if (kind === 'dc' && fixed(v)) return `{dc=${v.value}}`;
+        const adjust = kind !== 'mod' && v.adjust ? `:${v.adjust}` : '';
+        return `{${kind}:${v.ability}${adjust}}`;
+      },
+      read: (text) => readCheck(kind, text),
+    };
   };
   const number = (label: string, start: number, field: { min: number; max: number; step?: number; unit?: string }, text = (n: number) => String(n)): SlotSpec => ({
     control: 'form',
@@ -161,9 +216,7 @@ export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Recor
       text: (v) => areaText(String(v.shape), Number(v.size), Number(v.shape === 'line' ? v.width : v.height), linked(`glossary/${v.shape}`, wordFor('areaShape', String(v.shape)))),
     },
     attack: { control: 'pick', options: plain(labels('slotAttack')) },
-    'attack-bonus': creature
-      ? { control: 'pick', options: ABILITIES.map((a) => ({ label: a.label, text: `{atk:${a.value}}`, ...hint(`atk:${a.value}`) })) }
-      : number('Bonus', 5, { min: -5, max: 20 }, (n) => (n < 0 ? String(n) : `+${n}`)),
+    'attack-bonus': creature ? check('atk', 'str') : number('Bonus', 5, { min: -5, max: 20 }, signed),
     'cantrip-scaling': {
       control: 'form',
       fields: [{ key: 'die', label: 'Die', control: 'dice', one: true }],
@@ -210,6 +263,8 @@ export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Recor
       options: plain(optionsOf('slotDuration').filter((d) => d.value !== 'spell' || type === 'spell').map((d) => d.label)),
     },
     feet: number('Distance', 5, { min: 5, max: 5280, step: 5, unit: 'ft.' }),
+    modifier: creature ? check('mod', 'str') : number('Modifier', 3, { min: -5, max: 10 }, signed),
+    'save-dc': creature ? check('dc', 'con') : number('DC', 15, { min: 1, max: 40 }, (n) => `DC ${n}`),
     'spell-level': number('Spell level', 1, { min: 1, max: 9 }),
     text: { control: 'text' },
     'time-of-day': { control: 'pick', options: plain(labels('timeOfDay')) },

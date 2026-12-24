@@ -8,6 +8,7 @@ import { diceAverage } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { SlotField, SlotSpec, SlotValues } from '#site/lib/create/slots.ts';
 import { rankOptions } from '#site/lib/search/search.ts';
 import DamageFields, { type DamageValue } from './DamageFields.tsx';
+import { Adjusted } from './page/Adjusted.tsx';
 import DiceField from './page/DiceField.tsx';
 import ListPick from './page/ListPick.tsx';
 import PrintedText from './page/PrintedText.tsx';
@@ -23,6 +24,8 @@ export interface SlotEditorProps {
   reads?: (text: string) => string;
   /** The values of what is already written, which the form opens on and updates. */
   values?: SlotValues;
+  /** What an already written value would become as its form changes, so leaving the form keeps it. */
+  onDraft?: (text: string) => void;
 }
 
 /** Damage said both ways, "7 (2d6) Fire damage: 2d6, 7 on average", from its words as they read. */
@@ -36,8 +39,11 @@ function bothWays(words: string): string {
   return `${average} (${dice}) ${words.slice(written[0].length)}: ${dice}, ${average} on average`;
 }
 
-function Field({ field, value, onChange }: { field: SlotField; value: string | number; onChange: (value: string | number) => void }) {
+function Field({ field, values, onChange }: { field: SlotField; values: SlotValues; onChange: (value: string | number) => void }) {
+  const value = values[field.key] ?? '';
   switch (field.control) {
+    case 'adjusted':
+      return <Adjusted label={field.label} derived={field.derived(values)} adjust={Number(value) || undefined} format={field.format} onChange={(adjust) => onChange(adjust ?? 0)} />;
     case 'number':
       return (
         <span class="slot-editor__number">
@@ -52,12 +58,16 @@ function Field({ field, value, onChange }: { field: SlotField; value: string | n
   }
 }
 
-function SlotForm({ label, spec, onFill, reads = (text) => text, values: written }: SlotEditorProps & { spec: Extract<SlotSpec, { control: 'form' }> }) {
+function SlotForm({ label, spec, onFill, reads = (text) => text, values: written, onDraft }: SlotEditorProps & { spec: Extract<SlotSpec, { control: 'form' }> }) {
   const form = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<SlotValues>(written ?? spec.start);
   /** The values as they are now: Enter in a number's box commits it and inserts before the next draw. */
   const latest = useRef(values);
-  const set = (key: string, value: string | number) => setValues((latest.current = { ...latest.current, [key]: value }));
+  const change = (next: SlotValues) => {
+    setValues((latest.current = next));
+    if (written) onDraft?.(spec.text(next));
+  };
+  const set = (key: string, value: string | number) => change({ ...latest.current, [key]: value });
   const fields = spec.fields.filter((field) => !field.when || field.when(values));
   return (
     <form
@@ -81,13 +91,13 @@ function SlotForm({ label, spec, onFill, reads = (text) => text, values: written
             layout="form"
             allows={spec.damage}
             value={values as unknown as DamageValue}
-            onChange={(next) => setValues((latest.current = next as unknown as SlotValues))}
+            onChange={(next) => change(next as unknown as SlotValues)}
           />
         )}
         {fields.map((field) => (
           <div key={field.key} class="slot-editor__field">
             <span class="page-field__label" aria-hidden="true">{field.label}</span>
-            <Field field={field} value={values[field.key] ?? ''} onChange={(value) => set(field.key, value)} />
+            <Field field={field} values={values} onChange={(value) => set(field.key, value)} />
           </div>
         ))}
       </div>
@@ -99,9 +109,9 @@ function SlotForm({ label, spec, onFill, reads = (text) => text, values: written
   );
 }
 
-export default function SlotEditor({ label, spec, onFill, reads, values }: SlotEditorProps) {
+export default function SlotEditor({ label, spec, onFill, reads, values, onDraft }: SlotEditorProps) {
   if (spec.control === 'text') return null;
-  if (spec.control === 'form') return <SlotForm label={label} spec={spec} onFill={onFill} {...(reads && { reads })} {...(values && { values })} />;
+  if (spec.control === 'form') return <SlotForm label={label} spec={spec} onFill={onFill} {...(reads && { reads })} {...(values && { values })} {...(onDraft && { onDraft })} />;
   const options = spec.options.map((option) => ({ value: option.text, label: option.label, ...(option.hint && { hint: option.hint }) }));
   return (
     <PickList

@@ -454,7 +454,7 @@ export default function CreatePage(props: CreatePageProps) {
       baseItem: loaded.lookups.base,
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: snippetsFor(loaded.skeletons, type),
-      slots: slotSpecs({ type, rules, ...(tokenText && { tokenText }), ...(type === 'spell' && settled && { level: (settled.stats as { level: number }).level }) }),
+      slots: slotSpecs({ type, rules, ...(tokenText && { tokenText }), ...(derived && { derived }), ...(type === 'spell' && settled && { level: (settled.stats as { level: number }).level }) }),
       blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
       srdNames: checkContext?.srdNames ?? srdNamesOf(bundle.manifest),
     };
