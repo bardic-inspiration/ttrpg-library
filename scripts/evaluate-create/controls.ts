@@ -8,9 +8,9 @@ import ts from 'typescript';
 export const CONTROLS: ReadonlySet<string> = new Set([
   // Page primitives.
   'Scrub', 'DiceField', 'DiePick', 'RangeField', 'EditText', 'EditList', 'ListPick', 'SuggestText', 'ToggleChip', 'CycleChip', 'AbilityChips', 'AbilityJoin',
-  'ChipSet', 'RefPick', 'PickList', 'RefSearch', 'RefRows', 'EntryList', 'Optional', 'GhostAdd', 'LevelTrack', 'CostField', 'RemoveButton', 'Row',
+  'ChipSet', 'RefPick', 'PickList', 'RefSearch', 'EntryList', 'Optional', 'GhostAdd', 'LevelTrack', 'CostField', 'RemoveButton', 'Row',
   // Controls one form or card declares.
-  'Adjusted', 'Feet', 'ArmorPick', 'RechargeField', 'UsesField', 'DamageFields', 'SpellRows', 'RefRowItem', 'HeightField', 'EquipmentRefs', 'RefList', 'LevelRows', 'ModifierValue', 'OwnName', 'PrintedAs',
+  'Adjusted', 'Feet', 'ArmorPick', 'RechargeField', 'UsesField', 'DamageFields', 'SpellRows', 'HeightField', 'EquipmentRefs', 'RefList', 'LevelRows', 'ModifierValue', 'OwnName', 'PrintedAs',
   // The site's own fields and the plain elements.
   'NumberField', 'TextField', 'RepeatList', 'Chip', 'input', 'select', 'textarea',
 ]);
