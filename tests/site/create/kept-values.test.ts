@@ -211,6 +211,8 @@ describe('+ Spells on an item', () => {
     await press('+ Spells');
     expect(form.stats().spells).toBeUndefined();
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Add a spell from the library');
+    await press('Done');
+    expect(document.activeElement?.textContent).toBe('+ Spells');
   });
 });
 

@@ -634,7 +634,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                 {spells.map((spell) => itemSpellLine(spell, library)).join('; ') || <span class="page-placeholder">spells</span>}
               </EditableLine>
             ) : (
-              <GhostAdd label="Spells" onAdd={() => {}} openPath="spells" />
+              <GhostAdd label="Spells" onAdd={() => {}} openPath="spells" path="spells" />
             )}
           </dd>
         </>
