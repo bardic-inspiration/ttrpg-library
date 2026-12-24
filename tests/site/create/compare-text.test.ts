@@ -29,13 +29,22 @@ const records = readdirSync(content).flatMap((type) =>
 const names = refTargetNames(records, rules);
 const types = (registryJson as unknown as Registry)[RULESET]!.types;
 
+function derive(type: string, stats: unknown): Record<string, unknown> {
+  // As the page does: stats too unfinished to derive give nothing.
+  try {
+    return ruleset.derive(type, stats) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
 function drawn(type: string, entry: Entry, components: Entry[] = loadComponentsFor(entry)): Document {
   const html = renderToString(
     h(EntryWithParts, {
       template: templateFor(types[type]!.template)!,
       entry,
       components,
-      derived: ruleset.derive(type, entry.stats) as Record<string, unknown>,
+      derived: derive(type, entry.stats),
       refs: { names, ruleset: RULESET, plain: true },
       lookups: lookupsFrom(rules),
       module: ruleset,
@@ -65,6 +74,11 @@ describe('the compared text', () => {
     expect(page.querySelector('table')).not.toBeNull();
     for (const part of components) expect(page.body.textContent).toContain(part.name);
     expect(page.body.textContent).toContain('Hit Point Die');
+  });
+
+  it.each(['class', 'subclass', 'species'])('draws what it can of a %s with no stats', (type) => {
+    const entry = { ...fixtures.find((f) => f.type === type)!.entry, stats: {} } as Entry;
+    expect(drawn(type, entry, []).body.textContent).toContain(entry.name);
   });
 
   it('draws a part no list names yet', () => {

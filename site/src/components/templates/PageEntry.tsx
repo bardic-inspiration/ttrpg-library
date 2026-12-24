@@ -30,6 +30,15 @@ interface Props {
 
 const keyOf = (e: Entry): string => `${e.type}/${e.id}`;
 
+/** What `read` gives, or nothing: a draft or a submission's snapshot may lack the stats a line or table reads, and the rest still draws. */
+function safely<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch {
+    return undefined;
+  }
+}
+
 /** One component under its heading: a feature's levels and name, or an option's prerequisite and cost. */
 function Component({ part, refs, level }: { part: Entry; refs: TextRefs; level: number }) {
   const stats = (part.stats ?? {}) as Partial<ClassFeatureStats & ClassOptionStats>;
@@ -50,15 +59,12 @@ function ClassTraits({ entry, components, derived, refs, level }: Omit<Props, 't
   const byKey = new Map<string, LinkedEntry>(components.map((c) => [keyOf(c), c]));
   // The table's title is bold markdown, which a draft with no name yet would leave as bare stars.
   const called = entry.name || 'Class';
-  // A draft too unfinished to derive has no table yet.
-  const table = derived.proficiencyBonus
-    ? featuresTable(called, s, { ...(derived as unknown as DerivedClass), ...deriveClassLinked(entry.id, s, { entries: [], resolve: (key) => byKey.get(key) }) })
-    : undefined;
+  const table = safely(() => featuresTable(called, s, { ...(derived as unknown as DerivedClass), ...deriveClassLinked(entry.id, s, { entries: [], resolve: (key) => byKey.get(key) }) }));
   const words = classWords(entry.name);
   return (
     <>
-      <Facts lines={classLines(entry.name, s, refs.names)} refs={refs} />
-      {s.subclassLevels.length > 0 && <p>{subclassLevelsNote(s.subclassLevels)}</p>}
+      <Facts lines={safely(() => classLines(entry.name, s, refs.names)) ?? []} refs={refs} />
+      {present(s.subclassLevels) && <p>{subclassLevelsNote(s.subclassLevels)}</p>}
       {table && <RulesTextBody class="class-table" text={table} refs={refs} />}
       {present(s.multiclass) && (
         <section class="flow">
@@ -86,14 +92,14 @@ export default function PageEntry({ template, entry, components, derived, refs, 
       {template === 'class-page' && <StatBlockHeader name={entry.name} subtitle="Class" level={level} />}
       {template === 'subclass-page' && (
         <>
-          <StatBlockHeader name={parent ? subclassHeading(parent, entry.name) : entry.name || 'Subclass'} subtitle={subclass.tagline} level={level} />
+          <StatBlockHeader name={parent ? subclassHeading(parent, entry.name) : entry.name || 'Subclass'} subtitle={subclass.tagline ?? ''} level={level} />
           {present(subclass.text) && <RulesTextBody text={subclass.text} refs={refs} />}
         </>
       )}
       {template === 'species-page' && (
         <>
           <StatBlockHeader name={entry.name} subtitle="Species" level={level} />
-          <Facts lines={speciesLines(species)} />
+          <Facts lines={safely(() => speciesLines(species)) ?? []} />
           <p dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(speciesIntro(entry.name, species), refs) }} />
         </>
       )}

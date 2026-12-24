@@ -58,6 +58,12 @@ describe('Compare from Nearest', () => {
     expect(document.querySelectorAll('[data-differs]')).toHaveLength(2);
   });
 
+  it('loads only the two sides it opens on', async () => {
+    const load = vi.fn(async (value: string) => sides[value]);
+    await mount(h(CompareDialog, { open: true, onClose: () => {}, phone: false, options, load, render: line, other: 'library:troll' }));
+    expect(load.mock.calls.map(([value]) => value)).toEqual(['current', 'library:troll']);
+  });
+
   it('takes each neighbor it is opened on', async () => {
     await mount(compare('library:jackal'));
     await mount(compare('library:troll'));

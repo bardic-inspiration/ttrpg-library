@@ -23,7 +23,7 @@ export interface CompareDialogProps {
   onClose: () => void;
   phone: boolean;
   options: CompareOption[];
-  /** The option the right side opens on; without one, each side stays as it was. */
+  /** The option the right side opens on, beside this draft; without one, each side stays as it was. */
   other?: string;
   /** The entry an option names. */
   load: (value: string) => Promise<Slot | undefined>;
@@ -52,20 +52,23 @@ function SidePicker({ label, value, options, onChange }: { label: string; value:
 }
 
 export default function CompareDialog({ open, onClose, phone, options, other, load, render, changes }: CompareDialogProps) {
-  const [sides, setSides] = useState<[string, string]>(['current', '']);
+  /** The sides as last picked, and the `other` they were picked under. */
+  const [sides, setSides] = useState<{ a: string; b: string; from?: string }>({ a: 'current', b: '' });
   const [entries, setEntries] = useState<[Slot | undefined, Slot | undefined]>([undefined, undefined]);
   const [shown, setShown] = useState<'a' | 'b'>('a');
   const loadRef = useRef(load);
   loadRef.current = load;
   const refs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)] as const;
 
-  useEffect(() => {
-    if (open && other) setSides(['current', other]);
-  }, [open, other]);
-
   // The right side starts at the first option that isn't the current draft.
   const first = options.find((option) => option.value !== 'current')?.value ?? '';
-  const [a, b] = [sides[0], sides[1] || first];
+  const [a, b] = other && sides.from !== other ? ['current', other] : [sides.a, sides.b || first];
+  const pick = (a: string, b: string) => setSides({ a, b, ...(other && { from: other }) });
+  // Forgets `other`, so opening on it again starts from it.
+  const close = () => {
+    setSides({ a, b });
+    onClose();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -89,11 +92,11 @@ export default function CompareDialog({ open, onClose, phone, options, other, lo
   const differing = changes && entries[0] && entries[1] ? changes(entries[0], entries[1]) : undefined;
 
   return (
-    <Dialog id="create-compare" class="create-dialog" label="Compare" open={open} onClose={onClose}>
+    <Dialog id="create-compare" class="create-dialog" label="Compare" open={open} onClose={close}>
       <h2>Compare</h2>
       <div class="create-compare__pickers">
-        <SidePicker label="Left" value={a} options={options} onChange={(value) => setSides([value, b])} />
-        <SidePicker label="Right" value={b} options={options} onChange={(value) => setSides([a, value])} />
+        <SidePicker label="Left" value={a} options={options} onChange={(value) => pick(value, b)} />
+        <SidePicker label="Right" value={b} options={options} onChange={(value) => pick(a, value)} />
       </div>
       {differing && <p role="status">{differing.length === 0 ? 'Nothing differs' : `Differs: ${differing.slice(0, NAMED).join(', ')}${differing.length > NAMED ? `, and ${differing.length - NAMED} more` : ''}`}</p>}
       {phone && (
@@ -103,7 +106,7 @@ export default function CompareDialog({ open, onClose, phone, options, other, lo
         <div ref={refs[0]} class="create-compare__side" hidden={phone && shown !== 'a'}>{entries[0] && render(entries[0])}</div>
         <div ref={refs[1]} class="create-compare__side" hidden={phone && shown !== 'b'}>{entries[1] && render(entries[1])}</div>
       </div>
-      <Button onClick={onClose}>Close</Button>
+      <Button onClick={close}>Close</Button>
     </Dialog>
   );
 }
