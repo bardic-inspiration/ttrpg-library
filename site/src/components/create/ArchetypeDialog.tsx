@@ -3,6 +3,7 @@
 import { useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
+import ListPick from './page/ListPick.tsx';
 import { SelectField } from './fields.tsx';
 import type { Role } from '#site/lib/create/archetype.ts';
 
@@ -37,7 +38,10 @@ export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, 
           <>
             <SelectField label="Type" value={chosenType} options={choices.map((c) => c.type)} onChange={(value) => { setType(value); setRole(undefined); }} />
             <SelectField label="Role" value={chosenRole} options={roles} onChange={setRole} />
-            <SelectField label="Challenge rating" value={String(cr)} options={crs.map(String)} format={(value) => crLabel(Number(value))} onChange={(value) => value && setCr(Number(value))} />
+            <label class="create-field">
+              <span class="create-field__label">Challenge rating</span>
+              <ListPick label="Challenge rating" value={String(cr)} options={crs.map((value) => ({ value: String(value), label: crLabel(value) }))} onChange={(value) => setCr(Number(value))} />
+            </label>
           </>
         )}
         {replaces && <p>Replaces the stat block you’ve written, except locked fields. Undo brings it back.</p>}

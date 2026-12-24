@@ -1,4 +1,4 @@
-// Lens A's cases for the create page's tools on an unfinished draft (issue #925): Rescale, Start from, Fork, Compare, Borrow, Parts,
+// Lens A's cases for the create page's tools on an unfinished draft (issue #925): Rescale, Start from, Fork, Compare, Nearest's Take, Parts,
 // Drafts, autosave, and leaving the page; and text pasted from a web page, a PDF, and a word processor.
 //   npx tsx scripts/evaluate-create/tools.ts           (`npm run build` first)
 // ONLY (names), WORKERS (4), OUT (`snapshots/evaluate/tools.json`).
@@ -85,7 +85,7 @@ const TOOLS: Probe[] = [
       const before = await stats(form);
       await more(form, 'Rescale');
       const box = dialog(form, 'Rescale');
-      await box.getByRole('button', { name: '5', exact: true }).click();
+      await box.getByRole('combobox', { name: 'Challenge rating' }).selectOption('5');
       const listed = await box.locator('.rescale__changes li').allInnerTexts();
       const bad = rawIn(await box.innerText());
       await box.getByRole('button', { name: 'Apply' }).click();
@@ -106,18 +106,18 @@ const TOOLS: Probe[] = [
     run: async (form) => {
       const bad: string[] = [];
       await more(form, 'Rescale');
-      const chips = dialog(form, 'Rescale').locator('.create-chips button');
-      const n = await chips.count();
-      for (let i = 0; i < n; i++) {
-        await chips.nth(i).click();
+      const ratings = dialog(form, 'Rescale').getByRole('combobox', { name: 'Challenge rating' });
+      const values = await ratings.locator('option:not([value=""])').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+      for (const value of values) {
+        await ratings.selectOption(value);
         bad.push(...rawIn(await dialog(form, 'Rescale').innerText()));
       }
-      await chips.last().click();
+      await ratings.selectOption(values.at(-1)!);
       await dialog(form, 'Rescale').getByRole('button', { name: 'Apply' }).click();
       await wait(form);
       const top = await form.problems();
       if (top.some((p) => !/already used|Name/.test(p))) bad.push(`at the top rating: ${top.join(', ')}`);
-      return verdict(bad, `${n} ratings`);
+      return verdict(bad, `${values.length} ratings`);
     },
   },
   {
@@ -126,7 +126,7 @@ const TOOLS: Probe[] = [
       const before = (await stats(form)).ac.value;
       await form.press(/^Lock Armor Class/);
       await more(form, 'Rescale');
-      await dialog(form, 'Rescale').getByRole('button', { name: '20', exact: true }).click();
+      await dialog(form, 'Rescale').getByRole('combobox', { name: 'Challenge rating' }).selectOption('20');
       await dialog(form, 'Rescale').getByRole('button', { name: 'Apply' }).click();
       await wait(form);
       const after = (await stats(form)).ac.value;
@@ -199,22 +199,24 @@ const TOOLS: Probe[] = [
     },
   },
   {
-    name: 'Borrow into an unfinished creature', type: 'creature', expect: 'the part is added, and one Undo takes it back',
+    name: 'Take from Nearest into an unfinished creature', type: 'creature', expect: 'the part is added, and one Undo takes it back',
     run: async (form) => {
       await unfinished(form);
       const before = await stats(form);
-      await form.page.getByRole('button', { name: 'Borrow', exact: true }).first().click();
+      await form.page.locator('.neighbours__item').getByRole('button', { name: 'Take', exact: true }).first().click();
       await wait(form, 500);
-      const box = dialog(form, 'Borrow');
-      const first = box.locator('.neighbours__borrow button:enabled').first();
-      const name = await first.innerText();
+      const box = dialog(form, 'Take');
+      const first = box.getByRole('button', { name: /^Take / }).and(box.locator('button:enabled')).first();
+      const name = (await first.getAttribute('aria-label'))!;
       await first.click();
       await wait(form);
+      const said = await box.getByRole('status').innerText();
+      await box.getByRole('button', { name: 'Close', exact: true }).last().click();
       const after = await stats(form);
       const added = differences(before, after);
       await undoOnce(form);
       const left = differences(before, await stats(form));
-      return verdict([...(added.length ? [] : [`${name} added nothing`]), ...rawIn((await form.sheetText()).replace(/slot:[a-z-]+:/g, '')), ...(left.length ? [`Undo leaves ${left.join(', ').slice(0, 200)}`] : [])], `${name}: ${added.length} change`);
+      return verdict([...(said.startsWith('Taken') ? [] : [`the list said “${said}”`]), ...(added.length ? [] : [`${name} added nothing`]), ...rawIn((await form.sheetText()).replace(/slot:[a-z-]+:/g, '')), ...(left.length ? [`Undo leaves ${left.join(', ').slice(0, 200)}`] : [])], `${name}: ${added.length} change`);
     },
   },
   ...([['creature', 'Mage'], ['spell', 'Summon Dragon'], ['item', 'Wand of Fireballs']] as const).map(([type, donor]): Probe => ({

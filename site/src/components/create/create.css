@@ -329,7 +329,7 @@
   }
 }
 
-/* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and Rescale's dialog. */
+/* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and the Rescale and Start from dialogs. */
 @layer components {
   .create-compare [data-field] {
     border-radius: var(--radius-1);
@@ -347,7 +347,8 @@
     color: var(--accent);
   }
   .parts-bin,
-  .rescale {
+  .rescale,
+  .archetype {
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -379,6 +380,9 @@
   .parts-bin__status {
     margin: 0;
     min-block-size: var(--space-m);
+  }
+  .archetype p {
+    margin: 0;
   }
   .rescale__changes {
     margin: 0;

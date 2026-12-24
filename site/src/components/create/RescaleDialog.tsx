@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
-import { Chip } from '#site/components/shared/Controls.tsx';
+import ListPick from './page/ListPick.tsx';
 import type { Rescaled } from '#site/lib/create/rescale.ts';
 
 export interface RescaleDialogProps {
@@ -34,11 +34,16 @@ export default function RescaleDialog({ open, onClose, crs, current, locked, pre
         {locked ? <p>The challenge rating is locked. Unlock it to rescale.</p> : (
           <>
             <p>Moves ability scores, Armor Class, hit dice, and damage dice toward the library's targets. Locked fields stay as they are.</p>
-            <div class="create-chips" role="group" aria-label="Target challenge rating">
-              {crs.filter((cr) => cr !== current).map((cr) => (
-                <Chip key={cr} pressed={target === cr} tone="type" text={label(cr)} onChange={() => setTarget(cr)} />
-              ))}
-            </div>
+            <label class="create-field">
+              <span class="create-field__label">Challenge rating</span>
+              <ListPick
+                label="Challenge rating"
+                placeholder="Choose…"
+                value={target === undefined ? '' : String(target)}
+                options={crs.filter((cr) => cr !== current).map((cr) => ({ value: String(cr), label: label(cr) }))}
+                onChange={(value) => setTarget(value === '' ? undefined : Number(value))}
+              />
+            </label>
           </>
         )}
         {result && (
