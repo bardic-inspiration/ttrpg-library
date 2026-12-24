@@ -91,11 +91,10 @@ export function textRefs(records: LibraryName[], rules: LookupEntry[], ruleset: 
 
 /** The `/` menu's tokens for creature prose, the only prose that renders them (docs/rulesets.md#text-tokens). */
 export const CREATURE_TOKENS: TokenItem[] = [
-  { id: 'atk', label: 'Attack bonus', body: 'atk:str' },
-  { id: 'dc', label: 'Save DC', body: 'dc:con' },
-  { id: 'dc-fixed', label: 'Fixed DC', body: 'dc=15' },
+  { id: 'atk', label: 'Attack bonus', body: 'atk:str', hint: 'From an ability', opens: { kind: 'attack-bonus', label: 'Attack bonus' } },
+  { id: 'dc', label: 'Save DC', body: 'dc:con', hint: 'From an ability, or fixed', opens: { kind: 'save-dc', label: 'Save DC' } },
   { id: 'dmg', label: 'Damage roll', body: 'dmg:2d6+str:slashing', hint: 'Dice and type', opens: { kind: 'damage', label: 'Damage' } },
-  { id: 'mod', label: 'Ability modifier', body: 'mod:str' },
+  { id: 'mod', label: 'Ability modifier', body: 'mod:str', hint: 'From an ability', opens: { kind: 'modifier', label: 'Ability modifier' } },
   { id: 'pb', label: 'Proficiency bonus', body: 'pb' },
 ];
 

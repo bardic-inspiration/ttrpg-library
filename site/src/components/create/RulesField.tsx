@@ -6,8 +6,9 @@ import { problemText } from '#site/components/create/problem-text.ts';
 import Button from '#site/components/shared/Button.tsx';
 import RulesTextEditor from '#site/components/shared/RulesTextEditor.tsx';
 import { blocklistMessages, convertLiteral, literalsIn, tokenErrors, typedDamage } from '#site/lib/create/editor-support.ts';
-import { editableRolls } from '#site/lib/create/slots.ts';
+import { editableAreas, editableRolls } from '#site/lib/create/slots.ts';
 import type { SlotKind } from '#lib/slots.ts';
+import { parseToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import { EditorEnvContext } from './editor-env.ts';
 import SlotEditor from './SlotEditor.tsx';
 
@@ -22,6 +23,10 @@ export interface RulesFieldProps {
   hideLabel?: boolean;
 }
 
+/** The kind of slot whose form words each thing a chip can hold. */
+const FORM_OF: Partial<Record<string, SlotKind>> = { dmg: 'damage', atk: 'attack-bonus', dc: 'save-dc', 'authored-dc': 'save-dc', mod: 'modifier' };
+const TITLES: Partial<Record<SlotKind, string>> = { area: 'Area', condition: 'Condition', damage: 'Damage', dice: 'Dice', 'attack-bonus': 'Attack bonus', 'save-dc': 'Save DC', modifier: 'Ability modifier' };
+
 export default function RulesField({ label, hint, value, onChange, lore, hideLabel }: RulesFieldProps) {
   const env = useContext(EditorEnvContext);
   const text = value ?? '';
@@ -34,10 +39,10 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
   const tokenText = rules ? env?.tokenText : undefined;
   const reads = (words: string) => (tokenText ? words.replace(/\{((?!ref:)[^{}]*)\}/g, (raw, body: string) => tokenText(body) ?? raw) : words);
   /** The control of one kind on a value already written. */
-  const reopen = (kind: SlotKind, written: string, replace: (text: string) => void) => {
+  const reopen = (written: string, kind: SlotKind, replace: (text: string) => void, keep: (text: string) => void) => {
     const spec = env?.slots?.[kind];
     const values = spec?.control === 'form' ? spec.read?.(written) : undefined;
-    return spec && values ? <SlotEditor label={kind === 'damage' ? 'Damage' : 'Dice'} spec={spec} values={values} onFill={replace} reads={reads} /> : null;
+    return spec && values ? <SlotEditor label={TITLES[kind]!} spec={spec} values={values} onFill={replace} reads={reads} onDraft={keep} /> : null;
   };
   return (
     <div class="create-field create-field--prose" role="group" aria-label={label}>
@@ -57,17 +62,22 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
             const spec = env.slots?.[slot.kind];
             return spec && spec.control !== 'text' ? <SlotEditor label={slot.label} spec={spec} onFill={fill} reads={reads} /> : null;
           },
-          ...(tokenText && {
-            tokenText,
-            tokens: env.tokens,
-            tokenEditor: (body, replace) => {
-              const control = reopen('damage', `{${body}}`, replace);
-              return control && { title: 'Damage', control };
-            },
-          }),
+          chipEditor: (body, replace, keep) => {
+            // A condition is one of a short list; any other link is searched for.
+            const conditions = env.slots?.condition;
+            if (body.startsWith('ref:condition/') && conditions) return { title: TITLES.condition!, control: <SlotEditor label={TITLES.condition!} spec={conditions} onFill={replace} /> };
+            const token = tokenText && env.tables && parseToken(body, env.tables).token;
+            const kind = token ? FORM_OF[token.kind] : undefined;
+            const control = kind && reopen(`{${body}}`, kind, replace, keep);
+            return control ? { title: TITLES[kind!]!, control } : null;
+          },
+          ...(tokenText && { tokenText, tokens: env.tokens }),
           ...(env.tables && env.derived && tokenText && { typedToken: (phrase: string) => typedDamage(phrase, env.derived!, env.tables!) }),
-          // A creature's damage is a token; any other text says it in words.
-          ...(env.type !== 'creature' && { values: { find: editableRolls, editor: (words, kind, replace) => reopen(kind, words, replace) } }),
+          // Areas are words with their shape linked in any text; damage and dice are words too, but for a creature's, which are tokens.
+          values: {
+            find: (words) => [...(env.type === 'creature' ? [] : editableRolls(words)), ...editableAreas(words)].sort((a, b) => a.from - b.from),
+            editor: reopen,
+          },
         })}
       />
       {hint && <span class="create-field__hint">{hint}</span>}

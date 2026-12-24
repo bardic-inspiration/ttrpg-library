@@ -5,7 +5,7 @@
 // Formatting appears where it is needed, never as a toolbar: on a selection, at `/` (blocks and
 // tokens), at `@` (library refs), in a table, and as a faint hint on an empty line.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { baseKeymap, chainCommands, toggleMark } from 'prosemirror-commands';
 import { history, redo, undo } from 'prosemirror-history';
 import { InputRule, inputRules, undoInputRule, wrappingInputRule } from 'prosemirror-inputrules';
@@ -63,10 +63,10 @@ export type MentionFinder = (text: string, seen: Set<string>) => { from: number;
 
 /** Values written as plain words, which the editor marks; pressing one opens its control on it. */
 export interface TextValues {
-  /** The values in one block of text, each with the kind of control it opens. */
+  /** The values in one block of stored text, its links and tokens as written, each with the kind of control it opens. */
   find: (text: string) => { from: number; to: number; kind: SlotKind }[];
-  /** The control on the words as written; `replace` puts new words in their place. */
-  editor: (words: string, kind: SlotKind, replace: (text: string) => void) => ComponentChildren;
+  /** The control on the words as written; `replace` puts new words in their place, and `keep` holds them until it closes. */
+  editor: (words: string, kind: SlotKind, replace: (text: string) => void, keep: (text: string) => void) => ComponentChildren;
 }
 
 export interface RulesTextEditorProps {
@@ -88,8 +88,11 @@ export interface RulesTextEditorProps {
   snippets?: SnippetItem[];
   /** What a slot's chip opens; `fill` puts stored text in its place. Nothing for a slot that is typed over in place. */
   slotEditor?: (slot: Slot, fill: (text: string) => void) => ComponentChildren;
-  /** What a token's chip opens, and its title, in place of the box of its code; nothing for a token with no control of its own. */
-  tokenEditor?: (body: string, replace: (text: string) => void) => { title: string; control: ComponentChildren } | null;
+  /**
+   * What a token's or a link's chip opens, and its title. A token with none has nothing to edit, so its chip only goes; a link with
+   * none opens the search.
+   */
+  chipEditor?: (body: string, replace: (text: string) => void, keep: (text: string) => void) => { title: string; control: ComponentChildren } | null;
   /** The token a phrase typed in full stands for, "7 (2d6) Fire damage". */
   typedToken?: (phrase: string) => string | undefined;
   values?: TextValues;
@@ -107,6 +110,9 @@ interface MenuItem {
   run: () => void;
 }
 
+/** What the panel on a value in words is headed. */
+const VALUE_TITLES: Partial<Record<SlotKind, string>> = { area: 'Area', damage: 'Damage', dice: 'Dice' };
+
 const HINT = 'Type / for blocks and values, @ to link';
 
 /** The blocks `/` offers in every field, above its phrases and values. */
@@ -117,6 +123,25 @@ const CONTROL = 'input, select, textarea, button, [role=spinbutton]';
 
 /** The open chip and the closed menus change with no edit of their own. */
 const change = (state: EditorState, value: SurfaceChange) => state.tr.setMeta(surfaces, value);
+
+/** An atom between `from` and `to` as it is stored. */
+const written = (node: PMNode): string => (ATOMS.has(node.type.name) ? `{${String(node.attrs.body)}}` : '\uFFFC');
+const storedBetween = (doc: PMNode, from: number, to: number): string => doc.textBetween(from, to, undefined, written);
+
+/** One block's text as it is stored, and the position in the document at each of its offsets. */
+function storedBlock(node: PMNode, start: number): { text: string; at: (number | undefined)[] } {
+  let text = '';
+  const at: (number | undefined)[] = [];
+  node.forEach((child, offset) => {
+    const pos = start + offset;
+    const words = child.isText ? child.text! : written(child);
+    // Nothing starts or ends inside an atom.
+    for (let i = 0; i < words.length; i++) at.push(child.isText || i === 0 ? pos + i : undefined);
+    text += words;
+  });
+  at.push(start + node.content.size);
+  return { text, at };
+}
 
 /** `content` in `marks`, on top of its own. */
 const marked = (content: Fragment, marks: readonly Mark[]): Fragment => {
@@ -133,7 +158,7 @@ const marksAt = (state: EditorState, from: number, to: number): readonly Mark[] 
 
 
 interface ChipActions {
-  props: () => Pick<RulesTextEditorProps, 'tokenText' | 'refLabel'>;
+  props: () => Pick<RulesTextEditorProps, 'tokenText' | 'refLabel' | 'chipEditor'>;
   open: () => void;
   remove: () => void;
 }
@@ -160,10 +185,12 @@ function chipView(node: PMNode, { props, open, remove }: ChipActions): NodeView 
   const words = document.createElement('span');
   words.className = 'rte-chip__words';
   words.textContent = text;
-  words.tabIndex = -1;
-  words.setAttribute('role', 'button');
-  words.title = kind === 'slot' ? `Fill in: ${text}` : kind === 'ref' ? 'Change this link' : text === `{${body}}` ? text : 'Change this value';
-  words.addEventListener('click', open);
+  if (kind !== 'token' || props().chipEditor?.(body, () => undefined, () => undefined)) {
+    words.tabIndex = -1;
+    words.setAttribute('role', 'button');
+    words.title = kind === 'slot' ? `Fill in: ${text}` : kind === 'ref' ? 'Change this link' : 'Change this value';
+    words.addEventListener('click', open);
+  }
   // Its × is drawn by the stylesheet, so the chip's text is its words alone.
   const cross = document.createElement('button');
   cross.type = 'button';
@@ -188,7 +215,7 @@ function marksOn(state: EditorState, name: 'em' | 'strong'): boolean {
   return empty ? false : state.doc.rangeHasMark(from, to, type);
 }
 
-export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], slotEditor, mentions, tokenEditor, typedToken, values, hideLabel, class: extra, viewRef }: RulesTextEditorProps) {
+export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], slotEditor, mentions, chipEditor, typedToken, values, hideLabel, class: extra, viewRef }: RulesTextEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
@@ -196,17 +223,18 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const view = useRef<EditorView | null>(null);
   // The texts the editor has sent and the parent has not yet handed back, oldest first: a value that comes back is an echo of one of them, however late.
   const pending = useRef<string[]>([]);
-  const latest = useRef({ onChange, tokenText, refLabel, mentions, slotEditor, typedToken, values });
-  latest.current = { onChange, tokenText, refLabel, mentions, slotEditor, typedToken, values };
+  const latest = useRef({ onChange, tokenText, refLabel, mentions, slotEditor, chipEditor, typedToken, values });
+  latest.current = { onChange, tokenText, refLabel, mentions, slotEditor, chipEditor, typedToken, values };
   const [snap, setSnap] = useState<EditorState | null>(null);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [linking, setLinking] = useState<{ from: number; to: number; query: string } | null>(null);
   /** The value in words whose control is open, and the words it was opened on. */
   const [valued, setValued] = useState<{ from: number; to: number; kind: SlotKind; words: string } | null>(null);
-  /** What has been typed into the open value box; undefined until something is. */
-  const typed = useRef<string | undefined>(undefined);
-  const [, setTyped] = useState<string | undefined>(undefined);
+  const valuedRef = useRef(valued);
+  /** What the open value's form would write, kept when the panel is left; undefined until something in it changes. */
+  const draft = useRef<string | undefined>(undefined);
+  const keepDraft = (text: string) => (draft.current = text);
   const panel = useRef<HTMLDivElement>(null);
   /** Whether `/` or `@` has anything for what follows a word. */
   const matches = useRef<(kind: MenuTrigger['kind'], query: string) => boolean>(() => false);
@@ -227,26 +255,27 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     if (!editor || !node) return;
     const slot = node.type.name === 'slot' ? parseSlot(String(node.attrs.body)) : undefined;
     const typedOver = node.type.name === 'slot' && !(slot && latest.current.slotEditor?.(slot, () => undefined));
-    typed.current = undefined;
-    setTyped(undefined);
+    draft.current = undefined;
+    // A token with no control of its own is selected, and nothing opens.
+    const bare = node.type.name === 'token' && !latest.current.chipEditor?.(String(node.attrs.body), () => undefined, () => undefined);
+    if (bare) return void editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)));
     editor.dispatch(change(editor.state, { chip: typedOver ? null : pos }).setSelection(NodeSelection.create(editor.state.doc, pos)).scrollIntoView());
     if (typedOver) editor.focus();
   };
-  /** Closes the chip's panel, first writing a value typed into it that the ruleset reads. */
+  /** Closes the chip's panel, first writing what was changed in its form. */
   const closeChip = (write: boolean) => {
     const editor = view.current;
     const pos = editor ? surfaces.getState(editor.state)!.chip : null;
     if (!editor || pos === null) return;
     const node = editor.state.doc.nodeAt(pos);
-    const body = typed.current;
+    const text = draft.current;
     const tr = change(editor.state, { chip: null });
-    const reads = latest.current.tokenText;
-    typed.current = undefined;
-    if (write && node?.type.name === 'token' && body !== undefined && body !== node.attrs.body && (reads ? reads(body) !== undefined : body.trim() !== '')) tr.setNodeMarkup(pos, undefined, { body });
+    draft.current = undefined;
+    if (write && text !== undefined && node?.type.name === 'token') tr.replaceWith(pos, pos + 1, inlineFrom(text, node.marks));
     editor.dispatch(tr);
   };
-  const close = useRef((write: boolean) => (closeChip(write), setValued(null)));
-  close.current = (write) => (closeChip(write), setValued(null));
+  const close = useRef((write: boolean) => (closeChip(write), closeValue(write)));
+  close.current = (write) => (closeChip(write), closeValue(write));
   const openSlot = useRef(openAt);
   openSlot.current = openAt;
   const chipViews = () => {
@@ -254,13 +283,26 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       chipView(node, { props: () => latest.current, open: () => openSlot.current(getPos() ?? 0), remove: () => removeAt(getPos() ?? -1) });
     return { token: make, ref: make, slot: make };
   };
+  /** Closes the control on a value in words, first writing what was changed in it, where the words still stand. */
+  const closeValue = (write: boolean) => {
+    const text = draft.current;
+    const open = valuedRef.current;
+    if (open) draft.current = undefined;
+    const editor = view.current;
+    if (write && open && editor && text !== undefined && text !== open.words && storedBetween(editor.state.doc, open.from, open.to) === open.words) {
+      editor.dispatch(editor.state.tr.replaceWith(open.from, open.to, inlineFrom(text, marksAt(editor.state, open.from, open.to))));
+    }
+    setValued((valuedRef.current = null));
+  };
   /** Puts new words where a value's were, in their marks. */
   const replaceWords = (from: number, to: number, text: string) => {
     const editor = view.current;
     if (!editor) return;
-    const tr = editor.state.tr.insertText(text, from, to);
-    editor.dispatch(tr.setSelection(TextSelection.create(tr.doc, from + text.length)).scrollIntoView());
-    setValued(null);
+    const content = inlineFrom(text, marksAt(editor.state, from, to));
+    const tr = editor.state.tr.replaceWith(from, to, content);
+    draft.current = undefined;
+    editor.dispatch(tr.setSelection(TextSelection.create(tr.doc, from + content.size)).scrollIntoView());
+    setValued((valuedRef.current = null));
     editor.focus();
   };
   /** Puts stored text where the atom at `pos` was, in its marks. A filled slot leads to the next one. */
@@ -268,6 +310,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     const editor = view.current;
     const node = editor?.state.doc.nodeAt(pos);
     if (!editor || !node) return;
+    draft.current = undefined;
     const content = inlineFrom(text, node.marks);
     const tr = editor.state.tr.replaceWith(pos, pos + 1, content);
     const end = pos + content.size;
@@ -386,10 +429,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
                 // A table's header names its die, which the table's own buttons pick.
                 if (node.type.name === 'table_header') return false;
                 if (!node.isTextblock) return true;
-                const text = node.textBetween(0, node.content.size, undefined, '\uFFFC');
+                const { text, at } = storedBlock(node, pos + 1);
                 for (const found of values.find(text)) {
-                  const from = pos + 1 + found.from;
-                  const to = pos + 1 + found.to;
+                  const from = at[found.from];
+                  const to = at[found.to];
+                  if (from === undefined || to === undefined) continue;
                   decorations.push(
                     Decoration.inline(from, to, { class: 'rte-value', title: 'Change this value', 'data-value': found.kind, 'data-from': String(from), 'data-to': String(to) }),
                   );
@@ -457,7 +501,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           if (value && v.state.selection.empty) {
             const from = Number(value.dataset.from);
             const to = Number(value.dataset.to);
-            setValued({ from, to, kind: value.dataset.value as SlotKind, words: v.state.doc.textBetween(from, to) });
+            draft.current = undefined;
+            setValued((valuedRef.current = { from, to, kind: value.dataset.value as SlotKind, words: storedBetween(v.state.doc, from, to) }));
             return true;
           }
           const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('.rte-mention');
@@ -746,11 +791,9 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const chipNode = found && ATOMS.has(found.type.name) ? found : null;
   const chipSlot = chipNode?.type.name === 'slot' ? parseSlot(String(chipNode.attrs.body)) : undefined;
   const slotsLeft = state ? slotsIn(state.doc).length : 0;
-  const draft = typed.current ?? String(chipNode?.attrs.body ?? '');
-  const draftText = useMemo(() => tokenText?.(draft), [draft, tokenText]);
 
   // The words a value's control was opened on, gone once an edit has moved them.
-  const words = valued && state && valued.to <= state.doc.content.size && state.doc.textBetween(valued.from, valued.to) === valued.words ? valued : null;
+  const words = valued && state && valued.to <= state.doc.content.size && storedBetween(state.doc, valued.from, valued.to) === valued.words ? valued : null;
   if (words && editor && !chipNode) {
     try {
       const c = editor.coordsAtPos(words.from);
@@ -762,7 +805,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
 
   const caret = place;
   const panelKey = caret && chipNode ? `chip-${chip}-${String(chipNode.attrs.body)}` : caret && words ? `value-${words.from}` : null;
-  const tokenPanel = chipNode?.type.name === 'token' ? tokenEditor?.(String(chipNode.attrs.body), (text) => replaceAt(chip!, text)) : null;
+  const chipPanel = chipNode && !chipSlot ? chipEditor?.(String(chipNode.attrs.body), (text) => replaceAt(chip!, text), keepDraft) : null;
 
   // A panel takes focus as it opens, so keys reach it, and closes once focus has left it and its own menus.
   useLayoutEffect(() => {
@@ -860,18 +903,18 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           panelRef={panel}
           anchor={anchor}
           open
-          label={words.kind === 'damage' ? 'Damage' : 'Dice'}
+          label={VALUE_TITLES[words.kind] ?? 'Value'}
           trigger="click"
           placement="auto"
           class="rte-menu rte-menu--chip"
           focus={false}
           onClose={(reason) => {
-            setValued(null);
+            closeValue(reason !== 'escape');
             if (reason === 'escape') editor?.focus();
           }}
         >
-          <p class="rte-menu__title">{words.kind === 'damage' ? 'Damage' : 'Dice'}</p>
-          {values?.editor(words.words, words.kind, (text) => replaceWords(words.from, words.to, text))}
+          <p class="rte-menu__title">{VALUE_TITLES[words.kind] ?? 'Value'}</p>
+          {values?.editor(words.words, words.kind, (text) => replaceWords(words.from, words.to, text), keepDraft)}
         </Floating>
       )}
       {panelKey !== null && chipNode && chip !== null && (
@@ -880,7 +923,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           panelRef={panel}
           anchor={anchor}
           open
-          label={chipSlot?.label ?? tokenPanel?.title ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}
+          label={chipSlot?.label ?? chipPanel?.title ?? 'Change link'}
           trigger="click"
           placement="auto"
           class="rte-menu rte-menu--chip"
@@ -890,34 +933,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             if (reason === 'escape') editor?.focus();
           }}
         >
-          <p class="rte-menu__title">{chipSlot?.label ?? tokenPanel?.title ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}</p>
+          <p class="rte-menu__title">{chipSlot?.label ?? chipPanel?.title ?? 'Change link'}</p>
           {chipSlot ? (
             slotEditor?.(chipSlot, (text) => replaceAt(chip, text))
-          ) : tokenPanel ? (
-            tokenPanel.control
-          ) : chipNode.type.name === 'token' ? (
-            <label class="rte-chip-edit">
-              <input
-                type="text"
-                aria-label="Value"
-                value={draft}
-                aria-invalid={tokenText && draftText === undefined ? 'true' : undefined}
-                onInput={(event) => {
-                  typed.current = event.currentTarget.value;
-                  setTyped(typed.current);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== 'Enter') return;
-                  // The text is about to have focus, and mustn't take this key.
-                  event.preventDefault();
-                  event.stopPropagation();
-                  if (tokenText && draftText === undefined) return;
-                  closeChip(true);
-                  editor?.focus();
-                }}
-              />
-              <span class="rte-menu__hint">{tokenText ? (draftText ?? 'Not a value the ruleset reads.') : `{${draft}}`}</span>
-            </label>
+          ) : chipPanel ? (
+            chipPanel.control
           ) : (
             <PickList
               label="Link to"

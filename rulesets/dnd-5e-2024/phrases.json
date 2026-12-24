@@ -39,6 +39,8 @@
     "slot.areaCylinder": "{size}-foot-radius, {height}-foot-high {shape}",
     "slot.areaLine": "{size}-foot-long, {width}-foot-wide {shape}",
     "slot.area": "{size}-foot {shape}",
+    "slot.targets": "each creature in {area}",
+    "slot.targetsIn": "{targets} in {area}",
     "slot.cantripScaling": "{one} when you reach levels 5 ({two}), 11 ({three}), and 17 ({four})",
     "slot.damage": "{dice} {type} damage",
     "spell.cantrip": "{school} Cantrip",
@@ -46,6 +48,8 @@
     "spell.trigger": "{time}, which you take {trigger}",
     "spell.ritual": "{time} or Ritual",
     "spell.area": "{range} ({size}-foot {shape})",
+    "spell.areaWide": "{range} ({size}-foot {shape}, {width} wide)",
+    "spell.areaHigh": "{range} ({size}-foot {shape}, {height} high)",
     "spell.concentration": "Concentration, up to {span}",
     "spell.upTo": "Up to {span}",
     "spell.noComponents": "None",
@@ -523,6 +527,7 @@
     }
   },
   "plurals": {
+    "foot": "feet",
     "undead": "undead",
     "fey": "fey",
     "subclass": "subclasses",

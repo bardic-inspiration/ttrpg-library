@@ -211,8 +211,4 @@
     max-inline-size: none;
     padding: var(--space-3xs);
   }
-  .rte-chip-edit {
-    display: grid;
-    gap: var(--space-3xs);
-  }
 }

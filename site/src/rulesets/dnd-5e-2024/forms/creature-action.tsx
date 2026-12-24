@@ -1,6 +1,6 @@
 // The fields of one trait, action, bonus action, reaction, or legendary action, as its editor card holds them
 // (docs/site/create.md#the-creature-form). They follow the action's kind, and the parts few actions have wait behind a ghost add.
-import { useState } from 'preact/hooks';
+import { useId, useState } from 'preact/hooks';
 import type { Ability, Action, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { attackBonus, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
 import EditText, { RemovableText } from '#site/components/create/page/EditText.tsx';
@@ -9,6 +9,9 @@ import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import { RemoveButton } from '#site/components/create/page/Field.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
+import SlotEditor from '#site/components/create/SlotEditor.tsx';
+import Popover from '#site/components/shared/Popover.tsx';
+import { targetsArea } from '#site/lib/create/slots.ts';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
 import { Field, Optional, RechargeField, UsesField } from './creature-fields.tsx';
 import { ABILITY_OPTIONS } from './creature-options.ts';
@@ -91,6 +94,27 @@ export const withAbility = (action: Action, ability: Ability): Action => ({
 type Prose = 'attackNote' | 'onHit' | 'onFailure' | 'onSuccess' | 'onFailureOrSuccess';
 const PROSE_LABELS: Record<Prose, string> = { attackNote: 'Attack note', onHit: 'On a hit', onFailure: 'On a failure', onSuccess: 'On a success', onFailureOrSuccess: 'Failure or success' };
 
+/** The area form over whom a save targets, which stay plain words. */
+function TargetsArea({ targets, onChange }: { targets: string; onChange: (targets: string) => void }) {
+  const id = useId();
+  const { spec, values, put } = targetsArea(targets);
+  return (
+    <Popover id={id} label="Area" class="page-popover" buttonClass="button button--ghost" trigger={values ? 'Area' : '+ Area'}>
+      {(close) => (
+        <SlotEditor
+          label="Area"
+          spec={spec}
+          {...(values && { values })}
+          onFill={(area) => {
+            onChange(put(area));
+            close();
+          }}
+        />
+      )}
+    </Popover>
+  );
+}
+
 export interface ActionFieldsProps {
   path: string;
   /** The list it's in, which decides the kinds it can be. */
@@ -124,6 +148,7 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
   const prose = (field: Exclude<Prose, 'attackNote'>) =>
     uses(field) && !waiting.includes(field) && <RemovableText key={field} label={PROSE_LABELS[field]} path={`${path}.${field}`} prose value={action[field]} onChange={write(field)} onRemove={drop(field)} />;
 
+  const setTargets = (targets: string | undefined) => set({ save: { ability: action.save?.ability ?? 'dex', targets: targets ?? '' } });
   const abilityPick = (label: string) => (
     <>
       from <ListPick label={label} path={`${path}.ability`} value={action.ability ?? ''} options={ABILITY_OPTIONS} onChange={(ability) => onChange(withAbility(action, ability as Ability))} />
@@ -170,7 +195,8 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
             </span>
           </Field>
           <Field label="Targets">
-            <EditText label="Targets" path={`${path}.save.targets`} value={action.save?.targets} placeholder="such as each creature in a 15-foot Cone" onChange={(targets) => set({ save: { ability: action.save?.ability ?? 'dex', targets: targets ?? '' } })} />
+            <EditText label="Targets" path={`${path}.save.targets`} value={action.save?.targets} placeholder="such as each creature in a 15-foot Cone" onChange={setTargets} />
+            <TargetsArea targets={action.save?.targets ?? ''} onChange={setTargets} />
           </Field>
         </>
       )}

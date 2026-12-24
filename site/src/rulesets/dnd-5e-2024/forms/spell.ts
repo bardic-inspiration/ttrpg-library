@@ -49,7 +49,7 @@ export function controlOf(message: string): string | undefined {
   if (castField) return `castingTime.${castField[1]}`;
   if (/^stats\.castingTime\b/.test(message)) return 'castingTime.unit';
 
-  const areaField = /^stats\.range\.area\.(size|shape)\b/.exec(message);
+  const areaField = /^stats\.range\.area\.(size|shape|width|height)\b/.exec(message);
   if (areaField) return `range.area.${areaField[1]}`;
   if (/^stats\.range\.area\b/.test(message)) return 'range.area';
   if (/^stats\.range\.(feet|miles)\b/.test(message)) return 'range.distance';

@@ -43,7 +43,14 @@ export function formatRange(range: SpellStats['range']): string {
   const { kind, feet, miles, area } = range;
   const distance = whenPresent(miles, (n) => countOf(n, 'mile')) ?? `${feet} feet`;
   const base = kind === 'distance' ? distance : name('rangeKind', kind);
-  return whenPresent(area, (a) => sayText('spell.area', { range: base, size: String(a.size), shape: name('areaShape', a.shape) })) ?? base;
+  return whenPresent(area, (a) => {
+    const slots = { range: base, size: String(a.size), shape: name('areaShape', a.shape) };
+    return (
+      whenPresent(a.width, (width) => sayText('spell.areaWide', { ...slots, width: countOf(width, 'foot') })) ??
+      whenPresent(a.height, (height) => sayText('spell.areaHigh', { ...slots, height: countOf(height, 'foot') })) ??
+      sayText('spell.area', slots)
+    );
+  }) ?? base;
 }
 
 /** "60 feet", "1 mile", "Self (15-foot Cone)". */

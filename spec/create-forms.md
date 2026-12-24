@@ -58,10 +58,6 @@ A value is an object when something depends on it, it changes with the entry, or
 
 | Value | Where | Control, to add and to reopen | Stored | Built by |
 |---|---|---|---|---|
-| Save DC, attack bonus, ability modifier | Creature text | An ability, the number it gives, and any adjustment; “fixed” for a DC no ability gives | `{dc:…}`, `{dc=…}`, `{atk:…}`, `{mod:…}`, as today | #950 |
-| Area | Any text; whom a creature's save targets | **Area form** | Words with the shape linked, as today; `save.targets` stays plain words | #950 |
-| Area | A spell's Range line | The same form | `range.area`, with **two new optional fields**, `width` (Line) and `height` (Cylinder) | #950 |
-| Condition | Any text | The list of conditions | `{ref:condition/…}`, as today | #950 |
 | A whole attack, a breath, an item's charges | – | Never text. Their `/` phrases go | – | #951 |
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
@@ -78,24 +74,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `note` | Multiclassing, Prerequisite, last-charge text, Utilize, Craft, a spellcasting note | Blocks and values |
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
-
-## Reopen a DC, an attack bonus, an area, and a condition
-
-Built by #950.
-
-- **DC, attack bonus, modifier (C-6).** `/` offers each once and opens a form: the ability, each with the number it gives now, and the adjustment. A DC also has **Fixed**, for `{dc=…}`. Pressing the chip opens it again. `Adjusted` and its ability pick move from `f/creature-fields.tsx` to `c/page/`, and the action's card uses the same. The proficiency bonus has nothing to edit, so its chip has only its ×. `SLOT_KINDS` gains `save-dc` and `modifier`, for creatures.
-- **Condition (C-14).** A link to a condition opens the list of conditions; any other link opens the search.
-- **Area.** The area form opens again on its words, by `read`, as damage does. A creature's save targets offer it, and stay plain words.
-- **Range line (C-19).** The area form's fields sit on the line. `spell.schema.json`'s `range.area` gains `width` (only for a line) and `height` (only for a cylinder): optional integers, at least 1. The page prints them when given: “120 feet (60-foot Line, 5 feet wide)”. No entry changes.
-- C-5, the contract, is met once this and #951 and #952 are in.
-
-**Order:**
-
-1. DC, attack bonus, modifier; delete the box of code (`rte-chip-edit`).
-2. Condition, then area in text.
-3. The schema, types, page words, exporters, and the Range line.
-
-**Makes false:** `docs/rulesets/dnd-5e-2024.md` (the spell's range), `docs/site/create.md` “Slots”, `docs/rulesets.md` if it lists slot kinds.
 
 ## Offer each text the phrases that suit it
 

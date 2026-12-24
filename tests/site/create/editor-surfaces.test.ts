@@ -35,11 +35,11 @@ const props: Partial<RulesTextEditorProps> = {
     }),
 };
 
-async function mount(value = '') {
+async function mount(value = '', more: Partial<RulesTextEditorProps> = {}) {
   const view = { current: null as EditorView | null };
   const changes: string[] = [];
   await act(() => {
-    render(h(RulesTextEditor, { label: 'Text', value, onChange: (v) => changes.push(v), viewRef: view, ...props }), host);
+    render(h(RulesTextEditor, { label: 'Text', value, onChange: (v) => changes.push(v), viewRef: view, ...props, ...more }), host);
   });
   await act(() => view.current!.focus());
   // happy-dom reports a selection change while ProseMirror is still setting it, which a browser never does, so it isn't read back.
@@ -76,19 +76,30 @@ const focusOn = async (el: HTMLElement) => {
   await wait();
 };
 
+const DICE_FORM = {
+  control: 'form' as const,
+  fields: [{ key: 'type', label: 'Type', control: 'options' as const, options: [{ value: 'slashing', label: 'Slashing' }, { value: 'fire', label: 'Fire' }] }],
+  start: { dice: '2d6', type: 'slashing' },
+  text: (v: Record<string, string | number>) => `{dmg:${v.dice}:${v.type}}`,
+};
+
 describe('a value changed in its panel', () => {
   const open = async () => {
-    const editor = await mount('Hit for {dmg:2d6:slashing} now.');
+    const tokenEditor = (_body: string, replace: (text: string) => void, keep: (text: string) => void) => ({
+      title: 'Damage',
+      control: h(SlotEditor, { label: 'Damage', spec: DICE_FORM, values: { dice: '2d6', type: 'slashing' }, onFill: replace, onDraft: keep }),
+    });
+    const editor = await mount('Hit for {dmg:2d6:slashing} now.', { chipEditor: tokenEditor });
     await click(host.querySelector('.rte-chip__words')!);
-    const box = panel()!.querySelector('input')!;
-    expect(document.activeElement).toBe(box);
+    const box = panel()!.querySelector('select')!;
+    expect(panel()!.contains(document.activeElement)).toBe(true);
     await act(() => {
-      box.value = 'dmg:1d8:fire';
-      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.value = 'fire';
+      box.dispatchEvent(new Event('change', { bubbles: true }));
     });
     return { ...editor, box };
   };
-  const KEPT = 'Hit for {dmg:1d8:fire} now.';
+  const KEPT = 'Hit for {dmg:2d6:fire} now.';
 
   it('is kept by Enter, which the text never takes', async () => {
     const { box, stored } = await open();
