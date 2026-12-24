@@ -98,7 +98,7 @@ const HINT = 'Type / for blocks and values, @ to link';
 const BLOCKS = { bullets: 'Bulleted list', numbers: 'Numbered list', table: 'Table', runIn: 'Run-in heading' };
 
 /** A panel's first control of any kind. */
-const CONTROL = 'input, select, textarea, button';
+const CONTROL = 'input, select, textarea, button, [role=spinbutton]';
 
 /** The open chip and the closed menus change with no edit of their own. */
 const change = (state: EditorState, value: SurfaceChange) => state.tr.setMeta(surfaces, value);

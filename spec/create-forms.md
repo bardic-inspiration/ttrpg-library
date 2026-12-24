@@ -82,31 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Number and dice boxes that behave alike
-
-Built by #947.
-
-| Try | Every number |
-|---|---|
-| Up, Down | One step, also right after a click |
-| Shift with them | Ten steps |
-| Escape | The number it had. The card stays open |
-| Emptied, then left | The number it had |
-| Past its limit | The limit |
-
-- `Scrub` gains the arrows while its box is open. The slot form's plain number box becomes a `Scrub`.
-- `DiceField` **keeps its own box**, which takes a whole roll typed in one go, and gains Shift, Escape, and a `max` (99 dice; a flat number up to what the schema allows: today it takes 99,999 charges).
-- **Keys (C-12).** Escape closes the innermost thing open and nothing else, in every surface of lens C's table. Tab and Enter stay as they are: Tab taking a choice in `/` and `@` is worth more than sameness with a search box.
-- **Die menu (C-11).** `Menu` puts focus on the first item, or the one in force, when it opens from the keyboard. This is the shared component, so the header's More gains it too.
-- **Feet (C-22).** A spell's range steps by 5 in feet and by 1 in miles.
-
-**Order:**
-
-1. A table test of the cases above over each control.
-2. `Scrub`, `DiceField`, the slot form, `Menu`, then the range.
-
-**Makes false:** `docs/site/create.md` “Page forms” (`Scrub`, `DiceField`).
-
 ## Put the cursor where the author will type next
 
 Built by #948.

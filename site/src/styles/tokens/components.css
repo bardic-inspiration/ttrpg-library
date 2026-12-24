@@ -1177,7 +1177,6 @@
     --create-neighbours-flow: row;
     --create-label-width: 7rem;
     --create-label-align: start;
-    --slot-number-width: 5rem;
     --create-gap: var(--space-m);
     --create-json-height: 20rem;
     --create-problems-height: 12rem;

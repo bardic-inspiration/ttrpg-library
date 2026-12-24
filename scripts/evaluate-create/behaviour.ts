@@ -99,7 +99,7 @@ const slash = (card: string | undefined, item: string, field = 0) => async (page
 const NUMBERS: NumberCase[] = [
   { control: 'Scrub', file: 'components/create/page/Scrub.tsx', at: { type: 'creature', id: 'troll' }, reach: async () => undefined, find: byLabel('Hit dice') },
   { control: 'DiceField count', file: 'components/create/page/DiceField.tsx', at: { type: 'item', id: 'wand-of-fireballs' }, reach: (page) => openCard(page, 'charges'), find: (page) => page.locator('.page-dice__box').first() },
-  { control: 'Slot form number', file: 'components/create/SlotEditor.tsx', at: { type: 'spell', id: 'fire-bolt' }, reach: slash(undefined, 'area'), find: (page) => page.locator('.slot-editor input[type=number]').first() },
+  { control: 'Slot form number', file: 'components/create/SlotEditor.tsx', at: { type: 'spell', id: 'fire-bolt' }, reach: slash(undefined, 'area'), find: (page) => page.locator('.slot-editor .page-scrub').first() },
   {
     control: 'NumberField',
     file: 'components/shared/NumberField.tsx',

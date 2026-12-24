@@ -419,7 +419,7 @@ caller styles it.
   Type, each holding a radio per choice.
 - **Menu** (`Menu.tsx`). A Popover whose panel is a list of actions, one full-width
   button per item, for a row's secondary actions. Arrow keys, Home, and End move
-  between items; choosing one closes the menu, returns focus to its button, and
+  between items, and a menu opened by a key starts on the item in force, or else the first; choosing one closes the menu, returns focus to its button, and
   runs the action, so an action that opens a dialog hands focus on from there.
   Escape closes it and returns focus. The create page's header folds its
   secondary actions into one ([Create page](create.md#the-create-page)). An item can show its own `content` under its label's name and be

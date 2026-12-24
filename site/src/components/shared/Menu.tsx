@@ -1,8 +1,8 @@
 // The menu (docs/site/components.md#component-reference "Menu"): a Popover whose panel is a list of actions, one
-// button per item. Arrow keys, Home, and End move between items; choosing one closes the menu, returns focus to
+// button per item. Opened by a key, it puts focus on the item in force, or else the first. Arrow keys, Home, and End move between items; choosing one closes the menu, returns focus to
 // its button, and runs the action, so an action that opens a dialog hands focus on from there.
-import { useRef } from 'preact/hooks';
-import type { ComponentChildren } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import type { ComponentChildren, RefObject } from 'preact';
 import Popover from './Popover.tsx';
 
 export interface MenuItem {
@@ -28,6 +28,14 @@ export interface MenuProps {
   items: MenuItem[];
 }
 
+/** Takes focus into a menu a key opened, once its panel is drawn. */
+function FocusOnOpen({ list }: { list: RefObject<HTMLUListElement | null> }) {
+  useEffect(() => {
+    (list.current?.querySelector<HTMLElement>('[aria-current]') ?? list.current?.querySelector<HTMLElement>('button'))?.focus();
+  }, []);
+  return null;
+}
+
 export default function Menu({ id, label, class: wrapper = 'menu', trigger, buttonClass = 'button button--secondary', panelClass, items }: MenuProps) {
   const list = useRef<HTMLUListElement>(null);
   const move = (event: KeyboardEvent) => {
@@ -41,8 +49,9 @@ export default function Menu({ id, label, class: wrapper = 'menu', trigger, butt
   };
   return (
     <Popover id={id} label={label} class={wrapper} buttonClass={buttonClass} panelClass={['floating--menu', panelClass].filter(Boolean).join(' ')} trigger={trigger ?? label}>
-      {(close) => (
+      {(close, byKey) => (
         <ul class="menu__list" ref={list} onKeyDown={move}>
+          {byKey && <FocusOnOpen list={list} />}
           {items.map((item) => (
             <li key={item.label}>
               <button

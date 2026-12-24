@@ -240,8 +240,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                 label="Range distance"
                 path="range.distance"
                 value={range.miles ?? range.feet ?? 60}
-                min={1}
+                min={distanceUnit === 'feet' ? 5 : 1}
                 max={9999}
+                step={distanceUnit === 'feet' ? 5 : 1}
                 onChange={(value) => update({ range: { ...range, [distanceUnit]: value } })}
               />
             )}
