@@ -200,7 +200,7 @@ export async function validateLibrary(root: string, options: ValidateOptions = {
     } else {
       // No ruleset to check against: the entry's envelope is still checked, then the ruleset is reported unknown.
       const result = validateWithText(envelope, data);
-      checks = { issues: formatErrors(envelope.errors).map((message) => ({ level: 'error', message })), texts: [], stage: result.valid ? 'unknown' : 'envelope' };
+      checks = { issues: formatErrors(envelope.errors).map((message) => ({ level: 'error', message })), texts: [], stage: result.valid ? 'unknown' : 'envelope', reported: new Set() };
       if (!result.valid) checks.stage = 'envelope';
     }
     for (const { level, message } of checks.issues) issues.push({ level, file, message });

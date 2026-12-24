@@ -33,7 +33,7 @@ export async function openLab(): Promise<Lab> {
     browser,
     form: async (type, id, { width = 1440, phone = false, author = 'evaluator' } = {}) => {
       const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 1000 }, permissions: ['clipboard-read', 'clipboard-write'], ...(phone && { hasTouch: true, isMobile: true }) });
-      // A guest's name, typed once and remembered. Without one the checks stop at the envelope, and no other problem shows.
+      // A guest's name, typed once and remembered.
       if (author) await context.addInitScript(`localStorage.getItem(${JSON.stringify(AUTHOR_KEY)}) ?? localStorage.setItem(${JSON.stringify(AUTHOR_KEY)}, ${JSON.stringify(author)})`);
       const page = await context.newPage();
       const form = new Form(page, context, type);

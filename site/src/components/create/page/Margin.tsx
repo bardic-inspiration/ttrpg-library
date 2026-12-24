@@ -16,7 +16,8 @@ export interface MarginProps {
   /** The signed-in profile, whose username is the author, read-only. */
   user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
-  problems: readonly Issue[];
+  /** Errors and warnings, each with the words to show when the message alone doesn't give them. */
+  problems: readonly (Issue & { text?: string })[];
   onProblemClick: (issue: Issue) => void;
   /** Optional Rules data (or Stat blocks) panel from the form module's `margin` component. */
   rulesData?: ComponentChildren;
@@ -33,25 +34,34 @@ export interface MarginProps {
 }
 
 export default function Margin({ draft, onChange, author, user, onAuthorChange, problems, onProblemClick, rulesData, rulesDataTitle = 'Rules data', panels, entryFields, descriptionOnSheet, neighbours }: MarginProps) {
+  const errors = problems.filter((issue) => issue.level === 'error');
+  const notes = problems.filter((issue) => issue.level === 'warning');
+  const list = (issues: typeof errors, labelledBy?: string) => (
+    <ul class="page-margin__problems" aria-labelledby={labelledBy}>
+      {issues.map((issue, index) => (
+        <li key={index} data-level={issue.level}>
+          <Button variant="link" class="page-margin__problem" onClick={() => onProblemClick(issue)}>
+            {issue.text ?? problemText(issue.message)}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <aside class="page-margin" aria-label="Entry margin">
       <section class="page-margin__panel" aria-labelledby="page-margin-problems">
         <h2 class="page-margin__heading" id="page-margin-problems">
-          Problems <Count value={problems.length} />
+          Problems <Count value={errors.length} />
         </h2>
         <div class="page-margin__problems-box">
-          {problems.length === 0 ? (
-            <p class="page-margin__empty">No problems.</p>
-          ) : (
-            <ul class="page-margin__problems">
-              {problems.map((issue, index) => (
-                <li key={index} data-level={issue.level}>
-                  <Button variant="link" class="page-margin__problem" onClick={() => onProblemClick(issue)}>
-                    {problemText(issue.message)}
-                  </Button>
-                </li>
-              ))}
-            </ul>
+          {errors.length === 0 ? <p class="page-margin__empty">No problems.</p> : list(errors)}
+          {notes.length > 0 && (
+            <>
+              <h3 class="page-margin__heading" id="page-margin-notes">
+                Notes <Count value={notes.length} variant="plain" />
+              </h3>
+              {list(notes, 'page-margin-notes')}
+            </>
           )}
         </div>
       </section>

@@ -485,7 +485,7 @@ describe('class sheet', () => {
     expect(order).toBeDefined();
     const { el } = harness(withMoved, [order as Issue]);
     await flush();
-    buttons(el).find((b) => b.textContent?.includes('features are in level order'))!.click();
+    buttons(el).find((b) => b.textContent?.includes(': move '))!.click();
     await flush();
     const index = Number(controlOf(order.message)!.split('.')[1]);
     expect(el.querySelector<HTMLInputElement>(`[data-control-path="features.${index}.name"]`)?.value).toBe(moved[index]!.name);

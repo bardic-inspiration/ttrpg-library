@@ -2,6 +2,7 @@
 // it, and under it what the validator would say as the author types: the blocklist, a literal number a token replaces, and a bad
 // token. The slots left to fill are counted at the editor's corner, so none pushes the page.
 import { useContext } from 'preact/hooks';
+import { problemText } from '#site/components/create/problem-text.ts';
 import Button from '#site/components/shared/Button.tsx';
 import RulesTextEditor from '#site/components/shared/RulesTextEditor.tsx';
 import { blocklistMessages, convertLiteral, literalsIn, tokenErrors } from '#site/lib/create/editor-support.ts';
@@ -59,7 +60,7 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
           ))}
           {literals.map((literal) => (
             <li key={literal.match} data-level="error">
-              {literal.message}
+              {problemText(literal.message).replace(/^./, (c) => c.toUpperCase())}
               {literal.token && <Button onClick={() => onChange(convertLiteral(text, literal))}>Convert to token</Button>}
             </li>
           ))}

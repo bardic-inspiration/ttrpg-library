@@ -1,10 +1,10 @@
 // The create page's problems (docs/site/create.md#problems): the validator's own checks on the draft's entry
 // (and its components, when the type owns any), the component listing rules, and the round-trip loss, which keeps
 // the count from reading clean while the form drops data from an entry it opened.
-import { checkEntry, type CheckContext, type Issue } from '#lib/check/index.ts';
+import { isReported, runChecks, type CheckContext, type CheckOptions, type Issue } from '#lib/check/index.ts';
 import { checkComponents, type ComponentListing } from '#lib/check/components.ts';
 import { objectRefs } from '#lib/refs.ts';
-import type { Issue as LinkIssue, LinkTarget } from '#rulesets/module.ts';
+import type { Issue as LinkIssue, LinkTarget, NameLookup } from '#rulesets/module.ts';
 import { partLabels } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { DraftMeta, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -59,12 +59,38 @@ export function roundTripLoss(
 }
 
 /** The ruleset's link checks on one entry; none for stats the schema refuses that they can't read, whose problems it names. */
-function checkedLinks(entry: Entry, context: CheckContext, target: LinkTarget): LinkIssue[] {
+function checkedLinks(entry: Entry, context: CheckContext, target: LinkTarget, named: NameLookup = () => undefined): LinkIssue[] {
   try {
-    return context.module.checkLinks?.(entry.type, entry.stats, target, () => undefined, `${entry.type}/${entry.id}`) ?? [];
+    return context.module.checkLinks?.(entry.type, entry.stats, target, named, `${entry.type}/${entry.id}`) ?? [];
   } catch {
     return [];
   }
+}
+
+/**
+ * `message` with its `stats` path's indices counted as the draft's lists are, past the blank items a save leaves out, so a
+ * problem opens and names the item it is about.
+ */
+export function draftPath(message: string, draftStats: unknown, entryStats: unknown, kept: (item: unknown) => boolean): string {
+  const path = /^stats[^:\s]*/.exec(message)?.[0];
+  if (path === undefined) return message;
+  let draft = draftStats;
+  let entry = entryStats;
+  const mapped = path.replace(/\.([^.[]+)|\[(\d+)\]/g, (step, key: string | undefined, index: string | undefined) => {
+    if (key !== undefined) {
+      draft = (draft as Record<string, unknown> | undefined)?.[key];
+      entry = (entry as Record<string, unknown> | undefined)?.[key];
+      return step;
+    }
+    let at = Number(index);
+    if (Array.isArray(draft) && Array.isArray(entry) && draft.length > entry.length) {
+      at = draft.flatMap((item, i) => (kept(item) ? [i] : []))[at] ?? at;
+    }
+    draft = (draft as unknown[] | undefined)?.[at];
+    entry = (entry as unknown[] | undefined)?.[Number(index)];
+    return `[${at}]`;
+  });
+  return mapped + message.slice(path.length);
 }
 
 /** The refs outside its own set that `entry`'s and its `components`' link checks read, such as a subclass's class. */
@@ -86,7 +112,14 @@ export function linkedKeys(entry: Entry, context: CheckContext, components: read
  * The ruleset's checks that read a ref's target (docs/rulesets/dnd-5e-2024.md#consistency-checks), run on `entry` and its
  * `components` against `linked` (the library entries the form reads, with their components) and the draft's own set.
  */
-function linkProblems(entry: Entry, context: CheckContext, components: readonly Entry[], linked: readonly Entry[]): Issue[] {
+function linkProblems(
+  entry: Entry,
+  context: CheckContext,
+  components: readonly Entry[],
+  linked: readonly Entry[],
+  reported: readonly ReadonlySet<string>[],
+  named?: NameLookup,
+): Issue[] {
   const targets = new Map<string, Entry>();
   for (const e of [...linked, ...components, entry]) targets.set(`${e.type}/${e.id}`, e);
   const target = (key: string) => {
@@ -95,15 +128,20 @@ function linkProblems(entry: Entry, context: CheckContext, components: readonly 
   };
   const labels = partLabels(components);
   return [entry, ...components].flatMap((e, i) =>
-    checkedLinks(e, context, target).map((issue) => ({
-      level: issue.level,
-      message: i === 0 ? `${issue.path}: ${issue.message}` : `${labels[i - 1]}: ${issue.path}: ${issue.message}`,
-    })),
+    checkedLinks(e, context, target, named)
+      .map((issue) => ({ level: issue.level, message: `${issue.path}: ${issue.message}` }))
+      .filter((issue) => !isReported(issue.message, reported[i]!))
+      .map((issue) => (i === 0 ? issue : { ...issue, message: `${labels[i - 1]}: ${issue.message}` })),
   );
 }
 
+export interface DraftCheckOptions extends CheckOptions {
+  /** The library's `<type>/<id>` by name, for the checks that read one. */
+  named?: NameLookup;
+}
+
 /**
- * The validator's issues for `entry` and its `components` (if any), the link checks when the form reads `linked` entries,
+ * The validator's issues for `entry` and its `components` (if any), the link checks when `linked` entries are given,
  * then the round-trip loss of the entry the draft was opened from.
  */
 export function draftProblems(
@@ -112,9 +150,12 @@ export function draftProblems(
   loss: Issue[] = [],
   components: readonly Entry[] = [],
   linked?: readonly Entry[],
+  { named, ...options }: DraftCheckOptions = {},
 ): Issue[] {
-  const issues: Issue[] = [...checkEntry(entry, context)];
-  if (linked !== undefined) issues.push(...linkProblems(entry, context, components, linked));
+  const own = runChecks(entry, context, options);
+  const parts = components.map((c) => runChecks(c, context, options));
+  const issues: Issue[] = [...own.issues];
+  if (linked !== undefined) issues.push(...linkProblems(entry, context, components, linked, [own, ...parts].map((c) => c.reported), named));
   if (components.length > 0) {
     const defs = context.module.definition.components ?? [];
     const parentSource = typeof entry.source === 'string' ? entry.source : undefined;
@@ -134,7 +175,7 @@ export function draftProblems(
     const labels = partLabels(components);
     for (const [i, c] of components.entries()) {
       const label = labels[i]!;
-      for (const issue of checkEntry(c, context)) {
+      for (const issue of parts[i]!.issues) {
         if (c.author === entry.author && inherited.has(issue.message)) continue;
         issues.push({ ...issue, message: `${label}: ${issue.message}` });
       }

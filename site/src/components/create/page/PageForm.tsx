@@ -31,7 +31,7 @@ export interface PageFormProps {
   /** The signed-in profile, whose username is the author. */
   user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
-  problems: readonly Issue[];
+  problems: readonly (Issue & { text?: string })[];
   /** Filled with what opens a problem's control, for links to problems outside the form. */
   goToProblem?: { current: ((issue: Issue) => void) | undefined };
   phone: boolean;

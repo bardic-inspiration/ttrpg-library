@@ -191,8 +191,8 @@ describe('a subclass of the author’s own class', () => {
     Array.from(root.querySelectorAll('button')).find((b) => b.textContent === '+ Feature')!.click();
     await flush();
     const problems = Array.from(root.querySelectorAll('.page-margin__problem')).map((b) => b.textContent);
-    expect(problems).toContain('Features: no feature at subclass level 9 of Weaver');
-    expect(problems).toContain('Feature 1, name: still empty');
-    expect(problems).toContain('Class: Weaver is only in your library, so it must be published before this subclass');
+    expect(problems).toContain('Features: add a feature at level 9, a subclass level of Weaver');
+    expect(problems).toContain('Feature 1, name: fill this in');
+    expect(problems).toContain('Class: publish Weaver before this subclass: it is only in your library');
   });
 });

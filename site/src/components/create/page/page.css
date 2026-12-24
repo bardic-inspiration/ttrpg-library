@@ -885,6 +885,10 @@
     gap: var(--space-2xs);
   }
 
+  .page-margin__problems-box .page-margin__heading {
+    margin-block: var(--space-s) var(--space-2xs);
+  }
+
   /* A problem's link wraps in the narrow margin: the list outweighs the shared button's fixed height and nowrap. */
   .page-margin__problems .page-margin__problem {
     text-align: start;
