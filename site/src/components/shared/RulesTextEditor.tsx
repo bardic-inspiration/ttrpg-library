@@ -5,12 +5,12 @@
 // Formatting appears where it is needed, never as a toolbar: on a selection, at `/` (blocks and
 // tokens), at `@` (library refs), in a table, and as a faint hint on an empty line.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { baseKeymap, chainCommands, toggleMark } from 'prosemirror-commands';
 import { history, redo, undo } from 'prosemirror-history';
 import { InputRule, inputRules, undoInputRule, wrappingInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
-import type { Node as PMNode } from 'prosemirror-model';
+import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { Fragment, Slice } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
 import { EditorState, NodeSelection, Plugin, TextSelection, type Transaction } from 'prosemirror-state';
@@ -20,7 +20,10 @@ import {
 import { dieNode } from '#site/icons/die.ts';
 import { Decoration, DecorationSet, EditorView, type NodeView } from 'prosemirror-view';
 import { parseSlot, slotLabel, type Slot } from '#lib/slots.ts';
-import { blankTable, docFrom, DICE, inlineFrom, isCaption, joinCells, joinWrapped, menuTrigger, nextSlot, schema, settleStep, slotsIn, tableAt, textFrom } from '#site/lib/create/rules-text-schema.ts';
+import {
+  ATOMS, blankTable, docFrom, DICE, inlineFrom, isCaption, joinCells, joinWrapped, menuTrigger, nextSlot, removeTable, schema, settleStep,
+  slotsIn, startsAWord, surfaces, surfacesPlugin, tableAt, textFrom, type MenuTrigger, type SurfaceChange,
+} from '#site/lib/create/rules-text-schema.ts';
 import Button from './Button.tsx';
 import { OptionList, PickList } from './Combobox.tsx';
 import Floating from './Floating.tsx';
@@ -90,8 +93,27 @@ interface MenuItem {
 
 const HINT = 'Type / for blocks and values, @ to link';
 
-/** The inline nodes that show as chips. */
-const ATOMS = new Set(['token', 'ref', 'slot']);
+/** The blocks `/` offers in every field, above its phrases and values. */
+const BLOCKS = { bullets: 'Bulleted list', numbers: 'Numbered list', table: 'Table', runIn: 'Run-in heading' };
+
+/** A panel's first control of any kind. */
+const CONTROL = 'input, select, textarea, button';
+
+/** The open chip and the closed menus change with no edit of their own. */
+const change = (state: EditorState, value: SurfaceChange) => state.tr.setMeta(surfaces, value);
+
+/** `content` in `marks`, on top of its own. */
+const marked = (content: Fragment, marks: readonly Mark[]): Fragment => {
+  const nodes: PMNode[] = [];
+  content.forEach((node) => {
+    nodes.push(node.isInline ? node.mark(marks.reduce((set, mark) => mark.addToSet(set), node.marks)) : node.copy(marked(node.content, marks)));
+  });
+  return Fragment.from(nodes);
+};
+
+/** The marks what is typed over `from` to `to` would take: those toggled on or off, else those of the text there. */
+const marksAt = (state: EditorState, from: number, to: number): readonly Mark[] =>
+  state.storedMarks ?? state.doc.resolve(from).marksAcross(state.doc.resolve(to)) ?? [];
 
 const titleCase = (text: string) => text.replace(/-/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
@@ -158,18 +180,21 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const [snap, setSnap] = useState<EditorState | null>(null);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [dismissed, setDismissed] = useState<number | null>(null);
   const [linking, setLinking] = useState<{ from: number; to: number; query: string } | null>(null);
-  /** The position of the chip whose popover is open. */
-  const [chip, setChip] = useState<number | null>(null);
+  /** What has been typed into the open value box; undefined until something is. */
+  const typed = useRef<string | undefined>(undefined);
+  const [, setTyped] = useState<string | undefined>(undefined);
+  const panel = useRef<HTMLDivElement>(null);
+  /** Whether `/` or `@` has anything for what follows a word. */
+  const matches = useRef<(kind: MenuTrigger['kind'], query: string) => boolean>(() => false);
   const [index, setIndex] = useState(0);
-  const active = useRef<{ key: string; items: MenuItem[]; index: number } | null>(null);
+  const onBlur = useRef<() => void>(() => undefined);
+  const active = useRef<{ key: string; from: number | undefined; items: MenuItem[]; index: number } | null>(null);
 
   const removeAt = (pos: number) => {
     const editor = view.current;
     if (!editor?.state.doc.nodeAt(pos)) return;
     editor.dispatch(editor.state.tr.delete(pos, pos + 1));
-    setChip(null);
     editor.focus();
   };
   /** Selects the chip at `pos` and opens it. A slot with no editor of its own is typed over, so the text keeps focus. */
@@ -177,14 +202,28 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     const editor = view.current;
     const node = editor?.state.doc.nodeAt(pos);
     if (!editor || !node) return;
-    editor.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)).scrollIntoView());
     const slot = node.type.name === 'slot' ? parseSlot(String(node.attrs.body)) : undefined;
     const typedOver = node.type.name === 'slot' && !(slot && latest.current.slotEditor?.(slot, () => undefined));
-    setChip(typedOver ? null : pos);
+    typed.current = undefined;
+    setTyped(undefined);
+    editor.dispatch(change(editor.state, { chip: typedOver ? null : pos }).setSelection(NodeSelection.create(editor.state.doc, pos)).scrollIntoView());
     if (typedOver) editor.focus();
   };
-  const chipOpen = useRef(false);
-  chipOpen.current = chip !== null;
+  /** Closes the chip's panel, first writing a value typed into it that the ruleset reads. */
+  const closeChip = (write: boolean) => {
+    const editor = view.current;
+    const pos = editor ? surfaces.getState(editor.state)!.chip : null;
+    if (!editor || pos === null) return;
+    const node = editor.state.doc.nodeAt(pos);
+    const body = typed.current;
+    const tr = change(editor.state, { chip: null });
+    const reads = latest.current.tokenText;
+    typed.current = undefined;
+    if (write && node?.type.name === 'token' && body !== undefined && body !== node.attrs.body && (reads ? reads(body) !== undefined : body.trim() !== '')) tr.setNodeMarkup(pos, undefined, { body });
+    editor.dispatch(tr);
+  };
+  const close = useRef(closeChip);
+  close.current = closeChip;
   const openSlot = useRef(openAt);
   openSlot.current = openAt;
   const chipViews = () => {
@@ -201,9 +240,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     const tr = editor.state.tr.replaceWith(pos, pos + 1, content);
     const end = pos + content.size;
     const next = node.type.name === 'slot' ? nextSlot(tr.doc, end) : undefined;
-    editor.dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+    editor.dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).setMeta(surfaces, { chip: null }).scrollIntoView());
     if (next !== undefined) return openAt(next);
-    setChip(null);
     editor.focus();
   };
 
@@ -216,9 +254,23 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       const body = `dc=${match[2]}`;
       // Only prose that reads tokens takes one; elsewhere "DC 15" stays as typed.
       if (latest.current.tokenText?.(body) === undefined) return null;
-      return state.tr.replaceWith(start + (match[1] ?? '').length, end, [q('token').create({ body }), schema.text(' ')]);
+      const from = start + (match[1] ?? '').length;
+      const marks = marksAt(state, from, end);
+      return state.tr.replaceWith(from, end, [q('token').create({ body }, undefined, marks), schema.text(' ', marks)]);
     });
     const plugins: Plugin[] = [
+      surfacesPlugin(),
+      // A letter or a digit typed against a value would read as part of it. A link's own "s" is its plural.
+      new Plugin({
+        props: {
+          handleTextInput(v, from, to, text) {
+            const before = v.state.doc.resolve(from).nodeBefore?.type.name;
+            if (from !== to || (before !== 'token' && before !== 'slot') || !/^[\p{L}\p{N}]/u.test(text)) return false;
+            v.dispatch(v.state.tr.insertText(` ${text}`, from, to).scrollIntoView());
+            return true;
+          },
+        },
+      }),
       inputRules({
         rules: [
           wrappingInputRule(/^\s*[-*]\s$/, q('bullet_list')),
@@ -227,7 +279,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         ],
       }),
       keymap({
-        Backspace: undoInputRule,
+        Backspace: chainCommands(undoInputRule, removeTable(-1)),
+        Delete: removeTable(1),
         Enter: chainCommands((state, dispatch) => {
           // Enter on a chip the arrow keys reached opens it.
           if (!(state.selection instanceof NodeSelection) || !ATOMS.has(state.selection.node.type.name)) return false;
@@ -323,7 +376,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         if (event.key === 'Escape') {
           event.preventDefault();
           event.stopPropagation();
-          setDismissed(menuTrigger(editor.state)?.from ?? -1);
+          if (menu.from !== undefined) editor.dispatch(change(editor.state, { dismiss: menu.from }));
           setLinking(null);
           return true;
         }
@@ -331,14 +384,14 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       },
       handleDOMEvents: {
         focus: () => (setFocused(true), false),
-        blur: () => (setFocused(false), false),
+        blur: () => (onBlur.current(), false),
         mousedown: () => (setDragging(true), false),
         click: (v, event) => {
           const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('.rte-mention');
           if (!target) return false;
           const from = Number(target.dataset.from);
           const to = Number(target.dataset.to);
-          v.dispatch(v.state.tr.replaceWith(from, to, schema.nodes.ref!.create({ body: target.dataset.body })).scrollIntoView());
+          v.dispatch(v.state.tr.replaceWith(from, to, schema.nodes.ref!.create({ body: target.dataset.body }, undefined, marksAt(v.state, from, to))).scrollIntoView());
           return true;
         },
       },
@@ -364,13 +417,20 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       pressed = false;
       setDragging(false);
     };
+    // What a press took focus from, such as the table's buttons, stays until its click has landed.
+    const blurred = () => {
+      const gone = () => setTimeout(() => view.current === editor && setFocused(editor.hasFocus()));
+      if (pressed) document.addEventListener('mouseup', gone, { once: true });
+      else setFocused(false);
+    };
+    onBlur.current = blurred;
     document.addEventListener('mousedown', press, true);
     document.addEventListener('mouseup', release);
     // Focus gone from the editor and its panels leaves the document as it is stored. A press that took it there
     // finishes first, so nothing moves from under the pointer.
     const settleIfLeft = () =>
       setTimeout(() => {
-        if (view.current !== editor || wrap.current?.contains(document.activeElement) || chipOpen.current) return;
+        if (view.current !== editor || wrap.current?.contains(document.activeElement) || surfaces.getState(editor.state)!.chip !== null) return;
         const step = settleStep(editor.state);
         if (step) editor.dispatch(step);
       });
@@ -428,21 +488,18 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const state = snap;
 
   // What is open, and where. One surface at a time: a trigger menu, the chip editor, the table tools, or the selection menu.
-  const typedTrigger = state ? menuTrigger(state) : null;
-  const trigger = focused ? typedTrigger : null;
-  const triggerOpen = trigger && dismissed !== trigger.from ? trigger : null;
-  // A menu that was closed stays closed only while its trigger is there: the next one, even at the same place, opens.
-  const untriggered = typedTrigger === null;
-  useEffect(() => {
-    if (untriggered) setDismissed(null);
-  }, [untriggered]);
+  const open = state ? surfaces.getState(state)! : null;
+  const chip = open?.chip ?? null;
+  matches.current = (kind, query) => startsAWord(query, kind === 'ref' ? (refs?.(query) ?? []).map((hit) => hit.label) : [...Object.values(BLOCKS), ...snippets.map((s) => s.label), ...tokens.map((t) => t.label)]);
+  const trigger = state && focused ? menuTrigger(state, matches.current) : null;
+  const triggerOpen = trigger && !open!.dismissed.includes(trigger.from) ? trigger : null;
   const link = state && linking && state.selection.from === linking.from && state.selection.to === linking.to ? linking : null;
   const table = state && editor ? tableAt(state) : null;
   const selecting = state && focused && !dragging && !state.selection.empty && state.selection instanceof TextSelection;
 
   const insertNode = (node: PMNode, from: number, to: number) => {
     if (!editor) return;
-    const tr = editor.state.tr.replaceWith(from, to, node);
+    const tr = editor.state.tr.replaceWith(from, to, node.mark(marksAt(editor.state, from, to)));
     editor.dispatch(tr.scrollIntoView());
     editor.focus();
   };
@@ -483,16 +540,16 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       },
     });
     const items: MenuItem[] = [
-      list('bullets', 'Bulleted list', 'One item per line', 'bullet_list'),
-      list('numbers', 'Numbered list', 'Steps in order', 'ordered_list'),
-      block('table', 'Table', 'A grid with a header row', (tr) => {
+      list('bullets', BLOCKS.bullets, 'One item per line', 'bullet_list'),
+      list('numbers', BLOCKS.numbers, 'Steps in order', 'ordered_list'),
+      block('table', BLOCKS.table, 'A grid with a header row', (tr) => {
         const here = tr.doc.resolve(from);
         const empty = here.parent.content.size === 0;
         const at = empty ? here.before() : here.after();
         tr.replaceWith(at, empty ? here.after() : at, blankTable());
         tr.setSelection(TextSelection.near(tr.doc.resolve(at + 3)));
       }),
-      block('run-in', 'Run-in heading', 'A bold-italic lead: Heading.', (tr) => {
+      block('run-in', BLOCKS.runIn, 'A bold-italic lead: Heading.', (tr) => {
         const lead = schema.text('Heading.', [schema.marks.em!.create(), schema.marks.strong!.create()]);
         tr.insert(from, lead);
         tr.setSelection(TextSelection.create(tr.doc, from, from + 'Heading.'.length));
@@ -504,7 +561,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         run: () => {
           const content = docFrom(snippet.text).content;
           // A single paragraph goes in as its inline content, so the phrase lands where the caret is.
-          const inline = content.childCount === 1 && content.firstChild!.type.name === 'paragraph' ? content.firstChild!.content : content;
+          const inline = marked(content.childCount === 1 && content.firstChild!.type.name === 'paragraph' ? content.firstChild!.content : content, marksAt(editor.state, from, to));
           const tr = clear();
           const size = tr.doc.content.size;
           tr.replace(from, from, new Slice(Fragment.from(inline), 0, 0));
@@ -545,7 +602,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   if (menu && triggerOpen?.query.includes(' ') && menu.items.length === 0) menu = null;
   const menuKey = menu?.key ?? null;
   useEffect(() => setIndex(0), [menuKey, menu?.items.length]);
-  active.current = menu ? { key: menu.key, items: menu.items, index: Math.min(index, Math.max(0, menu.items.length - 1)) } : null;
+  active.current = menu ? { key: menu.key, from: triggerOpen?.from, items: menu.items, index: Math.min(index, Math.max(0, menu.items.length - 1)) } : null;
 
   // Where the open surface hangs: the caret or the chip.
   let place: { top: number; left: number; width: number; height: number } | null = null;
@@ -610,18 +667,29 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     editor.focus();
   };
 
-  const closeChip = () => setChip(null);
   const found = chip !== null && state && chip < state.doc.content.size ? state.doc.nodeAt(chip) : null;
   const chipNode = found && ATOMS.has(found.type.name) ? found : null;
   const chipSlot = chipNode?.type.name === 'slot' ? parseSlot(String(chipNode.attrs.body)) : undefined;
   const slotsLeft = state ? slotsIn(state.doc).length : 0;
-  const [draft, setDraft] = useState('');
-  useEffect(() => {
-    if (chipNode) setDraft(String(chipNode.attrs.body));
-  }, [chip, chipNode?.attrs.body]);
+  const draft = typed.current ?? String(chipNode?.attrs.body ?? '');
   const draftText = useMemo(() => tokenText?.(draft), [draft, tokenText]);
 
   const caret = place;
+  const panelKey = caret && chipNode ? `chip-${chip}-${String(chipNode.attrs.body)}` : null;
+
+  // A panel takes focus as it opens, so keys reach it, and closes once focus has left it and its own menus.
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el || panelKey === null) return;
+    if (!el.contains(document.activeElement)) {
+      const first = el.querySelector<HTMLElement>(CONTROL) ?? el;
+      first.focus({ preventScroll: true });
+      if (first instanceof HTMLInputElement) first.select();
+    }
+    const left = () => setTimeout(() => el.isConnected && !el.contains(document.activeElement) && close.current(true));
+    el.addEventListener('focusout', left);
+    return () => el.removeEventListener('focusout', left);
+  }, [panelKey]);
   return (
     <div class={['rte', extra].filter(Boolean).join(' ')} ref={wrap}>
       {!hideLabel && (
@@ -642,7 +710,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         style={caret ? { top: `${caret.top}px`, left: `${caret.left}px`, width: `${Math.max(1, caret.width)}px`, height: `${caret.height}px` } : { display: 'none' }}
       />
       {caret && menu && chip === null && (
-        <Floating key={menu.key} anchor={anchor} open label={menu.title} trigger="click" placement="auto" focus={false} class="rte-menu" onClose={() => (setDismissed(triggerOpen?.from ?? -1), setLinking(null))}>
+        <Floating key={menu.key} anchor={anchor} open label={menu.title} trigger="click" placement="auto" focus={false} class="rte-menu" onClose={() => (triggerOpen && editor?.dispatch(change(editor.state, { dismiss: triggerOpen.from })), setLinking(null))}>
           <p class="rte-menu__title">{menu.title}</p>
           <OptionList
             id={`${id}-menu`}
@@ -699,19 +767,19 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           </span>
         </div>
       )}
-      {caret && chip !== null && chipNode && (
+      {panelKey !== null && chipNode && chip !== null && (
         <Floating
-          key={`chip-${chip}-${String(chipNode.attrs.body)}`}
+          key={panelKey}
+          panelRef={panel}
           anchor={anchor}
           open
           label={chipSlot?.label ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}
           trigger="click"
           placement="auto"
           class="rte-menu rte-menu--chip"
-          // A list or a form puts focus in its own first box.
-          focus={chipNode.type.name === 'token'}
+          focus={false}
           onClose={(reason) => {
-            closeChip();
+            closeChip(reason !== 'escape');
             if (reason === 'escape') editor?.focus();
           }}
         >
@@ -725,13 +793,18 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
                 aria-label="Value"
                 value={draft}
                 aria-invalid={tokenText && draftText === undefined ? 'true' : undefined}
-                onInput={(event) => setDraft(event.currentTarget.value)}
+                onInput={(event) => {
+                  typed.current = event.currentTarget.value;
+                  setTyped(typed.current);
+                }}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' && editor && (!tokenText || draftText !== undefined)) {
-                    editor.dispatch(editor.state.tr.setNodeMarkup(chip, undefined, { body: draft }));
-                    closeChip();
-                    editor.focus();
-                  }
+                  if (event.key !== 'Enter') return;
+                  // The text is about to have focus, and mustn't take this key.
+                  event.preventDefault();
+                  event.stopPropagation();
+                  if (tokenText && draftText === undefined) return;
+                  closeChip(true);
+                  editor?.focus();
                 }}
               />
               <span class="rte-menu__hint">{tokenText ? (draftText ?? 'Not a value the ruleset reads.') : `{${draft}}`}</span>
