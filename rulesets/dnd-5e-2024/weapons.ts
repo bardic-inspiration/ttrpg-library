@@ -16,7 +16,7 @@ export function weaponRows(rules?: RulesData): WeaponRow[] {
   return (rules?.primitives ?? [])
     .filter((e) => e.type === 'equipment')
     .flatMap(({ id, name, stats }): WeaponRow[] => {
-      const { weapon, group } = stats as EquipmentStats;
+      const { weapon, group } = stats as unknown as EquipmentStats;
       if (!weapon) return [];
       const { damage, range, versatile, properties = [] } = weapon;
       const has = (property: string) => properties.some((p) => p.ref === `weapon-property/${property}`);
