@@ -39,7 +39,7 @@ export const ruleset: RulesetModule = {
     if (type === 'creature') return checkCreature(stats as CreatureStats, tables);
     if (type === 'item') {
       const item = stats as ItemStats;
-      return [...checkItem(item), ...(item.baseItem ? checkBaseItem(item.baseItem, rules) : [])];
+      return [...checkItem(item), ...(item.baseItem ? checkBaseItem(item.baseItem, rules, item.category) : [])];
     }
     if (type === 'equipment') return checkEquipment(stats as EquipmentStats, rules);
     if (type === 'spell') return checkSpell(stats as SpellStats);

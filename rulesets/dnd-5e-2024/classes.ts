@@ -208,7 +208,10 @@ export function deriveSubclassLinked(id: string, stats: SubclassStats, library: 
   return { ...(parent !== undefined && { parent }), siblings };
 }
 
-/** A class's subclass levels ascend, and only a homebrew class lists `spells`. */
+/** The saves more creatures and spells ask for; a class has one of these and one of the others (SRD 5.2 "Classes"). */
+const COMMON_SAVES: readonly string[] = ['dex', 'con', 'wis'];
+
+/** A class's subclass levels ascend, and only a homebrew class lists `spells`; counts that contradict each other warn. */
 export function checkClass(stats: ClassStats, official: boolean): Issue[] {
   const issues: Issue[] = [];
   const levels = stats.subclassLevels;
@@ -218,6 +221,18 @@ export function checkClass(stats: ClassStats, official: boolean): Issue[] {
   if (official && stats.spells) {
     issues.push({ level: 'error', path: 'stats.spells', message: "an official class's spell list is derived from its spells' classes; only a homebrew class lists spells" });
   }
+  const warning = (path: string, message: string) => issues.push({ level: 'warning', path, message });
+  const saves = stats.savingThrows ?? [];
+  if (saves.length === 2 && saves.filter((a) => COMMON_SAVES.includes(a)).length !== 1) {
+    warning('stats.savingThrows', 'a class saves with one of DEX, CON, or WIS and one of STR, INT, or CHA: change one');
+  }
+  for (const [key, noun] of [['cantrips', 'cantrips'], ['prepared', 'prepared spells']] as const) {
+    const counts = stats.spellcasting?.[key] ?? [];
+    const at = counts.findIndex((n, i) => i > 0 && n < counts[i - 1]!);
+    if (at > 0) warning(`stats.spellcasting.${key}[${at}]`, `level ${at + 1} has fewer ${noun} than level ${at}: raise it`);
+  }
+  const { choose, from } = stats.skills ?? {};
+  if (from && choose > from.length) warning('stats.skills.choose', `a player chooses ${choose} skills, but ${from.length} are listed: list more, or lower the number`);
   return issues;
 }
 
