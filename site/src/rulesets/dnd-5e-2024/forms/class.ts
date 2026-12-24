@@ -311,10 +311,12 @@ export function controlOf(message: string): string | undefined {
   if (equip) return `equipment.${equip[1]}`;
   if (/^stats\.equipment\b/.test(message)) return 'equipment';
 
-  const rules = /^stats\.(grants|training)\.(start|multiclass)\b/.exec(message);
-  if (rules) return `${rules[1]}.${rules[2]}`;
-  const rulesAny = /^stats\.(grants|training)\b/.exec(message);
-  if (rulesAny) return `${rulesAny[1]}.start`;
+  const grants = /^stats\.grants(?:\.(start|multiclass))?\b/.exec(message);
+  if (grants) return `grants.${grants[1] ?? 'start'}`;
+  if (/^stats\.training\.multiclass\b/.test(message)) return 'training.multiclass';
+  // The starting class's training is the sheet's armor and weapons.
+  if (/^stats\.training\.start\.weapons\b/.test(message)) return 'weapons';
+  if (/^stats\.training\b/.test(message)) return 'armor';
 
   const statField = /^stats\.(hitDie|savingThrows|weapons|armor|tools|multiclass|subclassLevels)\b/.exec(message);
   if (statField) return statField[1];

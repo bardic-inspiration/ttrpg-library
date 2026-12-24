@@ -1,7 +1,7 @@
 // The class create form's sheet (docs/site/create.md#the-class-form): the name, the core traits as the class page's glance tiles,
 // spellcasting above the class table, the table with its features, columns, and per-level counts, the features as class-feature
 // components, the subclass track, starting equipment, the spell list, multiclassing, and the option lists with their class-option
-// components. Rules data (grants, training) sits in the margin.
+// components. Rules data (grants, multiclass training) sits in the margin.
 import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
 import { useContext, useRef, useState } from 'preact/hooks';
@@ -35,14 +35,13 @@ import StartingEquipmentCard from '#site/components/create/page/StartingEquipmen
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
-import { classProgressionData, classWords, featureHeading, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import { name as vocabularyName, sayText, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
 import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setFirstCantrips, setRun, spellRowsOf, spellsNaming } from './class.ts';
-import TrainingLines, { useRefName } from './class-training-sheet.tsx';
-import { withTraining } from './class-training.ts';
+import TrainingLines from './class-training-sheet.tsx';
 import type { Draft, PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
@@ -622,11 +621,9 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   );
 }
 
-/** The margin's Rules data: the class's grants and training as the starting class and as a multiclass. */
+/** The margin's Rules data: the class's grants, and its training as a multiclass; the sheet edits the starting class's. */
 export function ClassMargin({ draft, onChange }: PageProps) {
   const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
-  const nameOf = useRefName();
-
   const setGrants = (key: 'start' | 'multiclass', rows: GrantRow[] | undefined) => {
     const grants = { ...stats.grants };
     if (rows && rows.length > 0) grants[key] = rows as unknown as Grant[];
@@ -634,20 +631,16 @@ export function ClassMargin({ draft, onChange }: PageProps) {
     const { grants: _grants, ...rest } = stats;
     onChange({ ...draft, stats: Object.keys(grants).length > 0 ? { ...rest, grants } : rest });
   };
-  const setTraining = (key: 'start' | 'multiclass', value: TrainingData | undefined) => {
-    const next = (value ?? {}) as ClassStats['training']['start'];
-    // The sheet's armor and weapons lines print the starting class's training, so they follow it.
-    if (key === 'start') return onChange({ ...draft, stats: withTraining(stats, next, nameOf) });
+  const setMulticlass = (value: TrainingData | undefined) => {
     const { multiclass: _multiclass, ...training } = stats.training;
-    onChange({ ...draft, stats: { ...stats, training: { ...training, ...(Object.keys(next).length > 0 && { multiclass: next }) } } });
+    onChange({ ...draft, stats: { ...stats, training: { ...training, ...(value && { multiclass: value }) } } });
   };
 
   return (
     <div class="flow">
       <RulesDataEditor heading lines kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
       <RulesDataEditor heading lines kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
-      <RulesDataEditor heading lines kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
-      <RulesDataEditor heading lines kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
+      <RulesDataEditor heading lines kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={setMulticlass} />
     </div>
   );
 }

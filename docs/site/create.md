@@ -85,7 +85,11 @@ own composer.
 - **`StatBlocksPanel`** (`StatBlocksPanel.tsx`): the margin's Stat blocks panel of the spell and item forms: each embedded stat block a line that opens [its editor](#the-stat-block-editor).
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields that mean the same in both. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
 - **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (a `RefList` of equipment refs with count and note, or text items) and its gold; the background and class forms share it.
-- **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending and to the `allowed` levels when given, with an optional note), its `text`, and its `modifiers` and `grants`.
+- **`FeatureList`** (`FeatureList.tsx`): a class's or a subclass's features as an `EntryList` in level order, with the levels a feature may
+  be gained at and any more adds as props.
+- **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending and to the `allowed` levels when given, with an optional note), its `text`, and its `modifiers` and `grants`. Its `PartRules`, the modifiers and grants, serves a species trait's card too.
+- **`ArmorField`, `WeaponFields`** (`TrainingFields.tsx`): armor and weapon training as chips, so a group is there once, with the weapon
+  properties each chosen weapon group may be held to. The class sheet's cards and `RulesDataEditor`'s `training` use them.
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`OptionCostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, an `Optional`.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
 
@@ -240,7 +244,7 @@ a trait's problem message to its card, and `componentAt` returns the open trait 
 of `subclass.schema.json` by name (`SUBCLASS_FIELDS`), and its `components['class-feature']` holds each feature component's draft
 (`forms/class-feature.ts`, `CLASS_FEATURE_FIELDS`, which the class form shares). The sheet is the subclass page: the name, the type line with
 the class (`ListPick` over the author's own classes, a draft listed but not to be picked until its first save fixes its id, and the library's) and "Subclass", the `tagline` line under it, the intro (`text`), the class's level track
-(`LevelTrack`, from `subclassTrackData` over the class `links` loads), and the features as an `EntryList` of `class-feature` component
+(`LevelTrack`, from `subclassTrackData` over the class `links` loads), and the features as a `FeatureList` of `class-feature` component
 entries, each headed by its levels ("Level 3: Name", "Levels 3, 7: Name") and edited in a `FeatureCard`, which offers only the class's subclass
 levels. A new feature takes the first of them without a feature. Adding, renaming, moving, or removing a feature keeps the parent's `features` refs and the component list in step;
 component ids follow the parent's id, with `-<level>` for a repeated name. With the class loaded, the ruleset's link checks name a feature at a
@@ -260,8 +264,8 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   ("Choose N of:", the number a `Scrub`; the list opens a card of skill chips with a Remove all, and no list reads "any skill");
 - the training cell's Armor, Weapons, and Tools lines (`class-training-sheet.tsx`), each a card that builds its words from their parts
   (`class-training.ts`): any mix of armor; Simple and Martial weapons, each held to some weapon properties; the tools it names (a `RefList`) and how many
-  to choose among some kinds. Armor and weapons also write `training.start`, and the words follow it, here and from the margin, until the
-  author writes their own under **Printed as**;
+  to choose among some kinds. These cards alone edit the starting class's training: armor and weapons also write `training.start`, and the
+  words follow it until the author writes their own under **Printed as**. A problem at `training.start` leads to them;
 - spellcasting above the table (added with the first primary ability that is INT, WIS, or CHA, else Intelligence): the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
   or off, and an × that removes it, or "+ Spellcasting" without it;
 - the class table, through the class page's own `classProgressionData` over the draft's features: Level, the proficiency bonus, the Class
@@ -271,7 +275,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   any column, holds for the levels after it that had the same (`setRun`) (setting level 1's cantrips also raises the later levels that had fewer);
 - renaming an option list or a column renames it in every `options` grant and option cost that names it, in the same step of Undo
   (`class-names.ts`); a name that two lists or columns share renames nothing;
-- the features as an `EntryList` of `class-feature` component entries, each headed by its levels and edited in a `FeatureCard`; while the
+- the features as a `FeatureList`, as on the subclass sheet; while the
   first subclass level lacks one, "+ <Class> Subclass feature" adds it at its place, worded as the SRD words it. Here and in the
   subclass form, a new feature, and one whose first level changes, goes to its place by level with its card still open (`EntryList`'s
   `order`); features at one level keep the author's order. A class with a feature past level 4 and no "Ability Score Improvement" offers it (at
@@ -289,7 +293,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   each edited in an `OptionCard` (name, prerequisite, cost, text, and its Repeatable paragraph). A section's
   Remove takes the list and its options out, and "+ Option list" adds a section with one option, its card open.
 
-The margin's Rules data edits `grants` and `training`, each as the starting class and as a multiclass. A column's emptied cell saves as `""` in
+The margin's Rules data edits `grants`, as the starting class and as a multiclass, and the multiclass's `training`. A column's emptied cell saves as `""` in
 place, so the later levels keep theirs. `links` names no entries, so the ruleset's link checks run on the draft's own set: features in level
 order, a feature at the first subclass level, and the warnings for an empty level. `controlOf` routes each problem to its control (a table cell, a
 column's heading card, a feature's card, an option list's heading, intro, or option, an option's card, the track, the spell list), and

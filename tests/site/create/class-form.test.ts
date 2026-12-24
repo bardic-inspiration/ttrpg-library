@@ -240,7 +240,9 @@ describe('class form model', () => {
     expect(controlOf('stats.skills.from: must NOT have fewer than 2 items')).toBe('skills.from');
     expect(controlOf('stats.skills.choose: must be >= 1')).toBe('skills.choose');
     expect(controlOf('stats.equipment[1].items[0].ref: must match pattern')).toBe('equipment.1.items.0.ref');
-    expect(controlOf('stats.training.start: must NOT have fewer than 1 properties')).toBe('training.start');
+    expect(controlOf('stats.training.start: must NOT have fewer than 1 properties')).toBe('armor');
+    expect(controlOf('stats.training.start.weapons[0].group: must be equal to one of the allowed values')).toBe('weapons');
+    expect(controlOf('stats.training.multiclass: must NOT have fewer than 1 properties')).toBe('training.multiclass');
     expect(controlOf('stats.grants.multiclass[0]: must have required property kind')).toBe('grants.multiclass');
     expect(controlOf('stats.hitDie: must be equal to one of the allowed values')).toBe('hitDie');
     expect(controlOf('stats.armor: must NOT have fewer than 1 characters')).toBe('armor');
@@ -415,6 +417,17 @@ describe('class sheet', () => {
     await flush();
     await pressIn(own.el, 'armor', 'Light armor');
     expect(stats(own.state.latest)).toMatchObject({ armor: 'Light armor made of silk', training: { start: { armor: ['light-armor'] } } });
+  });
+
+  it('leaves the starting class’s training to the sheet, and takes each multiclass weapon group once', async () => {
+    const { el, state } = harness({ ...classForm.blank!(), name: 'Weaver' });
+    await flush();
+    expect(el.querySelector('[data-control-path="training.start"]')).toBeNull();
+    await pressIn(el, 'training.multiclass', 'Shields', 'Martial weapons', 'Simple weapons');
+    const card = el.querySelector('[data-card-body="training.multiclass"]')!;
+    expect(buttons(card as HTMLElement).filter((b) => b.textContent === 'Simple weapons')).toHaveLength(1);
+    expect(buttons(card as HTMLElement).map((b) => b.textContent)).not.toContain('+ Weapon group');
+    expect(stats(state.latest).training).toEqual({ start: {}, multiclass: { armor: ['shields'], weapons: [{ group: 'simple-weapons' }, { group: 'martial-weapons' }] } });
   });
 
   it('chooses tools by kind, and Remove all empties the skills to choose from', async () => {

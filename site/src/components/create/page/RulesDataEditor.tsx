@@ -17,7 +17,6 @@ import { Field, Fields, RemoveButton, Row } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
 import ListPick from './ListPick.tsx';
 import {
-  ARMOR_GROUPS,
   blankRow,
   changeKind,
   GRANT_TABLE,
@@ -27,7 +26,6 @@ import {
   sideOf,
   SPEED_MODES,
   switchSide,
-  WEAPON_GROUPS,
   WEAPON_WORDS,
   WHILE_WORDS,
   type RuleField,
@@ -38,6 +36,7 @@ import { ruleLine, trainingLine } from './rules-line.ts';
 import RefList from './RefList.tsx';
 import Scrub from './Scrub.tsx';
 import SuggestText from './SuggestText.tsx';
+import { ArmorField, WeaponFields } from './TrainingFields.tsx';
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
 
@@ -506,7 +505,7 @@ export const RulesNote = () => <p class="page-inline-note">A character sheet rea
 
 function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' | 'lines'>) {
   const { lines = false } = props;
-  const properties = useRuleNames('weapon-property/');
+  const names = useContext(EditorEnvContext)?.textRefs.names;
   if (props.kind === 'training') {
     const training = props.value ?? {};
     const armor = training.armor ?? [];
@@ -522,53 +521,15 @@ function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' 
     const fields = (
       <div class="page-rules-data" role="group" aria-label={props.label ?? 'Training'} data-control-path={lines ? undefined : props.path}>
         <Fields>
-          <Field label="Armor">
-            <ChipSet
-              label="Armor"
-              options={ARMOR_GROUPS.map(({ id, label }) => ({ value: id, label }))}
-              value={armor}
-              onChange={(next) => emit(next as TrainingData['armor'], weapons)}
-            />
-          </Field>
+          <ArmorField value={armor} onChange={(next) => emit(next, weapons)} />
+          <WeaponFields value={weapons} onChange={(next) => emit(armor, next)} />
         </Fields>
-        {weapons.map((weapon, index) => {
-          const chosen = weapon.properties ?? [];
-          const ids = properties.map((p) => `weapon-property/${p.id}`);
-          const update = (next: typeof weapon) => emit(armor, weapons.map((w, i) => (i === index ? next : w)));
-          return (
-            <div class="page-row-block" key={index}>
-              <Row remove={`Remove weapon group ${index + 1}`} onRemove={() => emit(armor, weapons.filter((_, i) => i !== index))}>
-                <ListPick
-                  label={`Weapon group ${index + 1}`}
-                  value={weapon.group}
-                  options={WEAPON_GROUPS}
-                  onChange={(group) => update({ ...weapon, group: group as 'simple-weapons' | 'martial-weapons' })}
-                />
-              </Row>
-              <Fields>
-                <Field label="Only with">
-                  <ChipSet
-                    label={`Weapon group ${index + 1} properties`}
-                    options={[...ids, ...chosen.map((p) => p.ref).filter((ref) => !ids.includes(ref))].map((ref) => ({ value: ref, label: properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? refName(ref) }))}
-                    value={chosen.map((p) => p.ref)}
-                    onChange={(refs) => {
-                      const next = refs.map((ref) => chosen.find((p) => p.ref === ref) ?? { ref });
-                      const { properties: _properties, ...rest } = weapon;
-                      update(next.length > 0 ? { ...rest, properties: next } : rest);
-                    }}
-                  />
-                </Field>
-              </Fields>
-            </div>
-          );
-        })}
-        <GhostAdd label="Weapon group" onAdd={() => emit(armor, [...weapons, { group: 'simple-weapons' }])} />
       </div>
     );
     if (!lines) return fields;
     return (
       <EditableLine path={props.path ?? 'training'} label={props.label ?? 'Training'} editor={fields}>
-        {trainingLine(training, (id) => properties.find((p) => p.id === id)?.name ?? refName(id)) ?? <span class="page-placeholder">none</span>}
+        {trainingLine(training, (id) => refName(id, names)) ?? <span class="page-placeholder">none</span>}
       </EditableLine>
     );
   }

@@ -9,25 +9,17 @@ import EditText from '#site/components/create/page/EditText.tsx';
 import { Field, Fields } from '#site/components/create/page/Field.tsx';
 import { PrintedInline } from '#site/components/create/page/PrintedText.tsx';
 import RefList from '#site/components/create/page/RefList.tsx';
-import { ARMOR_GROUPS, WEAPON_GROUPS } from '#site/components/create/page/rules-fields.ts';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import { ArmorField, WeaponFields } from '#site/components/create/page/TrainingFields.tsx';
 import { sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { armorOf, readTools, TOOL_KINDS, toolsText, weaponsOf, withTraining, type ToolTraining, type WeaponTraining } from './class-training.ts';
 import { isTool, type EquipmentRecord } from './equipment-groups.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
 
-const PROPERTY = 'weapon-property/';
-
 /** Names a rules ref, such as a weapon property's, from the page's names. */
-export function useRefName(): (ref: string) => string {
+function useRefName(): (ref: string) => string {
   const names = useContext(EditorEnvContext)?.textRefs.names;
   return (ref) => refName(ref, names);
-}
-
-/** The weapon properties the rules data names, by ref. */
-function useProperties(): string[] {
-  const names = useContext(EditorEnvContext)?.textRefs.names;
-  return [...(names?.keys() ?? [])].filter((key) => key.startsWith(PROPERTY));
 }
 
 /** A set of training to one `Printed as` field, for what its parts can't say. */
@@ -37,7 +29,6 @@ const PrintedAs = ({ path, value, onChange }: { path: string; value: string | un
 
 export default function TrainingLines({ stats, library, onChange }: { stats: ClassStats; library: readonly EquipmentRecord[]; onChange: (stats: ClassStats) => void }) {
   const nameOf = useRefName();
-  const properties = useProperties();
   const armor = armorOf(stats);
   const weapons = weaponsOf(stats);
   const tools: ToolTraining = readTools(stats.tools) ?? { named: [], choose: 1, kinds: [] };
@@ -60,14 +51,7 @@ export default function TrainingLines({ stats, library, onChange }: { stats: Cla
         label="Armor training"
         editor={
           <Fields>
-            <Field label="Armor">
-              <ChipSet
-                label="Armor training"
-                options={ARMOR_GROUPS.map(({ id, label }) => ({ value: id, label }))}
-                value={armor}
-                onChange={(next) => onChange(withTraining(stats, { armor: next as typeof armor, weapons }, nameOf))}
-              />
-            </Field>
+            <ArmorField value={armor} onChange={(next) => onChange(withTraining(stats, { armor: next, weapons }, nameOf))} />
             <PrintedAs path="armor.text" value={stats.armor} onChange={(text) => onChange({ ...stats, armor: text ?? '' })} />
           </Fields>
         }
@@ -81,28 +65,7 @@ export default function TrainingLines({ stats, library, onChange }: { stats: Cla
         label="Weapon proficiencies"
         editor={
           <Fields>
-            <Field label="Weapons">
-              <ChipSet
-                label="Weapon proficiencies"
-                options={WEAPON_GROUPS}
-                value={weapons.map((weapon) => weapon.group)}
-                onChange={(next) => setWeapons((next as WeaponTraining['group'][]).map((group) => weapons.find((weapon) => weapon.group === group) ?? { group }))}
-              />
-            </Field>
-            {weapons.map((weapon) => {
-              const chosen = (weapon.properties ?? []).map(({ ref }) => ref);
-              const label = WEAPON_GROUPS.find((group) => group.value === weapon.group)!.label;
-              return (
-                <Field key={weapon.group} label={`${label.split(' ')[0]}, only with`}>
-                  <ChipSet
-                    label={`${label}, only with`}
-                    options={[...properties, ...chosen.filter((ref) => !properties.includes(ref))].map((ref) => ({ value: ref, label: nameOf(ref) }))}
-                    value={chosen}
-                    onChange={(next) => setWeapons(weapons.map((each) => (each === weapon ? { group: weapon.group, ...(next.length > 0 && { properties: next.map((ref) => ({ ref })) }) } : each)))}
-                  />
-                </Field>
-              );
-            })}
+            <WeaponFields value={weapons} onChange={setWeapons} />
             <PrintedAs path="weapons.text" value={stats.weapons} onChange={(text) => onChange({ ...stats, weapons: text ?? '' })} />
           </Fields>
         }

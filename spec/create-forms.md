@@ -60,20 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Edit a class's training in one place
-
-Built by #958.
-
-- **Training (D-4).** The margin's Rules data drops `training.start`. The sheet's cards keep it, chips and **Printed as**. The margin keeps `training.multiclass`, built from the same part, so a group can't be there twice.
-- **Features (D-15).** `FeatureList` in `c/page/`, from `subclass-sheet.tsx`'s, serves both forms, with the allowed levels and the extra add as props. `setRules` in `FeatureCard` serves a trait too. One `componentAt`, by list path and type.
-- A problem at `training.start` leads to the sheet's card.
-
-**Order:**
-
-1. The features list, then training.
-
-**Makes false:** `docs/site/create.md` “The class form”: training is edited on the sheet.
-
 ## One Compare, and one way to take a part
 
 Built by #959.

@@ -374,11 +374,8 @@ const builders: Record<string, Builder> = {
     // The margin's rules data: the multiclass training, and any grants.
     if (training.multiclass) {
       card = await r.form.openCard('training.multiclass');
-      if (training.multiclass.armor) await r.chips('Armor', armor(training.multiclass.armor), card);
-      for (const [i, weapon] of (training.multiclass.weapons ?? []).entries()) {
-        await r.form.press('+ Weapon group', card);
-        await r.form.control(`Weapon group ${i + 1}`, card).selectOption(weapon.group);
-      }
+      if (training.multiclass.armor) await r.chips('Armor training', armor(training.multiclass.armor), card);
+      if (training.multiclass.weapons) await r.chips('Weapon proficiencies', training.multiclass.weapons.map((w) => title(w.group).replace(' Weapons', ' weapons')), card);
       await r.form.done();
     }
   },
