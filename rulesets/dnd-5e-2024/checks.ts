@@ -32,6 +32,8 @@ import { ACTION_LISTS } from './types.ts';
 import type { Issue, LinkedEntry, LinkTarget, NameLookup } from '../module.ts';
 
 const MAX_ATTACK_BONUS = 17;
+const MAX_SAVE_DC = 30;
+
 const COUNT_WORD = 'one|two|three|four|five|six|seven|eight|\\d+';
 const AREA_SHAPES = 'cone|cube|cylinder|emanation|line|sphere';
 
@@ -49,7 +51,6 @@ export function multiattackNames(text: string): string[] {
 /** The areas a text names: "20-foot-radius Sphere", "60-foot Cone". */
 export const areasIn = (text: string): { size: number; shape: string }[] =>
   [...plainText(text).matchAll(new RegExp(`(\\d+)-foot(?:-radius|-long|-square)?,?(?: \\d+-foot-(?:wide|high|tall|thick))?,? (${AREA_SHAPES})\\b`, 'gi'))].map((m) => ({ size: Number(m[1]), shape: m[2]!.toLowerCase() }));
-const MAX_SAVE_DC = 30;
 
 /** Literal numbers in creature prose that look derived, and the token to use instead (docs/rulesets.md#text-tokens). */
 export const LITERALS: { pattern: RegExp; token: string }[] = [
