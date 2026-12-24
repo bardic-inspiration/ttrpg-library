@@ -32,6 +32,18 @@ export const sayText = (key: string, slots?: Record<string, PhraseLike>): string
 /** The display name of an enum value from the vocabulary: `name('ability', 'int')` is "Intelligence". */
 export const name = (vocabulary: string, value: string): string => word(phrases, vocabulary, value);
 
+const vocabulary = (of: string): Record<string, string> => {
+  const words = (phrases.vocabulary as Record<string, Record<string, string>>)[of];
+  if (!words) throw new Error(`The phrase book has no vocabulary ${of}`);
+  return words;
+};
+
+/** A vocabulary's values, in the phrase book's order. */
+export const valuesOf = <T extends string = string>(of: string): T[] => Object.keys(vocabulary(of)) as T[];
+
+/** A vocabulary as a picker's options. */
+export const optionsOf = <T extends string = string>(of: string): { value: T; label: string }[] => valuesOf<T>(of).map((value) => ({ value, label: name(of, value) }));
+
 /** A noun's plural, with the phrase book's irregular ones. */
 export const pluralOf = (noun: string): string => pluralWith(noun, phrases.plurals);
 

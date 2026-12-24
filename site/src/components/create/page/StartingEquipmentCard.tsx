@@ -9,6 +9,9 @@ import { Field, Fields, Optional, Row } from './Field.tsx';
 import RefPick from './RefPick.tsx';
 import RefSearch from './RefSearch.tsx';
 import Scrub from './Scrub.tsx';
+import { refName } from '#site/lib/create/ref-name.ts';
+import { startingOption } from '#site/rulesets/dnd-5e-2024/lib/starting-equipment.ts';
+import { toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 export interface StartingEquipmentCardProps {
   /** Zero-based option index (0 → A, 1 → B, …). */
@@ -33,31 +36,18 @@ function optionLetter(index: number): string {
 function cleanText(text: string, names: Map<string, string>): string {
   return text.replace(/\{ref:([^\s}]+)(?:\s+([^}]+))?\}/g, (_match, ref: string, label?: string) => {
     if (label) return label;
-    return names.get(ref) ?? ref.replace(/^equipment\//, '');
+    return refName(ref, names);
   });
 }
 
-function formatItem(item: StartingItem, names: Map<string, string>): string {
-  if (typeof item === 'string') return cleanText(item, names);
-  const base = names.get(item.ref) ?? (item.ref ? item.ref.replace(/^equipment\//, '') : 'Item');
-  const counted = item.count !== undefined ? `${item.count} ${base}` : base;
-  return item.note ? `${counted} (${item.note})` : counted;
-}
-
-export function formatStartingOption(option: StartingOption, index: number, names: Map<string, string> = new Map()): string {
-  const parts = [
-    ...(option.items ?? []).map((item) => formatItem(item, names)),
-    ...(option.gp !== undefined ? [`${option.gp} GP`] : []),
-  ];
+/** The option as the detail page words it, in plain text. */
+export function printedOption(option: StartingOption, index: number, names: Map<string, string> = new Map()): string {
   const letter = optionLetter(index);
-  if (parts.length === 0) return `(${letter}) Empty option`;
-  const list =
-    parts.length === 1
-      ? parts[0]!
-      : parts.length === 2
-        ? `${parts[0]} and ${parts[1]}`
-        : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
-  return `(${letter}) ${list}`;
+  if (!option.items?.length && option.gp === undefined) return `(${letter}) Empty option`;
+  // A ref the library doesn't hold reads as its id's words.
+  const refs = (option.items ?? []).flatMap((item) => (typeof item === 'string' ? [] : [item.ref]));
+  const known = new Map([...refs.map((ref) => [ref, refName(ref)] as const), ...names]);
+  return toPlain(startingOption(option, letter, known), known, (text) => cleanText(text, known));
 }
 
 export default function StartingEquipmentCard({
@@ -109,7 +99,7 @@ export default function StartingEquipmentCard({
     onChange(gp === undefined ? rest : { ...rest, gp });
   };
 
-  const summary = formatStartingOption(option, index, names);
+  const summary = printedOption(option, index, names);
   const hasContent = items.length > 0 || option.gp !== undefined;
 
   return (

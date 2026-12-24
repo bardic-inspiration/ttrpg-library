@@ -48,8 +48,8 @@ export const sizeTypeLine = (s: CreatureStats): string => {
 export const initiativeLine = (d: DerivedCreature): string => `${signed(d.initiative.bonus)} (${d.initiative.score})`;
 
 /** Speed modes and senses print in this fixed order, whatever the entry's key order (docs/rulesets/dnd-5e-2024.md#creatures). */
-const SPEED_ORDER = ['burrow', 'climb', 'fly', 'swim'] as const;
-const SENSE_ORDER = ['blindsight', 'darkvision', 'tremorsense', 'truesight'] as const;
+export const SPEED_ORDER = ['burrow', 'climb', 'fly', 'swim'] as const;
+export const SENSE_ORDER = ['blindsight', 'darkvision', 'tremorsense', 'truesight'] as const;
 
 export function speedLine(s: CreatureStats): string {
   const { walk, hover, note } = s.speed;

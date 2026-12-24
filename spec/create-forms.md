@@ -82,20 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Take lists and printed words from the ruleset
-
-Built by #946.
-
-- **Lists (D-2).** The 34 lists in lens D's comment read `phrases.json` through `wording.ts`, `tables.json` for challenge ratings, and the rules entries for weapon properties and masteries. `SPEED_ORDER` and `SENSE_ORDER` come from the ruleset's `lib/creature.ts`.
-- **Kept by hand**, because the order or the words are the form's: `WHILE_WORDS`, `WEAPON_WORDS`, `ARMOR_GROUPS`, `SPEED_MODES`, `ARMOR_WORDS`, an action's kinds, `HEIGHTS`, and `ARMOR` until #953.
-- **Lines (D-5, D-6, D-7).** `formatStartingOption`, `itemSpellLine`, and the five copies of `signed` give way to `startingEquipment`, `spellLine`, and `derive.ts`'s `signed`. Text stored by a slot keeps a plain hyphen.
-- **Helpers (D-13).** Merge the ones whose copies could disagree: a challenge rating's text, the dice patterns, a ref's name when none is known. A one-line helper that a merge would make harder to read stays.
-
-**Order:**
-
-1. A test that compares each picker's options before and after.
-2. Lists, then lines, then helpers.
-
 ## Number and dice boxes that behave alike
 
 Built by #947.

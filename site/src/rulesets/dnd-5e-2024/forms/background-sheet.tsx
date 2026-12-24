@@ -14,6 +14,7 @@ import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { PageProps } from './types.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 /** The skills a background picks from, in the phrase book's order and wording. */
 const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
@@ -44,7 +45,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
   const equipNames = new Map(equipment.map((r) => [`equipment/${r.id}`, r.name]));
 
   const feat = stats.feat ?? { ref: '' };
-  const featName = feat.ref ? (featNames.get(feat.ref) ?? feat.ref.replace(/^feat\//, '')) : '';
+  const featName = feat.ref ? refName(feat.ref, featNames) : '';
   const featSummary = featName
     ? `${featName}${feat.note ? ` (${feat.note})` : ''} (see “Feats”)`
     : undefined;
@@ -56,7 +57,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
       : undefined;
 
   const tool = stats.tool ?? { ref: '' };
-  const toolName = tool.ref ? (equipNames.get(tool.ref) ?? tool.ref.replace(/^equipment\//, '')) : '';
+  const toolName = tool.ref ? refName(tool.ref, equipNames) : '';
   const toolWithNote = toolName ? `${toolName}${tool.note ? ` (${tool.note})` : ''}` : '';
   const toolSummary = toolWithNote
     ? tool.choose

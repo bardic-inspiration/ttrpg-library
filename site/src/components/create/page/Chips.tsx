@@ -3,6 +3,8 @@
 import { useState } from 'preact/hooks';
 import { Chip } from '#site/components/shared/Controls.tsx';
 import ListPick from './ListPick.tsx';
+import type { Ability } from '#rulesets/dnd-5e-2024/types.ts';
+import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 export interface ToggleChipProps {
   /** Printed label and accessible name. */
@@ -77,14 +79,7 @@ export function CycleChip<T = string>({ label, value, options, onChange, path }:
   );
 }
 
-export const ABILITIES = [
-  { id: 'str', label: 'STR', name: 'Strength' },
-  { id: 'dex', label: 'DEX', name: 'Dexterity' },
-  { id: 'con', label: 'CON', name: 'Constitution' },
-  { id: 'int', label: 'INT', name: 'Intelligence' },
-  { id: 'wis', label: 'WIS', name: 'Wisdom' },
-  { id: 'cha', label: 'CHA', name: 'Charisma' },
-] as const;
+export const ABILITIES = valuesOf<Ability>('ability').map((id) => ({ id, label: id.toUpperCase(), name: vocabularyName('ability', id) }));
 
 export interface AbilityChipsProps {
   /** Accessible group name. */

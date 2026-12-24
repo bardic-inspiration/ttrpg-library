@@ -4,6 +4,7 @@
 
 import type { Issue } from '#lib/check/index.ts';
 import type { DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
 
 /** A missing key is reported against what holds it: `stats: missing required key "feat"`. As a problem of the key itself, it has a name and a control. */
 export const locate = (message: string): string =>
@@ -98,7 +99,6 @@ type Words = string | ((found: RegExpExecArray, label: string, path: string, wor
 
 const LEAVE = 'Leave it if you mean it.';
 const above = (by: number): string => `${Math.abs(by)} ${by < 0 ? 'below' : 'above'}`;
-const signed = (value: number): string => (value < 0 ? `${value}` : `+${value}`);
 
 /** "Rend: attack bonus is 2 above the rules' +7. Leave it if you mean it." */
 const set = (label: string, what: string, by: number, rules?: string): string => `${label}: ${what} is ${above(by)} the rules'${rules === undefined ? ' number' : ` ${rules}`}. ${LEAVE}`;

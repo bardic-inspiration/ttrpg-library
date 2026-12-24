@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
-import { name as vocabularyName, phrases } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { EditorEnvContext } from '../editor-env.ts';
 import { isTool, type EquipmentRecord } from '#site/rulesets/dnd-5e-2024/forms/equipment-groups.ts';
 import { AbilityChips, ToggleChip } from './Chips.tsx';
@@ -39,6 +39,8 @@ import {
 import { ruleLine, trainingLine } from './rules-line.ts';
 import Scrub from './Scrub.tsx';
 import SuggestText from './SuggestText.tsx';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 export type ModifierRow = RuleRow;
 export type GrantRow = RuleRow;
@@ -77,12 +79,10 @@ export const EQUIPMENT_GROUPS = [
   { label: 'Other equipment', has: (record: EquipmentRecord) => !isTool(record) },
 ];
 
-const signedText = (n: number): string => (n < 0 ? String(n) : `+${n}`);
 
-const vocabulary = phrases.vocabulary as Record<string, Record<string, string>>;
-const SKILLS = Object.keys(vocabulary.skill ?? {});
-const CATEGORIES = Object.keys(vocabulary.featCategory ?? {});
-const ABILITY_IDS = Object.keys(vocabulary.ability ?? {});
+const SKILLS = valuesOf('skill');
+const CATEGORIES = valuesOf('featCategory');
+const ABILITY_IDS = valuesOf('ability');
 
 const MAX_LEVEL = 20;
 const MAX_SPELL_LEVEL = 9;
@@ -208,7 +208,7 @@ function ModifierValue({ label, value, onChange }: { label: string; value: unkno
         ]}
         onChange={(next) => onChange(next === 'number' ? 1 : next)}
       />
-      {typeof value === 'number' && <Scrub label={label} value={value} format={signedText} onChange={onChange} />}
+      {typeof value === 'number' && <Scrub label={label} value={value} format={signed} onChange={onChange} />}
     </span>
   );
 }
@@ -578,7 +578,7 @@ function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' 
                     {[...ids, ...chosen.map((p) => p.ref).filter((ref) => !ids.includes(ref))].map((ref) => (
                       <ToggleChip
                         key={ref}
-                        label={properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? ref.replace('weapon-property/', '')}
+                        label={properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? refName(ref)}
                         value={chosen.some((p) => p.ref === ref)}
                         onChange={(on) => {
                           const next = on ? [...chosen, { ref }] : chosen.filter((p) => p.ref !== ref);
@@ -599,7 +599,7 @@ function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' 
     if (!lines) return fields;
     return (
       <EditableLine path={props.path ?? 'training'} label={props.label ?? 'Training'} editor={fields}>
-        {trainingLine(training, (id) => properties.find((p) => p.id === id)?.name ?? id) ?? <span class="page-placeholder">none</span>}
+        {trainingLine(training, (id) => properties.find((p) => p.id === id)?.name ?? refName(id)) ?? <span class="page-placeholder">none</span>}
       </EditableLine>
     );
   }

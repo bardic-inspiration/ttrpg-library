@@ -18,32 +18,11 @@ import { componentId, partLabel } from '#site/lib/create/components.ts';
 import { speciesIntro } from '#site/rulesets/dnd-5e-2024/lib/species.ts';
 import { blankSpecies, blankTrait, type SpeciesTraitDraft } from './species.ts';
 import type { PageProps } from './types.ts';
+import { optionsOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
-const CREATURE_TYPES: { value: string; label: string }[] = [
-  { value: 'aberration', label: 'Aberration' },
-  { value: 'beast', label: 'Beast' },
-  { value: 'celestial', label: 'Celestial' },
-  { value: 'construct', label: 'Construct' },
-  { value: 'dragon', label: 'Dragon' },
-  { value: 'elemental', label: 'Elemental' },
-  { value: 'fey', label: 'Fey' },
-  { value: 'fiend', label: 'Fiend' },
-  { value: 'giant', label: 'Giant' },
-  { value: 'humanoid', label: 'Humanoid' },
-  { value: 'monstrosity', label: 'Monstrosity' },
-  { value: 'ooze', label: 'Ooze' },
-  { value: 'plant', label: 'Plant' },
-  { value: 'undead', label: 'Undead' },
-];
+const CREATURE_TYPES = optionsOf('creatureType');
 
-const SIZES: { value: Size; label: string }[] = [
-  { value: 'tiny', label: 'Tiny' },
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-  { value: 'huge', label: 'Huge' },
-  { value: 'gargantuan', label: 'Gargantuan' },
-];
+const SIZES = optionsOf<Size>('size');
 
 /** A height as the SRD prints it, read into its least and most. */
 const HEIGHT = /^about (\d+)(?:–(\d+))? feet tall$/;

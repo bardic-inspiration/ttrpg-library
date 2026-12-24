@@ -14,13 +14,14 @@ import Scrub from '#site/components/create/page/Scrub.tsx';
 import { sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { armorOf, ARMOR_ORDER, readTools, TOOL_KINDS, toggled, toolsText, weaponsOf, WEAPON_ORDER, withTraining, type ToolTraining, type WeaponTraining } from './class-training.ts';
 import { isTool, type EquipmentRecord } from './equipment-groups.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 const PROPERTY = 'weapon-property/';
 
 /** Names a rules ref, such as a weapon property's, from the page's names. */
 export function useRefName(): (ref: string) => string {
   const names = useContext(EditorEnvContext)?.textRefs.names;
-  return (ref) => names?.get(ref) ?? ref.slice(ref.indexOf('/') + 1).replace(/-/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  return (ref) => refName(ref, names);
 }
 
 /** The weapon properties the rules data names, by ref. */

@@ -7,7 +7,6 @@ import { useRef, useState } from 'preact/hooks';
 import { slug } from '#lib/check/names.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
 import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
-import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability, ClassStats, DerivedClass, Grant, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import { Chip } from '#site/components/shared/Controls.tsx';
@@ -34,7 +33,7 @@ import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { classProgressionData, classWords, featureHeading, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
-import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { name as vocabularyName, sayText, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
@@ -45,11 +44,11 @@ import type { Draft, PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
 
-const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
+const SKILLS = valuesOf('skill');
 
-const HIT_DICE = ['d4', 'd6', 'd8', 'd10', 'd12'] as const;
+const HIT_DICE = valuesOf<ClassStats['hitDie']>('hitDie');
 
-const PROGRESSIONS = (['full', 'half', 'pact'] as const).map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
+const PROGRESSIONS = valuesOf('spellcastingProgression').map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
 
 /** A full caster's cantrips known by level, where a new Cantrips column starts. */
 const BLANK_CANTRIPS = [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];

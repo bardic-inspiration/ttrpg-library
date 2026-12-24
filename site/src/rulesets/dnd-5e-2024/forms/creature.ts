@@ -8,6 +8,7 @@ import { creatureTarget } from './targets.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
 import { draftEntry, entryDraft, envelopeControl } from './envelope.ts';
+import { DICE } from '#rulesets/dnd-5e-2024/tokens.ts';
 
 /** Every property of the creature's stats, as `creature.schema.json` lists them. */
 export const CREATURE_FIELDS = [
@@ -82,7 +83,6 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   return draftEntry(draft, meta, prune(draft.stats) ?? {});
 }
 
-const DICE = /^[1-9]\d*d(4|6|8|10|12|20|100)$/;
 
 /** The stats with each damage roll the ruleset can't read as a fixed 0, so one bad roll (from a draft saved half-typed) doesn't stop the rest from printing. */
 export function derivable(stats: unknown): unknown {

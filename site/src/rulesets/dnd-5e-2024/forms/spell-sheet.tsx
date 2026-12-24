@@ -14,74 +14,29 @@ import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { cantripUpgradeLabel, higherLevelsLabel } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import type { PageProps } from './types.ts';
+import { optionsOf, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
-const LEVEL_STEPS = [
-  { value: 0, label: 'Cantrip' },
-  { value: 1, label: 'Level 1' },
-  { value: 2, label: 'Level 2' },
-  { value: 3, label: 'Level 3' },
-  { value: 4, label: 'Level 4' },
-  { value: 5, label: 'Level 5' },
-  { value: 6, label: 'Level 6' },
-  { value: 7, label: 'Level 7' },
-  { value: 8, label: 'Level 8' },
-  { value: 9, label: 'Level 9' },
-] as const;
+const LEVEL_STEPS = Array.from({ length: 10 }, (_, value) => ({ value, label: value === 0 ? 'Cantrip' : `Level ${value}` }));
 
-const SCHOOLS = [
-  { value: 'abjuration', label: 'Abjuration' },
-  { value: 'conjuration', label: 'Conjuration' },
-  { value: 'divination', label: 'Divination' },
-  { value: 'enchantment', label: 'Enchantment' },
-  { value: 'evocation', label: 'Evocation' },
-  { value: 'illusion', label: 'Illusion' },
-  { value: 'necromancy', label: 'Necromancy' },
-  { value: 'transmutation', label: 'Transmutation' },
-] as const;
+const SCHOOLS = optionsOf('school');
 
-const CASTING_UNITS = [
-  { value: 'action', label: 'Action' },
-  { value: 'bonus-action', label: 'Bonus Action' },
-  { value: 'reaction', label: 'Reaction' },
-  { value: 'minute', label: 'minute' },
-  { value: 'hour', label: 'hour' },
-] as const;
+const CASTING_UNITS = optionsOf<CastingUnit>('castingUnit');
 
-const RANGE_OPTIONS = [
-  { value: 'feet', label: 'feet' },
-  { value: 'miles', label: 'miles' },
-  { value: 'self', label: 'Self' },
-  { value: 'touch', label: 'Touch' },
-  { value: 'sight', label: 'Sight' },
-  { value: 'unlimited', label: 'Unlimited' },
-  { value: 'special', label: 'Special' },
-] as const;
+// A distance in either measure, then the kinds of range that are words.
+const RANGE_OPTIONS = [{ value: 'feet', label: 'feet' }, { value: 'miles', label: 'miles' }, ...optionsOf('rangeKind')];
 
-const AREA_SHAPES = [
-  { value: 'cone', label: 'Cone' },
-  { value: 'cube', label: 'Cube' },
-  { value: 'cylinder', label: 'Cylinder' },
-  { value: 'emanation', label: 'Emanation' },
-  { value: 'line', label: 'Line' },
-  { value: 'sphere', label: 'Sphere' },
-] as const;
+const AREA_SHAPES = optionsOf<AreaShape>('areaShape');
 
-const DURATION_UNITS = new Set(['round', 'minute', 'hour', 'day']);
+const DURATION_UNITS = new Set(valuesOf('durationUnit'));
 
 /** A list of units reading as its amount does: "1 minute", "10 minutes". */
 const counted = (options: readonly { value: string; label: string }[], amount: number) =>
-  options.map((option) => (amount !== 1 && ['round', 'minute', 'hour', 'day'].includes(option.value) ? { ...option, label: `${option.label}s` } : option));
+  options.map((option) => (amount !== 1 && DURATION_UNITS.has(option.value) ? { ...option, label: `${option.label}s` } : option));
 
-const DURATION_OPTIONS = [
-  { value: 'instantaneous', label: 'Instantaneous' },
-  { value: 'round', label: 'round' },
-  { value: 'minute', label: 'minute' },
-  { value: 'hour', label: 'hour' },
-  { value: 'day', label: 'day' },
-  { value: 'until-dispelled', label: 'Until dispelled' },
-  { value: 'until-dispelled-or-triggered', label: 'Until dispelled or triggered' },
-  { value: 'special', label: 'Special' },
-] as const;
+// The timed kind reads as its unit, and stands after the first of the others.
+const [INSTANTANEOUS, ...LASTING] = optionsOf('durationKind');
+const DURATION_OPTIONS = [INSTANTANEOUS!, ...optionsOf('durationUnit'), ...LASTING];
 
 type Range = SpellStats['range'];
 type Duration = SpellStats['duration'];
@@ -120,7 +75,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
   const classIds = stats.classes.map((c) => c.ref.replace(/^class\//, ''));
   const classNamesById = new Map(library.filter((r) => r.type === 'class').map((r) => [r.id, r.name]));
   const classOptions = [...new Set([...classNamesById.keys(), ...classIds])].sort();
-  const classLabel = (id: string) => classNamesById.get(id) ?? id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const classLabel = (id: string) => refName(id, classNamesById);
 
   const toggleClass = (id: string, on: boolean) => {
     const next = on ? [...new Set([...classIds, id])] : classIds.filter((c) => c !== id);

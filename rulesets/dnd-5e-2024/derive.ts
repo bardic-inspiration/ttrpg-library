@@ -51,9 +51,12 @@ export function crRow(cr: number, tables: Tables): { row: ChallengeRatingRow; ne
   return { row, next: tables.challengeRatings[index + 1] };
 }
 
+/** Plain dice such as `3d6`: the count, then the sides. */
+export const PLAIN_DICE = /^(\d+)d(\d+)$/;
+
 /** Floor of the average roll of dice such as `3d6`, before any modifier. */
 export function diceAverage(dice: string): number {
-  const match = /^(\d+)d(\d+)$/.exec(dice);
+  const match = PLAIN_DICE.exec(dice);
   if (!match) throw new Error(`Malformed dice "${dice}"`);
   const [count, sides] = [Number(match[1]), Number(match[2])];
   return Math.floor((count * (sides + 1)) / 2);

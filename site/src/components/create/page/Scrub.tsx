@@ -108,7 +108,7 @@ export default function Scrub<T extends string | number = number>({
       if (found && found.value !== value) onChange(found.value);
       return;
     }
-    const parsed = Number(trimmed);
+    const parsed = Number(trimmed.replace('−', '-'));
     if (!Number.isNaN(parsed)) {
       const next = clamp(decimal ? parsed : Math.round(parsed / step) * step, min, max);
       if (next !== value) onChange(next as T);

@@ -1,13 +1,14 @@
 // The vocabularies the creature sheet's pickers offer. The armor is the rules data's, which a test compares them with.
-import type { Ability } from '#rulesets/dnd-5e-2024/types.ts';
-import { name as word, titleCase } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import type { Ability, Size } from '#rulesets/dnd-5e-2024/types.ts';
+import { name as word, titleCase, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 
-export const SIZES = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'] as const;
-export const CREATURE_TYPES = ['aberration', 'beast', 'celestial', 'construct', 'dragon', 'elemental', 'fey', 'fiend', 'giant', 'humanoid', 'monstrosity', 'ooze', 'plant', 'undead'] as const;
-export const ABILITY_IDS: readonly Ability[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-export const DAMAGE_TYPES = ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'] as const;
-export const SKILLS = ['acrobatics', 'animal-handling', 'arcana', 'athletics', 'deception', 'history', 'insight', 'intimidation', 'investigation', 'medicine', 'nature', 'perception', 'performance', 'persuasion', 'religion', 'sleight-of-hand', 'stealth', 'survival'] as const;
-export const CRS = [0, 0.125, 0.25, 0.5, ...Array.from({ length: 30 }, (_, i) => i + 1)];
+export const SIZES = valuesOf<Size>('size');
+export const CREATURE_TYPES = valuesOf('creatureType');
+export const ABILITY_IDS: readonly Ability[] = valuesOf<Ability>('ability');
+export const DAMAGE_TYPES = valuesOf('damageType');
+export const SKILLS = valuesOf('skill');
+export const CRS = tables.challengeRatings.map((row) => row.cr);
 
 /** The alignments of the SRD, and the two a creature prints in place of one. */
 export const ALIGNMENTS = ['lawful good', 'neutral good', 'chaotic good', 'lawful neutral', 'neutral', 'chaotic neutral', 'lawful evil', 'neutral evil', 'chaotic evil', 'unaligned', 'any alignment'] as const;

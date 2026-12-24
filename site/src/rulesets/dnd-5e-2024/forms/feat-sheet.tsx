@@ -16,13 +16,9 @@ import '#site/components/templates/parts/statblock.css';
 import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/feat.ts';
 import { list, toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { PageProps } from './types.ts';
+import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
-const CATEGORIES: { value: FeatCategory; label: string }[] = [
-  { value: 'origin', label: 'Origin Feat' },
-  { value: 'general', label: 'General Feat' },
-  { value: 'fighting-style', label: 'Fighting Style Feat' },
-  { value: 'epic-boon', label: 'Epic Boon Feat' },
-];
+const CATEGORIES = valuesOf<FeatCategory>('featCategory').map((value) => ({ value, label: `${vocabularyName('featCategory', value)} Feat` }));
 
 const ABILITY_NAME = new Map<string, string>(ABILITIES.map((ab) => [ab.id, ab.name]));
 
