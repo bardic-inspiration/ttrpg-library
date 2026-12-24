@@ -20,14 +20,14 @@ import { countOf, escapeMarkdown, joinWith, link, list, markdown, name, say, say
 
 export { levelFeatures };
 
-/** The Core Traits table as labeled lines, in the SRD's order; Tool Proficiencies only when present. */
+/** The Core Traits table as labeled lines, in the SRD's order; Tool Proficiencies only when present, and Primary Ability once a draft has one. */
 export function classLines(className: string, s: ClassStats, names: Map<string, string> = new Map()): PropertyLine[] {
   const abilities = s.primaryAbility.abilities.map((a) => name('ability', a));
   const skills = s.skills.from
     ? sayMarkdown('class.chooseSkills', { count: String(s.skills.choose), skills: list(s.skills.from.map((skill) => name('skill', skill)), 'or') })
     : sayMarkdown('class.chooseAnySkills', { count: countOf(s.skills.choose, 'skill') });
   return [
-    { label: 'Primary Ability', value: toMarkdown(s.primaryAbility.join ? list(abilities, s.primaryAbility.join) : abilities[0]!), markdown: true },
+    ...(abilities.length === 0 ? [] : [{ label: 'Primary Ability', value: toMarkdown(s.primaryAbility.join ? list(abilities, s.primaryAbility.join) : abilities[0]!), markdown: true }]),
     { label: 'Hit Point Die', value: sayText('class.hitDie', { die: name('hitDie', s.hitDie), class: className }) },
     { label: 'Saving Throw Proficiencies', value: toMarkdown(list(s.savingThrows.map((a) => name('ability', a)), 'and')), markdown: true },
     { label: 'Skill Proficiencies', value: skills, markdown: true },

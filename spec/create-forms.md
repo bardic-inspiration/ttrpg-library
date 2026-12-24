@@ -60,22 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## One Compare, and one way to take a part
-
-Built by #959.
-
-- **`CompareDialog` (D-10)** opens from Nearest too, with the neighbor as its other side. `Neighbours` loses its own.
-- **Drawing (A-28, E-25).** `EntryWithParts` draws a class, subclass, or species with its page template's parts, or, where that needs the build, as text with its links named and its tables drawn. No id and no Markdown shows. Names of changed fields read as names: “regains Hit Points”.
-- **Parts.** Borrow in Nearest opens the parts list `PartsBin` draws, for that entry. Both say **Take**, and Take leaves the dialog open with “Taken”.
-- **Challenge rating (C-21).** Rescale and Start from use one `ListPick`. The sheet keeps its number to drag.
-- Start from's text and first box get the dialog's own spacing.
-
-**Order:**
-
-1. `EntryWithParts`, then `CompareDialog` from Nearest, then the parts list, then the rating.
-
-**Makes false:** `docs/site/create.md` “Fork and compare”, “Suggestions” (Neighbours), and “The parts bin”; `docs/site/user-library.md` if `EntryWithParts` changes a submission's view.
-
 ## Edit an embedded stat block with the page's controls
 
 Built by #960.
