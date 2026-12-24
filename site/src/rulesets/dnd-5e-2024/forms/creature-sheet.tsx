@@ -47,7 +47,8 @@ import { renderInlineMarkdown, type TextRefs } from '#site/lib/entries/markdown.
 import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
-import { Adjusted, ArmorPick, Feet, Field, Optional, SpellRows } from './creature-fields.tsx';
+import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
+import { ArmorPick, Feet, Field, Optional, SpellRows } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 import type { PageProps } from './types.ts';

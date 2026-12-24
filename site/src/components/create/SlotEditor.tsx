@@ -1,11 +1,13 @@
 // What a slot's chip opens (docs/site/create.md#slots): the list its kind picks from, or the few fields that word it, with the words
-// they make. Enter puts the value in and the editor moves to the next slot.
+// they make. Enter puts the value in and the editor moves to the next slot. A value already written opens the same control on itself.
 import { useRef, useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import { PickList } from '#site/components/shared/Combobox.tsx';
 import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
+import { diceAverage } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { SlotField, SlotSpec, SlotValues } from '#site/lib/create/slots.ts';
 import { rankOptions } from '#site/lib/search/search.ts';
+import DamageFields, { type DamageValue } from './DamageFields.tsx';
 import DiceField from './page/DiceField.tsx';
 import ListPick from './page/ListPick.tsx';
 import PrintedText from './page/PrintedText.tsx';
@@ -19,6 +21,19 @@ export interface SlotEditorProps {
   onFill: (text: string) => void;
   /** Stored text as it will read, its tokens as their values. */
   reads?: (text: string) => string;
+  /** The values of what is already written, which the form opens on and updates. */
+  values?: SlotValues;
+}
+
+/** Damage said both ways, "7 (2d6) Fire damage: 2d6, 7 on average", from its words as they read. */
+function bothWays(words: string): string {
+  const printed = /^(\d+) \(([^)]+)\)/.exec(words);
+  if (printed) return `${words}: ${printed[2]}, ${printed[1]} on average`;
+  const written = /^(\d+d\d+)(?: \+ (\d+))? /.exec(words);
+  if (!written) return words;
+  const average = diceAverage(written[1]!) + Number(written[2] ?? 0);
+  const dice = written[0].trim();
+  return `${average} (${dice}) ${words.slice(written[0].length)}: ${dice}, ${average} on average`;
 }
 
 function Field({ field, value, onChange }: { field: SlotField; value: string | number; onChange: (value: string | number) => void }) {
@@ -37,9 +52,9 @@ function Field({ field, value, onChange }: { field: SlotField; value: string | n
   }
 }
 
-function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorProps & { spec: Extract<SlotSpec, { control: 'form' }> }) {
+function SlotForm({ label, spec, onFill, reads = (text) => text, values: written }: SlotEditorProps & { spec: Extract<SlotSpec, { control: 'form' }> }) {
   const form = useRef<HTMLFormElement>(null);
-  const [values, setValues] = useState<SlotValues>(spec.start);
+  const [values, setValues] = useState<SlotValues>(written ?? spec.start);
   /** The values as they are now: Enter in a number's box commits it and inserts before the next draw. */
   const latest = useRef(values);
   const set = (key: string, value: string | number) => setValues((latest.current = { ...latest.current, [key]: value }));
@@ -61,6 +76,14 @@ function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorPro
       }}
     >
       <div class="slot-editor__fields">
+        {spec.damage && (
+          <DamageFields
+            layout="form"
+            allows={spec.damage}
+            value={values as unknown as DamageValue}
+            onChange={(next) => setValues((latest.current = next as unknown as SlotValues))}
+          />
+        )}
         {fields.map((field) => (
           <div key={field.key} class="slot-editor__field">
             <span class="page-field__label" aria-hidden="true">{field.label}</span>
@@ -69,16 +92,16 @@ function SlotForm({ label, spec, onFill, reads = (text) => text }: SlotEditorPro
         ))}
       </div>
       <div class="slot-editor__foot">
-        <span class="slot-editor__words"><PrintedText text={reads(spec.text(values))} /></span>
-        <Button variant="primary" onClick={() => form.current?.requestSubmit()}>Insert</Button>
+        <span class="slot-editor__words"><PrintedText text={spec.damage ? bothWays(reads(spec.text(values))) : reads(spec.text(values))} /></span>
+        <Button variant="primary" onClick={() => form.current?.requestSubmit()}>{written ? 'Update' : 'Insert'}</Button>
       </div>
     </form>
   );
 }
 
-export default function SlotEditor({ label, spec, onFill, reads }: SlotEditorProps) {
+export default function SlotEditor({ label, spec, onFill, reads, values }: SlotEditorProps) {
   if (spec.control === 'text') return null;
-  if (spec.control === 'form') return <SlotForm label={label} spec={spec} onFill={onFill} {...(reads && { reads })} />;
+  if (spec.control === 'form') return <SlotForm label={label} spec={spec} onFill={onFill} {...(reads && { reads })} {...(values && { values })} />;
   const options = spec.options.map((option) => ({ value: option.text, label: option.label, ...(option.hint && { hint: option.hint }) }));
   return (
     <PickList

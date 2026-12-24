@@ -1,19 +1,16 @@
 // The small controls of the creature sheet and its cards (docs/site/create.md#the-creature-form), each reading and writing one stored
-// value: a derived number typed over to adjust it, armor, a recharge, daily uses, a damage die, and the spells with their daily budgets.
+// value: a derived number typed over to adjust it, armor, a recharge, daily uses, and the spells with their daily budgets.
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Ability, Action, CreatureStats, RefOrText } from '#rulesets/dnd-5e-2024/types.ts';
-import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import type { CreatureStats, RefOrText } from '#rulesets/dnd-5e-2024/types.ts';
 import { ToggleChip } from '#site/components/create/page/Chips.tsx';
-import DiePick from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
-import { RemoveButton } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import type { RefRecord } from '#site/components/create/page/RefPick.tsx';
 import { RefRowItem } from '#site/components/create/page/RefRows.tsx';
 import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import { ABILITY_OPTIONS, ARMOR, ARMOR_OPTIONS, DAMAGE_OPTIONS } from './creature-options.ts';
+import { ARMOR, ARMOR_OPTIONS } from './creature-options.ts';
 
 /** A labeled row of a card. */
 export const Field = ({ label, children }: { label: string; children: ComponentChildren }) => (
@@ -36,36 +33,6 @@ export const Feet = ({ label, ...rest }: { label: string; value: number | undefi
     </span>
   </Field>
 );
-
-export interface AdjustedProps {
-  /** Accessible name, such as "Attack bonus". */
-  label: string;
-  path?: string;
-  /** The number the ruleset derives. */
-  derived: number;
-  /** The deviation stored, if any. */
-  adjust: number | undefined;
-  onChange: (adjust: number | undefined) => void;
-  format?: (total: number) => string;
-}
-
-/** A derived number, printed as it reads. Typing or dragging it to another stores the difference, which marks it. */
-export function Adjusted({ label, path, derived, adjust = 0, onChange, format = signed }: AdjustedProps) {
-  return (
-    <span title={adjust ? `${format(derived)} by the rules, adjusted by ${signed(adjust)}` : `${format(derived)} by the rules`}>
-      <Scrub
-        label={label}
-        {...(path && { path })}
-        value={derived + adjust}
-        min={derived - 20}
-        max={derived + 20}
-        format={format}
-        class={adjust ? 'page-scrub--adjusted' : ''}
-        onChange={(total) => onChange(total - derived || undefined)}
-      />
-    </span>
-  );
-}
 
 const SHIELD = /(?:^|,\s*)shield$/i;
 const KNOWN_ARMOR = new Set<string>(Object.values(ARMOR).flat());
@@ -154,53 +121,6 @@ export function UsesField({ path, value, onChange }: { path: string; value: stri
         </span>
       )}
     </Field>
-  );
-}
-
-type Damage = NonNullable<Action['damage']>[number];
-const TYPE_NOTE = 'other';
-
-/** One damage roll: how many of which die, the modifier and the ability it comes from, and its type. */
-export function DamageRow({ name, damage, rider, mods, onChange, onRemove }: { name: string; damage: Damage; rider: boolean; mods: Record<Ability, number> | undefined; onChange: (damage: Damage) => void; onRemove: () => void }) {
-  const [, count = '1', sides = '6'] = /^(\d+)(?:d(\d+))?$/.exec(damage.dice ?? '') ?? [];
-  const die = damage.dice === undefined ? undefined : `d${sides}`;
-  const set = (patch: Partial<Damage>) => onChange({ ...damage, ...patch });
-  return (
-    <div class="page-damage-row" role="group" aria-label={name}>
-      <div class="page-inline-row">
-      {rider && <span>plus</span>}
-      <span class="page-inline-group">
-        {die === undefined ? (
-          <Scrub label={`${name} amount`} value={damage.amount ?? 1} min={1} max={999} onChange={(amount) => set({ amount })} />
-        ) : (
-          <Scrub label={`${name} dice`} value={Number(count)} min={1} max={99} onChange={(n) => set({ dice: `${n}${die}` })} />
-        )}
-        <DiePick
-          fixed
-          label={`${name} die`}
-          value={die}
-          // A fixed amount rolls nothing and adds nothing, so it takes the place of the dice and their modifier.
-          onChange={(next) => (next === undefined ? set({ dice: undefined, amount: damage.amount ?? 1, ability: undefined, bonus: undefined }) : set({ dice: `${count}${next}`, amount: undefined }))}
-        />
-      </span>
-      {die !== undefined && (
-        <span class="page-inline-group">
-          <Adjusted label={`${name} modifier`} derived={(damage.ability && mods?.[damage.ability]) || 0} adjust={damage.bonus} onChange={(bonus) => set({ bonus })} />
-          <ListPick label={`${name} ability`} value={damage.ability ?? ''} placeholder="no ability" options={ABILITY_OPTIONS} onChange={(ability) => set({ ability: (ability || undefined) as Ability | undefined })} />
-        </span>
-      )}
-      <ListPick
-        label={`${name} type`}
-        value={damage.note !== undefined ? TYPE_NOTE : (damage.type ?? '')}
-        placeholder="type"
-        options={[...DAMAGE_OPTIONS, { value: TYPE_NOTE, label: 'other…' }]}
-        onChange={(type) => set(type === TYPE_NOTE ? { type: undefined, note: '' } : { type: (type || undefined) as Damage['type'], note: undefined })}
-      />
-      {damage.note !== undefined && <EditText label={`${name} type in words`} value={damage.note} placeholder="of the type…" onChange={(note) => set({ note: note ?? '' })} />}
-      {rider && <EditText label={`${name} condition`} value={damage.condition} placeholder="when it applies" onChange={(condition) => set({ condition })} />}
-      </div>
-      <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
-    </div>
   );
 }
 

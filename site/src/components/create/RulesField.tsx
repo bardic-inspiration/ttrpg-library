@@ -5,7 +5,9 @@ import { useContext } from 'preact/hooks';
 import { problemText } from '#site/components/create/problem-text.ts';
 import Button from '#site/components/shared/Button.tsx';
 import RulesTextEditor from '#site/components/shared/RulesTextEditor.tsx';
-import { blocklistMessages, convertLiteral, literalsIn, tokenErrors } from '#site/lib/create/editor-support.ts';
+import { blocklistMessages, convertLiteral, literalsIn, tokenErrors, typedDamage } from '#site/lib/create/editor-support.ts';
+import { editableRolls } from '#site/lib/create/slots.ts';
+import type { SlotKind } from '#lib/slots.ts';
 import { EditorEnvContext } from './editor-env.ts';
 import SlotEditor from './SlotEditor.tsx';
 
@@ -31,6 +33,12 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
   ];
   const tokenText = rules ? env?.tokenText : undefined;
   const reads = (words: string) => (tokenText ? words.replace(/\{((?!ref:)[^{}]*)\}/g, (raw, body: string) => tokenText(body) ?? raw) : words);
+  /** The control of one kind on a value already written. */
+  const reopen = (kind: SlotKind, written: string, replace: (text: string) => void) => {
+    const spec = env?.slots?.[kind];
+    const values = spec?.control === 'form' ? spec.read?.(written) : undefined;
+    return spec && values ? <SlotEditor label={kind === 'damage' ? 'Damage' : 'Dice'} spec={spec} values={values} onFill={replace} reads={reads} /> : null;
+  };
   return (
     <div class="create-field create-field--prose" role="group" aria-label={label}>
       {!hideLabel && <span class="create-field__label">{label}</span>}
@@ -49,7 +57,14 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
             const spec = env.slots?.[slot.kind];
             return spec && spec.control !== 'text' ? <SlotEditor label={slot.label} spec={spec} onFill={fill} reads={reads} /> : null;
           },
-          ...(tokenText && { tokenText, tokens: env.tokens }),
+          ...(tokenText && {
+            tokenText,
+            tokens: env.tokens,
+            tokenEditor: (body, replace) => reopen('damage', `{${body}}`, replace),
+          }),
+          ...(env.tables && env.derived && tokenText && { typedToken: (phrase: string) => typedDamage(phrase, env.derived!, env.tables!) }),
+          // A creature's damage is a token; any other text says it in words.
+          ...(env.type !== 'creature' && { values: { find: editableRolls, editor: (words, kind, replace) => reopen(kind, words, replace) } }),
         })}
       />
       {hint && <span class="create-field__hint">{hint}</span>}

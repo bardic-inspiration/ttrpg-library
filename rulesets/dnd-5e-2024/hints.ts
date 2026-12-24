@@ -31,7 +31,7 @@ const ROLLS =
 
 /** Every roll in a text: damage ("8d6 Fire damage", `{dmg:8d6:fire}`) and bare dice. The estimates and the editor both read it. */
 export function findRolls(text: string): Roll[] {
-  return [...text.matchAll(ROLLS)].flatMap((m) => {
+  return [...text.matchAll(ROLLS)].flatMap((m): Roll[] => {
     const [all, tokenDice, ability, tokenType, dice, added, types] = m;
     const place = { from: m.index, to: m.index + all.length };
     if (tokenDice !== undefined) {

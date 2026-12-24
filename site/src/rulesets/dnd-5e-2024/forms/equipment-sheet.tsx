@@ -5,6 +5,7 @@ import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { ABILITIES, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import DamageFields from '#site/components/create/DamageFields.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import EditText, { OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
@@ -29,8 +30,6 @@ type Vehicle = NonNullable<EquipmentStats['vehicle']>;
 type Variant = NonNullable<EquipmentStats['variants']>[number];
 
 const COST_UNITS = optionsOf<CostUnit>('coin');
-
-const DAMAGE_TYPES = optionsOf('damageType');
 
 // The weapon rules' entries, each in the order of its id: what a weapon's properties and mastery are picked from.
 const RULES = Object.values(import.meta.glob<{ type: string; id: string; name: string }>('@library/rulesets/dnd-5e-2024/rules/{weapon,mastery}-property/*.json', { eager: true, import: 'default' }));
@@ -261,19 +260,13 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           <>
             <dt>Damage</dt>
             <dd class="page-inline-row" data-control-path="weapon.damage">
-              <DiceField
-                label="Damage"
-                path={stats.weapon.damage.flat === undefined ? 'weapon.damage.dice' : 'weapon.damage.flat'}
-                value={stats.weapon.damage.dice ?? stats.weapon.damage.flat ?? '1d6'}
-                flat
-                onChange={(roll) => updateWeapon(withDamage(stats.weapon!, { ...(typeof roll === 'number' ? { flat: roll } : { dice: roll }), type: stats.weapon!.damage.type }))}
-              />
-              <ListPick
-                label="Damage type"
-                path="weapon.damage.type"
-                value={stats.weapon.damage.type}
-                options={DAMAGE_TYPES}
-                onChange={(type) => updateWeapon({ ...stats.weapon!, damage: { ...stats.weapon!.damage, type } })}
+              <DamageFields
+                name="Damage"
+                layout="row"
+                allows={{ fixed: true }}
+                paths={{ dice: stats.weapon.damage.flat === undefined ? 'weapon.damage.dice' : 'weapon.damage.flat', type: 'weapon.damage.type' }}
+                value={{ dice: stats.weapon.damage.dice ?? stats.weapon.damage.flat ?? '1d6', type: stats.weapon.damage.type }}
+                onChange={({ dice, type }) => updateWeapon(withDamage(stats.weapon!, { ...(typeof dice === 'number' ? { flat: dice } : { dice }), type: type! }))}
               />
             </dd>
 
