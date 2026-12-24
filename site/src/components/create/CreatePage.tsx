@@ -2,7 +2,7 @@
 // the form module's page form (the entry's sheet, edited in place, beside the margin). The form module, the check bundle,
 // the lookups, and the library's names load here, so only the create pages carry them.
 import { Component, type ComponentChildren } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
@@ -27,6 +27,7 @@ import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
 import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
 import Neighbours, { type BorrowOption } from './Neighbours.tsx';
 import type { ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
+import type { WeaponRow } from '#rulesets/dnd-5e-2024/weapons.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { suggestionsFor, visibleChips, type Row } from '#site/lib/create/suggestions.ts';
@@ -103,6 +104,8 @@ interface Loaded {
   calibration: Record<string, Row[]>;
   /** The armor a creature's AC can come from. */
   armor: ArmorRow[];
+  /** The weapons a creature's attack can be made from. */
+  weapons: WeaponRow[];
   /** The creature type profiles, for archetype starts. */
   profiles: Record<string, Profile>;
   bundle: CheckBundle;
@@ -153,19 +156,26 @@ async function loadData(base: string, ruleset: string, form: FormModule): Promis
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
 const CALIBRATED: Record<string, string[]> = { creature: ['creature'], spell: ['spell'], item: ['item', 'spell'] };
-async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile>; armor: ArmorRow[] }> {
+interface CalibrationFile {
+  rows: Row[];
+  profiles?: Record<string, Profile>;
+  armor?: ArmorRow[];
+  weapons?: WeaponRow[];
+}
+
+async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile>; armor: ArmorRow[]; weapons: WeaponRow[] }> {
   const files = await Promise.all(
-    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[], Record<string, Profile>, ArmorRow[]]> => {
+    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, CalibrationFile]> => {
       try {
         const response = await fetchFresh(`${base}data/${ruleset}/calibration/${name}.json`);
-        const file = response.ok ? ((await response.json()) as { rows: Row[]; profiles?: Record<string, Profile>; armor?: ArmorRow[] }) : undefined;
-        return [name, file?.rows ?? [], file?.profiles ?? {}, file?.armor ?? []];
+        return [name, response.ok ? ((await response.json()) as CalibrationFile) : { rows: [] }];
       } catch {
-        return [name, [], {}, []];
+        return [name, { rows: [] }];
       }
     }),
   );
-  return { rows: Object.fromEntries(files.map(([name, rows]) => [name, rows])), profiles: files.find(([name]) => name === 'creature')?.[2] ?? {}, armor: files.find(([name]) => name === 'creature')?.[3] ?? [] };
+  const creature = files.find(([name]) => name === 'creature')?.[1];
+  return { rows: Object.fromEntries(files.map(([name, file]) => [name, file.rows ?? []])), profiles: creature?.profiles ?? {}, armor: creature?.armor ?? [], weapons: creature?.weapons ?? [] };
 }
 
 /** The one-column layout's width, in the page's tokens (`--create-columns`). */
@@ -304,6 +314,7 @@ export default function CreatePage(props: CreatePageProps) {
         calibration: calibration.rows,
         profiles: calibration.profiles,
         armor: calibration.armor,
+        weapons: calibration.weapons,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
         data: await loadData(base, ruleset, form),
@@ -338,8 +349,14 @@ export default function CreatePage(props: CreatePageProps) {
   }, [loaded, open, author]);
   const entry = built?.entry;
   const components = built?.components ?? [];
-  // The library entries the page form reads (its module's `links`), each loaded once with its components.
-  const linkKeys = loaded?.form.links && open ? loaded.form.links(open.draft) : undefined;
+  // The library entries the page form reads (its module's `links`, and what its sheet asks for), each loaded once with
+  // its components.
+  const links = loaded?.form.links && open ? loaded.form.links(open.draft) : undefined;
+  const [asked, setAsked] = useState<readonly string[]>([]);
+  const load = useCallback((keys: readonly string[]) => {
+    setAsked((now) => (keys.every((key) => now.includes(key)) ? now : [...new Set([...now, ...keys])]));
+  }, []);
+  const linkKeys = asked.length ? [...(links ?? []), ...asked] : links;
   // The author's own records stand beside them, by `<type>/<id>`; an id the library holds is the library's entry.
   const userLibrary = useUserLibrary();
   const mine = useMemo(() => {
@@ -392,7 +409,7 @@ export default function CreatePage(props: CreatePageProps) {
       ...components.map((c, i) => [`${c.type}/${c.id}`, labels[i]!] as const),
     ]);
     // An entry of the author's own isn't in the Library, where a published entry's refs must resolve.
-    const unpublished = objectRefs(entry.stats).filter(({ ref }) => linkKeys?.includes(ref) && mine.has(ref));
+    const unpublished = objectRefs(entry.stats).filter(({ ref }) => links?.includes(ref) && mine.has(ref));
     const stats = open?.draft.stats;
     let derived: Derived | undefined;
     if (type === 'creature') {
@@ -485,8 +502,10 @@ export default function CreatePage(props: CreatePageProps) {
       return { chips: visibleChips(suggestions, name, dismissed), ...(found?.percentile && { percentile: found.percentile }), ...(found?.uncounted && { uncounted: found.uncounted }) };
     },
     armor: loaded?.armor ?? [],
+    weapons: loaded?.weapons ?? [],
+    spellLevel: (ref) => loaded?.calibration.spell?.find((row) => `spell/${row.id}` === ref)?.level as number | undefined,
     dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
-  }), [suggestions, dismissed, loaded?.armor]);
+  }), [suggestions, dismissed, loaded?.armor, loaded?.weapons, loaded?.calibration]);
 
   // Undo and redo by keyboard, except inside a field, whose own history it keeps.
   const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);
@@ -866,6 +885,7 @@ export default function CreatePage(props: CreatePageProps) {
               derived={derived}
               library={pageRecords}
               {...(linked && { linked })}
+              load={load}
               mine={ownRecords}
               data={loaded.data}
               {...(entry && { id: entry.id })}

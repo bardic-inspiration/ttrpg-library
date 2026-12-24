@@ -23,7 +23,7 @@ describe('dnd-5e-2024 balance targets', () => {
       rising(balance.creature.map((r) => r[key]));
     }
     rising(balance.spell.map((r) => [r.oneTarget.min, r.oneTarget.max, r.area.min, r.area.max]));
-    rising(balance.item.map((r) => [r.flatBonus, r.spellLevel, r.saveDc, r.spellAttack, r.charges]));
+    rising(balance.item.map((r) => [r.flatBonus, r.armorBonus, r.spellLevel, r.saveDc, r.spellAttack, r.charges]));
   });
 
   it('rejects an inverted range and out-of-order rows with the field path', async () => {

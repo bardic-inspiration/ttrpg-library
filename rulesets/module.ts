@@ -101,6 +101,8 @@ export interface Calibration {
   profiles?: Record<string, unknown>;
   /** The armor and shields a creature's Armor Class can be worked out from. */
   armor?: unknown[];
+  /** The weapons a creature's attack can be made from. */
+  weapons?: unknown[];
 }
 
 export interface RulesetModule {

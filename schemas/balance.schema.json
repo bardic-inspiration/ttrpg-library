@@ -70,10 +70,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rarity", "flatBonus", "spellLevel", "saveDc", "spellAttack", "extraDamage", "charges"],
+        "required": ["rarity", "flatBonus", "armorBonus", "spellLevel", "saveDc", "spellAttack", "extraDamage", "charges"],
         "properties": {
           "rarity": { "enum": ["common", "uncommon", "rare", "very-rare", "legendary"] },
           "flatBonus": { "description": "Flat bonus to attacks, damage, AC, and saves; 0 for none.", "type": "integer", "minimum": 0, "maximum": 3 },
+          "armorBonus": { "description": "The flat bonus on armor other than a shield, which sits a rarity higher.", "type": "integer", "minimum": 0, "maximum": 3 },
           "spellLevel": { "description": "Highest level of the spells it casts; 0 is a cantrip.", "type": "integer", "minimum": 0, "maximum": 9 },
           "saveDc": { "type": "integer", "minimum": 1 },
           "spellAttack": { "type": "integer", "minimum": 1 },

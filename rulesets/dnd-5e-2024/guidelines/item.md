@@ -67,7 +67,7 @@ These are this library's own targets, not SRD tables. CI doesn't enforce them;
 review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Choose `rarity` from what the item does, not the
 other way round.
 
-The targets by rarity are in [`balance.json`](../balance.json) under `item`: `flatBonus`, `spellLevel` (the highest level it casts), `saveDc`, `spellAttack`, `extraDamage`, and `charges`, with a `note` where a cell has prose.
+The targets by rarity are in [`balance.json`](../balance.json) under `item`: `flatBonus`, `armorBonus` (the same bonus on armor, which sits a rarity higher), `spellLevel` (the highest level it casts), `saveDc`, `spellAttack`, `extraDamage`, and `charges`, with a `note` where a cell has prose.
 
 - **common**: utility and flavor. No bonus to attacks, AC, or saves, and no
   damage. Good for light, comfort, signals, small tricks.

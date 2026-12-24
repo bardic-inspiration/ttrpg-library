@@ -61,6 +61,8 @@ export interface PageProps extends FormProps {
   open: string | undefined;
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`, as they load. */
   linked?: ReadonlyMap<string, Entry>;
+  /** Loads more library entries (`<type>/<id>`) into `linked`, for what an edit needs and opening the draft doesn't. */
+  load?(keys: readonly string[]): void;
   /** The active profile's own records the library has no entry for, such as a class it can write a subclass of; `saved` once its id is fixed. */
   mine?: readonly OwnRecord[];
   /** The build outputs the module's `data` names, by file name, once they load. */

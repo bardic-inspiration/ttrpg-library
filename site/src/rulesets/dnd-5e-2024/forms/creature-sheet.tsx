@@ -1,9 +1,9 @@
 // The creature create form's sheet (docs/site/create.md#the-creature-form): the creature stat block, edited in place. Every
 // printed line is the detail page's own wording (lib/creature.ts), and every stored value is edited where it prints.
 import { parseSlot } from '#lib/slots.ts';
-import { useContext } from 'preact/hooks';
+import { useContext, useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { formatCr } from '#lib/format.ts';
 import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
@@ -52,7 +52,8 @@ import ActionFields, { kindsFor } from './creature-action.tsx';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
 import { ArmorPick, Feet, Field, Optional, SpellRows, ConditionChips } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
-import { blankAction } from './creature.ts';
+import { blankAction, spellRefs } from './creature.ts';
+import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
 import type { PageProps } from './types.ts';
 import { SENSE_ORDER, SPEED_ORDER } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 
@@ -78,7 +79,7 @@ const settledAction = (action: Action): Action => ({ ...action, name: action.nam
 const printed = (line: PropertyLine | undefined, refs: TextRefs | undefined): ComponentChildren =>
   line && (line.markdown ? <span dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(line.value, refs) }} /> : line.value);
 
-export default function CreatureSheet({ draft, onChange, derived, library = [], open }: PageProps) {
+export default function CreatureSheet({ draft, onChange, derived, library = [], open, linked, load }: PageProps) {
   const env = useContext(EditorEnvContext);
   const locks = useContext(LockContext);
   const refs = env?.textRefs;
@@ -154,15 +155,31 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   };
 
   type SectionPath = ListKey | 'legendary';
-  const actionList = (path: SectionPath, noun: string, items: readonly Action[], setItems: (items: Action[]) => void, derivedList: DerivedCreature['actions'] | undefined, after?: ComponentChildren) => (
+  /** An attack taken as the weapon it's named for, with the weapon added to Gear in the same step. */
+  const arm = (items: readonly Action[], list: (next: Action[]) => Partial<CreatureStats>, at: number, action: Action, key: string) => {
+    const gear = stats.gear ?? [];
+    const carried = gear.some((item) => typeof item !== 'string' && item.ref === key);
+    update({ ...list(items.map((item, i) => (i === at ? action : item))), ...(!carried && { gear: [...gear, { ref: key }] }) });
+  };
+  const actionList = (path: SectionPath, noun: string, items: readonly Action[], listed: (items: Action[]) => Partial<CreatureStats>, derivedList: DerivedCreature['actions'] | undefined, after?: ComponentChildren) => (
     <EntryList<Action>
       path={path}
       label={noun}
       noun={noun}
       items={items}
-      onChange={setItems}
+      onChange={(next) => update(listed(next))}
       summary={(action, i) => actionItem(action, derivedList?.[i], `${path}.${i}`)}
-      render={(action, i, change) => <ActionFields key={`${path}.${i}`} path={`${path}.${i}`} list={path} action={action} derived={d} onChange={change} />}
+      render={(action, i, change) => (
+        <ActionFields
+          key={`${path}.${i}`}
+          path={`${path}.${i}`}
+          list={path}
+          action={action}
+          derived={d}
+          onChange={change}
+          weapons={{ gear: stats.gear, take: (next, key) => arm(items, listed, i, next, key) }}
+        />
+      )}
       actions={(i) => <LockToggle path={`${path}.${i}`} label={`${noun} ${i + 1}`} />}
       {...(after && { after })}
     />
@@ -184,12 +201,36 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     return (
       <section class="action-list">
         {sectionHeading(title, <GhostAdd label="Add" name={`Add ${noun}`} openPath={`${list}.${items.length}`} onAdd={() => addTo(list)} />)}
-        {actionList(list, noun, items, (next) => update({ [list]: next.length ? next : undefined }), d?.[list], after)}
+        {actionList(list, noun, items, (next) => ({ [list]: next.length ? next : undefined }), d?.[list], after)}
       </section>
     );
   };
 
   const setSpell = (patch: Partial<NonNullable<CreatureStats['spellcasting']>>) => update({ spellcasting: { ...spell!, ...patch } });
+  /** The "Shows" chips as the spells would set them, once every one of them has loaded. */
+  const shownBy = (casting: CreatureStats['spellcasting']) => {
+    const found = spellRefs(casting).map((ref) => linked?.get(ref)?.stats as SpellStats | undefined);
+    if (found.some((s) => s === undefined)) return undefined;
+    const { save, attack } = spellcastingShows(found as SpellStats[]);
+    return { noSaveDc: save ? undefined : true, includeAttack: attack ? true : undefined };
+  };
+  // The spellcasting before the author changed its spells, held until the old and new spells load: only a change asks for
+  // them. Each chip still reading what the old spells call for follows the new ones; one the author set stays.
+  const followed = useRef<CreatureStats['spellcasting']>(undefined);
+  const setSpells = (patch: Partial<NonNullable<CreatureStats['spellcasting']>>) => {
+    followed.current ??= spell;
+    load?.([...spellRefs(followed.current), ...spellRefs({ ...spell!, ...patch })]);
+    setSpell(patch);
+  };
+  useEffect(() => {
+    const before = followed.current && shownBy(followed.current);
+    const after = before && spell && shownBy(spell);
+    if (!after) return;
+    followed.current = undefined;
+    if (locked('spellcasting')) return;
+    const changed = (['noSaveDc', 'includeAttack'] as const).filter((key) => spell[key] === before[key] && after[key] !== before[key]);
+    if (changed.length) setSpell(Object.fromEntries(changed.map((key) => [key, after[key]])));
+  }, [spellRefs(spell).join(' '), linked]);
   const spellBlock = spell && d && safe(() => spellcastingBlock({ ...stats, spellcasting: { ...spell, note: settled(spell.note) } }, d, names, draft.name.trim() || 'creature', true));
   const spellcasting = spell && (
     <EditableLine
@@ -223,7 +264,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             />
           </Field>
           <Field label="Spells">
-            <SpellRows value={spell} records={records('spell')} onChange={setSpell} />
+            <SpellRows value={spell} records={records('spell')} onChange={setSpells} />
           </Field>
           <OptionalText label="Note" path="spellcasting.note" prose="note" value={spell.note} onChange={(note) => setSpell({ note })} />
         </div>
@@ -342,7 +383,14 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 editor={
                   <div class="page-card-fields">
                     {(SPEED_ORDER).map((mode) => (
-                      <Feet key={mode} label={word('speedMode', mode)} path={`speed.${mode}`} value={speed?.[mode]} onChange={(value) => update({ speed: { ...speed, [mode]: value } })} />
+                      <Feet
+                        key={mode}
+                        label={word('speedMode', mode)}
+                        path={`speed.${mode}`}
+                        value={speed?.[mode]}
+                        // Only a creature that flies hovers.
+                        onChange={(value) => update({ speed: { ...speed, [mode]: value, ...(mode === 'fly' && !value && { hover: undefined }) } })}
+                      />
                     ))}
                     <ToggleChip label="Hover" value={speed?.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />
                     <Field label="Note">
@@ -530,7 +578,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               >
                 <PrintedText text={(d && safe(() => legendaryIntro({ ...legendary, intro: settled(legendary.intro) }, d))) || 'Legendary Action Uses'} />
               </EditableLine>
-              {actionList('legendary', 'legendary action', legendary.items ?? [], (items) => update({ legendaryActions: { ...legendary, items } }), d?.legendaryActions?.items)}
+              {actionList('legendary', 'legendary action', legendary.items ?? [], (items) => ({ legendaryActions: { ...legendary, items } }), d?.legendaryActions?.items)}
             </section>
           ) : null}
           {(missing.length > 0 || !spell || !legendary) && (

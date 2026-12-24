@@ -7,6 +7,7 @@ import {
   estimateCr,
   estimateRarity,
   estimateSpellLevel,
+  flatBonus,
   type Balance,
   type CreatureColumn,
   type ItemHints,
@@ -40,6 +41,10 @@ export interface SuggestionChip {
     /** For armor: each piece and what it adds, such as "chain shirt 13". */
     pieces?: { name: string; ac: number }[];
     dex?: number;
+    /** For rarity: its bonus or spells are strong enough that the guideline has it attuned, and it isn't. */
+    attunement?: true;
+    /** For level: its damage repeats, which the guideline has take Concentration, and it takes none. */
+    concentration?: true;
   };
   /** A value the chip offers to set the field to. */
   apply?: number;
@@ -120,7 +125,7 @@ export function uncountedDamage(stats: CreatureStats): Uncounted | undefined {
 }
 
 /** A chip when the level the damage reads as is more than 1 from the chosen one. */
-export function levelChips(level: number, hints: SpellHints, balance: Balance): SuggestionChip[] {
+export function levelChips(level: number, hints: SpellHints, balance: Balance, concentrates = false): SuggestionChip[] {
   const estimate = estimateSpellLevel(hints, balance);
   if (estimate === null || Math.abs(estimate - level) <= 1) return [];
   const target = balance.spell.find((row) => row.level === estimate)!;
@@ -130,7 +135,13 @@ export function levelChips(level: number, hints: SpellHints, balance: Balance): 
       id: 'spell:level',
       field: 'level',
       kind: 'level',
-      facts: { target: `${column.min}–${column.max}`, actual: hints.dice ?? '', estimate: String(estimate), chosen: String(level) },
+      facts: {
+        target: `${column.min}–${column.max}`,
+        actual: hints.dice ?? '',
+        estimate: String(estimate),
+        chosen: String(level),
+        ...(hints.repeating && !concentrates && { concentration: true as const }),
+      },
     },
   ];
 }
@@ -142,12 +153,15 @@ export function rarityChips(stats: ItemStats, hints: ItemHints, balance: Balance
   if (chosen < 0) return [];
   const { rarity, fallback } = estimateRarity(stats, hints, balance, spellLevel);
   if (fallback || Math.abs(order.indexOf(rarity) - chosen) <= 1) return [];
+  const strongest = Math.max(0, ...(stats.spells ?? []).map((s) => (typeof s.spell === 'string' ? 0 : (spellLevel(s.spell.ref) ?? 0))));
+  const attuned = stats.attunement?.required || ['potion', 'scroll'].includes(stats.category);
+  const powerful = (flatBonus(stats, hints) ?? 0) >= 2 || strongest >= 3;
   return [
     {
       id: 'item:rarity',
       field: 'rarity',
       kind: 'rarity',
-      facts: { target: rarity, actual: stats.rarity, estimate: rarity, chosen: stats.rarity },
+      facts: { target: rarity, actual: stats.rarity, estimate: rarity, chosen: stats.rarity, ...(powerful && !attuned && { attunement: true as const }) },
     },
   ];
 }
@@ -339,7 +353,7 @@ export function suggestionsFor(type: string, stats: unknown, ctx: SuggestionCont
     const spell = stats as SpellStats;
     const own = rows.spell ?? [];
     const hints = spellHints(spell);
-    add('level', levelChips(spell.level, hints, balance));
+    add('level', levelChips(spell.level, hints, balance, spell.duration?.concentration === true));
     const damage = spellDamage(hints);
     if (damage !== undefined) {
       const result = percentileOf(own, (row) => row.level === spell.level, spellRowDamage, damage, exclude);

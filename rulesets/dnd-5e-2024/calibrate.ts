@@ -2,6 +2,7 @@
 // profiles the create forms read. Every number comes from `deriveCreature`, `creatureDpr`, or the stored
 // stats, so no page computes one.
 
+import { weaponRows } from './weapons.ts';
 import type { Calibration, LinkedEntry } from '../module.ts';
 import type { RulesData } from '#lib/rules.ts';
 import { armorRows } from './armor.ts';
@@ -114,7 +115,7 @@ function itemRows(entries: LinkedEntry[], resolve: (key: string) => LinkedEntry 
 
 export function calibrate(type: string, entries: LinkedEntry[], rules?: RulesData): Calibration | undefined {
   const own = entries.filter((e) => e.type === type).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (type === 'creature') return { rows: creatureRows(own), profiles: creatureProfiles(own), armor: armorRows(entries, rules) };
+  if (type === 'creature') return { rows: creatureRows(own), profiles: creatureProfiles(own), armor: armorRows(entries, rules), weapons: weaponRows(rules) };
   if (type === 'spell') return { rows: spellRows(own) };
   if (type === 'item') {
     const byKey = new Map(entries.map((e) => [`${e.type}/${e.id}`, e]));

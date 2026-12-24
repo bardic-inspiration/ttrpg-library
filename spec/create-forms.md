@@ -60,28 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Start creatures, spells, and items from the right values
-
-Built by #954.
-
-| Form | The form | Rule |
-|---|---|---|
-| Creature | Naming an attack for a weapon in the equipment rules offers **Use Longsword**: its die, type, reach or range, and ability, and adds it to Gear. The number of dice stays the author's | `weapon-numbers`, `attack-gear` |
-| Creature | Hover goes when Fly does | `hover-fly` |
-| Creature | “Shows save DC” and “Shows attack bonus” start from what the spells do | `spell-attack-shown` |
-| Creature | A new saving throw starts with “Half damage.” on a success | `save-success` |
-| Item | The rarity chip reads the Rules data's bonuses, then the text's. Armor has its own column in `balance.json`, `armorBonus` (+1 is Rare) | `modifier-rarity`, `armor-rarity` |
-| Item | The chip speaks at **one** step off for a plain +1, +2, or +3, and at two for the rest, as today (E-14) | |
-| Item | + Save DC starts from the spell's level, or from the attack bonus when there is one; and the other way around | `dc-level`, `dc-attack` |
-| Item, spell | The guideline's two notes go in a chip's reason, not on the page: attunement at +2 or a level 3 spell, and Concentration for damage that repeats | `attunement-power`, `repeat-concentration` |
-
-**Order:**
-
-1. Check E-14's rule on the library first. If a plain bonus would show the chip on more than 5% of the SRD items that have one, keep two steps and say so in the PR.
-2. The starts, then the weapon offer, then the chip.
-
-**Makes false:** `docs/site/create.md` “Suggestions”, which gives the rarity chip's rule; `docs/rulesets.md` if it lists `balance.json`'s columns.
-
 ## Start classes, origins, and feats from the right values
 
 Built by #955.
@@ -280,4 +258,4 @@ Built by #963.
 - **Entries.** No file under `content/` changes. The one schema change is two optional fields.
 - **Tokens, entry ids, and the validator's result.** `npm run validate` reports the same errors for every entry; #956 adds warnings, which the validator skips on SRD entries; its PR lists any homebrew entry they name.
 - **`layout: 'page'`, and exports only tests use.** Removing them would remove tests.
-- **The estimates' targets** in `balance.json`, apart from one new column for armor (#954).
+- **The estimates' targets** in `balance.json`.

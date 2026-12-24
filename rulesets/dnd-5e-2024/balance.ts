@@ -34,6 +34,8 @@ export interface SpellTarget {
 export interface ItemTarget {
   rarity: 'common' | 'uncommon' | 'rare' | 'very-rare' | 'legendary';
   flatBonus: number;
+  /** The same bonus on armor, which sits a rarity higher. */
+  armorBonus: number;
   /** The highest level of the spells it casts; 0 is a cantrip. */
   spellLevel: number;
   saveDc: number;
@@ -281,10 +283,21 @@ export interface RarityEstimate {
   fallback: boolean;
 }
 
+/** The bonuses of the Rules data that the flat bonus columns are about. */
+const FLAT_BONUSES: readonly string[] = ['ac-bonus', 'attack-bonus', 'damage-bonus', 'save-bonus'];
+
+/** Armor other than a shield, whose bonus has a column of its own. */
+const isArmor = (stats: ItemStats): boolean =>
+  stats.category === 'armor' && ![...(stats.baseItem?.oneOf ?? []), ...(stats.baseItem?.any ?? [])].some((r) => /\/shields?$/.test(r.ref ?? ''));
+
+/** An item's flat bonus: the largest the Rules data gives, or else the one its text states. */
+export const flatBonus = (stats: ItemStats, hints: ItemHints): number | undefined =>
+  Math.max(0, ...(stats.modifiers ?? []).flatMap((m) => (FLAT_BONUSES.includes(m.kind) && typeof m.value === 'number' ? [m.value] : []))) || hints.flatBonus;
+
 /**
  * The lowest rarity whose row covers each of the item's numbers, and the highest of those:
  * charges, the highest spell level it casts (`spellLevel` looks a ref up), a spell's save DC or
- * attack bonus, a flat bonus, and extra damage. An item with none of them is a utility item,
+ * attack bonus, a flat bonus (the Rules data's, or else the text's; armor has its own column), and extra damage. An item with none of them is a utility item,
  * whose rarity the table can't tell, so it gets the middle row and `fallback` is set.
  */
 export function estimateRarity(
@@ -311,7 +324,11 @@ export function estimateRarity(
     if (attackBonus !== undefined) found.push(covering((r) => r.spellAttack >= attackBonus));
   }
   if (highest !== undefined) found.push(covering((r) => r.spellLevel >= highest!));
-  if (hints.flatBonus) found.push(covering((r) => r.flatBonus >= hints.flatBonus!));
+  const bonus = flatBonus(stats, hints);
+  if (bonus) {
+    const column = isArmor(stats) ? 'armorBonus' : 'flatBonus';
+    found.push(covering((r) => r[column] >= bonus));
+  }
   if (hints.extraDamage) {
     const damage = diceTotal(hints.extraDamage);
     found.push(covering((r) => r.extraDamage !== null && diceTotal(r.extraDamage) >= damage));

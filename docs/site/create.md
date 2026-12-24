@@ -169,6 +169,16 @@ The controls in the cards (`creature-fields.tsx`) hold one stored value each:
 - a recharge is a d6 range set by its lowest roll, or a rest; uses are a number per day, with another in a lair;
 - the spells are one `RefList`, each at will or with its own number of casts per day, stored as `atWill` and `perDay`.
 
+Some values start from what the creature already says, and stay the author's to change:
+
+- an attack named for a weapon of the equipment rules offers **Use <weapon>**, which sets the kind, damage die and type, reach or range,
+  and ability (`weaponAttack`) and adds the weapon to Gear. The number of dice stays the author's, though never fewer than the weapon
+  rolls, and so do a longer reach and a two-handed die. The weapons come with the creature's calibration file;
+- while the spells are changed, **Shows** follows what they do, one chip at a time, until the author sets it: the attack bonus when a
+  spell makes a spell attack, and the save DC unless the spells only attack. Opening a creature reads no spell: the page reads them from the library
+  once the author changes the list;
+- a new saving throw starts with “Half damage.” on a success, and Hover goes when the Fly speed does.
+
 Every entry prints in full from the moment it's added. A value token still being typed reads as its text, and dice the ruleset can't
 read (in a draft saved half-typed) print as 0 (`derivable`), so one unfinished value never blanks the rest of the sheet.
 
@@ -198,6 +208,8 @@ requirement, and cursed toggle), **By variant** when `rarity` is `varies`, **Cha
 The base item's card picks whether the item is one of a list of equipment or any of some groups or items (with exceptions), each a `RefList`. The charges card holds the count as a `DiceField`, flat or rolled, the recharge as a time of day, then dice (or all of them), or in
 the author's own words, and the text for the last charge spent. The spells card is a `RefList` of library spells, or names the
 library doesn't hold, each with its charges per casting as a `RangeField`, save DC, and attack bonus, each added by a ghost add and removed by its ×.
+A save DC added starts from the attack bonus when there is one, and an attack bonus from the save DC (DC − 8); otherwise both
+start from the spell's level, by the SRD's Spell Scroll table (`scrollNumbers`).
 "+ Spells" opens the card with its library search focused, and adds no spell until one is chosen.
 While `rarity` is `varies` and the draft has exactly one variant, the type line reads "<Rarity> when saved", By variant notes "one variant:
 saved as <Rarity>", and modifiers take a single value; `toEntry` writes `rarity` as that variant's rarity, writes no `rarityVariants`, and
@@ -421,7 +433,9 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
   shows only for a column `estimateCr` flags (AC, HP, damage per round, attack bonus, save DC), and says which side of the CR's row
   the number is on. A spell's shows when the level its damage
   reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
-  chosen one. Clicking a chip shows the target range and why in a popover; Dismiss hides it until the page is reloaded. A chip's popover gives focus back to the chip on Escape.
+  chosen one. An item's flat bonus is the Rules data's, or else the text's, and on armor other than a shield it counts a rarity higher.
+  The popover's reason also says when an item that strong (a +2 bonus or a level 3 spell) takes no attunement, or repeating damage no
+  Concentration. Clicking a chip shows the target range and why in a popover; Dismiss hides it until the page is reloaded. A chip's popover gives focus back to the chip on Escape.
 - **Armor**, beside a creature's AC: a chip when AC isn't what its armor makes. `armorAc` (`rulesets/dnd-5e-2024/armor.ts`) reads
   the armor and shield the AC note names, or else those in Gear, each by its formula in the equipment rules or the library's homebrew
   armor, with DEX; a note naming natural armor or anything unknown gives nothing. The popover's **Use** button sets AC, unless AC is

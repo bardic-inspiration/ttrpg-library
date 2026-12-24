@@ -32,6 +32,12 @@ export const proficiencyMultiplier = (proficiency: Proficiency | undefined): num
 /** U+2212, the minus sign SRD 5.2 prints (docs/rulesets/dnd-5e-2024.md#creature-display-forms). */
 export const MINUS = '\u2212';
 
+/** The save DC and attack bonus a spell cast from an item has by its level: the SRD's Spell Scroll table. */
+export function scrollNumbers(level: number): { saveDc: number; attackBonus: number } {
+  const saveDc = level <= 2 ? 13 : level <= 4 ? 15 : level <= 6 ? 17 : level <= 8 ? 18 : 19;
+  return { saveDc, attackBonus: saveDc - 8 };
+}
+
 /** `+2`, `+0`, `−1`, with U+2212 for negatives. Display only. */
 export const signed = (n: number): string => (n < 0 ? `${MINUS}${-n}` : `+${n}`);
 
