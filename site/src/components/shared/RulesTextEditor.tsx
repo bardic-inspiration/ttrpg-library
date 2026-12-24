@@ -88,8 +88,8 @@ export interface RulesTextEditorProps {
   snippets?: SnippetItem[];
   /** What a slot's chip opens; `fill` puts stored text in its place. Nothing for a slot that is typed over in place. */
   slotEditor?: (slot: Slot, fill: (text: string) => void) => ComponentChildren;
-  /** What a token's chip opens, in place of the box of its code; nothing for a token with no control of its own. */
-  tokenEditor?: (body: string, replace: (text: string) => void) => ComponentChildren;
+  /** What a token's chip opens, and its title, in place of the box of its code; nothing for a token with no control of its own. */
+  tokenEditor?: (body: string, replace: (text: string) => void) => { title: string; control: ComponentChildren } | null;
   /** The token a phrase typed in full stands for, "7 (2d6) Fire damage". */
   typedToken?: (phrase: string) => string | undefined;
   values?: TextValues;
@@ -880,7 +880,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           panelRef={panel}
           anchor={anchor}
           open
-          label={chipSlot?.label ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}
+          label={chipSlot?.label ?? tokenPanel?.title ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}
           trigger="click"
           placement="auto"
           class="rte-menu rte-menu--chip"
@@ -890,11 +890,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             if (reason === 'escape') editor?.focus();
           }}
         >
-          <p class="rte-menu__title">{chipSlot?.label ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}</p>
+          <p class="rte-menu__title">{chipSlot?.label ?? tokenPanel?.title ?? (chipNode.type.name === 'ref' ? 'Change link' : 'Value')}</p>
           {chipSlot ? (
             slotEditor?.(chipSlot, (text) => replaceAt(chip, text))
           ) : tokenPanel ? (
-            tokenPanel
+            tokenPanel.control
           ) : chipNode.type.name === 'token' ? (
             <label class="rte-chip-edit">
               <input

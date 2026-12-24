@@ -163,8 +163,8 @@ The controls in the cards (`creature-fields.tsx`) hold one stored value each:
 
 - a derived number (initiative, a skill, an attack bonus, a save DC, a damage modifier) prints as it reads, and typing or dragging it
   to another stores the difference as its `adjust` or `bonus`, which underlines it in the accent;
-- damage is a count, a die chosen from the site's [dice](../styling.md#styling-system), the modifier and its ability, and a type. **Fixed** in place of
-  a die is an amount with no roll (`amount`, as in "1 Piercing damage");
+- damage is the [damage fields](#damage) as a row. **Fixed** in place of a die, from the site's [dice](../styling.md#styling-system), is an amount with no roll
+  (`amount`, as in "1 Piercing damage");
 - a recharge is a d6 range set by its lowest roll, or a rest; uses are a number per day, with another in a lair;
 - the spells are one list, each at will or with its own number of casts per day, stored as `atWill` and `perDay`.
 
@@ -304,7 +304,9 @@ from the margin's Stat blocks panel, one card per stat block.
   menu until its `/` or `@` is deleted, and closes the selection bar by letting go of the words.
 - **Chips:** a token shows its value through `renderToken`, a ref its name (or its own display text), and a [slot](#slots) what it asks for. Each has an × that
   takes it out. Clicking a chip's words, or Enter once the arrow keys reach it, edits a token's value, checked as the ruleset
-  reads it, points a link somewhere else, or fills a slot. In creature prose, typing "DC 15" and a space makes the fixed-DC token; Backspace undoes it.
+  reads it, points a link somewhere else, or fills a slot; a damage token opens the [damage form](#damage) in place of its code. In creature prose, typing
+  "DC 15" and a space makes the fixed-DC token, and a damage phrase in full ("3 (1d6) Fire damage" and what ends it) makes the damage token where an
+  ability, or none, gives its numbers; Backspace undoes either.
   A chip's panel takes focus as it opens and closes when focus leaves it, its chip is deleted, or a press lands elsewhere; a value
   typed into it is kept unless Escape closed it. A letter typed against a value or a blank starts a new word; against a link it joins it.
   A chip goes in with the bold and italic in force.
@@ -339,10 +341,27 @@ corner ("2 to fill"). Clicking one, or Tab, opens the control its kind takes; En
 | Control | Kinds |
 |---|---|
 | A list to pick from by typing, or words of the author's own | `ability`, `condition` (a link), `damage-type`, `duration`, `creature-size`, `attack`, `time-of-day`, a creature's `attack-bonus` |
-| A few fields, and the words they make | `damage` (dice and type), `area` (size and shape, "a 20-foot-radius Sphere"), `dice`, `cantrip-scaling`, `feet`, `count`, `spell-level` |
+| A few fields, and the words they make | `damage` (the [damage form](#damage)), `area` (size and shape, "a 20-foot-radius Sphere"), `dice`, `cantrip-scaling`, `feet`, `count`, `spell-level` |
 | Typed over in place | `text` |
 
 What a slot writes follows the prose it is in: a creature's `damage`, `dice`, and `attack-bonus` are tokens its sheet derives, and any other type's are plain text. A spell's `damage` starts at its level's one-target dice from `balance.json`, and elsewhere outside creature prose at 8d6.
+
+### Damage
+
+Damage has one set of fields, `DamageFields` (`components/create/DamageFields.tsx`), in one order: how many dice, which die, what's added, and the type. It is
+a small form in text and a row in a card, and each place says what it allows:
+
+| Place | Also allows |
+|---|---|
+| A creature's text | An ability, or no type |
+| Any other text | A plain bonus |
+| An action's damage | An ability, an adjustment, a fixed amount, a type in words, and when it applies |
+| A weapon's damage | A fixed amount |
+
+The form opens again on what is written. A slot's spec pairs `text(values)` with `read(text)`, its inverse, so a filled slot's token and words reopen the
+control that wrote them, with **Update** in place of **Insert**. Under the fields it says the damage both ways, "7 (2d6) Fire damage: 2d6, 7 on average".
+In a text with no tokens, the editor underlines the rolls `findRolls` (the ruleset's `hints.ts`, which the [suggestions](#suggestions) read too) finds:
+damage of one type opens the damage form, and other dice the dice form. Update replaces the words, and the text stays plain words.
 
 ## The editor in the forms
 
@@ -353,7 +372,7 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
 - **`@`** searches the library's entries and the ruleset's rules by name (`refChoices` in `lib/create/editor-support.ts`) and inserts a
   `{ref:<type>/<id>}`. Text that names SRD content missing from the library stays plain.
 - **`/`** offers the values that go in as a [slot](#slots) (damage, dice, an area, an ability, a condition, a duration) and, in creature prose only, the tokens `{atk:}`, `{dc:}`, `{dc=}`, `{dmg:}`, `{mod:}`, and `{pb}`; every type's prose also gets the
-  ruleset's skeletons. A chip's value edits the token. The chips follow the draft a beat behind the typing, from `derive`.
+  ruleset's skeletons. "Damage roll" goes in as a slot, which opens the [damage form](#damage). A chip's value edits the token. The chips follow the draft a beat behind the typing, from `derive`.
 - **Rule mentions:** a condition, equipment, or glossary name written exactly as the rules spell it is underlined, and one click links it, by the rules
   of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
   links at its first mention.

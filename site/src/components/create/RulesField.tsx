@@ -60,7 +60,10 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
           ...(tokenText && {
             tokenText,
             tokens: env.tokens,
-            tokenEditor: (body, replace) => reopen('damage', `{${body}}`, replace),
+            tokenEditor: (body, replace) => {
+              const control = reopen('damage', `{${body}}`, replace);
+              return control && { title: 'Damage', control };
+            },
           }),
           ...(env.tables && env.derived && tokenText && { typedToken: (phrase: string) => typedDamage(phrase, env.derived!, env.tables!) }),
           // A creature's damage is a token; any other text says it in words.
