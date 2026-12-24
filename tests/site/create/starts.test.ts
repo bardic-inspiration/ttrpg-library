@@ -8,11 +8,11 @@ import CreatePage from '#site/components/create/CreatePage.tsx';
 import { balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import { itemHints, spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
 import { namedWeapon, weaponRows } from '#rulesets/dnd-5e-2024/weapons.ts';
-import type { EquipmentStats, ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { CreatureStats, EquipmentStats, ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { chipText } from '#site/components/create/suggestion-text.ts';
 import { levelChips, rarityChips } from '#site/lib/create/suggestions.ts';
 import { weaponAttack, withKind } from '#site/rulesets/dnd-5e-2024/forms/creature-action.tsx';
-import { blankAction } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
+import { blankAction, spellRefs } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { checkBundle, pickOption, read, RULESET } from './helpers.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 300));
@@ -80,6 +80,11 @@ describe('a creature’s starts', { timeout: 30_000 }, () => {
     await press(el, 'Attack bonus');
     await cast(el, 'Mage Armor');
     expect(pressed(el, 'Attack bonus')).toBe(false);
+  });
+
+  it('links only a spell that has a ref', () => {
+    const casting = { atWill: [{ ref: 'spell/fire-bolt' }, {}, 'Mage Hand'] } as unknown as CreatureStats['spellcasting'];
+    expect(spellRefs(casting)).toEqual(['spell/fire-bolt']);
   });
 
   it('drops Hover when Fly goes', async () => {
