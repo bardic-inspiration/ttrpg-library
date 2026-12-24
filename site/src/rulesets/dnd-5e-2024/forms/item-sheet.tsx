@@ -249,7 +249,7 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
             label="Ability"
             path={`${path}.ability`}
             value={modifier.ability ?? 'str'}
-            options={ABILITIES.map((a) => ({ value: a, label: a.toUpperCase() }))}
+            options={optionsOf('ability')}
             onChange={(ability) => set({ ability: ability as Ability })}
           />
         )}

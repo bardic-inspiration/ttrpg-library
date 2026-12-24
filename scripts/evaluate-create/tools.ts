@@ -26,10 +26,10 @@ const at = (lab: Lab, type: string, key?: string) => `${lab.url}dnd-5e-2024/crea
 /** A creature nobody has finished: a name, an unnamed action with half a phrase, and a trait with no text. */
 async function unfinished(form: Form, name = 'Half Beast'): Promise<void> {
   if (name) await form.name(name);
-  await form.press('+ Traits', form.sheet());
+  await form.press('+ Trait', form.sheet());
   await form.fill('Name', 'Odd Hide', await form.openCard('traits.0'));
   await form.done();
-  if ((await form.page.locator('[data-card-path="actions.0"]').count()) === 0) await form.press('+ Actions', form.sheet());
+  if ((await form.page.locator('[data-card-path="actions.0"]').count()) === 0) await form.press('+ Action', form.sheet());
   const card = await form.openCard('actions.0');
   await form.control('Kind', card).selectOption('other');
   await card.locator('.rte__content').first().click();
@@ -366,7 +366,7 @@ const TOOLS: Probe[] = [
     name: 'adding variants to equipment', type: 'equipment', from: 'hooked-glaive', expect: 'the cost and weight are kept, or come back with the variants removed',
     run: async (form) => {
       const before = await stats(form);
-      await form.press('+ Variants');
+      await form.press('+ Variant');
       await form.press('Remove variants');
       const after = await stats(form);
       return verdict(differences(before, after), 'the same');

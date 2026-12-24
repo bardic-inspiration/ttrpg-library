@@ -102,7 +102,7 @@ const work = async () => {
       if (entry.examples.length < 4) entry.examples.push({ seed, step, after: list.slice(Math.max(0, step - 5), step + 1).map(say), saw: saw.slice(0, 400) });
     };
     try {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       await form.fill('Name', 'Trait', await form.openCard(CARD));
       await form.card(CARD).locator('.rte__content').first().click();
       const flat = (text: string) => text.replace(/\s/g, '');

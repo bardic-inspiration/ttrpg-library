@@ -137,9 +137,9 @@ describe('the creature page', () => {
 
   it('prints a new action, trait, and spellcasting in full from the moment each is added', async () => {
     const el = await openPage();
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     expect(printed(el, 'actions.0')).toBe('Unnamed. Melee Attack Roll: +2, reach 5 ft. Hit: 3 (1d6) Slashing damage.');
-    await press(el, '+ Traits');
+    await press(el, '+ Trait');
     expect(printed(el, 'traits.0')).toContain('Describe what it does');
     await press(el, '+ Spellcasting');
     expect(printed(el, 'spellcasting')).toBe('Spellcasting. The creature casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 10):');
@@ -161,7 +161,7 @@ describe('the creature page', () => {
 
   it('offers a trait only what a trait can be', async () => {
     const el = await openPage();
-    await press(el, '+ Traits');
+    await press(el, '+ Trait');
     expect([...el.querySelectorAll('select[aria-label="Kind"] option')].map((o) => (o as HTMLOptionElement).value)).toEqual(['other', 'save']);
   });
 
@@ -181,7 +181,7 @@ describe('the creature page', () => {
 
   it('chooses the damage die, or a fixed amount in its place', async () => {
     const el = await openPage();
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     const choose = async (name: string) => {
       el.querySelector<HTMLButtonElement>('.page-die-pick__trigger')!.click();
       await flush();
@@ -196,7 +196,7 @@ describe('the creature page', () => {
 
   it('sets a recharge as a range of the d6, and uses as numbers', async () => {
     const el = await openPage();
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     await pick(el, 'Recharge', 'roll');
     const low = spin(el, 'Recharges on this roll or higher');
     low.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true }));

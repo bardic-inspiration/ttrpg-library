@@ -189,7 +189,7 @@ describe('Start from', () => {
     const el = await openPage('creature', 'stat-block');
     const dialog = () => el.querySelector('#create-archetype')!.textContent!;
     expect(dialog()).not.toContain('Undo brings it back');
-    await press(el, '+ Traits');
+    await press(el, '+ Trait');
     await leave();
     expect(dialog()).toContain('Undo brings it back');
     await press(el, 'More');

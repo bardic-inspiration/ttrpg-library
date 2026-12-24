@@ -4,7 +4,7 @@ import type { ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-op
 import { OPTION_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import EditText from './EditText.tsx';
 import { Field, Fields, Optional } from './Field.tsx';
-import { CostField } from './CostField.tsx';
+import { OptionCostField } from './OptionCostField.tsx';
 import { partLabel } from '#site/lib/create/components.ts';
 
 export interface OptionCardProps {
@@ -50,7 +50,7 @@ export default function OptionCard({ path, option, onChange }: OptionCardProps) 
         <EditText label="Option name" path={`${path}.name`} value={option.name} placeholder="Option name" onChange={(name) => onChange({ ...option, name: name ?? '' })} />
       </Field>
       <Field label="Cost">
-        <CostField path={`${path}.cost`} value={option.stats.cost} onChange={(value) => setPart('cost', value)} />
+        <OptionCostField path={`${path}.cost`} value={option.stats.cost} onChange={(value) => setPart('cost', value)} />
       </Field>
       <EditText label="Prerequisite" path={`${path}.prerequisite`} value={option.stats.prerequisite} prose="note" onChange={(value) => setPart('prerequisite', value)} />
       <EditText label="Text" path={`${path}.text`} value={option.stats.text} prose="rules" onChange={(text) => onChange({ ...option, stats: { ...option.stats, text: text ?? '' } })} />

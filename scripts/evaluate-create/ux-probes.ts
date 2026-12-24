@@ -13,7 +13,7 @@ const using = async <T>(type: string, id: string | undefined, options: Parameter
 /** A creature with a trait whose text holds one value from `/`, its box open. */
 const withValue = (item: string, code: string, leave: (form: Form) => Promise<void>) => using('creature', undefined, {}, async (form) => {
   const { page } = form;
-  await form.press('+ Traits');
+  await form.press('+ Trait');
   const card = page.locator('[data-card-body]:visible').first();
   await form.editor('Text', card).click();
   await page.keyboard.type(`It takes /${item.split(' ')[0]}`);
@@ -35,7 +35,7 @@ const enter = (f: Form) => f.page.keyboard.press('Enter');
 const search = (type: string, field: string, words: string[], trigger = '/') => using(type, undefined, {}, async (form) => {
   // The values a creature’s text can hold come with the ruleset’s tables, a moment after the page.
   await form.page.waitForTimeout(2000);
-  if (type === 'creature') await form.press('+ Traits');
+  if (type === 'creature') await form.press('+ Trait');
   await form.editor(field).click();
   const out: Record<string, string[]> = {};
   for (const word of words) {
@@ -54,7 +54,7 @@ const probes: Probe[] = [
   valueProbe('E-6', 'Damage roll', 'dmg:1d6:fire', 'press elsewhere in the card', (f) => f.page.locator('[data-card-body]').getByText('Uses', { exact: true }).click()),
   valueProbe('E-6', 'Damage roll', 'dmg:1d6:fire', 'press Done', (f) => f.press('Done')),
   { id: 'E-2', what: 'The / menu: point at a row that isn’t the one Enter takes', run: () => using('creature', undefined, {}, async (form) => {
-    await form.press('+ Traits');
+    await form.press('+ Trait');
     await form.editor('Text').click();
     await form.page.keyboard.type('/');
     const rows = form.page.locator('.rte-menu:visible [role=option]');
@@ -91,7 +91,7 @@ const probes: Probe[] = [
     return { holds: wrapped.length === 0, saw: wrapped };
   }) },
   { id: 'E-7', what: 'Press + Traits, then type “Burning Hide”', run: () => using('creature', undefined, {}, async (form) => {
-    await form.press('+ Traits');
+    await form.press('+ Trait');
     await form.page.waitForTimeout(200);
     await form.page.keyboard.type('Burning Hide');
     await form.page.waitForTimeout(400);
@@ -140,7 +140,7 @@ const probes: Probe[] = [
     return { holds: ![...of('warning')].some((s) => of('error').has(s)), saw: { error: [...of('error')], warning: [...of('warning')] } };
   }) },
   { id: 'E-17', what: 'Type “3 (1d6) Fire damage” in a trait: does the note speak a player’s words?', run: () => using('creature', undefined, {}, async (form) => {
-    await form.press('+ Traits');
+    await form.press('+ Trait');
     await form.editor('Text').click();
     await form.page.keyboard.type('It takes 3 (1d6) Fire damage.');
     await form.page.waitForTimeout(400);
@@ -152,7 +152,7 @@ const probes: Probe[] = [
   { id: 'E-19', what: 'A creature in plate armor and a shield: what its Balance chip says', run: () => using('creature', undefined, {}, async (form) => {
     await form.select('Armor', 'plate armor');
     await form.press('Shield');
-    await form.press('+ Traits');
+    await form.press('+ Trait');
     await form.done();
     await form.page.getByRole('button', { name: /AC is off/ }).first().click();
     const says = await form.page.locator('.floating:visible').first().innerText();

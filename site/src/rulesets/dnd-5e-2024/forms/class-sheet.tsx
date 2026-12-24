@@ -496,7 +496,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               }
               actions={
                 <Button variant="ghost" disabled={skillsFrom.length === 0} onClick={(event: Event) => (keepFocus((event.currentTarget as Element).parentElement), patch({ skills: { choose: stats.skills.choose } }))}>
-                  Clear
+                  Remove all
                 </Button>
               }
             >

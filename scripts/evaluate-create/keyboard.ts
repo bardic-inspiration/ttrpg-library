@@ -39,7 +39,7 @@ class Hands {
 const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
   'task 1, damage typed': { type: 'creature', run: async (h) => {
     await h.skip(); await h.reach('Name'); await h.type('Cinder Hound');
-    await h.reach('+ Traits'); await h.press('Enter');
+    await h.reach('+ Trait'); await h.press('Enter');
     await h.reach('Name', 'trait name'); await h.type('Burning Hide');
     await h.reach('Uses per day'); await h.press('ArrowUp');
     await h.reach('Text'); await h.type('A creature that hits it with a melee attack takes 1d6 Fire damage.');
@@ -49,7 +49,7 @@ const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
   } },
   'task 1, damage from /': { type: 'creature', run: async (h) => {
     await h.skip(); await h.reach('Name'); await h.type('Cinder Hound');
-    await h.reach('+ Traits'); await h.press('Enter');
+    await h.reach('+ Trait'); await h.press('Enter');
     await h.reach('Text'); await h.type('A creature that hits it takes /damage'); await h.press('ArrowDown', 'Enter');
     // The value now stands before the cursor. The keys that select it are the only way to its box.
     await h.press('ArrowLeft'); await h.press('Enter');
@@ -59,7 +59,7 @@ const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
   'task 4': { type: 'spell', run: async (h) => {
     await h.skip(); await h.reach('Name'); await h.type('Cinder Burst');
     await h.reach('Level'); await h.press('ArrowUp', 'ArrowUp');
-    await h.reach('Area'); await h.press('Enter');
+    await h.reach('+ Area'); await h.press('Enter');
     await h.reach('Effect'); await h.type('/area sp'); await h.press('Enter', 'Enter');
     await h.type('dex'); await h.press('Enter'); await h.type('8'); await h.press('Enter');
     await h.reach('Using a Higher-Level Spell Slot'); await h.type('/high'); await h.press('Enter');

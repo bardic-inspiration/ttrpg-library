@@ -9,7 +9,7 @@ import { openLab, type Form } from './driver.ts';
 
 /** A prose field of each form, opened from a blank page, and where the entry keeps it. */
 const FIELDS: Record<string, { label: string; open?: (form: Form) => Promise<unknown>; text: (stats: Record<string, any>) => string | undefined }> = {
-  creature: { label: 'Text', open: async (f) => { await f.press('+ Traits', f.sheet()); await f.openCard('traits.0'); }, text: (s) => s.traits?.[0]?.text },
+  creature: { label: 'Text', open: async (f) => { await f.press('+ Trait', f.sheet()); await f.openCard('traits.0'); }, text: (s) => s.traits?.[0]?.text },
   spell: { label: 'Effect', text: (s) => s.effect },
   item: { label: 'Effect', text: (s) => s.effect },
   equipment: { label: 'Rules text', text: (s) => s.text },

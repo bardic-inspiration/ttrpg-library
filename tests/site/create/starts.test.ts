@@ -189,7 +189,7 @@ describe('an attack named for a weapon', { timeout: 30_000 }, () => {
 
   it('is offered in the card, adds the weapon to Gear, and undoes both', async () => {
     const el = await openPage({ 'creature.json': { rows: [], weapons: rows }, 'lookups.json': [{ key: 'equipment/longsword', name: 'Longsword', group: false, path: `${RULESET}/rules/weapons/#equipment-longsword` }] });
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     const name = el.querySelector<HTMLElement>('[data-card-body="actions.0"] [data-control-path="actions.0.name"]')!;
     const input = (name.matches('input, textarea') ? name : name.querySelector('input, textarea')) as HTMLInputElement;
     input.value = 'Longsword';

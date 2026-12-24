@@ -203,7 +203,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
               onChange={(text) => patch({ text: text ?? '' })}
             />
             <GhostAdd
-              label="Named benefits"
+              label="Named benefit"
               path="benefits"
               openPath="benefits.0"
               onAdd={() => {

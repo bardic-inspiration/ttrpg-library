@@ -20,7 +20,7 @@ const kind = (w: Walk) => w.labeled('Kind', w.card());
 export const TASKS: readonly Task[] = [
   { n: 1, type: 'creature', goal: 'A trait that deals 1d6 Fire damage to a melee attacker, once a day', route: 'the / menu', run: async (w) => {
     await name(w, 'Cinder Hound');
-    await w.add(w.button('+ Traits'), '+ Traits');
+    await w.add(w.button('+ Trait'), '+ Trait');
     await w.fill(w.labeled('Name', w.card()), 'Burning Hide', 'trait name');
     await w.number(w.labeled('Uses per day', w.card()), 1, 'Uses');
     await w.tap(w.editor('Text'), 'Text');
@@ -34,7 +34,7 @@ export const TASKS: readonly Task[] = [
   } },
   { n: 1.5, type: 'creature', goal: 'The same trait, with its damage typed as the books print it, “3 (1d6)”', route: 'typing', run: async (w) => {
     await name(w, 'Cinder Hound');
-    await w.add(w.button('+ Traits'), '+ Traits');
+    await w.add(w.button('+ Trait'), '+ Trait');
     await w.fill(w.labeled('Name', w.card()), 'Burning Hide', 'trait name');
     await w.number(w.labeled('Uses per day', w.card()), 1, 'Uses');
     await w.tap(w.editor('Text'), 'Text');
@@ -53,15 +53,15 @@ export const TASKS: readonly Task[] = [
   } },
   { n: 3, type: 'creature', goal: 'A breath weapon that recharges, and a Multiattack that uses it', route: 'three actions', run: async (w) => {
     await name(w, 'Ash Drake');
-    await w.add(w.button('+ Actions'), '+ Actions');
+    await w.add(w.button('+ Action'), '+ Action');
     await w.fill(w.labeled('Name', w.card()), 'Claw', 'action name');
     await w.done();
-    await w.add(w.button('Add action'), '+ Add');
+    await w.add(w.button('+ Action'), '+ Action');
     await w.fill(w.labeled('Name', w.card()), 'Ember Breath', 'action name');
     await w.choose(kind(w), 'Saving throw', 'Kind');
     await w.choose(w.labeled('Recharge', w.card()), 'on a d6 roll of', 'Recharge');
     await w.done();
-    await w.add(w.button('Add action'), '+ Add');
+    await w.add(w.button('+ Action'), '+ Action');
     await w.fill(w.labeled('Name', w.card()), 'Multiattack', 'action name');
     await w.choose(kind(w), 'Description', 'Kind');
     await w.tap(w.editor('Text'), 'Text');
@@ -80,7 +80,7 @@ export const TASKS: readonly Task[] = [
   { n: 4, type: 'spell', goal: 'A leveled area spell that scales, with a save for half damage', route: 'the Area spell phrase', run: async (w) => {
     await name(w, 'Cinder Burst');
     await w.number(w.labeled('Level', w.sheet()), 3, 'Level');
-    await w.tap(w.button('Area', w.sheet()), 'Area');
+    await w.tap(w.button('+ Area', w.sheet()), '+ Area');
     await w.tap(w.editor('Effect'), 'Effect');
     await w.detour('/sav, then Enter, takes Ability instead of the saving throw phrase', 'E-9', async () => {
       await w.type('/sav');

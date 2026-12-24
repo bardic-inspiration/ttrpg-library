@@ -5,6 +5,7 @@ import { useContext, useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { formatCr } from '#lib/format.ts';
+import { capitalize } from '#lib/wording/grammar.ts';
 import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
@@ -201,7 +202,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     if (!items.length && !after) return null;
     return (
       <section class="action-list">
-        {sectionHeading(title, <GhostAdd label="Add" name={`Add ${noun}`} openPath={`${list}.${items.length}`} onAdd={() => addTo(list)} />)}
+        {sectionHeading(title, <GhostAdd label={capitalize(noun)} openPath={`${list}.${items.length}`} onAdd={() => addTo(list)} />)}
         {actionList(list, noun, items, (next) => ({ [list]: next.length ? next : undefined }), d?.[list], after)}
       </section>
     );
@@ -283,10 +284,10 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   );
   const missing = (
     [
-      ['Traits', 'traits'],
-      ['Actions', 'actions'],
-      ['Bonus actions', 'bonusActions'],
-      ['Reactions', 'reactions'],
+      ['Trait', 'traits'],
+      ['Action', 'actions'],
+      ['Bonus action', 'bonusActions'],
+      ['Reaction', 'reactions'],
     ] as const
   ).filter(([, list]) => !stats[list]?.length && !(list === 'actions' && spell));
 
@@ -562,8 +563,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               {sectionHeading(
                 'Legendary Actions',
                 <GhostAdd
-                  label="Add"
-                  name="Add legendary action"
+                  label="Legendary action"
                   openPath={`legendary.${legendary.items?.length ?? 0}`}
                   onAdd={() => update({ legendaryActions: { ...legendary, items: [...(legendary.items ?? []), blankAction()] } })}
                 />,
@@ -598,7 +598,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 <GhostAdd key={list} label={label} openPath={`${list}.0`} onAdd={() => addTo(list)} />
               ))}
               {!spell && <GhostAdd label="Spellcasting" openPath="spellcasting" onAdd={() => update({ spellcasting: { ability: 'wis' } })} />}
-              {!legendary && <GhostAdd label="Legendary actions" openPath="legendary.0" onAdd={() => update({ legendaryActions: { uses: 3, items: [blankAction()] } })} />}
+              {!legendary && <GhostAdd label="Legendary action" openPath="legendary.0" onAdd={() => update({ legendaryActions: { uses: 3, items: [blankAction()] } })} />}
             </div>
           )}
         </div>

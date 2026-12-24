@@ -310,7 +310,7 @@ export default function ActionFields({ path, list, action, derived, onChange, we
       {uses('text') && <EditText label="Text" path={`${path}.text`} prose="rules" value={action.text} onChange={(text) => set({ text: text ?? '' })} />}
       {(uses('damage') || waiting.length > 0) && (
         <div class="page-chip-group">
-          {uses('damage') && <GhostAdd label={damage.length ? 'More damage' : 'Damage'} onAdd={() => setDamage([...damage, { dice: '1d6', type: damage.at(-1)?.type ?? 'slashing' }])} />}
+          {uses('damage') && <GhostAdd label="Damage" onAdd={() => setDamage([...damage, { dice: '1d6', type: damage.at(-1)?.type ?? 'slashing' }])} />}
           {waiting.map((field) => (
             <GhostAdd key={field} label={PROSE_LABELS[field]} onAdd={() => setAsked(new Set([...asked, field]))} />
           ))}

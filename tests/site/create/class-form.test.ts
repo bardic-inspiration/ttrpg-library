@@ -417,7 +417,7 @@ describe('class sheet', () => {
     expect(stats(own.state.latest)).toMatchObject({ armor: 'Light armor made of silk', training: { start: { armor: ['light-armor'] } } });
   });
 
-  it('chooses tools by kind, and Clear empties the skills to choose from', async () => {
+  it('chooses tools by kind, and Remove all empties the skills to choose from', async () => {
     const { el, state } = harness({ ...classForm.blank!(), name: 'Weaver' });
     await flush();
     await pressIn(el, 'tools', 'Musical Instrument', "Artisan's Tools");
@@ -426,7 +426,7 @@ describe('class sheet', () => {
     expect(stats(state.latest)).not.toHaveProperty('tools');
     await pressIn(el, 'skills.from', 'Stealth', 'Arcana');
     expect(stats(state.latest).skills).toEqual({ choose: 2, from: ['arcana', 'stealth'] });
-    buttons(el).find((b) => b.textContent === 'Clear')!.click();
+    buttons(el).find((b) => b.textContent === 'Remove all')!.click();
     await flush();
     expect(stats(state.latest).skills).toEqual({ choose: 2 });
   });

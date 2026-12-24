@@ -194,7 +194,7 @@ describe('feat page form', () => {
     }
     const el = mount(h(Harness, {}));
     await flush();
-    [...el.querySelectorAll<HTMLButtonElement>('.page-ghost-add')].find((b) => b.textContent === '+ Named benefits')!.click();
+    [...el.querySelectorAll<HTMLButtonElement>('.page-ghost-add')].find((b) => b.textContent === '+ Named benefit')!.click();
     await flush();
     expect(latest.stats).toEqual({ category: 'general', benefits: [{ name: '', text: 'You gain a bonus.' }] });
   });

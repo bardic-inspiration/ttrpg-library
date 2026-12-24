@@ -1,7 +1,5 @@
 // The equipment create form's sheet (docs/site/create.md#the-equipment-form).
-import { keepFocus } from '#site/components/shared/focus.ts';
 import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { move } from '#site/lib/move.ts';
@@ -193,7 +191,10 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
 
       {hasVariants ? (
         <div class="statblock-section" data-control-path="variants">
-          <h3 class="statblock-section__title">Variants</h3>
+          <h3 class="statblock-section__title">
+            Variants
+            <RemoveButton label="Remove variants" onClick={() => clearVariants()} />
+          </h3>
           <DataTable
             layout="static"
             columns={[
@@ -253,14 +254,11 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           />
           <div class="page-adds">
             <GhostAdd label="Variant" onAdd={addVariant} />
-            <Button variant="ghost" class="page-ghost-add" onClick={(event: Event) => (keepFocus((event.currentTarget as Element).parentElement), clearVariants())}>
-              Remove variants
-            </Button>
           </div>
         </div>
       ) : (
         <div class="statblock-section">
-          <GhostAdd label="Variants" onAdd={startVariants} />
+          <GhostAdd label="Variant" onAdd={startVariants} />
         </div>
       )}
 
