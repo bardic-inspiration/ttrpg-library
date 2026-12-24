@@ -143,11 +143,8 @@ export const TASKS: readonly Task[] = [
     await w.done();
     await w.add(w.button('+ Spells'), '+ Spells');
     const search = w.labeled('Add a spell from the library');
-    await w.detour('From Library adds a second row and leaves the first as “Unnamed spell”, with no problem', 'E-8', async () => {
-      await w.find(search, 'gust', 'Gust of Wind', 'From Library');
-      await w.find(search, 'wind wall', 'Wind Wall', 'From Library');
-      await w.tap(w.button('Remove spell 1'), 'Remove spell 1');
-    });
+    await w.find(search, 'gust', 'Gust of Wind', 'From Library');
+    await w.find(search, 'wind wall', 'Wind Wall', 'From Library');
     for (const nth of [1, 2]) {
       const row = w.card().getByRole('group', { name: `Spell ${nth}`, exact: true });
       await w.add(row.getByRole('button', { name: '+ Charges' }), `+ Charges, spell ${nth}`);

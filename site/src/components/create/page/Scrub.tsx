@@ -18,6 +18,8 @@ export interface ScrubProps<T extends string | number = number> {
   min?: number;
   max?: number;
   step?: number;
+  /** A fraction is a value too: what is typed is kept, not rounded to a step. */
+  decimal?: boolean;
   /** Fixed ordered values to scrub through by index (e.g. Cantrip, 1..9). */
   steps?: readonly (T | ScrubStep<T>)[];
   /** Formats the printed text when not editing. */
@@ -44,6 +46,7 @@ export default function Scrub<T extends string | number = number>({
   min,
   max,
   step = 1,
+  decimal,
   steps,
   format,
   class: extra,
@@ -107,7 +110,7 @@ export default function Scrub<T extends string | number = number>({
     }
     const parsed = Number(trimmed);
     if (!Number.isNaN(parsed)) {
-      const next = clamp(parsed, min, max);
+      const next = clamp(decimal ? parsed : Math.round(parsed / step) * step, min, max);
       if (next !== value) onChange(next as T);
     }
   };

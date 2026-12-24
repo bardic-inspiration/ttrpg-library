@@ -28,6 +28,7 @@ import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
 import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -206,6 +207,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const parentSlug = slug(draft.name) || 'untitled';
   const words = classWords(draft.name || 'Class');
   const names = new Map(library.map((record) => [`${record.type}/${record.id}`, record.name]));
+  const keptCantrips = useKept(stats.spellcasting?.cantrips);
 
   const patch = (next: Partial<ClassStats>) => onChange({ ...draft, stats: { ...stats, ...next } });
   const setFeatures = (next: ClassFeatureDraft[]) =>
@@ -476,7 +478,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               value={spellcasting.cantrips !== undefined}
               onChange={(on) => {
                 const { cantrips: _cantrips, ...rest } = spellcasting;
-                setSpellcasting(on ? { ...rest, cantrips: [...BLANK_CANTRIPS] } : rest);
+                setSpellcasting(on ? { ...rest, cantrips: keptCantrips ?? [...BLANK_CANTRIPS] } : rest);
               }}
             />
             <RemoveButton label="Remove spellcasting" onClick={() => setSpellcasting(undefined)} />

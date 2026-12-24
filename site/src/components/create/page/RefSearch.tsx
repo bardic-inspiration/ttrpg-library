@@ -1,7 +1,7 @@
 // Search for a library entry to add to a page form's list (docs/site/create.md#page-forms), such as a creature's gear or spells:
 // a search field whose matches drop under it. Choosing one adds its ref; where the list takes plain text, what was typed can be added
 // as written when the library has nothing by that name.
-import { useId, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import Floating from '#site/components/shared/Floating.tsx';
 import EntryRow from '#site/components/shared/EntryRow.tsx';
 import { ComboboxInput } from '#site/components/shared/ComboboxInput.tsx';
@@ -22,6 +22,8 @@ export interface RefSearchProps {
   /** The entries listed before anything is typed, where they're few enough to choose from by eye. */
   offer?: readonly RefRecord[];
   path?: string;
+  /** Takes focus as it appears, in a card opened to add to an empty list. */
+  autoFocus?: boolean;
 }
 
 interface Choice {
@@ -33,13 +35,17 @@ interface Choice {
   take: () => void;
 }
 
-export default function RefSearch({ label, records, onRef, onText, offer = [], path }: RefSearchProps) {
+export default function RefSearch({ label, records, onRef, onText, offer = [], path, autoFocus }: RefSearchProps) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   /** The match in hand: the first of what was typed, and none of the entries offered until an arrow key reaches one. */
   const [active, setActive] = useState(-1);
+  // Before the card around it takes focus, which it leaves to a control that already has it.
+  useLayoutEffect(() => {
+    if (autoFocus) box.current?.querySelector('input')?.focus();
+  }, []);
   // The `@` that links an entry in prose works here too.
   const text = query.trim().replace(/^@/, '').trim();
 

@@ -68,7 +68,9 @@ describe('the spell form', () => {
     expect(cantripHtml).toContain('data-control-path="cantripUpgrade"');
     expect(cantripHtml).not.toContain('data-control-path="higherLevels"');
 
-    const leveledDraft = { ...cantripDraft, stats: { ...(cantripDraft.stats as SpellStats), level: 1 } };
+    // With no upgrade text: a box holding text the new level doesn't use stays (kept-values.test.ts).
+    const { cantripUpgrade: _upgrade, ...stats } = cantripDraft.stats as SpellStats;
+    const leveledDraft = { ...cantripDraft, stats: { ...stats, level: 1 } };
     const leveledHtml = renderPage(leveledDraft);
     expect(leveledHtml).toContain('data-control-path="higherLevels"');
     expect(leveledHtml).not.toContain('data-control-path="cantripUpgrade"');

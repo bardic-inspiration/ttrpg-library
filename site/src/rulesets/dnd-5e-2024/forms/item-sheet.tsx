@@ -13,11 +13,13 @@ import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import { Field, Fields, Optional, Row } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
+import { PageFormContext } from '#site/components/create/page/context.ts';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
 import RefPick, { type RefRecord as LibraryRecord } from '#site/components/create/page/RefPick.tsx';
 import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
@@ -398,6 +400,8 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
   const stats = draft.stats as ItemStats;
   const update = (patch: Partial<ItemStats>) => onChange({ ...draft, stats: { ...stats, ...patch } });
   const { attunement } = stats;
+  const keptAttunement = useKept(attunement.required ? attunement : undefined);
+  const { open } = useContext(PageFormContext);
   const rulesBase = useContext(EditorEnvContext)?.baseItem;
   const baseLookup: BaseLookup = (key) => {
     const found = rulesBase?.(key);
@@ -495,7 +499,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
             path="attunement"
             value={attunement.required}
             onChange={(required) =>
-              update({ attunement: { required, ...(required && attunement.requirement && { requirement: attunement.requirement }) } })
+              update({ attunement: required ? (keptAttunement ?? { required }) : { required } })
             }
           />
           {attunement.required && (
@@ -597,7 +601,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
         <>
           <dt>Spells</dt>
           <dd>
-            {spells.length > 0 ? (
+            {spells.length > 0 || open === 'spells' ? (
               <EditableLine
                 path="spells"
                 label="Spells"
@@ -618,6 +622,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                       />
                     ))}
                     <RefSearch
+                      autoFocus={spells.length === 0}
                       label="Add a spell from the library"
                       records={spellRecords}
                       onRef={(ref) => update({ spells: [...spells, { spell: { ref } }] })}
@@ -626,10 +631,10 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                   </div>
                 }
               >
-                {spells.map((spell) => itemSpellLine(spell, library)).join('; ')}
+                {spells.map((spell) => itemSpellLine(spell, library)).join('; ') || <span class="page-placeholder">spells</span>}
               </EditableLine>
             ) : (
-              <GhostAdd label="Spells" onAdd={() => update({ spells: [{ spell: { ref: '' } }] })} openPath="spells" />
+              <GhostAdd label="Spells" onAdd={() => {}} openPath="spells" path="spells" />
             )}
           </dd>
         </>

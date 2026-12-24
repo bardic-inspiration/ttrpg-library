@@ -54,6 +54,46 @@ export const equipmentBlockForGroup = (group: string): EquipmentBlock | undefine
 /** The entry-level fields the form edits through the draft's own fields. */
 const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
 
+type Weapon = NonNullable<EquipmentStats['weapon']>;
+type Armor = NonNullable<EquipmentStats['armor']>;
+
+/** How much of the Dexterity modifier armor of a group adds: all of it in light armor, at most 2 in medium, none otherwise. */
+const armorDex = (group: string): Pick<Armor, 'dex' | 'dexMax'> =>
+  group === 'light-armor' ? { dex: true } : group === 'medium-armor' ? { dex: true, dexMax: 2 } : {};
+
+const VERSATILE_DICE = ['d4', 'd6', 'd8', 'd10', 'd12'];
+
+/** The damage two hands deal: the next die up from the weapon's own. */
+export const stepUp = (damage: string): string =>
+  damage.replace(/d\d+/, (die) => VERSATILE_DICE[Math.min(VERSATILE_DICE.indexOf(die) + 1, VERSATILE_DICE.length - 1)] ?? die);
+
+/** A weapon with its damage changed; versatile damage still a step up from the old damage moves with it. */
+export function withDamage(weapon: Weapon, damage: Weapon['damage']): Weapon {
+  const follows = weapon.damage.dice !== undefined && weapon.versatile === stepUp(weapon.damage.dice) && damage.dice !== undefined;
+  return { ...weapon, damage, ...(follows && { versatile: stepUp(damage.dice!) }) };
+}
+
+const hasProperty = (weapon: Weapon, id: string): boolean => (weapon.properties ?? []).some((p) => p.ref === `weapon-property/${id}`);
+
+/** A weapon with a property turned on or off, and the fields that property needs started or dropped. */
+export function withProperty(weapon: Weapon, id: string, on: boolean): Weapon {
+  const ref = `weapon-property/${id}`;
+  const current = weapon.properties ?? [];
+  const properties: Ref[] = !on ? current.filter((p) => p.ref !== ref) : hasProperty(weapon, id) ? current : [...current, { ref }];
+  const next: Weapon = { ...weapon, properties };
+  if (properties.length === 0) delete next.properties;
+
+  const ammo = hasProperty(next, 'ammunition');
+  const thrown = hasProperty(next, 'thrown');
+  if ((ammo || thrown) && !next.range) next.range = ammo ? { normal: 80, long: 320 } : { normal: 20, long: 60 };
+  else if (!ammo && !thrown) delete next.range;
+  if (ammo && !next.ammunition) next.ammunition = 'Arrow';
+  else if (!ammo) delete next.ammunition;
+  if (hasProperty(next, 'versatile') && !next.versatile) next.versatile = next.damage.dice === undefined ? '1d8' : stepUp(next.damage.dice);
+  else if (!hasProperty(next, 'versatile')) delete next.versatile;
+  return next;
+}
+
 /** Starter block for a category when switching to a group that needs one. */
 export function starterBlock(block: EquipmentBlock, group: string): Partial<EquipmentStats> {
   switch (block) {
@@ -61,9 +101,7 @@ export function starterBlock(block: EquipmentBlock, group: string): Partial<Equi
       return { weapon: { damage: { dice: '1d6', type: 'slashing' }, mastery: { ref: 'mastery-property/vex' } } };
     case 'armor':
       if (group === 'shields') return { armor: { ac: 2 } };
-      if (group === 'light-armor') return { armor: { ac: 11, dex: true } };
-      if (group === 'medium-armor') return { armor: { ac: 12, dex: true, dexMax: 2 } };
-      return { armor: { ac: 14 } };
+      return { armor: { ac: group === 'light-armor' ? 11 : group === 'medium-armor' ? 12 : 14, ...armorDex(group) } };
     case 'tool':
       return { tool: { ability: 'dex', utilize: '' } };
     case 'mount':
@@ -85,6 +123,16 @@ export function changeGroup(stats: EquipmentStats, nextGroup: string): Equipment
   }
   if (expected && next[expected] === undefined) {
     Object.assign(next, starterBlock(expected, nextGroup));
+  }
+  if (next.armor) {
+    const { dex: _dex, dexMax: _dexMax, ...armor } = next.armor;
+    next.armor = { ...armor, ...armorDex(nextGroup) };
+  }
+  if (next.weapon && nextGroup.endsWith('-ranged-weapons') && !hasProperty(next.weapon, 'thrown')) {
+    next.weapon = withProperty(next.weapon, 'ammunition', true);
+  }
+  if (next.weapon && nextGroup.endsWith('-melee-weapons') && hasProperty(next.weapon, 'ammunition')) {
+    next.weapon = withProperty(next.weapon, 'ammunition', false);
   }
   return next;
 }

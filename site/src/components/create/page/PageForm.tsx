@@ -123,7 +123,9 @@ export default function PageForm({
     if (opener === null) return;
     queueMicrotask(() => {
       const line = closing ? lineTrigger(rootRef.current, closing) : null;
-      (line ?? (remembered?.isConnected ? remembered : null))?.focus();
+      // A card closed with nothing added has no line left: focus goes to the add that stands where it was.
+      const add = closing ? rootRef.current?.querySelector<HTMLElement>(`button[data-control-path="${closing}"]`) : null;
+      (line ?? add ?? (remembered?.isConnected ? remembered : null))?.focus();
     });
   }, []);
 
