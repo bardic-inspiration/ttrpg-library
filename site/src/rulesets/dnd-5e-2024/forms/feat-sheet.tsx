@@ -29,7 +29,8 @@ type Requires = NonNullable<FeatStats['requires']>;
 const requiresText = (req: Requires): string => `${toPlain(list(req.abilities.map((id) => ABILITY_NAME.get(id) ?? id.toUpperCase()), req.join ?? 'or'))} ${req.min}+`;
 
 /** The prerequisites the SRD's feats print that no field holds. */
-const PREREQUISITES = [FIGHTING_STYLE_PREREQUISITE, 'Spellcasting Feature'];
+// Read at use: this module and `feat.ts` import each other.
+const prerequisites = () => [FIGHTING_STYLE_PREREQUISITE, 'Spellcasting Feature'];
 
 export default function FeatSheet({ draft, onChange }: PageProps) {
   const stats = (draft.stats ?? { category: 'general' }) as FeatStats;
@@ -117,7 +118,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
                     label="Prerequisite text"
                     path="prerequisite"
                     value={prerequisite}
-                    options={[...(requires ? [requiresText(requires)] : []), ...PREREQUISITES]}
+                    options={[...(requires ? [requiresText(requires)] : []), ...prerequisites()]}
                     placeholder="none"
                     onChange={(next) => (next === undefined ? omit('prerequisite') : patch({ prerequisite: next }))}
                   />
