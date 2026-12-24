@@ -235,6 +235,26 @@
   }
 
   /* In running text the line has no box of its own: its button sits in the text. */
+  /* Beside the line while there's room for both, and under it when there isn't. */
+  .page-line:has(> .page-line__aside) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+
+    & > .page-line__content {
+      flex: 1 1 14em;
+    }
+  }
+
+  /* Over the line's button, so a press on it opens the card. */
+  .page-line > .page-line__aside {
+    position: relative;
+    margin-inline-start: auto;
+    pointer-events: none;
+    text-align: end;
+  }
+
   .page-line--inline {
     display: contents;
   }

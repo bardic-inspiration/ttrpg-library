@@ -885,6 +885,7 @@ export default function CreatePage(props: CreatePageProps) {
               derived={derived}
               library={pageRecords}
               {...(linked && { linked })}
+              rules={loaded.bundle.rules?.primitives}
               load={load}
               mine={ownRecords}
               data={loaded.data}

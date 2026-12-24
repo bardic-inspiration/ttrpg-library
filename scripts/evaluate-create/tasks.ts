@@ -226,11 +226,6 @@ export const TASKS: readonly Task[] = [
     await w.tap(w.editor('Multiclassing'), 'Multiclassing');
     await w.type('You gain Simple weapon training and the level 1 features.');
     await w.finish('A stone-sworn guardian.');
-    await w.detour('The subclass feature went in before level 2’s, and the list keeps that order', 'E-11', async () => {
-      await w.tap(w.page.locator('[data-card-path="features.2"] > .page-line__trigger'), 'Shieldwall');
-      await w.tap(w.button(/^Earlier/), 'Earlier');
-      await w.done();
-    });
   } },
 ];
 

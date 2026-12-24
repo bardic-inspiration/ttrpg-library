@@ -6,7 +6,7 @@ import { featureLabel, levelNumber, type ClassFeatureDraft } from '#site/ruleset
 import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
-import RulesDataEditor, { type GrantRow, type ModifierRow } from './RulesDataEditor.tsx';
+import RulesDataEditor, { RulesNote, type GrantRow, type ModifierRow } from './RulesDataEditor.tsx';
 import Scrub from './Scrub.tsx';
 
 export interface FeatureCardProps {
@@ -99,6 +99,7 @@ export default function FeatureCard({ path, feature, allowed, onChange }: Featur
         </div>
       </Field>
       <EditText label="Text" path={`${path}.text`} value={feature.stats.text} prose="rules" onChange={(text) => setStats({ text: text ?? '' })} />
+      <RulesNote />
       <Field label="Modifiers" stacked>
         <RulesDataEditor
           kind="modifiers"

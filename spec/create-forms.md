@@ -60,30 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Start classes, origins, and feats from the right values
-
-Built by #955.
-
-| Form | The form | Rule |
-|---|---|---|
-| Class | While a class has a feature past level 4 and no Ability Score Improvement, one faint **+ Ability Score Improvement**, like the subclass feature's add. It takes levels 4, 8, 12, and 16. **+ Epic Boon** at 19 once there is a feature past 16 | `asi`, `epic-boon` |
-| Class | + Spellcasting starts from the primary ability, when that is INT, WIS, or CHA | `casting-ability` |
-| Species | The height follows the size, while it is still a size's usual one. The second size leaves the first out | `species.height`, `species.sizes` |
-| Background | A tool that has kinds turns on “Choose one kind” | `tool-choose` |
-| Background | Beside each equipment option, faintly, what it's worth: “62.5 GP”. An item with no price gives “44 GP and a Prayer Book” | `package-worth` |
-| Feat | Choosing a category sets its level, and Fighting Style its prerequisite, while the author hasn't set them | `category-level`, `fighting-style` |
-| Feat | For a General feat or an Epic Boon without one, **+ Ability Score Increase** writes the benefit and its Rules data together | `feat.increase`, `increase-data` |
-| All with Rules data | One line at the panel's head: “A character sheet reads these, not the text.” | `feature-data`, `trait-data` |
-
-The two features' words come from the ruleset's phrase book, short, linking the feat. They aren't a copy of the SRD's paragraph.
-
-**Order:**
-
-1. A failing test for each row.
-2. Species and background, then feat, then class.
-
-**Makes false:** `docs/site/create.md`: the five forms' sections, a clause each.
-
 ## Warn when an entry contradicts itself
 
 Built by #956.

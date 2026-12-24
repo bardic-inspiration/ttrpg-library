@@ -8,6 +8,7 @@ import Count from '#site/components/shared/Count.tsx';
 import { problemText } from '#site/components/create/problem-text.ts';
 import AuthorField, { type AuthorFieldProps } from '../AuthorField.tsx';
 import EditText from './EditText.tsx';
+import { RulesNote } from './RulesDataEditor.tsx';
 
 export interface MarginProps {
   draft: Draft;
@@ -95,6 +96,7 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
       {panels?.map((panel) => (
         <section key={panel.id} class="page-margin__panel" aria-labelledby={`page-margin-${panel.id}`}>
           <h2 class="page-margin__heading" id={`page-margin-${panel.id}`}>{panel.title}</h2>
+          {panel.id === 'rules' && <RulesNote />}
           {panel.content}
         </section>
       ))}

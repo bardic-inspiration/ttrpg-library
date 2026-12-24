@@ -13,6 +13,9 @@ export interface EquipmentRecord {
 
 const parents = new Map((groups as { id: string; parent?: string }[]).map((group) => [group.id, group.parent]));
 
+/** Whether an equipment id names a group, such as `artisans-tools`, rather than one piece. */
+export const isGroup = (id: string): boolean => parents.has(id);
+
 /** The top group a group sits in. */
 function rootOf(id: string): string {
   let at = id;

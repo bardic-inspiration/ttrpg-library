@@ -1,7 +1,7 @@
 // The class create form (docs/site/create.md#the-class-form). The draft's `stats` is the class's stored stats, every property of
 // `class.schema.json` copied by name. Its `components['class-feature']` holds each feature's draft (`forms/class-feature.ts`), and
 // `components['class-option']` each option's (`forms/class-option.ts`), in the order the option lists name them.
-import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Ability, ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { featureControlOf } from '#site/components/create/page/FeatureCard.tsx';
 import { optionControlOf } from '#site/components/create/page/OptionCard.tsx';
 import { isOfficial } from '#rulesets/module.ts';
@@ -12,7 +12,7 @@ import { classOptionComponent, optionListDrafts, OPTION_LIST_FIELDS, storeOption
 import { NO_TRAINING } from './class-training.ts';
 import ClassSheet, { ClassMargin } from './class-sheet.tsx';
 import { prune } from './creature.ts';
-import { toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { sayText, toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
@@ -101,9 +101,37 @@ export const blankSubclassFeature = (className: string, level: number): ClassFea
   };
 };
 
-/** A new spellcasting: Intelligence, a full caster, preparing as many spells as a full caster's table starts at. */
-export const blankSpellcasting = (): NonNullable<ClassStats['spellcasting']> => ({
-  ability: 'int',
+/** The feat categories any level's feat choice takes. */
+const FEAT_CHOICE = ['origin', 'general'] as const;
+
+/** The feature every class gains at these levels, and what a character picks with it. */
+export const blankAsiFeature = (): ClassFeatureDraft => ({
+  ...blankFeature(4),
+  name: sayText('class.asiName'),
+  stats: {
+    levels: [4, 8, 12, 16],
+    text: sayText('class.asiText', { feat: '{ref:feat/ability-score-improvement}' }),
+    grants: [{ kind: 'feat', categories: [...FEAT_CHOICE] }],
+  },
+});
+
+/** The feature every class gains at level 19. */
+export const blankBoonFeature = (): ClassFeatureDraft => ({
+  ...blankFeature(19),
+  name: sayText('class.boonName'),
+  stats: {
+    levels: [19],
+    text: sayText('class.boonText', { feat: '{ref:feat/boon-of-combat-prowess}' }),
+    grants: [{ kind: 'feat', categories: ['epic-boon', ...FEAT_CHOICE] }],
+  },
+});
+
+/** Whether spells are cast with `ability`: a mental one. */
+const casts = (ability: Ability) => ability === 'int' || ability === 'wis' || ability === 'cha';
+
+/** A new spellcasting: the first of `primary` that casts, else Intelligence, a full caster, preparing as many spells as a full caster's table starts at. */
+export const blankSpellcasting = (primary: readonly Ability[] = []): NonNullable<ClassStats['spellcasting']> => ({
+  ability: primary.find(casts) ?? 'int',
   progression: 'full',
   prepared: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
 });
