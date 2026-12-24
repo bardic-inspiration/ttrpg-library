@@ -394,7 +394,7 @@ caller styles it.
   or Tab takes the active one, and Escape closes the list alone. Words that match nothing go back to the choice in force, unless `onText`
   takes them. With `suggest`, the options are only suggestions: every keystroke is the value, as in a text box.
   `PickList` is the same box and list for a popover that holds one choice, and `OptionList` the list alone, which the
-  rules-text editor's menus draw. The list takes no Tab: arrows move through it from its box.
+  rules-text editor's menus draw. One row is lit, the one Enter takes: `onActive` moves it to the option under the pointer. The list takes no Tab: arrows move through it from its box.
 - **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.

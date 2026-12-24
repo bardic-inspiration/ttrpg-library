@@ -256,7 +256,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <EditText
           label="Description"
           path="description"
-          prose
+          prose="lore"
           value={draft.description ?? ''}
           placeholder="Background description"
           onChange={(description) => onChange({ ...draft, description: description || undefined })}

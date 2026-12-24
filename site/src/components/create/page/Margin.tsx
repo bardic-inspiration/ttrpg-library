@@ -83,8 +83,7 @@ export default function Margin({ draft, onChange, author, user, onAuthorChange, 
               <EditText
                 label="Description"
                 path="description"
-                prose
-                lore
+                prose="lore"
                 value={draft.description}
                 onChange={(description) => onChange({ ...draft, ...(description !== undefined ? { description } : { description: undefined }) })}
               />

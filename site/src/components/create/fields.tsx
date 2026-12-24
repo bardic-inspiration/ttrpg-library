@@ -4,6 +4,7 @@
 import { useContext } from 'preact/hooks';
 import { blocklistMessages, srdNameMessages } from '#site/lib/create/editor-support.ts';
 import { EditorEnvContext } from './editor-env.ts';
+import type { TextKind } from '#site/lib/create/skeletons.ts';
 import RulesField from './RulesField.tsx';
 
 export interface TextFieldProps {
@@ -13,8 +14,8 @@ export interface TextFieldProps {
   hint?: string;
   /** Prose in the rules-text editor, which is what `rows` marks; the number is how tall it starts. Without it, one plain line. */
   rows?: number;
-  /** Lore and flavor in the editor: no tokens. */
-  lore?: boolean;
+  /** What a box of `rows` is for. */
+  kind?: TextKind;
   /** An entry's own name, which the SRD-name rule checks. */
   isName?: boolean;
   maxLength?: number;
@@ -23,9 +24,9 @@ export interface TextFieldProps {
 const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1).replace(/-/g, ' ');
 
 /** A single plain line, or the rules-text editor when `rows` is set. Blank clears the value. */
-export function TextField({ label, value, onChange, hint, rows, lore, isName, maxLength }: TextFieldProps) {
+export function TextField({ label, value, onChange, hint, rows, kind, isName, maxLength }: TextFieldProps) {
   const env = useContext(EditorEnvContext);
-  if (rows) return <RulesField label={label} value={value} onChange={onChange} {...(hint && { hint })} {...(lore && { lore })} />;
+  if (rows) return <RulesField label={label} value={value} onChange={onChange} {...(hint && { hint })} {...(kind && { kind })} />;
   const messages = [...blocklistMessages(value ?? '', env?.blocklist), ...(isName ? srdNameMessages(value ?? '', env?.srdNames) : [])];
   return (
     <label class="create-field">

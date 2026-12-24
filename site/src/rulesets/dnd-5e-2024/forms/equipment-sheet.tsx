@@ -174,7 +174,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
 
       <div class="statblock-section">
         <EditText
-          prose
+          prose="rules"
           label="Rules text"
           path="text"
           value={stats.text}
@@ -411,11 +411,11 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             </dd>
             <dt>Utilize</dt>
             <dd>
-              <EditText prose hideLabel label="Utilize" path="tool.utilize" value={stats.tool.utilize} onChange={(utilize) => updateTool({ ...stats.tool!, utilize: utilize ?? '' })} />
+              <EditText prose="note" hideLabel label="Utilize" path="tool.utilize" value={stats.tool.utilize} onChange={(utilize) => updateTool({ ...stats.tool!, utilize: utilize ?? '' })} />
             </dd>
             <dt>Craft</dt>
             <dd>
-              <OptionalText prose hideLabel label="Craft" path="tool.craft" value={stats.tool.craft} onChange={(craft) => updateTool(craft === undefined ? without(stats.tool!, 'craft') : { ...stats.tool!, craft })} />
+              <OptionalText prose="note" hideLabel label="Craft" path="tool.craft" value={stats.tool.craft} onChange={(craft) => updateTool(craft === undefined ? without(stats.tool!, 'craft') : { ...stats.tool!, craft })} />
             </dd>
           </>
         )}

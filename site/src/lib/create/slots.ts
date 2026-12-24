@@ -72,8 +72,10 @@ export interface SlotContext {
   tokenText?: (body: string) => string | undefined;
   /** The creature's derived values, which a DC, an attack bonus, and a modifier are worked out from. */
   derived?: DerivedCreature;
-  /** A spell's level, which its damage starts from. */
+  /** A spell's level, which its damage and “above level” start from. */
   level?: number;
+  /** A spell's effect, whose die what scales it starts from. */
+  effect?: string;
 }
 
 const labels = (group: string): string[] => optionsOf(group).map((word) => word.label);
@@ -219,9 +221,16 @@ export function editableRolls(text: string): { from: number; to: number; kind: '
   });
 }
 
+/** One die of the first roll an effect makes, "1d6" of "8d6 Fire damage". */
+const effectDie = (effect: string | undefined): string | undefined => {
+  const faces = /d\d+/.exec(findRolls(effect ?? '')[0]?.dice ?? '')?.[0];
+  return faces && `1${faces}`;
+};
+
 /** The control each kind of slot opens, for the prose of one entry type. */
-export function slotSpecs({ type, rules, tokenText, derived, level }: SlotContext): Record<SlotKind, SlotSpec> {
+export function slotSpecs({ type, rules, tokenText, derived, level, effect }: SlotContext): Record<SlotKind, SlotSpec> {
   const creature = type === 'creature';
+  const die = effectDie(effect);
   const names = new Map(rules.map((rule) => [rule.key, rule.name]));
   const linked = (key: string, word: string) => (names.has(key) ? `{ref:${key}}` : word);
   /** A creature's DC, attack bonus, or modifier: the ability, each with the number it gives now, and for two of them the adjustment. */
@@ -274,7 +283,7 @@ export function slotSpecs({ type, rules, tokenText, derived, level }: SlotContex
     'cantrip-scaling': {
       control: 'form',
       fields: [{ key: 'die', label: 'Die', control: 'dice', one: true }],
-      start: { die: '1d8' },
+      start: { die: die ?? '1d8' },
       text: ({ die }) => cantripText(String(die)),
     },
     condition: {
@@ -302,7 +311,7 @@ export function slotSpecs({ type, rules, tokenText, derived, level }: SlotContex
     dice: {
       control: 'form',
       fields: [{ key: 'dice', label: 'Dice', control: 'dice', ...(!creature && { bonus: true }) }],
-      start: { dice: type === 'item' ? '1d6 + 1' : '1d8' },
+      start: { dice: die ?? (type === 'item' ? '1d6 + 1' : '1d8') },
       text: ({ dice }) => (creature ? `{dmg:${compact(String(dice))}}` : String(dice)),
       read: (text) => {
         const roll = wholeRoll(text);
@@ -319,19 +328,22 @@ export function slotSpecs({ type, rules, tokenText, derived, level }: SlotContex
     feet: number('Distance', 5, { min: 5, max: 5280, step: 5, unit: 'ft.' }),
     modifier: creature ? check('mod', 'str') : number('Modifier', 3, { min: -5, max: 10 }, signed),
     'save-dc': creature ? check('dc', 'con') : number('DC', 15, { min: 1, max: 40 }, (n) => `DC ${n}`),
-    'spell-level': number('Spell level', 1, { min: 1, max: 9 }),
+    'spell-level': number('Spell level', level || 1, { min: 1, max: 9 }),
     text: { control: 'text' },
     'time-of-day': { control: 'pick', options: plain(labels('timeOfDay')) },
   };
 }
 
-/** The values `/` offers on their own in any type's prose, each put in as a slot to fill. */
-export const SLOT_VALUES: readonly { kind: SlotKind; label: string; hint: string }[] = [
-  { kind: 'damage', label: 'Damage', hint: 'Dice and type' },
-  { kind: 'dice', label: 'Dice', hint: 'A roll' },
-  { kind: 'area', label: 'Area', hint: 'Size and shape' },
-  { kind: 'ability', label: 'Ability', hint: 'Save or check' },
-  { kind: 'condition', label: 'Condition', hint: 'Linked' },
-  { kind: 'damage-type', label: 'Damage type', hint: 'A word' },
-  { kind: 'duration', label: 'Duration', hint: 'How long it lasts' },
+const words = (...groups: string[][]): string[] => groups.flat().map((word) => word.toLowerCase());
+const TYPE_WORDS = words(DAMAGE_TYPES.map((t) => t.label));
+
+/** The values `/` offers on their own in any type's prose, each put in as a slot to fill, and the other words that find each. */
+export const SLOT_VALUES: readonly { kind: SlotKind; label: string; hint: string; keywords: string[] }[] = [
+  { kind: 'damage', label: 'Damage', hint: 'Dice and type', keywords: ['hurt', 'harm', ...TYPE_WORDS] },
+  { kind: 'dice', label: 'Dice', hint: 'A roll', keywords: ['roll'] },
+  { kind: 'area', label: 'Area', hint: 'Size and shape', keywords: words(SHAPES.map((s) => s.label)) },
+  { kind: 'ability', label: 'Ability', hint: 'Save or check', keywords: words(ABILITIES.map((a) => a.value), ABILITIES.map((a) => a.label)) },
+  { kind: 'condition', label: 'Condition', hint: 'Linked', keywords: [] },
+  { kind: 'damage-type', label: 'Damage type', hint: 'A word', keywords: TYPE_WORDS },
+  { kind: 'duration', label: 'Duration', hint: 'How long it lasts', keywords: ['time'] },
 ];

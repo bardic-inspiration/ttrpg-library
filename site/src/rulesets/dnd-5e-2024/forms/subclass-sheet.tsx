@@ -120,7 +120,7 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
         <EditText label="Tagline" wrap path="tagline" value={stats.tagline} placeholder="Tagline" onChange={(tagline) => patch({ tagline: tagline ?? '' })} />
       </p>
 
-      <EditText label="Intro" path="text" value={stats.text} prose onChange={(text) => patch({ text: text ?? '' })} />
+      <EditText label="Intro" path="text" value={stats.text} prose="lore" onChange={(text) => patch({ text: text ?? '' })} />
 
       {track && <LevelTrack title={track.title} cells={track.cells} labels={track.labels} />}
 

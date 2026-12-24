@@ -558,7 +558,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                         <RechargeField value={charges.recharge ?? ''} onChange={(recharge) => update({ charges: { ...charges, recharge } })} />
                       </Optional>
                     </Field>
-                    <EditText label="When the last charge is spent" path="charges.depletion" prose value={charges.depletion} onChange={(depletion) => update({ charges: { ...charges, depletion } })} />
+                    <EditText label="When the last charge is spent" path="charges.depletion" prose="note" value={charges.depletion} onChange={(depletion) => update({ charges: { ...charges, depletion } })} />
                   </Fields>
                 }
                 actions={
@@ -620,7 +620,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
         <EditText
           label="Effect"
           path="effect"
-          prose
+          prose="rules"
           value={stats.effect}
           onChange={(effect) => update({ effect: effect ?? '' })}
         />

@@ -5,6 +5,7 @@ import type { SlotKind } from '#lib/slots.ts';
 import type { TermMatcher } from '#lib/text.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import type { TextKind } from '#site/lib/create/skeletons.ts';
 import type { SlotSpec } from '#site/lib/create/slots.ts';
 import type { Lookups } from '#site/lib/rules/lookups.ts';
 import type { MentionFinder, RefHit, SnippetItem, TokenItem } from '#site/components/shared/RulesTextEditor.tsx';
@@ -24,7 +25,8 @@ export interface EditorEnv {
   /** The rules data's names for a base item's equipment and groups. */
   baseItem?: Lookups['base'];
   mentions: MentionFinder;
-  snippets: SnippetItem[];
+  /** The phrases and values `/` offers in a field of one kind. */
+  snippets: (kind: TextKind) => SnippetItem[];
   /** What each kind of slot opens, in this type's prose. */
   slots?: Record<SlotKind, SlotSpec>;
   blocklist?: TermMatcher;

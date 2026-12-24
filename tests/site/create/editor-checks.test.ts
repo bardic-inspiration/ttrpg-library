@@ -99,7 +99,7 @@ describe('skeletons', () => {
     expect(await skeletonProblems([{ ...first, text: 'Make a {slot:abilty:Ability} save.' }])).toEqual([expect.stringContaining('{slot:abilty:Ability}')]);
   });
   it('is offered to the types it names', () => {
-    expect(snippetsFor(skeletons, 'item').map((s) => s.id)).toContain('charges-and-recharge');
-    expect(snippetsFor(skeletons, 'item').map((s) => s.id)).not.toContain('attack-with-rider');
+    expect(snippetsFor(skeletons, 'item', 'rules').map((s) => s.id)).toContain('healing');
+    expect(snippetsFor(skeletons, 'item', 'rules').map((s) => s.id)).not.toContain('area-spell');
   });
 });

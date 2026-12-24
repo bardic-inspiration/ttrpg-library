@@ -6,6 +6,7 @@ import { problemText } from '#site/components/create/problem-text.ts';
 import Button from '#site/components/shared/Button.tsx';
 import RulesTextEditor from '#site/components/shared/RulesTextEditor.tsx';
 import { blocklistMessages, convertLiteral, literalsIn, tokenErrors, typedDamage } from '#site/lib/create/editor-support.ts';
+import type { TextKind } from '#site/lib/create/skeletons.ts';
 import { editableAreas, editableRolls } from '#site/lib/create/slots.ts';
 import type { SlotKind } from '#lib/slots.ts';
 import { parseToken } from '#rulesets/dnd-5e-2024/tokens.ts';
@@ -17,8 +18,8 @@ export interface RulesFieldProps {
   hint?: string;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
-  /** Lore and flavor, not rules text: no tokens, no literal-number check. */
-  lore?: boolean;
+  /** What the field is for, which decides what `/` offers. `lore` is flavour, not rules text: no tokens, no literal-number check. */
+  kind?: TextKind;
   /** What's around the field already names it, such as a section's heading. */
   hideLabel?: boolean;
 }
@@ -27,10 +28,10 @@ export interface RulesFieldProps {
 const FORM_OF: Partial<Record<string, SlotKind>> = { dmg: 'damage', atk: 'attack-bonus', dc: 'save-dc', 'authored-dc': 'save-dc', mod: 'modifier' };
 const TITLES: Partial<Record<SlotKind, string>> = { area: 'Area', condition: 'Condition', damage: 'Damage', dice: 'Dice', 'attack-bonus': 'Attack bonus', 'save-dc': 'Save DC', modifier: 'Ability modifier' };
 
-export default function RulesField({ label, hint, value, onChange, lore, hideLabel }: RulesFieldProps) {
+export default function RulesField({ label, hint, value, onChange, kind = 'rules', hideLabel }: RulesFieldProps) {
   const env = useContext(EditorEnvContext);
   const text = value ?? '';
-  const rules = env?.type === 'creature' && !lore;
+  const rules = env?.type === 'creature' && kind !== 'lore';
   const literals = rules && env?.tables ? literalsIn(text, env.derived, env.tables) : [];
   const notes = [
     ...blocklistMessages(text, env?.blocklist).map((message) => ({ level: 'error', message })),
@@ -57,7 +58,7 @@ export default function RulesField({ label, hint, value, onChange, lore, hideLab
           refs: env.refs,
           refLabel: env.refLabel,
           mentions: env.mentions,
-          snippets: lore ? [] : env.snippets,
+          snippets: env.snippets(kind),
           slotEditor: (slot, fill) => {
             const spec = env.slots?.[slot.kind];
             return spec && spec.control !== 'text' ? <SlotEditor label={slot.label} spec={spec} onFill={fill} reads={reads} /> : null;

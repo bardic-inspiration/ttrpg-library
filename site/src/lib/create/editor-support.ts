@@ -1,6 +1,7 @@
 // What the rules-text editor reads from the library and the ruleset in the create forms (docs/site/create.md#the-editor-in-the-forms):
 // the `@` search, rule mentions, literal numbers and their conversion to tokens, and the originality messages. Pure, so the tests run
 // every one without a browser.
+import { SLOT_VALUES } from './slots.ts';
 import { blocklistMessage } from '#lib/check/text.ts';
 import { SRD_NAME_MESSAGE, takesSrdName } from '#lib/check/names.ts';
 import type { TermMatcher } from '#lib/text.ts';
@@ -91,10 +92,10 @@ export function textRefs(records: LibraryName[], rules: LookupEntry[], ruleset: 
 
 /** The `/` menu's tokens for creature prose, the only prose that renders them (docs/rulesets.md#text-tokens). */
 export const CREATURE_TOKENS: TokenItem[] = [
-  { id: 'atk', label: 'Attack bonus', body: 'atk:str', hint: 'From an ability', opens: { kind: 'attack-bonus', label: 'Attack bonus' } },
-  { id: 'dc', label: 'Save DC', body: 'dc:con', hint: 'From an ability, or fixed', opens: { kind: 'save-dc', label: 'Save DC' } },
-  { id: 'dmg', label: 'Damage roll', body: 'dmg:2d6+str:slashing', hint: 'Dice and type', opens: { kind: 'damage', label: 'Damage' } },
-  { id: 'mod', label: 'Ability modifier', body: 'mod:str', hint: 'From an ability', opens: { kind: 'modifier', label: 'Ability modifier' } },
+  { id: 'atk', keywords: ['hit', 'attack'], label: 'Attack bonus', body: 'atk:str', hint: 'From an ability', opens: { kind: 'attack-bonus', label: 'Attack bonus' } },
+  { id: 'dc', keywords: ['save', 'difficulty'], label: 'Save DC', body: 'dc:con', hint: 'From an ability, or fixed', opens: { kind: 'save-dc', label: 'Save DC' } },
+  { id: 'dmg', label: 'Damage roll', body: 'dmg:2d6+str:slashing', hint: 'Dice and type', keywords: SLOT_VALUES.find((value) => value.kind === 'damage')!.keywords, opens: { kind: 'damage', label: 'Damage' } },
+  { id: 'mod', keywords: SLOT_VALUES.find((value) => value.kind === 'ability')!.keywords, label: 'Ability modifier', body: 'mod:str', hint: 'From an ability', opens: { kind: 'modifier', label: 'Ability modifier' } },
   { id: 'pb', label: 'Proficiency bonus', body: 'pb' },
 ];
 

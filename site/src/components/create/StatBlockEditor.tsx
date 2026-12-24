@@ -68,7 +68,7 @@ export function StatBlockEditor({ id, block, onChange }: EditorProps) {
           render={(item, i) => (
             <>
               <TextField label="Name" value={item.name} onChange={(name) => set({ [list]: (block[list] ?? []).map((it, at) => (at === i ? { ...it, name: name ?? '' } : it)) })} />
-              <TextField label="Text" rows={4} value={item.text} onChange={(text) => set({ [list]: (block[list] ?? []).map((it, at) => (at === i ? { ...it, text: text ?? '' } : it)) })} />
+              <TextField label="Text" rows={4} kind="rules" value={item.text} onChange={(text) => set({ [list]: (block[list] ?? []).map((it, at) => (at === i ? { ...it, text: text ?? '' } : it)) })} />
             </>
           )}
         />

@@ -107,7 +107,7 @@ describe('in the editor', () => {
       refLabel: refNames([], rules),
       textRefs: textRefs([], rules, RULESET),
       mentions: mentionFinder([]),
-      snippets: [],
+      snippets: () => [],
       slots: slotSpecs({ type, rules, tokenText }),
     };
     let latest = start;

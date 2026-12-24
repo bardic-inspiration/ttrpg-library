@@ -13,6 +13,8 @@
       "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
       "label": { "type": "string", "minLength": 1, "maxLength": 60 },
       "types": { "description": "The entry types whose prose offers it.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } },
+      "fields": { "description": "The kinds of text field that offer it, first in their menu; rules text without it.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["rules", "higher-level", "cantrip-upgrade"] } },
+      "keywords": { "description": "Other words a search finds it by.", "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
       "text": { "type": "string", "minLength": 1, "pattern": "\\{slot:[a-z-]+:[^{}:]+\\}" }
     }
   },
