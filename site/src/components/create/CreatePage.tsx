@@ -27,6 +27,7 @@ import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
 import { SuggestContext, type SuggestEnv } from './suggest-env.ts';
 import Neighbours, { type BorrowOption } from './Neighbours.tsx';
 import type { ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
+import type { WeaponRow } from '#rulesets/dnd-5e-2024/weapons.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { suggestionsFor, visibleChips, type Row } from '#site/lib/create/suggestions.ts';
@@ -103,6 +104,8 @@ interface Loaded {
   calibration: Record<string, Row[]>;
   /** The armor a creature's AC can come from. */
   armor: ArmorRow[];
+  /** The weapons a creature's attack can be made from. */
+  weapons: WeaponRow[];
   /** The creature type profiles, for archetype starts. */
   profiles: Record<string, Profile>;
   bundle: CheckBundle;
@@ -153,19 +156,26 @@ async function loadData(base: string, ruleset: string, form: FormModule): Promis
 
 /** The calibration a type's suggestions read: its own rows, and for an item the spells' levels. */
 const CALIBRATED: Record<string, string[]> = { creature: ['creature'], spell: ['spell'], item: ['item', 'spell'] };
-async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile>; armor: ArmorRow[] }> {
+interface CalibrationFile {
+  rows: Row[];
+  profiles?: Record<string, Profile>;
+  armor?: ArmorRow[];
+  weapons?: WeaponRow[];
+}
+
+async function loadCalibration(base: string, ruleset: string, type: string): Promise<{ rows: Record<string, Row[]>; profiles: Record<string, Profile>; armor: ArmorRow[]; weapons: WeaponRow[] }> {
   const files = await Promise.all(
-    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, Row[], Record<string, Profile>, ArmorRow[]]> => {
+    (CALIBRATED[type] ?? []).map(async (name): Promise<[string, CalibrationFile]> => {
       try {
         const response = await fetchFresh(`${base}data/${ruleset}/calibration/${name}.json`);
-        const file = response.ok ? ((await response.json()) as { rows: Row[]; profiles?: Record<string, Profile>; armor?: ArmorRow[] }) : undefined;
-        return [name, file?.rows ?? [], file?.profiles ?? {}, file?.armor ?? []];
+        return [name, response.ok ? ((await response.json()) as CalibrationFile) : { rows: [] }];
       } catch {
-        return [name, [], {}, []];
+        return [name, { rows: [] }];
       }
     }),
   );
-  return { rows: Object.fromEntries(files.map(([name, rows]) => [name, rows])), profiles: files.find(([name]) => name === 'creature')?.[2] ?? {}, armor: files.find(([name]) => name === 'creature')?.[3] ?? [] };
+  const creature = files.find(([name]) => name === 'creature')?.[1];
+  return { rows: Object.fromEntries(files.map(([name, file]) => [name, file.rows ?? []])), profiles: creature?.profiles ?? {}, armor: creature?.armor ?? [], weapons: creature?.weapons ?? [] };
 }
 
 /** The one-column layout's width, in the page's tokens (`--create-columns`). */
@@ -304,6 +314,7 @@ export default function CreatePage(props: CreatePageProps) {
         calibration: calibration.rows,
         profiles: calibration.profiles,
         armor: calibration.armor,
+        weapons: calibration.weapons,
         bundle: (await bundleResponse.json()) as CheckBundle,
         records,
         data: await loadData(base, ruleset, form),
@@ -485,9 +496,10 @@ export default function CreatePage(props: CreatePageProps) {
       return { chips: visibleChips(suggestions, name, dismissed), ...(found?.percentile && { percentile: found.percentile }), ...(found?.uncounted && { uncounted: found.uncounted }) };
     },
     armor: loaded?.armor ?? [],
+    weapons: loaded?.weapons ?? [],
     spellLevel: (ref) => loaded?.calibration.spell?.find((row) => `spell/${row.id}` === ref)?.level as number | undefined,
     dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
-  }), [suggestions, dismissed, loaded?.armor, loaded?.calibration]);
+  }), [suggestions, dismissed, loaded?.armor, loaded?.weapons, loaded?.calibration]);
 
   // Undo and redo by keyboard, except inside a field, whose own history it keeps.
   const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);

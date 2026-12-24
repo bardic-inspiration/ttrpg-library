@@ -1,7 +1,11 @@
 // The fields of one trait, action, bonus action, reaction, or legendary action, as its editor card holds them
 // (docs/site/create.md#the-creature-form). They follow the action's kind, and the parts few actions have wait behind a ghost add.
-import { useId, useState } from 'preact/hooks';
-import type { Ability, Action, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import { useContext, useId, useState } from 'preact/hooks';
+import type { Ability, Action, CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
+import { namedWeapon, type WeaponRow } from '#rulesets/dnd-5e-2024/weapons.ts';
+import Button from '#site/components/shared/Button.tsx';
+import { keepFocus } from '#site/components/shared/focus.ts';
+import { SuggestContext } from '#site/components/create/suggest-env.ts';
 import { attackBonus, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
 import EditText, { RemovableText } from '#site/components/create/page/EditText.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
@@ -91,6 +95,41 @@ export const withAbility = (action: Action, ability: Ability): Action => ({
   ...(action.kind !== 'save' && action.damage && { damage: action.damage.map((d) => (d.ability !== undefined && d.ability === action.ability ? { ...d, ability } : d)) }),
 });
 
+/**
+ * The attack `action` is as the weapon it's named for: the weapon's die, damage type, reach or range, and ability. The
+ * number of dice stays the author's, though never fewer than the weapon rolls, and so do a longer reach, a two-handed
+ * die, and everything past the first roll.
+ */
+export function weaponAttack(action: Action, weapon: WeaponRow, mods: Record<Ability, number> | undefined): Action {
+  const kind: Action['kind'] = weapon.ranged ? 'ranged-attack' : weapon.range ? 'melee-or-ranged-attack' : 'melee-attack';
+  const next = withKind(action, kind);
+  // A finesse weapon takes the better of Strength and Dexterity, and Dexterity when they're even.
+  const better: Ability = (mods?.str ?? 0) > (mods?.dex ?? 0) ? 'str' : 'dex';
+  const ability: Ability = weapon.finesse ? better : weapon.ranged ? 'dex' : 'str';
+
+  const [first, ...rest] = next.damage ?? [];
+  const { dice, amount: _, ...roll } = first ?? {};
+  const [count, die] = (weapon.damage.dice ?? '').split('d').map(Number) as [number, number];
+  const [own, ownDie] = (dice ?? '').split('d').map(Number) as [number, number];
+  const rolled = weapon.damage.dice
+    ? { dice: `${Math.max(own || 1, count)}d${weapon.versatile === `1d${ownDie}` ? ownDie : die}` }
+    : { amount: weapon.damage.flat ?? 1 };
+  const damage = [{ ...roll, ...rolled, ability, type: weapon.damage.type as NonNullable<Damage['type']> }, ...rest];
+
+  const { reach: __, range: ___, ...attack } = next;
+  return {
+    ...attack,
+    ability,
+    ...(!weapon.ranged && { reach: Math.max(action.reach ?? 5, weapon.reach ? 10 : 5) }),
+    ...(weapon.range && { range: { ...weapon.range } }),
+    damage,
+  } as Action;
+}
+
+/** A value's JSON with its keys in order, to compare two actions by what they hold. */
+const settled = (value: unknown): string =>
+  JSON.stringify(value, (_, v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v));
+
 type Prose = 'attackNote' | 'onHit' | 'onFailure' | 'onSuccess' | 'onFailureOrSuccess';
 const PROSE_LABELS: Record<Prose, string> = { attackNote: 'Attack note', onHit: 'On a hit', onFailure: 'On a failure', onSuccess: 'On a success', onFailureOrSuccess: 'Failure or success' };
 
@@ -122,9 +161,13 @@ export interface ActionFieldsProps {
   action: Action;
   derived: DerivedCreature | undefined;
   onChange: (action: Action) => void;
+  /** The creature's gear, and how to take an attack as its weapon, which puts the weapon there. */
+  weapons?: { gear: CreatureStats['gear']; take: (action: Action, key: string) => void };
 }
 
-export default function ActionFields({ path, list, action, derived, onChange }: ActionFieldsProps) {
+export default function ActionFields({ path, list, action, derived, onChange, weapons }: ActionFieldsProps) {
+  const rows = useContext(SuggestContext)?.weapons;
+
   /** Optional prose the author has asked for but not written yet. */
   const [asked, setAsked] = useState<ReadonlySet<Prose>>(new Set());
   const set = (patch: Partial<Action>) => onChange({ ...action, ...patch });
@@ -132,6 +175,11 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
   const kinds = kindsFor(list);
   const mod = (action.ability && derived?.abilityMods[action.ability]) || 0;
   const pb = derived?.pb ?? 0;
+  // A trait is never an attack.
+  const weapon = weapons && kinds.includes('melee-attack') ? namedWeapon(action.name, rows ?? []) : undefined;
+  const armed = weapon && weaponAttack(action, weapon, derived?.abilityMods);
+  const carried = weapons?.gear?.some((item) => typeof item !== 'string' && item.ref === weapon?.key);
+  const offered = weapon && armed && (!carried || settled(armed) !== settled(action));
   const damage = action.damage ?? [];
   const setDamage = (next: typeof damage) => set({ damage: next.length ? next : undefined });
 
@@ -166,6 +214,11 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
           onChange={(kind) => onChange(withKind(action, kind as Action['kind']))}
         />
       </Field>
+      {offered && (
+        <div class="page-chip-group">
+          <Button onClick={(event) => (keepFocus(event.currentTarget), weapons!.take(armed, weapon.key))}>Use {weapon.name}</Button>
+        </div>
+      )}
       {uses('reach') || uses('range') ? (
         <Field label="Attack">
           <span class="page-inline-group">

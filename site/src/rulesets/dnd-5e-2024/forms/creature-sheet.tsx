@@ -155,15 +155,31 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   };
 
   type SectionPath = ListKey | 'legendary';
-  const actionList = (path: SectionPath, noun: string, items: readonly Action[], setItems: (items: Action[]) => void, derivedList: DerivedCreature['actions'] | undefined, after?: ComponentChildren) => (
+  /** An attack taken as the weapon it's named for, with the weapon added to Gear in the same step. */
+  const arm = (items: readonly Action[], list: (next: Action[]) => Partial<CreatureStats>, at: number, action: Action, key: string) => {
+    const gear = stats.gear ?? [];
+    const carried = gear.some((item) => typeof item !== 'string' && item.ref === key);
+    update({ ...list(items.map((item, i) => (i === at ? action : item))), ...(!carried && { gear: [...gear, { ref: key }] }) });
+  };
+  const actionList = (path: SectionPath, noun: string, items: readonly Action[], listed: (items: Action[]) => Partial<CreatureStats>, derivedList: DerivedCreature['actions'] | undefined, after?: ComponentChildren) => (
     <EntryList<Action>
       path={path}
       label={noun}
       noun={noun}
       items={items}
-      onChange={setItems}
+      onChange={(next) => update(listed(next))}
       summary={(action, i) => actionItem(action, derivedList?.[i], `${path}.${i}`)}
-      render={(action, i, change) => <ActionFields key={`${path}.${i}`} path={`${path}.${i}`} list={path} action={action} derived={d} onChange={change} />}
+      render={(action, i, change) => (
+        <ActionFields
+          key={`${path}.${i}`}
+          path={`${path}.${i}`}
+          list={path}
+          action={action}
+          derived={d}
+          onChange={change}
+          weapons={{ gear: stats.gear, take: (next, key) => arm(items, listed, i, next, key) }}
+        />
+      )}
       actions={(i) => <LockToggle path={`${path}.${i}`} label={`${noun} ${i + 1}`} />}
       {...(after && { after })}
     />
@@ -185,7 +201,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     return (
       <section class="action-list">
         {sectionHeading(title, <GhostAdd label="Add" name={`Add ${noun}`} openPath={`${list}.${items.length}`} onAdd={() => addTo(list)} />)}
-        {actionList(list, noun, items, (next) => update({ [list]: next.length ? next : undefined }), d?.[list], after)}
+        {actionList(list, noun, items, (next) => ({ [list]: next.length ? next : undefined }), d?.[list], after)}
       </section>
     );
   };
@@ -561,7 +577,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               >
                 <PrintedText text={(d && safe(() => legendaryIntro({ ...legendary, intro: settled(legendary.intro) }, d))) || 'Legendary Action Uses'} />
               </EditableLine>
-              {actionList('legendary', 'legendary action', legendary.items ?? [], (items) => update({ legendaryActions: { ...legendary, items } }), d?.legendaryActions?.items)}
+              {actionList('legendary', 'legendary action', legendary.items ?? [], (items) => ({ legendaryActions: { ...legendary, items } }), d?.legendaryActions?.items)}
             </section>
           ) : null}
           {(missing.length > 0 || !spell || !legendary) && (

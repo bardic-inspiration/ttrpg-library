@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 // What the creature and item forms start from (docs/site/create.md): the rules and the entry give a value.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { h, render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CreatePage from '#site/components/create/CreatePage.tsx';
 import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
-import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { withKind } from '#site/rulesets/dnd-5e-2024/forms/creature-action.tsx';
+import { namedWeapon, weaponRows } from '#rulesets/dnd-5e-2024/weapons.ts';
+import type { EquipmentStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { weaponAttack, withKind } from '#site/rulesets/dnd-5e-2024/forms/creature-action.tsx';
 import { blankAction } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { checkBundle, pickOption, read, RULESET } from './helpers.ts';
 
@@ -125,5 +128,53 @@ describe('an item’s starts', { timeout: 30_000 }, () => {
     expect(value('Spell attack bonus', 0)).toBe('7');
     await rowButton(2, '+ Save DC');
     expect(value('Save DC', 1)).toBe('13');
+  });
+});
+
+describe('an attack named for a weapon', { timeout: 30_000 }, () => {
+  const folder = join(process.cwd(), 'rulesets', RULESET, 'rules', 'equipment');
+  const primitives = readdirSync(folder).map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8')) as { name: string; stats: EquipmentStats });
+  const rows = weaponRows({ primitives } as never);
+  const mods = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+
+  it('takes the SRD’s numbers for each weapon the equipment rules list', () => {
+    const listed = primitives.filter((p) => p.stats.weapon);
+    expect(rows).toHaveLength(listed.length);
+    for (const { name, stats } of listed) {
+      const weapon = stats.weapon!;
+      const has = (property: string) => weapon.properties?.some((p) => p.ref === `weapon-property/${property}`) ?? false;
+      const ranged = stats.group.endsWith('ranged-weapons');
+      const made = weaponAttack({ ...blankAction('melee-attack'), name }, namedWeapon(name, rows)!, mods);
+      const [damage] = made.damage!;
+      expect(made.kind, name).toBe(ranged ? 'ranged-attack' : weapon.range ? 'melee-or-ranged-attack' : 'melee-attack');
+      expect(made.ability, name).toBe(ranged || has('finesse') ? 'dex' : 'str');
+      expect(damage, name).toMatchObject({ ...(weapon.damage.dice ? { dice: weapon.damage.dice } : { amount: weapon.damage.flat }), type: weapon.damage.type, ability: made.ability });
+      expect(made.reach, name).toBe(ranged ? undefined : has('reach') ? 10 : 5);
+      expect(made.range, name).toEqual(weapon.range);
+    }
+  });
+
+  it('keeps the number of dice, the longer reach, and a two-handed die', () => {
+    const big = { ...blankAction('melee-attack'), name: 'longsword', reach: 10, damage: [{ dice: '2d10', ability: 'str' as const, type: 'fire' as const }, { dice: '1d6', type: 'fire' as const }] };
+    const made = weaponAttack(big, namedWeapon(big.name, rows)!, mods);
+    expect(made.reach).toBe(10);
+    expect(made.damage).toEqual([{ dice: '2d10', ability: 'str', type: 'slashing' }, { dice: '1d6', type: 'fire' }]);
+  });
+
+  it('is offered in the card, adds the weapon to Gear, and undoes both', async () => {
+    const el = await openPage({ 'creature.json': { rows: [], weapons: rows }, 'lookups.json': [{ key: 'equipment/longsword', name: 'Longsword', group: false, path: `${RULESET}/rules/weapons/#equipment-longsword` }] });
+    await press(el, '+ Actions');
+    const name = el.querySelector<HTMLElement>('[data-card-body="actions.0"] [data-control-path="actions.0.name"]')!;
+    const input = (name.matches('input, textarea') ? name : name.querySelector('input, textarea')) as HTMLInputElement;
+    input.value = 'Longsword';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    await press(el, 'Use Longsword');
+    const printed = (path: string) => el.querySelector(`[data-card-path="${path}"] .page-line__content`)!.textContent!;
+    expect(printed('actions.0')).toContain('(1d8) Slashing');
+    expect(printed('gear')).toMatch(/longsword/i);
+    expect(button(el, 'Use Longsword')).toBeUndefined();
+    await press(el, 'Undo');
+    expect(el.querySelector('[data-card-path="gear"]')).toBeNull();
   });
 });
