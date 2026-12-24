@@ -14,7 +14,8 @@ import SuggestText from '#site/components/create/page/SuggestText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE } from '#site/rulesets/dnd-5e-2024/lib/feat.ts';
-import { list, toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { list, sayText, toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { CATEGORY_LEVEL, FIGHTING_STYLE_PREREQUISITE, inCategory, lacksIncrease, withIncrease } from './feat.ts';
 import type { PageProps } from './types.ts';
 import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
@@ -28,7 +29,8 @@ type Requires = NonNullable<FeatStats['requires']>;
 const requiresText = (req: Requires): string => `${toPlain(list(req.abilities.map((id) => ABILITY_NAME.get(id) ?? id.toUpperCase()), req.join ?? 'or'))} ${req.min}+`;
 
 /** The prerequisites the SRD's feats print that no field holds. */
-const PREREQUISITES = ['Fighting Style Feature', 'Spellcasting Feature'];
+// Read at use: this module and `feat.ts` import each other.
+const prerequisites = () => [FIGHTING_STYLE_PREREQUISITE, 'Spellcasting Feature'];
 
 export default function FeatSheet({ draft, onChange }: PageProps) {
   const stats = (draft.stats ?? { category: 'general' }) as FeatStats;
@@ -71,7 +73,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
             path="category"
             value={stats.category ?? 'general'}
             options={CATEGORIES}
-            onChange={(category) => patch({ category: category as FeatCategory })}
+            onChange={(category) => onChange({ ...draft, stats: inCategory(stats, category as FeatCategory) })}
           />
           {' '}
           <EditableLine
@@ -82,7 +84,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
             editor={
               <Fields>
                 <Field label="Level">
-                  <Optional label="Level" present={level !== undefined} onAdd={() => patch({ level: stats.category === 'epic-boon' ? 19 : 4 })} onRemove={() => omit('level')}>
+                  <Optional label="Level" present={level !== undefined} onAdd={() => patch({ level: CATEGORY_LEVEL[stats.category] ?? 4 })} onRemove={() => omit('level')}>
                     <Scrub label="Minimum level" path="level" value={level ?? 4} min={2} max={20} format={(n) => `${n}+`} onChange={(next) => patch({ level: next })} />
                   </Optional>
                 </Field>
@@ -116,7 +118,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
                     label="Prerequisite text"
                     path="prerequisite"
                     value={prerequisite}
-                    options={[...(requires ? [requiresText(requires)] : []), ...PREREQUISITES]}
+                    options={[...(requires ? [requiresText(requires)] : []), ...prerequisites()]}
                     placeholder="none"
                     onChange={(next) => (next === undefined ? omit('prerequisite') : patch({ prerequisite: next }))}
                   />
@@ -213,6 +215,8 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
             />
           </>
         )}
+
+        {lacksIncrease(stats) && <GhostAdd label={sayText('feat.increaseName')} openPath="benefits.0" onAdd={() => onChange({ ...draft, stats: withIncrease(stats) })} />}
 
         <div class="flow">
           <ToggleChip

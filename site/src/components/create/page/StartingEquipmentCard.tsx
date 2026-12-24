@@ -24,6 +24,8 @@ export interface StartingEquipmentCardProps {
   /** Called to remove this option when `canRemove` is true. */
   onRemove?: () => void;
   canRemove?: boolean;
+  /** What the option is worth, printed faintly beside it. */
+  worth?: string;
 }
 
 function optionLetter(index: number): string {
@@ -56,6 +58,7 @@ export default function StartingEquipmentCard({
   onChange,
   onRemove,
   canRemove = false,
+  worth,
 }: StartingEquipmentCardProps) {
   const letter = optionLetter(index);
   const equipment = library
@@ -96,6 +99,7 @@ export default function StartingEquipmentCard({
       empty={!hasContent}
       label={`Equipment option ${letter}`}
       controls={controls}
+      {...(worth && { aside: worth })}
       actions={
         canRemove && onRemove ? (
           <RemoveFromCard path={path} onRemove={onRemove} />

@@ -38,7 +38,7 @@ import { name as vocabularyName, sayText, valuesOf } from '#site/rulesets/dnd-5e
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
-import { blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
+import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
 import TrainingLines, { useRefName } from './class-training-sheet.tsx';
 import { withTraining } from './class-training.ts';
 import type { Draft, PageProps } from './types.ts';
@@ -405,11 +405,19 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   /** The "<Class> Subclass" feature the class still needs, which goes in at its place among the levels. */
   const subclassLevel = stats.subclassLevels[0];
   const needsSubclassFeature = subclassLevel !== undefined && rows?.[subclassLevel - 1]?.subclass === true;
-  const addSubclassFeature = () => {
-    const after = features.findIndex((f) => (firstLevel(f) ?? 0) > subclassLevel!);
+  /** `feature` at its place among the levels. */
+  const insertFeature = (feature: ClassFeatureDraft) => {
+    const after = features.findIndex((f) => (firstLevel(f) ?? 0) > firstLevel(feature)!);
     const at = after === -1 ? features.length : after;
-    setFeatures([...features.slice(0, at), blankSubclassFeature(draft.name, subclassLevel!), ...features.slice(at)]);
+    setFeatures([...features.slice(0, at), feature, ...features.slice(at)]);
   };
+  /** Whether the class has grown past `level` without the feature `offered`, which every class gains by then. */
+  const lacks = (offered: ClassFeatureDraft, level: number) =>
+    [...featureLevels].some((each) => each > level) && !features.some((f) => f.name.trim().toLowerCase() === offered.name.toLowerCase());
+  const offers = [
+    ...(needsSubclassFeature ? [{ label: `${blankSubclassFeature(draft.name, subclassLevel).name} feature`, make: () => blankSubclassFeature(draft.name, subclassLevel) }] : []),
+    ...[{ make: blankAsiFeature, past: 4 }, { make: blankBoonFeature, past: 16 }].flatMap(({ make, past }) => (lacks(make(), past) ? [{ label: make().name, make }] : [])),
+  ];
   const trackCells: LevelTrackCell[] = Array.from({ length: LEVELS }, (_, i) => {
     const level = i + 1;
     const pressed = stats.subclassLevels.includes(level);
@@ -505,7 +513,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             <RemoveButton label="Remove spellcasting" onClick={() => setSpellcasting(undefined)} />
           </div>
         ) : (
-          <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting())} />
+          <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting(abilities))} />
         )}
         <DataTable layout="static" density="compact" rowHeader label={sayText('class.featuresTable', { class: draft.name || 'Class' })} columns={tableColumns} rows={tableRows} />
         <div class="page-adds">
@@ -539,7 +547,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             );
           }}
           render={(feature, index, update) => <FeatureCard path={`features.${index}`} feature={feature} onChange={update} />}
-          {...(needsSubclassFeature && { after: <GhostAdd label={`${blankSubclassFeature(draft.name, subclassLevel).name} feature`} onAdd={addSubclassFeature} /> })}
+          {...(offers.length > 0 && { after: offers.map(({ label, make }) => <GhostAdd key={label} label={label} onAdd={() => insertFeature(make())} />) })}
         />
       </section>
 

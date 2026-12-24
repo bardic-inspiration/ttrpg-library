@@ -21,6 +21,8 @@ export interface PageFormProps {
   library?: { type: string; id: string; name: string }[];
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`. */
   linked?: ReadonlyMap<string, Entry>;
+  /** The rules data's primitives, from the check bundle. */
+  rules?: PageProps['rules'];
   /** Loads more library entries (`<type>/<id>`) into `linked`. */
   load?: (keys: readonly string[]) => void;
   /** The active profile's own records the library has no entry for. */
@@ -76,6 +78,7 @@ export default function PageForm({
   derived,
   library,
   linked,
+  rules,
   load,
   mine,
   data,
@@ -181,6 +184,7 @@ export default function PageForm({
     ...(derived && { derived }),
     ...(library && { library }),
     ...(linked && { linked }),
+    ...(rules && { rules }),
     ...(load && { load }),
     ...(mine && { mine }),
     ...(data && { data }),

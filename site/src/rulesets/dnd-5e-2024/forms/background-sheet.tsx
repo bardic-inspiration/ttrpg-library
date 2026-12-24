@@ -13,6 +13,7 @@ import Facts from '#site/components/shared/Facts.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { comesInKinds, packageWorth } from './equipment-facts.ts';
 import type { PageProps } from './types.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
 
@@ -26,7 +27,7 @@ function isOriginFeat(record: LibraryRecord): boolean {
   return record.facets?.['stats.category'] === 'origin';
 }
 
-export default function BackgroundSheet({ draft, onChange, library = [] }: PageProps) {
+export default function BackgroundSheet({ draft, onChange, library = [], rules }: PageProps) {
   const stats = (draft.stats ?? {
     abilities: [],
     feat: { ref: '' },
@@ -191,7 +192,13 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                   records={equipment}
                   placeholder="Choose a tool…"
                   groups={EQUIPMENT_GROUPS}
-                  onChange={(ref) => patch({ tool: { ...tool, ref } })}
+                  onChange={(ref) => {
+                    const next = { ...tool, ref };
+                    // A tool of several kinds is one kind of it; one picked in its place keeps no such choice.
+                    if (comesInKinds(ref, rules)) next.choose = true;
+                    else if (comesInKinds(tool.ref, rules)) delete next.choose;
+                    patch({ tool: next });
+                  }}
                 />
                 </Field>
                 <Field label="Note">
@@ -241,6 +248,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                 canRemove={options.length > 1}
                 onChange={(nextOption) => updateOption(i, nextOption)}
                 onRemove={() => removeOption(i)}
+                worth={packageWorth(option, { rules, records: equipment })}
               />
             ))}
             <GhostAdd

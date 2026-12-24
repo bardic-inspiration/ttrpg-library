@@ -9,7 +9,7 @@ import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
-import RulesDataEditor, { type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
+import RulesDataEditor, { RulesNote, type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -64,6 +64,9 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
   const updateSize = (index: number, part: Partial<SpeciesStats['sizes'][number]>) => {
     setSizes(sizes.map((s, i) => (i === index ? { ...s, ...part } : s)));
   };
+  /** A new size, with its usual height in place of another size's usual one; a height of the author's own stays. */
+  const setSize = (index: number, size: Size) =>
+    updateSize(index, { size, ...(Object.values(HEIGHTS).includes(sizes[index]!.height) && { height: HEIGHTS[size] }) });
 
   const addSecondSize = () => {
     if (sizes.length >= 2) return;
@@ -119,7 +122,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
               {sizes.map((entry, index) => (
                 <div key={index} class="page-inline-row" data-control-path={`sizes.${index}`}>
                   {index > 0 && <span>or</span>}
-                  <ListPick label={sizes.length > 1 ? `Size ${index + 1}` : 'Size'} path={`sizes.${index}.size`} value={entry.size} options={SIZES} onChange={(size) => updateSize(index, { size: size as Size })} />
+                  <ListPick label={sizes.length > 1 ? `Size ${index + 1}` : 'Size'} path={`sizes.${index}.size`} value={entry.size} options={SIZES.filter((option) => !sizes.some((other, i) => i !== index && other.size === option.value))} onChange={(size) => setSize(index, size as Size)} />
                   <HeightField
                     label={sizes.length > 1 ? `Height ${index + 1}` : 'Height'}
                     path={`sizes.${index}.height`}
@@ -219,6 +222,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
                 prose="rules"
                 onChange={(text) => update({ ...trait, stats: { ...trait.stats, text: text ?? '' } })}
               />
+              <RulesNote />
               <Field label="Modifiers" stacked>
                 <RulesDataEditor
                   kind="modifiers"

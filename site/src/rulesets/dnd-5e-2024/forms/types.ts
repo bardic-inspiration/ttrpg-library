@@ -1,6 +1,7 @@
 // A create form's module (docs/site/create.md#form-modules): the registry's `form` key names one. It holds the pure model,
 // `toDraft` and `toEntry`, which the round-trip test runs over the fixtures, and the form's fields.
 import type { ComponentType } from 'preact';
+import type { CheckBundle } from '#lib/check/bundle.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
 
@@ -67,6 +68,8 @@ export interface PageProps extends FormProps {
   mine?: readonly OwnRecord[];
   /** The build outputs the module's `data` names, by file name, once they load. */
   data?: Readonly<Record<string, unknown>>;
+  /** The rules data's primitives, such as the SRD's equipment with their prices, from the check bundle the page loads. */
+  rules?: NonNullable<CheckBundle['rules']>['primitives'];
   /** The id a save writes the draft's entry under. */
   id?: string;
 }

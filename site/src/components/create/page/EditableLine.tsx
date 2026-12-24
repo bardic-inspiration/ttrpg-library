@@ -114,11 +114,13 @@ export interface EditableLineProps {
   actions?: ComponentChildren;
   /** A line inside running text, such as the type line: it reads inline, as its own button, so it prints no links. */
   inline?: boolean;
+  /** A faint note beside the line, not part of what it prints, such as what a package is worth. */
+  aside?: ComponentChildren;
   /** It prints only what's missing, so opening it adds, and its first box takes the cursor. */
   empty?: boolean;
 }
 
-export default function EditableLine({ path, label, controls, children, editor, actions, inline, empty }: EditableLineProps) {
+export default function EditableLine({ path, label, controls, children, editor, actions, inline, empty, aside }: EditableLineProps) {
   const { open, setOpen, registerCard } = useContext(PageFormContext);
   const contentId = useId();
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -166,6 +168,7 @@ export default function EditableLine({ path, label, controls, children, editor, 
           <div class="page-line__content" id={contentId} onClick={(event) => !openBeside(event) && toggle()}>
             {children}
           </div>
+          {aside && <span class="page-line__aside page-inline-note">{aside}</span>}
         </>
       )}
       <EditorCard

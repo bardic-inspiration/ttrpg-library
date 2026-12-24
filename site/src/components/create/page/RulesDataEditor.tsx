@@ -517,6 +517,9 @@ export default function RulesDataEditor({ heading, ...props }: EditorProps) {
   );
 }
 
+/** What heads a panel or card's Rules data. */
+export const RulesNote = () => <p class="page-inline-note">A character sheet reads these, not the text.</p>;
+
 function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' | 'lines'>) {
   const { lines = false } = props;
   const properties = useRuleNames('weapon-property/');

@@ -109,7 +109,9 @@ copy each property of `feat.schema.json` by name (`FEAT_FIELDS`, `FEAT_BENEFIT_F
 list is lost and the round-trip test over every library feat says so. A blank draft starts as a general feat with empty body text. The sheet edits
 `category` as a `ListPick` on the type line beside the prerequisite, which prints as the page prints it (`level`, then the `prerequisite` text) and
 opens one card: `level`, the ability scores (`requires`: chips, "or" or "and", and the score), and the printed text. The text follows
-`requires` until the author writes their own. The body is `text`, or titled `benefits` (`EntryList` after "You gain the following benefits."); "+ Named
+`requires` until the author writes their own. A category chosen brings its level (4 for General, 19 for an Epic Boon, else none), and Fighting
+Style its prerequisite, while the author hasn't set their own. A General feat or Epic Boon that raises no ability score offers
+"+ Ability Score Increase", which writes the benefit and its `ability-bonus` modifier together (to 20, or 30). The body is `text`, or titled `benefits` (`EntryList` after "You gain the following benefits."); "+ Named
 benefits" moves the text into the first. `repeatable` is a `ToggleChip` (dropping the
 key when off, keeping empty text when on so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
 `RulesDataEditor`, and `controlOf` routes each schema problem to its control.
@@ -121,8 +123,10 @@ copy each property of `background.schema.json` by name (`BACKGROUND_FIELDS`, `BA
 `STARTING_OPTION_FIELDS`, `STARTING_ITEM_FIELDS`), so a property the model doesn't list is lost and the round-trip test over every library
 background says so. A blank draft starts with empty picks and two starting-equipment options. The sheet edits `abilities` with `AbilityChips`
 (at most three), `feat` in an editor card (origin feats first, with optional note), `skills` in an editor card (at most two), `tool` in an
-editor card (equipment ref with the tools first, optional note, and a "Choose one kind" `ToggleChip`), `equipment` as lettered options via the reusable
-`StartingEquipmentCard` (`components/create/page/StartingEquipmentCard.tsx`), and `description` as body text on the sheet. `controlOf` routes
+editor card (equipment ref with the tools first, optional note, and a "Choose one kind" `ToggleChip`, turned on by a tool the rules data
+gives several kinds, or by a group), `equipment` as lettered options via the reusable
+`StartingEquipmentCard` (`components/create/page/StartingEquipmentCard.tsx`), each with items saying beside it what it's worth, then what has
+no price by name (`forms/equipment-facts.ts`, from the rules data and the library index the page holds), and `description` as body text on the sheet. `controlOf` routes
 each schema problem to its control.
 
 ## The equipment form
@@ -223,9 +227,10 @@ blocks in `StatBlockEditor` cards; More › Parts still takes stat blocks and sp
 `forms/species.ts` holds the model and `forms/species-sheet.tsx` the [page form](#page-forms) sheet. The draft's `stats` copy each property
 of `species.schema.json` by name (`SPECIES_FIELDS`, `SPECIES_SIZE_FIELDS`, `SPECIES_TRAIT_REF_FIELDS`), and its `components['species-trait']`
 holds each trait component's draft (`SPECIES_TRAIT_FIELDS`). The sheet is the species page: the name, **Creature Type** (`ListPick`),
-**Size** (one size `ListPick` with its height, "about 4 to 7 feet tall" as a `RangeField` or in the author's own words; "+ Second size" adds one, up to two), **Speed** (`Scrub` in 5-foot steps), the optional
+**Size** (one size `ListPick` with its height, "about 4 to 7 feet tall" as a `RangeField` or in the author's own words; "+ Second size" adds one, up to two; neither size offers the other, and a size's usual height follows a change of size), **Speed** (`Scrub` in 5-foot steps), the optional
 `intro` line under the facts, and **Special traits** as an `EntryList` where each trait is a `species-trait` component entry. Each trait's
-card edits its name, `text`, `modifiers`, and `grants` with `RulesDataEditor`; component ids follow the parent's id, so a trait card has no
+card edits its name, `text`, `modifiers`, and `grants` with `RulesDataEditor` (under the line that a character sheet reads these, not the text,
+which heads Rules data in every panel and card); component ids follow the parent's id, so a trait card has no
 id field. Adding, renaming, moving, or removing a trait keeps the parent's `traits` refs and the component list in step, `controlOf` routes
 a trait's problem message to its card, and `componentAt` returns the open trait for Copy JSON.
 
@@ -257,7 +262,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   (`class-training.ts`): any mix of armor; Simple and Martial weapons, each held to some weapon properties; the tools it names (a `RefList`) and how many
   to choose among some kinds. Armor and weapons also write `training.start`, and the words follow it, here and from the margin, until the
   author writes their own under **Printed as**;
-- spellcasting above the table: the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
+- spellcasting above the table (added with the first primary ability that is INT, WIS, or CHA, else Intelligence): the ability and the progression (full, half, pact) as `ListPick`s, a chip that turns the Cantrips column on
   or off, and an × that removes it, or "+ Spellcasting" without it;
 - the class table, through the class page's own `classProgressionData` over the draft's features: Level, the proficiency bonus, the Class
   Features column (each feature opens its card; subclass levels read "Subclass feature", the first until the class has its own "<Class> Subclass" feature), the class's columns (each heading opens a card
@@ -269,7 +274,8 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 - the features as an `EntryList` of `class-feature` component entries, each headed by its levels and edited in a `FeatureCard`; while the
   first subclass level lacks one, "+ <Class> Subclass feature" adds it at its place, worded as the SRD words it. Here and in the
   subclass form, a new feature, and one whose first level changes, goes to its place by level with its card still open (`EntryList`'s
-  `order`); features at one level keep the author's order;
+  `order`); features at one level keep the author's order. A class with a feature past level 4 and no "Ability Score Improvement" offers it (at
+  levels 4, 8, 12, and 16), and one past level 16 with no "Epic Boon" offers that (19), each in the phrase book's words with its feat grant;
 - the subclass track: a `LevelTrack` whose 20 cells toggle `subclassLevels`, kept ascending without repeats, with a dot at each level that
   holds a class feature;
 - the starting equipment as `StartingEquipmentCard` options;
