@@ -82,24 +82,6 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## Show every problem from the first visit, in a player's words
-
-Built by #942.
-
-- **All checks at once (A-11, B-20).** `runChecks` in `lib/check/index.ts` takes `{ full: true }`, which only the create page passes. It goes on past a failed envelope to the stats, and past a failed schema to the ruleset's checks. A ruleset check that can't read half-filled stats adds nothing (as `checkedLinks` does). An issue at or under a path the schema already reported is dropped, so one mistake is one problem. Without the option the result is unchanged.
-- **The creature's link check (B-10).** `draftProblems` runs a type's link checks whether or not its form names `links`, and gives them a name lookup over the library, which finds nothing today. A creature's spell typed as “Fireball” is then a problem in the form too.
-- **Problems and Notes (E-16).** An error is a problem: counted, in the header's links. A warning is a note: under its own heading in the panel and the dialog, with a neutral count. “No problems” means no errors.
-- **Deliberate changes (E-15).** A note, worded as fine: “Rend: attack bonus is 2 above the rules' +7. Leave it if you mean it.” Nothing is stored. The same for a fixed DC and a ritual cantrip.
-- **Words (B-21).** The 16 messages in `messages.naming` of `rules-round-1.json`, and the paths before them (“Sizes 1 height”, “Actions 2 adjust”), read as the sheet does: “Size: add a height”. Say what to do as well as what's wrong, for the 13 lens E lists. Reword in `problem-text.ts`, by the check's message; the validator keeps its own words, which a pull request needs.
-- **The right control (A-25).** A problem's index is mapped past the blank items `prune` leaves out, so its link opens the item it names.
-
-**Order:**
-
-1. Failing tests: the Troll with 2.7 hit dice and no Author; a spell typed as text.
-2. `full`, then the link checks, then levels, then words, then the index.
-
-**Makes false:** `docs/site/create.md` “Problems”; `docs/content-model.md` “Validation” only if it describes the stages.
-
 ## Keep the values a form writes right (spell, item, equipment, numbers)
 
 Built by #943.
@@ -379,7 +361,7 @@ In `rulesets/dnd-5e-2024/checks.ts` and `equipment.ts`, level `warning`. Lens B'
 
 - Words are a player's, and say what to do: “Bites with a Multiattack of three, but has no Bite. Rename it, or add the attack.”
 - Setting level 1's cantrips on a class raises the levels after it that were lower, so the form doesn't cause the fall itself.
-- **Not built**, from lens B's 33: `ac-gear`, `attack-in-prose`, `recharge-name`, `swarm-size`, `components`, `consumable`, `attune-text`, `reach`, `columns-fall`, `multiclass-training`, `spell-levels`, `feat-note`. `spell-ref` is in #942.
+- **Not built**, from lens B's 33: `ac-gear`, `attack-in-prose`, `recharge-name`, `swarm-size`, `components`, `consumable`, `attune-text`, `reach`, `columns-fall`, `multiclass-training`, `spell-levels`, `feat-note`.
 - **Guidelines** (`guidelines/item.md`). The recharge line matches the SRD, where most items give back more than half: “usually about half to all of `max`”. Attunement at +2 or a level 3 spell reads as usual, not required.
 
 **Order:**

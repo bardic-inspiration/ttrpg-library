@@ -250,6 +250,8 @@ const levelOrder = (features: ReturnType<typeof featureLevels>): Issue[] =>
  * (warnings) it has a level 1 feature and no empty level.
  */
 export function checkClassLinks(stats: ClassStats, target: LinkTarget): Issue[] {
+  // A class with no features has that one mistake, which its schema names.
+  if (stats.features.length === 0) return [];
   const features = featureLevels(stats.features, target);
   const issues = levelOrder(features);
   const first = stats.subclassLevels[0]!;

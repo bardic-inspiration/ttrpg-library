@@ -18,6 +18,8 @@ import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, 
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { slotSpecs } from '#site/lib/create/slots.ts';
 import { firstProblems, nameRefs, problemText } from '#site/components/create/problem-text.ts';
+import type { DerivedCreature as Derived } from '#rulesets/dnd-5e-2024/types.ts';
+import { prune } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { parseToken, renderToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import type { DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from './editor-env.ts';
@@ -44,7 +46,7 @@ import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { assignIds, draftZip, partLabels } from '#site/lib/create/components.ts';
 import { loadLinked } from '#site/lib/create/linked.ts';
-import { draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
+import { draftPath, draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { loadLibrary } from '#site/lib/data/library-view.ts';
@@ -54,6 +56,7 @@ import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-co
 import type { Draft, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import Button from '#site/components/shared/Button.tsx';
+import Count from '#site/components/shared/Count.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
 import PageHero from '#site/components/shared/PageHero.tsx';
 import UndoIcon from '#site/icons/Undo.tsx';
@@ -371,7 +374,12 @@ export default function CreatePage(props: CreatePageProps) {
     () => new Set((loaded?.records ?? []).filter((r) => r.ruleset === ruleset && r.type === type && r.id !== entry?.id).map((r) => r.name)),
     [loaded, entry?.id],
   );
-  const problems: Issue[] = useMemo(() => {
+  // The checks that find a library entry by its name, as the validator does.
+  const named = useMemo(() => {
+    const byName = new Map((loaded?.records ?? []).filter((r) => r.ruleset === ruleset).map((r) => [`${r.type}/${r.name}`, `${r.type}/${r.id}`]));
+    return (of: string, name: string) => byName.get(`${of}/${name}`);
+  }, [loaded]);
+  const problems: (Issue & { text: string })[] = useMemo(() => {
     if (!checkContext || !entry) return [];
     const labels = partLabels(components);
     const called = new Map<string, string>([
@@ -381,11 +389,27 @@ export default function CreatePage(props: CreatePageProps) {
     ]);
     // An entry of the author's own isn't in the Library, where a published entry's refs must resolve.
     const unpublished = objectRefs(entry.stats).filter(({ ref }) => linkKeys?.includes(ref) && mine.has(ref));
+    const stats = open?.draft.stats;
+    let derived: Derived | undefined;
+    if (type === 'creature') {
+      try {
+        derived = loaded!.module.derive(type, loaded!.form.derivable?.(stats) ?? stats) as unknown as Derived;
+      } catch {
+        derived = undefined;
+      }
+    }
     return [
-      ...draftProblems(entry, { ...checkContext, names: otherNames }, loss, components, linkedEntries).map((issue) => ({ ...issue, message: nameRefs(issue.message, called) })),
+      ...draftProblems(entry, { ...checkContext, names: otherNames }, loss, components, linkedEntries ?? [], { full: true, named }),
       ...unpublished.map(({ path, ref }): Issue => ({ level: 'warning', message: `${path}: ${called.get(ref)} is only in your library, so it must be published before this ${label.toLowerCase()}` })),
-    ];
+    ].map((issue) => {
+      // A save leaves blank items out, so a path's numbers are counted again as the form's lists are.
+      const message = nameRefs(draftPath(issue.message, stats, entry.stats, (item) => prune(item) !== undefined), called);
+      return { level: issue.level, message, text: problemText(message, { stats, derived }) };
+    });
   }, [checkContext, otherNames, entry, loss, components, linkedEntries, mine]);
+  // A warning is a note: listed apart, and no problem.
+  const errors = problems.filter((issue) => issue.level === 'error');
+  const notes = problems.filter((issue) => issue.level === 'warning');
 
   // The editors' chips follow the draft a beat behind the typing, so a long edit derives once.
   const [settled, setSettled] = useState<Entry>();
@@ -800,11 +824,11 @@ export default function CreatePage(props: CreatePageProps) {
         }
         footer={
           <div class="page-hero__links">
-            <Button class="create-header__problems" onClick={() => setDialog(true)} count={problems.length}>
-              {problems.length === 0 ? 'No problems' : 'Problems'}
+            <Button class="create-header__problems" onClick={() => setDialog(true)} count={errors.length}>
+              {errors.length === 0 ? 'No problems' : 'Problems'}
             </Button>
             <ul aria-label="First problems">
-              {firstProblems(problems).map(({ label: field, issue }) => (
+              {firstProblems(errors).map(({ label: field, issue }) => (
                 <li key={field}>
                   <Button variant="link" onClick={() => goToProblem.current?.(issue)}>{field}</Button>
                 </li>
@@ -910,12 +934,24 @@ export default function CreatePage(props: CreatePageProps) {
       </Dialog>
       <Dialog id="create-problems" class="create-dialog" label="Problems" open={dialog} onClose={() => setDialog(false)}>
         <h2>Problems</h2>
-        {problems.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
+        {errors.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
           <ul class="create-problems">
-            {problems.map((issue, i) => (
-              <li key={i} data-level={issue.level}>{problemText(issue.message)}</li>
+            {errors.map((issue, i) => (
+              <li key={i} data-level={issue.level}>{issue.text}</li>
             ))}
           </ul>
+        )}
+        {notes.length > 0 && (
+          <>
+            <h3>
+              Notes <Count value={notes.length} variant="plain" />
+            </h3>
+            <ul class="create-problems">
+              {notes.map((issue, i) => (
+                <li key={i} data-level={issue.level}>{issue.text}</li>
+              ))}
+            </ul>
+          </>
         )}
         <pre class="create-json">{entryJson(entry)}</pre>
         <Button onClick={() => setDialog(false)}>Close</Button>

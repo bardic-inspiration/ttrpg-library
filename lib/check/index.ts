@@ -48,12 +48,56 @@ export interface EntryChecks {
   texts: { path: string; text: string }[];
   /** How far the entry got: `envelope` and `stats` stop at their schema's failure, `unknown` at a type the ruleset lacks, `done` ran every check. */
   stage: 'envelope' | 'unknown' | 'stats' | 'done';
+  /** With `full`, the paths a schema reported, at or under which a later check's issue is the same mistake. */
+  reported: ReadonlySet<string>;
+}
+
+export interface CheckOptions {
+  /**
+   * Run every check on an unfinished entry, as the create page does: go on past a failed envelope or `stats` schema, drop a
+   * later issue at or under a path a schema reported, and take nothing from a ruleset check that can't read the stats.
+   */
+  full?: boolean;
+}
+
+/** The path a message is about, such as `stats.duration.amount`; a missing key is at the key, not at what holds it. */
+function pathOf(message: string): string | undefined {
+  const missing = /^([^:]+): missing required key "([^"]+)"$/.exec(message);
+  if (missing) return missing[1] === '(entry)' ? missing[2] : `${missing[1]}.${missing[2]}`;
+  return /^((?:stats|name|summary|description|author|id)[^:\s]*): /.exec(message)?.[1];
+}
+
+/** The value at a path such as `stats.actions[0].adjust`. */
+const valueAt = (entry: unknown, path: string): unknown =>
+  path.split(/[.[\]]+/).filter(Boolean).reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], entry);
+
+/** Whether `message` is about a path in `reported`, or one under it. All of `stats` covers only itself. */
+export function isReported(message: string, reported: ReadonlySet<string>): boolean {
+  const path = pathOf(message);
+  if (path === undefined) return false;
+  return [...reported].some((at) => path === at || (at !== 'stats' && (path.startsWith(`${at}.`) || path.startsWith(`${at}[`))));
 }
 
 /** The issues for `entry` alone, and what the stages learned. `checkEntry` is the issues. */
-export function runChecks(entry: unknown, context: CheckContext): EntryChecks {
+export function runChecks(entry: unknown, context: CheckContext, { full = false }: CheckOptions = {}): EntryChecks {
   const issues: Issue[] = [];
-  const error = (message: string) => issues.push({ level: 'error', message });
+  const reported = new Set<string>();
+  const add = (issue: Issue) => {
+    if (!isReported(issue.message, reported)) issues.push(issue);
+  };
+  const error = (message: string) => add({ level: 'error', message });
+  const schemaErrors = (messages: string[]) => {
+    // Under `full`, a choice between forms is one mistake, not also a missing key for each form.
+    const choices = full ? messages.flatMap((m) => /^(.*): must match exactly one schema in oneOf$/.exec(m)?.[1] ?? []) : [];
+    messages = messages.filter((m) => !choices.some((at) => m.startsWith(`${at}: missing required key `)));
+    for (const message of messages) issues.push({ level: 'error', message });
+    if (!full) return;
+    for (const message of messages) {
+      const path = pathOf(message);
+      if (path !== undefined) reported.add(path);
+    }
+  };
+  const result = (stage: EntryChecks['stage'], texts: EntryChecks['texts'] = []): EntryChecks => ({ issues, texts, stage, reported });
   const { module, schemas } = context;
   const definition = module.definition;
   const head = (typeof entry === 'object' && entry !== null ? entry : {}) as { type?: unknown };
@@ -62,31 +106,32 @@ export function runChecks(entry: unknown, context: CheckContext): EntryChecks {
   const validateEnvelope = componentType ? schemas.component : schemas.envelope;
   const envelopeResult = validateWithText(validateEnvelope, entry);
   if (!envelopeResult.valid) {
-    for (const message of formatErrors(validateEnvelope.errors)) error(message);
-    return { issues, texts: [], stage: 'envelope' };
+    schemaErrors(formatErrors(validateEnvelope.errors));
+    if (!full || typeof head.type !== 'string') return result('envelope');
   }
-  const e = entry as Checked;
+  // Past a failed envelope, a name that is no string reads as blank.
+  const e = (envelopeResult.valid ? entry : { ...head, name: String((head as { name?: unknown }).name ?? '') }) as Checked;
   for (const { path, text } of envelopeResult.texts) for (const message of checkMarkdown(path, text)) error(message);
   for (const message of checkBlocklist(e, context.blocklist)) error(message);
   for (const message of checkPlaceholders(e)) error(message);
   const official = isOfficial(e);
-  if (!componentType) issues.push(...nameIssues(e.name, context.names));
+  if (!componentType && !(full && e.name.trim() === '')) nameIssues(e.name, context.names).forEach(add);
 
   const validateStats = schemas.stats.get(e.type);
   // An extension is an entry of a rules type that takes them (docs/rulesets.md#rules-data).
   const rulesType = definition.rules?.find((r) => r.type === e.type);
   if (rulesType && !rulesType.extensions) {
     error(`type: "${e.type}" is a rules type that takes no extensions; its rules are kept in rulesets/${e.ruleset}/rules/`);
-    return { issues, texts: [], stage: 'unknown' };
+    return result('unknown');
   }
   const known = componentType ? true : (definition.types.includes(e.type) || rulesType) && context.registry[e.ruleset]?.types[e.type];
   if (componentType && !validateStats) {
     error(`type: component type "${e.type}" for ${e.ruleset} has no schema; it needs schemas/${e.type}.schema.json`);
-    return { issues, texts: [], stage: 'unknown' };
+    return result('unknown');
   }
   if (!known || !validateStats) {
     error(`type: unknown type "${e.type}" for ${e.ruleset}; it must be listed in ruleset.json, have a schema, and have a config/types.json entry`);
-    return { issues, texts: [], stage: 'unknown' };
+    return result('unknown');
   }
   // A custom entry never takes an SRD name (docs/content-model.md#srd-and-custom-entries).
   if (!official && !componentType && takesSrdName(e.name, context.srdNames)) error(SRD_NAME_MESSAGE(e.name));
@@ -101,8 +146,8 @@ export function runChecks(entry: unknown, context: CheckContext): EntryChecks {
 
   const statsResult = validateWithText(validateStats, e.stats, 'stats');
   if (!statsResult.valid) {
-    for (const message of formatErrors(validateStats.errors, 'stats')) error(message);
-    return { issues, texts: [], stage: 'stats' };
+    schemaErrors(formatErrors(validateStats.errors, 'stats'));
+    if (!full) return result('stats');
   }
   const { allow } = typeDirectives(context.registry as Parameters<typeof typeDirectives>[0], e.ruleset, e.type);
   for (const { path, text } of statsResult.texts) for (const message of checkMarkdown(path, text, directivesAt(path, e.stats, allow))) error(message);
@@ -118,11 +163,22 @@ export function runChecks(entry: unknown, context: CheckContext): EntryChecks {
   }
   // Official content is literal (docs/content-model.md#srd-and-custom-entries): its deviations and authored
   // numbers match the published text, so the ruleset's review warnings are skipped.
-  for (const issue of module.check(e.type, e.stats, context.rules, { official })) {
-    if (official && issue.level === 'warning') continue;
-    issues.push({ level: issue.level, message: `${issue.path}: ${issue.message}` });
+  let found: ReturnType<typeof module.check> = [];
+  try {
+    found = module.check(e.type, e.stats, context.rules, { official });
+  } catch (cause) {
+    // Half-filled stats the schema refuses may be unreadable, and the schema already names what's wrong.
+    if (!full || statsResult.valid) throw cause;
   }
-  return { issues, texts: [...envelopeResult.texts, ...statsResult.texts], stage: 'done' };
+  for (const issue of found) {
+    if (official && issue.level === 'warning') continue;
+    // Nor, on an unfinished entry, is a warning about a value that is still blank.
+    if (full && issue.level === 'warning' && !(envelopeResult.valid && statsResult.valid) && valueAt(e, issue.path) === undefined) continue;
+    add({ level: issue.level, message: `${issue.path}: ${issue.message}` });
+  }
+  if (!envelopeResult.valid) return result('envelope');
+  if (!statsResult.valid) return result('stats');
+  return result('done', [...envelopeResult.texts, ...statsResult.texts]);
 }
 
 /** Every issue `entry` has on its own, errors and warnings (docs/content-model.md#validation). */

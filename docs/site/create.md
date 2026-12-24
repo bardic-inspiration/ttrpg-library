@@ -452,17 +452,28 @@ newline, or the component's when its editor card is open.
 
 ## Problems
 
-The page words a schema problem by its field and what it still wants ("Summary: needs at least 10 characters", `components/create/problem-text.ts`); a problem's link is found by
-the validator's own message.
+The page runs every check from the first edit. It asks `runChecks` for `full` ([content-model.md](../content-model.md#validation) has the
+validator's stages): the checks go on past a failed envelope to the stats, and past a failed schema to the ruleset's checks. A later
+issue at or under a path a schema reported is dropped, so one mistake is one problem, and a ruleset check that can't read half-filled
+stats adds nothing.
 
-The count in the header is the validator's `checkEntry` ([content-model.md](../content-model.md#validation)) run on the draft's entry
+An error is a **problem**: the header counts them and links to the first ones. A warning is a **note**, listed under its own heading in
+the margin and the Problems dialog with a neutral count. "No problems" means no errors. A note about a value set by hand says how far it
+is from the rules' number.
+
+The page words each message by its field, as the sheet names it, and by what to do about it (`components/create/problem-text.ts`); the
+validator keeps its own words. A path's list numbers count the blank items a save leaves out, so a problem's link opens the item it names.
+
+The checks are the validator's `checkEntry` run on the draft's entry
 (and on each component, prefixed with the component's name) with a context compiled in the browser from `check.json` (`lib/check/bundle.ts`):
 the schemas, the ruleset module's checks with the rules data's primitives and groups they read (an item's base item, for one), the text rules,
 the blocklist, the SRD-name rule, and the uniqueness of the name among the library's other entries of the type. For a parent with components,
 `draftProblems` also runs the component listing rules on the set (each component listed once by this parent, id starting with `<parentId>-`,
-matching `source` and `author`, and repeated names adding `-<level>`). When the form module names `links`, the ruleset module's `checkLinks` (the checks that read a ref's target, such as a
-subclass's features against its class's subclass levels) also runs on the entry and its components, resolving refs to the linked entries,
-their components, and the draft's own set. A linked entry the library lacks is read from the author's [user library](user-library.md), and a
+matching `source` and `author`, and repeated names adding `-<level>`). The ruleset module's `checkLinks` (the checks that read a ref's
+target, such as a subclass's features against its class's subclass levels, and a creature's spell typed as text that the library holds)
+also runs on the entry and its components, resolving refs to the linked entries the form's `links` names,
+their components, and the draft's own set, and names to the library's entries. A linked entry the library lacks is read from the author's
+[user library](user-library.md), and a
 problem says it must be published first. A component without a name is called by its place ("Feature 2"), and a message's refs read as names.
 
 For a draft opened from an entry (and its `<id>.components.json` when the form declares `components`), **round-trip loss** is also a problem:

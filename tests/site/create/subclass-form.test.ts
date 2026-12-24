@@ -170,7 +170,7 @@ describe('subclass levels', () => {
     );
     await flush();
     expect(el.querySelector('[data-control-path="features.1.name"]')).toBeNull();
-    const link = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('is at level 4'));
+    const link = Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('from level 4'));
     link!.click();
     await flush();
     expect(el.querySelector<HTMLInputElement>('[data-control-path="features.1.name"]')?.value).toBe('Iron Will');
@@ -191,7 +191,7 @@ describe('subclass levels', () => {
       }),
     );
     await flush();
-    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === 'Iron Will, text: still empty')!.click();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === 'Iron Will, text: fill this in')!.click();
     await flush();
     expect(el.querySelector<HTMLInputElement>('[data-control-path="features.1.name"]')?.value).toBe('Iron Will');
   });
@@ -234,7 +234,7 @@ describe('subclass sheet', () => {
     const problem = draftProblems(built.entry, context(), [], built.components).find((p) => p.message.startsWith('Feature 2: name'))!;
     const el = mount(h(PageForm, { form: subclassForm, type: 'subclass', draft, onChange: () => {}, author: 'tester', onAuthorChange: () => {}, problems: [problem], phone: false }));
     await flush();
-    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === 'Feature 2, name: still empty')!.click();
+    Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === 'Feature 2, name: fill this in')!.click();
     await flush();
     expect(el.querySelector('[data-control-path="features.1.name"]')).not.toBeNull();
   });

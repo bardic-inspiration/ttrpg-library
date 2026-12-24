@@ -60,7 +60,7 @@ describe('a prose field', () => {
 
   it('offers to convert "DC 15" to a token', async () => {
     const values = await mount('Make a DC 15 saving throw.');
-    expect(host.querySelector('.create-field__notes')?.textContent).toMatch(/"DC 15" writes a derived number/);
+    expect(host.querySelector('.create-field__notes')?.textContent).toMatch(/"DC 15" is typed by hand/);
     await act(() => (host.querySelector('.create-field__notes button') as HTMLElement).click());
     expect(values[values.length - 1]).toMatch(/^Make a \{dc[:=]\w+\} saving throw\.$/);
   });
