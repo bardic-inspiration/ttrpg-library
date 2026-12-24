@@ -1,6 +1,6 @@
 // The feat create form's sheet and margin Rules data panel (docs/site/create.md#the-feat-form).
 import type { Ability, FeatCategory, FeatStats, Grant, Modifier } from '#rulesets/dnd-5e-2024/types.ts';
-import { ABILITIES, AbilityChips, AbilityJoin, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ABILITIES, AbilityChips, AbilityJoin } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
@@ -203,7 +203,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
               onChange={(text) => patch({ text: text ?? '' })}
             />
             <GhostAdd
-              label="Named benefits"
+              label="Named benefit"
               path="benefits"
               openPath="benefits.0"
               onAdd={() => {
@@ -218,27 +218,15 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
 
         {lacksIncrease(stats) && <GhostAdd label={sayText('feat.increaseName')} openPath="benefits.0" onAdd={() => onChange({ ...draft, stats: withIncrease(stats) })} />}
 
-        <div class="flow">
-          <ToggleChip
+        <Optional stacked label={FEAT_REPEATABLE} present={isRepeatable} onAdd={() => patch({ repeatable: '' })} onRemove={() => omit('repeatable')}>
+          <EditText
             label={FEAT_REPEATABLE}
-            path="repeatable-toggle"
-            value={isRepeatable}
-            onChange={(pressed) => {
-              if (pressed) patch({ repeatable: '' });
-              else omit('repeatable');
-            }}
+            path="repeatable"
+            prose="note"
+            value={stats.repeatable ?? ''}
+            onChange={(repeatable) => patch({ repeatable: repeatable ?? '' })}
           />
-          {isRepeatable && (
-            <EditText
-              label={FEAT_REPEATABLE}
-              hideLabel
-              path="repeatable"
-              prose="note"
-              value={stats.repeatable ?? ''}
-              onChange={(repeatable) => patch({ repeatable: repeatable ?? '' })}
-            />
-          )}
-        </div>
+        </Optional>
       </div>
     </StatBlock>
   );

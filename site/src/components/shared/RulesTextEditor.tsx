@@ -915,12 +915,12 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           <span class="rte-tools__group" role="group" aria-label="Rows">
             <Button variant="ghost" onMouseDown={keep} onClick={() => run(addRowBefore)}>Row above</Button>
             <Button variant="ghost" onMouseDown={keep} onClick={() => run(addRowAfter)}>Row below</Button>
-            <Button variant="ghost" onMouseDown={keep} onClick={() => run(deleteRow)}>Delete row</Button>
+            <Button variant="ghost" onMouseDown={keep} onClick={() => run(deleteRow)}>Remove row</Button>
           </span>
           <span class="rte-tools__group" role="group" aria-label="Columns">
             <Button variant="ghost" onMouseDown={keep} onClick={() => run(addColumnBefore)}>Column left</Button>
             <Button variant="ghost" onMouseDown={keep} onClick={() => run(addColumnAfter)}>Column right</Button>
-            <Button variant="ghost" onMouseDown={keep} onClick={() => run(deleteColumn)}>Delete column</Button>
+            <Button variant="ghost" onMouseDown={keep} onClick={() => run(deleteColumn)}>Remove column</Button>
           </span>
           <span class="rte-tools__group" role="group" aria-label="Roll die">
             {DICE.map((die) => (
@@ -931,7 +931,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           </span>
           <span class="rte-tools__group" role="group" aria-label="Table">
             <Button variant="ghost" onMouseDown={keep} onClick={caption}>{isCaption(state!.doc.resolve(table.pos).nodeBefore, table.node) ? 'Remove title' : 'Add title'}</Button>
-            <Button variant="ghost" onMouseDown={keep} onClick={() => run(deleteTable)}>Delete table</Button>
+            <Button variant="ghost" onMouseDown={keep} onClick={() => run(deleteTable)}>Remove table</Button>
           </span>
         </div>
       )}

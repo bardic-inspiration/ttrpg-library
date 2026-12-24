@@ -55,7 +55,7 @@ read from the page form's `data-type`, and marks the sheet's rule, the chips, an
 
 **Where a value is edited.** A value that takes one or two controls is edited where it prints: a material, an area, a weapon's
 damage. A list, or a part with several fields, prints as a line that opens a card, and the card is a popover, so opening one
-never moves the page. A value an entry may leave out is a faint add where it would print, and has an × once it's there.
+never moves the page. A value an entry may leave out is a faint add where it would print, and has an × once it's there; a dash stands for none only in Speed, Senses, and daily uses. A list whose order prints has ↑ and ↓.
 
 **The ruleset's lists and words.** A picker's choices are read from the ruleset: the phrase book's vocabularies (`valuesOf` and
 `optionsOf` in `lib/wording.ts`), the CR table, and the weapon rules' entries; a form keeps a list of its own only where the words
@@ -66,14 +66,14 @@ own composer.
 - **Focus after an add or a remove** (`shared/focus.ts`): an add puts the cursor in the first box of what it added, its card's where it
   opens one, with a text box's words selected; so does pressing a line that prints only what's missing (`empty`, such as "Choose a tool").
   A remove moves focus to the item that took its place, else the one before, else the list's add or whatever stands around the list.
-- **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out.
+- **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; a label is printed for the eye alone, and the control inside carries the name; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out, `stacked` for prose; `MoveButtons` is ↑ and ↓.
 - **`useKept`** (`useKept.ts`): what a part held before it was turned off (a class's cantrips, a spell's material and its cost, who may attune), given back when it's turned on again. Held while the sheet is open.
 - **`EditText`** (`EditText.tsx`): inline printed text with a dotted underline, as wide as its text (`wrap` lets a long line wrap, still as one line of text); with `prose`, mounts `RulesField` (the shared rules-text editor) under its label, or with `hideLabel` where a heading already names it; with `links`, for a one-line text that can hold a link (a casting trigger, a starting equipment line), mounts it as a [`line` field](#the-editor-in-the-forms). `EditList` is a printed list typed as one comma-separated line. A text an entry may leave out (an action's notes and outcomes, a spellcasting note, a tool's Craft) is a `RemovableText` or `OptionalText`: however empty it gets, its box stays until its × takes it out, and an empty one isn't in the entry.
 - **`SuggestText`** (`SuggestText.tsx`): printed text with its usual wordings to pick from, such as who may attune, a weapon's ammunition, or a language; anything else can be typed.
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), on the number or in its open box, and takes a typed value once pressed, held to its limits and rounded to its step unless it is marked `decimal`, for a value that takes a fraction. Escape closes only the box, and it, or leaving the box empty, gives back the number it had. A slot form's numbers are `Scrub`s too.
 - **`DiceField`** (`DiceField.tsx`): a roll as how many dice, which die (`DiePick`, the dice drawn to choose from), and (with `bonus`) what's added; a whole roll can be typed into its first box. Its boxes answer the same keys as `Scrub`, and hold at most 99 dice and 999 as a flat number or an addition; Escape in an unchanged box is for the card around it. With `flat`, a plain number is one of its dice, for a value that may be either (an item's charges, a weapon's damage).
 - **`RangeField`** (`RangeField.tsx`): a least and a most as one control, "1 to 3". The most is stored only when it's above the least.
-- **`ToggleChip`, `CycleChip`, `AbilityChips`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on (`AbilityJoin` prints two or more picks as "Strength or Wisdom", its "or" a choice of "or" and "and"); `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `AbilityChips` enforces `max` picks with an optional `join` label. `ChipSet` is a toggle per option, plus a box for a value the options don't list.
+- **`ToggleChip`, `CycleChip`, `ChipSet`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on (`AbilityJoin` prints two or more picks as "Strength or Wisdom", its "or" a choice of "or" and "and"); `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `ChipSet` is a toggle per option, its picks kept in the options' order, with an optional `max` and a box for a value they don't list. Every set of on-and-off chips is one; `AbilityChips` is the six abilities as one, each cut short on its chip, with an optional `join` label.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector, as wide as the choice in force, optionally under headings; a value the list doesn't hold stays a choice under its own text.
 - **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by typing its name in a [Combobox](components.md#component-reference), optionally under headings (a background's origin feats first, a tool pick's tools); a ref the library doesn't hold stays the choice under its own text, and `onText` takes a name the library doesn't hold where an entry may give one. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
 - **`RefSearch`** (`RefSearch.tsx`): the **From Library** search that adds an entry to a list by name (a leading `@` is ignored). It can offer a short set to choose from before anything is typed, such as the tools or a spell level's spells. Where the list takes plain text, what was typed can be added as text when the library has nothing by that name.
@@ -86,7 +86,7 @@ own composer.
 - **`RulesDataEditor`** (`RulesDataEditor.tsx`): row editor for `Modifiers`, `Grants`, and `training` values of `common.schema.json`. What each modifier and grant kind holds is one table (`rules-fields.ts`), which the editor renders from and a test compares with the schema. Changing a row's kind keeps only the fields that mean the same in both. In the margin (`lines`) each row is a printed line (`rules-line.ts`) with a card of its own; inside a card its fields show in place.
 - **`StartingEquipmentCard`** (`StartingEquipmentCard.tsx`): one lettered starting-equipment option (A, B…) as a line whose card edits its items (a `RefList` of equipment refs with count and note, or text items) and its gold; the background and class forms share it.
 - **`FeatureCard`** (`FeatureCard.tsx`): the editor card's fields for one class feature: its name, its `levels` (each a level `Scrub`, kept ascending and to the `allowed` levels when given, with an optional note), its `text`, and its `modifiers` and `grants`.
-- **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`CostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, which a `ToggleChip` turns on and off.
+- **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`OptionCostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, an `Optional`.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot.
 
 In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
@@ -112,8 +112,8 @@ opens one card: `level`, the ability scores (`requires`: chips, "or" or "and", a
 `requires` until the author writes their own. A category chosen brings its level (4 for General, 19 for an Epic Boon, else none), and Fighting
 Style its prerequisite, while the author hasn't set their own. A General feat or Epic Boon that raises no ability score offers
 "+ Ability Score Increase", which writes the benefit and its `ability-bonus` modifier together (to 20, or 30). The body is `text`, or titled `benefits` (`EntryList` after "You gain the following benefits."); "+ Named
-benefits" moves the text into the first. `repeatable` is a `ToggleChip` (dropping the
-key when off, keeping empty text when on so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
+benefit" moves the text into the first. `repeatable` is an `Optional` (removing it drops
+the key; an added one keeps its empty text, so the schema flags it until written). `modifiers` and `grants` live in the margin's Rules data panel via
 `RulesDataEditor`, and `controlOf` routes each schema problem to its control.
 
 ## The background form
@@ -136,7 +136,7 @@ copy each property of `equipment.schema.json` by name (`EQUIPMENT_FIELDS` and th
 `tool`, `mount`, and `vehicle`), so a property the model doesn't list is lost and the round-trip test over every library equipment entry says
 so. A blank draft starts as Adventuring Gear with a 1 GP cost. The type line's `ListPick` chooses from the leaf groups of
 `rules/equipment-groups.json`; changing the group calls `blockForGroup` from `rulesets/dnd-5e-2024/equipment.ts` to drop any category block
-the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). Armor's `dex` and `dexMax` follow the group (all of the modifier for light, at most 2 for medium, none for heavy), a Ranged weapon group starts Ammunition unless the weapon has Thrown, and a Melee one drops it. Versatile damage starts one die up from the weapon's damage, and follows it while it is still that step. A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variants" starts a
+the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). Armor's `dex` and `dexMax` follow the group (all of the modifier for light, at most 2 for medium, none for heavy), a Ranged weapon group starts Ammunition unless the weapon has Thrown, and a Melee one drops it. Versatile damage starts one die up from the weapon's damage, and follows it while it is still that step. A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variant" starts a
 two-row variants table: the cost and weight move into the first variant, and the second starts at the same cost. Taking the variants out gives the first one's back to the entry, with the weight note, which a variant doesn't hold. `controlOf` routes each schema problem to its control.
 
 ## The creature form
@@ -160,7 +160,7 @@ The sheet is the creature stat block, its wording from `lib/creature.ts`, in two
 - CR as a `Scrub` with its XP and PB derived, and the Lair chip;
 - Traits, Actions, Bonus Actions, Reactions, and Legendary Actions, each an `EntryList` whose card holds the fields of the action's
   kind (`creature-action.tsx`): changing the kind drops the fields the new kind forbids and starts the ones it requires, and a trait
-  is only a description or a saving throw. A section's heading carries its add, and the sections a creature lacks are ghost adds under
+  is only a description or a saving throw. A section's heading carries its add, named for one entry ("+ Trait"), and the sections a creature lacks are such adds under
   the ones it has. Spellcasting is a card under Actions, and the legendary uses and intro are a card under their heading;
 - the description, at the foot.
 
@@ -196,7 +196,7 @@ problem to its control or card.
 The draft's `stats` copy each property of `spell.schema.json` by name (`SPELL_FIELDS`), so a property the model doesn't list is lost
 and the round-trip test over every library spell says so. The sheet edits the name, the type line (level scrub from Cantrip to Level 9,
 school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note,
-and the `or Ritual` chip), Range (distance, in steps of 5 feet or 1 mile, and unit list, plus an Area chip that adds its size and shape beside it, and for a Line a faint add for its width or for a Cylinder its height), Components (V, S, and M chips; M adds
+and the `or Ritual` chip), Range (distance, in steps of 5 feet or 1 mile, and unit list, plus a faint add for an area, its size and shape beside it, and for a Line a faint add for its width or for a Cylinder its height), Components (V, S, and M chips; M adds
 the material's text, its GP cost, and the consumed toggle on the line), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
 rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. A box the level doesn't use stays while it holds text, says so, and can move its text to the other box or remove it. Changing the range or duration kind drops the
 fields the new kind forbids and starts the ones it requires. The margin's **Stat blocks** panel lists each embedded stat block by name and
@@ -257,7 +257,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
 
 - the name, and the core traits as the page's glance tiles: the primary ability (`AbilityChips`; with two or more, an `AbilityJoin` prints
   them with their `join`), the saving throws (`AbilityChips`, two at most), the hit die (`DiePick`), the training cell, and the skills on one line
-  ("Choose N of:", the number a `Scrub`; the list opens a card of skill chips with a Clear, and no list reads "any skill");
+  ("Choose N of:", the number a `Scrub`; the list opens a card of skill chips with a Remove all, and no list reads "any skill");
 - the training cell's Armor, Weapons, and Tools lines (`class-training-sheet.tsx`), each a card that builds its words from their parts
   (`class-training.ts`): any mix of armor; Simple and Martial weapons, each held to some weapon properties; the tools it names (a `RefList`) and how many
   to choose among some kinds. Armor and weapons also write `training.start`, and the words follow it, here and from the margin, until the
@@ -286,7 +286,7 @@ component's draft (`forms/class-feature.ts`, shared with the subclass form), and
   listed cantrip) through level 9 for a full caster and 5 for a half caster or Pact Magic, or further where a listed spell is higher;
 - the multiclassing text;
 - each option list as a section: the heading and the intro edit in place, and its options are an `EntryList` of `class-option` components,
-  each edited in an `OptionCard` (name, prerequisite, cost, text, and a Repeatable chip that adds or removes its paragraph). A section's
+  each edited in an `OptionCard` (name, prerequisite, cost, text, and its Repeatable paragraph). A section's
   Remove takes the list and its options out, and "+ Option list" adds a section with one option, its card open.
 
 The margin's Rules data edits `grants` and `training`, each as the starting class and as a multiclass. A column's emptied cell saves as `""` in

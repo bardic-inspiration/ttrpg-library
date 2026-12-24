@@ -3,10 +3,10 @@
 import type { ComponentChildren } from 'preact';
 import { useContext, useRef } from 'preact/hooks';
 import { capitalize } from '#lib/wording/grammar.ts';
-import Button from '#site/components/shared/Button.tsx';
-import { move } from '#site/components/shared/RepeatList.tsx';
+import { move } from '#site/lib/move.ts';
 import { PageFormContext } from './context.ts';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
+import { MoveButtons } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
 
 export interface EntryListProps<T> {
@@ -119,22 +119,7 @@ export default function EntryList<T>({
             editor={render(item, index, (next) => updateAt(index, next))}
             actions={
               <>
-                <Button
-                  variant="ghost"
-                  label={`Earlier: ${noun} ${index + 1}`}
-                  disabled={index === 0}
-                  onClick={() => moveItem(index, index - 1)}
-                >
-                  ↑
-                </Button>
-                <Button
-                  variant="ghost"
-                  label={`Later: ${noun} ${index + 1}`}
-                  disabled={index === items.length - 1}
-                  onClick={() => moveItem(index, index + 1)}
-                >
-                  ↓
-                </Button>
+                <MoveButtons name={(at) => `${noun} ${at + 1}`} index={index} count={items.length} onMove={(to) => moveItem(index, to)} />
                 {actions?.(index)}
                 <RemoveFromCard path={itemPath} onRemove={() => removeAt(index)} />
               </>

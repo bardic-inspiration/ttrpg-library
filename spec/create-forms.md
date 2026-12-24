@@ -60,23 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## One set of parts for every card
-
-Built by #957.
-
-- **`Field` (D-3).** The creature's own goes; `c/page/Field.tsx` serves all ten. Where its cards need several controls on a line, `Field` gets a named layout, not a prop per case.
-- **`ChipSet` (D-8).** One, in `Chips.tsx`, with a `max`, and picks kept in the list's order. It takes the ten groups built by hand, unless a chip there does more than turn on and off.
-- **`Optional` (C-10).** For a value with one or two controls: an area, a long range, the most DEX adds, a second size, Repeatable, Craft. It gets a stacked layout for prose. **Kept:** a dash for none in Speed, Senses, and daily uses; the V, S, and M chips; empty notes. The creature's `Optional` is renamed `DashNumber`.
-- **Order (C-15).** ↑ and ↓ where order is printed: an action's damage rolls, a class table's columns, starting equipment options, and variants. Not elsewhere.
-- **Words (C-18).** Lens C's table, for these: **Remove** in a card and × on a line, **Delete** only for a draft; “+ Trait”, the singular thing added; full ability names in a list and STR on a chip; **Done** where edits are already in, **Cancel** where they aren't, **Close** to read.
-
-**Order:**
-
-1. `Field`, then `ChipSet`, then `Optional`, each with all its consumers.
-2. Order, then words.
-
-**Makes false:** `docs/site/create.md` “Page forms” and “The creature form”; the style guide's Page forms.
-
 ## Edit a class's training in one place
 
 Built by #958.

@@ -5,7 +5,7 @@ import type { Grant, Modifier, Size, SpeciesStats } from '#rulesets/dnd-5e-2024/
 import Facts from '#site/components/shared/Facts.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
-import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, Optional } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
@@ -74,10 +74,20 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
     setSizes([...sizes, { size: second, height: HEIGHTS[second] }]);
   };
 
-  const removeSize = (index: number) => {
-    if (sizes.length <= 1) return;
-    setSizes(sizes.filter((_, i) => i !== index));
-  };
+
+  const sizeRow = (entry: SpeciesStats['sizes'][number], index: number) => (
+    <span class="page-inline-row" data-control-path={`sizes.${index}`}>
+      {index > 0 && <span>or</span>}
+      <ListPick label={sizes.length > 1 ? `Size ${index + 1}` : 'Size'} path={`sizes.${index}.size`} value={entry.size} options={SIZES.filter((option) => !sizes.some((other, i) => i !== index && other.size === option.value))} onChange={(size) => setSize(index, size as Size)} />
+      <HeightField
+        label={sizes.length > 1 ? `Height ${index + 1}` : 'Height'}
+        path={`sizes.${index}.height`}
+        value={entry.height}
+        size={entry.size}
+        onChange={(height) => updateSize(index, { height })}
+      />
+    </span>
+  );
 
   const setTraits = (next: SpeciesTraitDraft[]) => {
     const parentSlug = slug(draft.name) || 'untitled';
@@ -119,21 +129,10 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
           <dt>Size</dt>
           <dd data-control-path="sizes">
             <div class="page-rows">
-              {sizes.map((entry, index) => (
-                <div key={index} class="page-inline-row" data-control-path={`sizes.${index}`}>
-                  {index > 0 && <span>or</span>}
-                  <ListPick label={sizes.length > 1 ? `Size ${index + 1}` : 'Size'} path={`sizes.${index}.size`} value={entry.size} options={SIZES.filter((option) => !sizes.some((other, i) => i !== index && other.size === option.value))} onChange={(size) => setSize(index, size as Size)} />
-                  <HeightField
-                    label={sizes.length > 1 ? `Height ${index + 1}` : 'Height'}
-                    path={`sizes.${index}.height`}
-                    value={entry.height}
-                    size={entry.size}
-                    onChange={(height) => updateSize(index, { height })}
-                  />
-                  {sizes.length > 1 && <RemoveButton label={`Remove size ${index + 1}`} onClick={() => removeSize(index)} />}
-                </div>
-              ))}
-              {sizes.length < 2 && <GhostAdd label="Second size" onAdd={addSecondSize} />}
+              {sizeRow(sizes[0]!, 0)}
+              <Optional label="Second size" present={sizes.length > 1} onAdd={addSecondSize} onRemove={() => setSizes(sizes.slice(0, 1))}>
+                {sizes[1] && sizeRow(sizes[1], 1)}
+              </Optional>
             </div>
           </dd>
         </>

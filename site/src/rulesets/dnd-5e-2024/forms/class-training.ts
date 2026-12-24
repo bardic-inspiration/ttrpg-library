@@ -21,10 +21,6 @@ const WEAPON_WORDS: Record<WeaponGroup, string> = { 'simple-weapons': 'Simple', 
 /** "A", "A and B", "A, B, and C". */
 const series = (items: readonly string[], join: 'and' | 'or'): string => toPlain(list([...items], join));
 
-/** `picked` with `item` on or off, in the order of `all`. */
-export const toggled = <T>(picked: readonly T[], item: T, on: boolean, all: readonly T[]): T[] =>
-  all.filter((each) => (each === item ? on : picked.includes(each)));
-
 /** "Light and Medium armor and Shields". */
 export function armorText(groups: readonly ArmorGroup[]): string {
   const worn = ARMOR_ORDER.flatMap((group) => (group !== 'shields' && groups.includes(group) ? [ARMOR_WORDS[group]] : []));

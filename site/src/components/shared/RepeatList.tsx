@@ -4,9 +4,12 @@
 import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
+import { move } from '#site/lib/move.ts';
 import Button from './Button.tsx';
 import { Details } from './Disclosure.tsx';
 import './shared.css';
+
+export { move };
 
 export interface RepeatListProps<T> {
   /** The list's accessible name, and what the add button adds: "Add <noun>". */
@@ -21,14 +24,6 @@ export interface RepeatListProps<T> {
   /** A new item; add is hidden without it. */
   create?: () => T;
   class?: string;
-}
-
-/** `items` with the one at `from` moved to `to`. */
-export function move<T>(items: T[], from: number, to: number): T[] {
-  if (to < 0 || to >= items.length || from === to) return items;
-  const next = items.slice();
-  next.splice(to, 0, next.splice(from, 1)[0]!);
-  return next;
 }
 
 export default function RepeatList<T>({ label, noun, items, render, summary, onChange, create, class: extra }: RepeatListProps<T>) {

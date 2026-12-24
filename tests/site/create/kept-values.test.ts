@@ -67,7 +67,7 @@ describe('adding variants to equipment', () => {
 
   it('moves the cost and weight into the first variant, and removing them gives these back', async () => {
     const form = sheet('equipment', stats);
-    await press('+ Variants');
+    await press('+ Variant');
     expect(form.stats().variants).toEqual([{ name: '', cost: stats.cost, weight: 6 }, { name: '', cost: stats.cost }]);
     expect(form.stats()).not.toHaveProperty('cost');
     expect(form.stats()).not.toHaveProperty('weight');
@@ -77,7 +77,7 @@ describe('adding variants to equipment', () => {
 
   it('gives them back when the last variant is removed by itself', async () => {
     const form = sheet('equipment', stats);
-    await press('+ Variants');
+    await press('+ Variant');
     await press('Remove variant 2');
     await press('Remove variant 1');
     expect(form.stats()).toEqual(stats);

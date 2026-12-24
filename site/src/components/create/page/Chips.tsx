@@ -1,5 +1,6 @@
 // Chip primitives for page forms (docs/site/create.md#page-forms): ToggleChip, CycleChip,
-// AbilityChips, and what joins its picks, built on the shared Chip component.
+// ChipSet, AbilityChips, and what joins the abilities picked, built on the shared Chip component.
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { Chip } from '#site/components/shared/Controls.tsx';
 import ListPick from './ListPick.tsx';
@@ -12,10 +13,12 @@ export interface ToggleChipProps {
   value: boolean;
   onChange: (next: boolean) => void;
   path?: string;
+  /** What a label cut short stands for, such as an ability's full name. */
+  title?: string;
 }
 
 /** A chip that turns one value on and off, with `aria-pressed`. */
-export function ToggleChip({ label, value, onChange, path }: ToggleChipProps) {
+export function ToggleChip({ label, value, onChange, path, title }: ToggleChipProps) {
   return (
     <Chip
       as="toggle"
@@ -24,6 +27,7 @@ export function ToggleChip({ label, value, onChange, path }: ToggleChipProps) {
       onChange={onChange}
       class="page-chip"
       data-control-path={path}
+      {...(title && { title })}
     >
       {label}
     </Chip>
@@ -93,37 +97,12 @@ export interface AbilityChipsProps {
   path?: string;
 }
 
-/** The six ability chips, with optional `max` picks and an optional join word. */
-export function AbilityChips({ label, value, onChange, max, join, path }: AbilityChipsProps) {
-  const toggle = (id: string, pressed: boolean) => {
-    if (pressed) {
-      if (value.includes(id)) return;
-      if (max !== undefined && value.length >= max) return;
-      onChange([...value, id]);
-    } else {
-      onChange(value.filter((item) => item !== id));
-    }
-  };
-
+/** The six abilities as a set of chips, cut short on the chip. */
+export function AbilityChips({ join, ...props }: AbilityChipsProps) {
   return (
-    <div class="page-ability-chips" role="group" aria-label={label} data-control-path={path}>
-      {ABILITIES.map((ab) => {
-        const pressed = value.includes(ab.id);
-        return (
-          <Chip
-            key={ab.id}
-            as="toggle"
-            tone="type"
-            pressed={pressed}
-            title={ab.name}
-            onChange={(next) => toggle(ab.id, next)}
-          >
-            {ab.label}
-          </Chip>
-        );
-      })}
+    <ChipSet {...props} class="page-ability-chips" options={ABILITIES.map((ab) => ({ value: ab.id, label: ab.label, title: ab.name }))}>
       {join && <span class="page-ability-chips__join">{join}</span>}
-    </div>
+    </ChipSet>
   );
 }
 
@@ -151,32 +130,47 @@ export function AbilityJoin({ label, abilities, value, onChange, path }: Ability
 export interface ChipSetProps {
   /** Accessible group name. */
   label: string;
-  options: readonly { value: string; label: string }[];
+  /** The choices, in the order the picks are kept in. */
+  options: readonly { value: string; label: string; title?: string }[];
   value: readonly string[] | undefined;
   onChange: (next: string[]) => void;
+  /** The most that may be picked: a chip pressed past it stays off. */
+  max?: number;
   /** Accessible name of a box for a value the options don't list, such as a qualified damage type. */
   other?: string;
   path?: string;
+  class?: string;
+  /** Printed after the chips. */
+  children?: ComponentChildren;
 }
 
-/** A toggle per option, each value outside them as its own pressed chip, and a box to add one. */
-export function ChipSet({ label, options, value = [], onChange, other, path }: ChipSetProps) {
+/**
+ * A toggle per option, each value outside them as its own pressed chip, and a box to add one. The picks are given in the
+ * options' order, whatever the order pressed, with those outside the options after them.
+ */
+export function ChipSet({ label, options, value = [], onChange, max, other, path, class: layout = 'page-chip-group', children }: ChipSetProps) {
   const [text, setText] = useState('');
   const known = new Set(options.map((option) => option.value));
-  const all = [...options, ...value.filter((item) => !known.has(item)).map((item) => ({ value: item, label: item }))];
+  const all = [...options, ...value.filter((item) => !known.has(item)).map((item) => ({ value: item, label: item, title: undefined }))];
+  const place = (item: string) => (known.has(item) ? options.findIndex((option) => option.value === item) : options.length);
+  const pick = (item: string) => {
+    if (value.includes(item) || (max !== undefined && value.length >= max)) return;
+    onChange([...value, item].sort((a, b) => place(a) - place(b)));
+  };
   const add = () => {
     const next = text.trim();
-    if (next && !value.includes(next)) onChange([...value, next]);
+    if (next) pick(next);
     setText('');
   };
   return (
-    <div class="page-chip-group" role="group" aria-label={label} data-control-path={path}>
+    <div class={layout} role="group" aria-label={label} data-control-path={path}>
       {all.map((option) => (
         <ToggleChip
           key={option.value}
           label={option.label}
           value={value.includes(option.value)}
-          onChange={(on) => onChange(on ? [...value, option.value] : value.filter((item) => item !== option.value))}
+          onChange={(on) => (on ? pick(option.value) : onChange(value.filter((item) => item !== option.value)))}
+          {...(option.title && { title: option.title })}
         />
       ))}
       {other && (
@@ -195,6 +189,7 @@ export function ChipSet({ label, options, value = [], onChange, other, path }: C
           }}
         />
       )}
+      {children}
     </div>
   );
 }

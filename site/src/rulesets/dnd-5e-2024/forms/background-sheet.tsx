@@ -1,7 +1,7 @@
 // The background create form's sheet (docs/site/create.md#the-background-form).
 import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability, BackgroundStats, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import { AbilityChips, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { AbilityChips, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import { Field, Fields } from '#site/components/create/page/Field.tsx';
@@ -10,6 +10,7 @@ import RefPick from '#site/components/create/page/RefPick.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import { EQUIPMENT_GROUPS } from '#site/components/create/page/RulesDataEditor.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
+import { move } from '#site/lib/move.ts';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
@@ -76,15 +77,6 @@ export default function BackgroundSheet({ draft, onChange, library = [], rules }
 
   const removeOption = (index: number) => {
     patch({ equipment: options.filter((_, i) => i !== index) });
-  };
-
-  const toggleSkill = (id: string, pressed: boolean) => {
-    if (pressed) {
-      if (skills.includes(id) || skills.length >= 2) return;
-      patch({ skills: [...skills, id] });
-    } else {
-      patch({ skills: skills.filter((s) => s !== id) });
-    }
   };
 
   return (
@@ -164,11 +156,13 @@ export default function BackgroundSheet({ draft, onChange, library = [], rules }
             empty={!skillsSummary}
             label="Skill Proficiencies"
             editor={
-              <div class="page-chip-group" role="group" aria-label="Skill Proficiencies">
-                {SKILLS.map((skill) => (
-                  <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skills.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
-                ))}
-              </div>
+              <ChipSet
+                label="Skill Proficiencies"
+                options={SKILLS.map((value) => ({ value, label: vocabularyName('skill', value) }))}
+                value={skills}
+                max={2}
+                onChange={(next) => patch({ skills: next })}
+              />
             }
           >
             {skillsSummary ?? <span class="page-placeholder">Choose two skills</span>}
@@ -248,6 +242,7 @@ export default function BackgroundSheet({ draft, onChange, library = [], rules }
                 canRemove={options.length > 1}
                 onChange={(nextOption) => updateOption(i, nextOption)}
                 onRemove={() => removeOption(i)}
+                order={{ count: options.length, onMove: (to) => patch({ equipment: move(options, i, to) }) }}
                 worth={packageWorth(option, { rules, records: equipment })}
               />
             ))}

@@ -48,6 +48,43 @@ export function RemoveButton({ label, onClick }: { label: string; onClick: () =>
   );
 }
 
+export interface MoveButtonsProps {
+  /** What moves, named by its place, such as "damage 2". */
+  name: (index: number) => string;
+  index: number;
+  count: number;
+  onMove: (to: number) => void;
+  /** A way the item can't go, where it would lose a part. */
+  blocked?: { earlier?: boolean; later?: boolean };
+  /** The item is a row that moves under the buttons, so focus goes with it. */
+  follow?: boolean;
+}
+
+/** ↑ and ↓, for a list whose order is printed. */
+export function MoveButtons({ name, index, count, onMove, blocked, follow }: MoveButtonsProps) {
+  const button = (word: 'Earlier' | 'Later', to: number, disabled: boolean | undefined) => (
+    <Button
+      variant="ghost"
+      label={`${word}: ${name(index)}`}
+      disabled={to < 0 || to >= count || disabled}
+      onClick={() => {
+        onMove(to);
+        if (!follow) return;
+        const other = word === 'Earlier' ? 'Later' : 'Earlier';
+        setTimeout(() => [word, other].map((each) => document.querySelector<HTMLButtonElement>(`[aria-label="${each}: ${name(to)}"]:not(:disabled)`)).find(Boolean)?.focus(), 50);
+      }}
+    >
+      {word === 'Earlier' ? '↑' : '↓'}
+    </Button>
+  );
+  return (
+    <>
+      {button('Earlier', index - 1, blocked?.earlier)}
+      {button('Later', index + 1, blocked?.later)}
+    </>
+  );
+}
+
 export interface RowProps {
   children: ComponentChildren;
   /** What the row's × removes; a row that stays has none. */
@@ -72,17 +109,30 @@ export interface OptionalProps {
   present: boolean;
   onAdd: () => void;
   onRemove: () => void;
+  /** Prose: its box takes the width, with the × beside it. */
+  stacked?: boolean;
+  /** Control path of the add, so a problem that the value is missing leads here. */
+  path?: string;
   /** The value's controls. */
   children: ComponentChildren;
 }
 
 /** A value an entry may leave out: a faint add while it does, then its controls and an ×. */
-export function Optional({ label, present, onAdd, onRemove, children }: OptionalProps) {
-  if (!present) return <GhostAdd label={label} onAdd={onAdd} />;
+export function Optional({ label, present, onAdd, onRemove, stacked, path, children }: OptionalProps) {
+  if (!present) return <GhostAdd label={label} path={path} onAdd={onAdd} />;
+  const remove = <RemoveButton label={`Remove ${label.toLowerCase()}`} onClick={onRemove} />;
+  if (stacked) {
+    return (
+      <div class="page-optional-text">
+        {children}
+        {remove}
+      </div>
+    );
+  }
   return (
     <span class="page-inline-group">
       {children}
-      <RemoveButton label={`Remove ${label.toLowerCase()}`} onClick={onRemove} />
+      {remove}
     </span>
   );
 }

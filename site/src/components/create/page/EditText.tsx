@@ -3,8 +3,7 @@
 import { useState } from 'preact/hooks';
 import type { TextKind } from '#site/lib/create/skeletons.ts';
 import RulesField from '../RulesField.tsx';
-import { RemoveButton } from './Field.tsx';
-import GhostAdd from './GhostAdd.tsx';
+import { Optional } from './Field.tsx';
 
 export interface EditTextProps {
   /** Accessible name, from its printed label. */
@@ -105,28 +104,33 @@ export function EditList({ value = [], onChange, ...rest }: EditListProps) {
 /** A text an entry may leave out, with its ×: however empty it gets, its box stays until that takes it out. */
 export function RemovableText({ onRemove, ...props }: EditTextProps & { onRemove: () => void }) {
   return (
-    <div class="page-optional-text">
+    <Optional stacked label={props.label} present onAdd={() => {}} onRemove={onRemove}>
       <EditText {...props} />
-      <RemoveButton label={`Remove ${props.label.toLowerCase()}`} onClick={onRemove} />
-    </div>
+    </Optional>
   );
 }
 
 /** A removable text behind a faint add, until it's added or has words. */
 export function OptionalText(props: EditTextProps) {
   const [asked, setAsked] = useState(false);
-  if (props.value === undefined && !asked) return <GhostAdd label={props.label} onAdd={() => setAsked(true)} />;
   return (
-    <RemovableText
-      {...props}
-      onChange={(next) => {
-        setAsked(true);
-        props.onChange(next);
-      }}
+    <Optional
+      stacked
+      label={props.label}
+      present={props.value !== undefined || asked}
+      onAdd={() => setAsked(true)}
       onRemove={() => {
         setAsked(false);
         props.onChange(undefined);
       }}
-    />
+    >
+      <EditText
+        {...props}
+        onChange={(next) => {
+          setAsked(true);
+          props.onChange(next);
+        }}
+      />
+    </Optional>
   );
 }

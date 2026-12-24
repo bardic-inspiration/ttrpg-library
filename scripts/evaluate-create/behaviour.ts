@@ -443,7 +443,7 @@ const PROBES: Record<string, { at: CreateCase; run: (page: Page) => Promise<unkn
   'Emptying an optional text: a feat\'s Repeatable': {
     at: { type: 'feat' },
     run: async (page) => {
-      await page.locator('[data-control-path="repeatable-toggle"]').click();
+      await page.getByRole('button', { name: '+ Repeatable', exact: true }).click();
       await settle(page);
       const box = page.locator('[data-control-path="repeatable"] .rte__content');
       await box.click();

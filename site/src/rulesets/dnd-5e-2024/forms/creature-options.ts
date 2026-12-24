@@ -25,4 +25,4 @@ export const ARMOR_OPTIONS = Object.entries(ARMOR).map(([group, options]) => ({ 
 export const SIZE_OPTIONS = SIZES.map((value) => ({ value, label: word('size', value) }));
 export const TYPE_OPTIONS = CREATURE_TYPES.map((value) => ({ value, label: word('creatureType', value) }));
 export const DAMAGE_OPTIONS = DAMAGE_TYPES.map((value) => ({ value, label: word('damageType', value) }));
-export const ABILITY_OPTIONS = ABILITY_IDS.map((value) => ({ value, label: value.toUpperCase() }));
+export const ABILITY_OPTIONS = ABILITY_IDS.map((value) => ({ value, label: word('ability', value) }));

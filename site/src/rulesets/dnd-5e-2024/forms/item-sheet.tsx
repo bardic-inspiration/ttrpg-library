@@ -5,13 +5,14 @@ import { toPlain } from '#lib/wording/phrase.ts';
 import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
+import { move } from '#site/lib/move.ts';
 import Suggest from '#site/components/create/Suggest.tsx';
-import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import { DICE } from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
-import { Field, Fields, Optional, Row } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, Row } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import { PageFormContext } from '#site/components/create/page/context.ts';
 import ListPick from '#site/components/create/page/ListPick.tsx';
@@ -106,6 +107,12 @@ function followVariants(modifiers: Modifier[] | undefined, prev: readonly Varian
     const { variantValues, value, ...rest } = modifier;
     if (!variantValues) return next.length >= 2 ? { ...rest, variantValues: next.map((v): VariantValue => [v.variant, value ?? 1]) } : modifier;
     const at = rowsOf(prev, variantValues);
+    // Variants moved, not renamed: their values go with them.
+    if (next.length === prev.length && next.every((v) => prev.includes(v))) {
+      const places = at.filter((row) => row >= 0).sort((a, b) => a - b);
+      const ordered = next.map((v) => variantValues[at[prev.indexOf(v)]!]).filter((row) => row !== undefined);
+      return { ...rest, variantValues: variantValues.map((row, i) => (places.includes(i) ? ordered[places.indexOf(i)]! : row)) };
+    }
     if (next.length === prev.length) {
       const names = new Map(at.map((row, i) => [row, next[i]!.variant]));
       return { ...rest, variantValues: variantValues.map(([name, v], row): VariantValue => [names.get(row) ?? name, v]) };
@@ -242,7 +249,7 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
             label="Ability"
             path={`${path}.ability`}
             value={modifier.ability ?? 'str'}
-            options={ABILITIES.map((a) => ({ value: a, label: a.toUpperCase() }))}
+            options={optionsOf('ability')}
             onChange={(ability) => set({ ability: ability as Ability })}
           />
         )}
@@ -286,19 +293,13 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
       )}
       {modifier.kind !== 'ability-set' && (
         <Field label="Only while">
-          <div class="page-chip-group" role="group" aria-label="Only while" data-control-path={`${path}.while`}>
-            {WHILES.map((w) => (
-              <ToggleChip
-                key={w}
-                label={words(w)}
-                value={modifier.while?.includes(w) ?? false}
-                onChange={(on) => {
-                  const next = WHILES.filter((x) => (x === w ? on : modifier.while?.includes(x)));
-                  set({ while: next.length ? next : undefined });
-                }}
-              />
-            ))}
-          </div>
+          <ChipSet
+            label="Only while"
+            path={`${path}.while`}
+            options={WHILES.map((value) => ({ value, label: words(value) }))}
+            value={modifier.while}
+            onChange={(next) => set({ while: next.length ? (next as ModifierWhile[]) : undefined })}
+          />
         </Field>
       )}
     </Fields>
@@ -316,7 +317,7 @@ function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: It
   return (
     <div class="page-adds">
       <Optional label="Charges" present={spell.chargeCost !== undefined} onAdd={() => onChange({ chargeCost: 1 })} onRemove={() => onChange({ chargeCost: undefined, maxChargeCost: undefined })}>
-        <span class="page-field__label">Charges</span>
+        <span class="page-field__label" aria-hidden="true">Charges</span>
         <RangeField
           label="Charges per casting"
           path={`${path}.chargeCost`}
@@ -329,11 +330,11 @@ function ItemSpellCasting({ index, spell, onChange }: { index: number; spell: It
         />
       </Optional>
       <Optional label="Save DC" present={spell.saveDc !== undefined} onAdd={() => onChange({ saveDc })} onRemove={() => onChange({ saveDc: undefined })}>
-        <span class="page-field__label">Save DC</span>
+        <span class="page-field__label" aria-hidden="true">Save DC</span>
         <Scrub label="Save DC" path={`${path}.saveDc`} value={spell.saveDc ?? saveDc} min={1} max={30} onChange={(saveDc) => onChange({ saveDc })} />
       </Optional>
       <Optional label="Attack bonus" present={spell.attackBonus !== undefined} onAdd={() => onChange({ attackBonus })} onRemove={() => onChange({ attackBonus: undefined })}>
-        <span class="page-field__label">Attack bonus</span>
+        <span class="page-field__label" aria-hidden="true">Attack bonus</span>
         <Scrub label="Spell attack bonus" path={`${path}.attackBonus`} value={spell.attackBonus ?? attackBonus} min={-20} max={30} format={signed} onChange={(attackBonus) => onChange({ attackBonus })} />
       </Optional>
     </div>
@@ -488,6 +489,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                       options={RARITIES}
                       onChange={(rarity) => setVariants(variants.map((x, at) => (at === i ? { ...x, rarity } : x)))}
                     />
+                    {variants.length > 1 && <MoveButtons follow name={(at) => `variant ${at + 1}`} index={i} count={variants.length} onMove={(to) => setVariants(move(variants, i, to))} />}
                   </Row>
                 ))}
                 {oneVariant && (

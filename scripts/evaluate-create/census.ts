@@ -15,23 +15,23 @@ export const STANDARDS = {
   damage: { control: 'DamageFields', file: 'components/create/DamageFields.tsx', needs: 'Nothing' },
   DC: { control: 'SlotForm, the DC fields: an ability, its Adjusted number, or Fixed', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'Nothing' },
   'attack bonus': { control: 'SlotForm, the attack bonus fields: an ability and its Adjusted number', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'Nothing' },
-  distance: { control: 'Feet (a Scrub in steps of 5, then "ft.")', file: `${SHEETS}/creature-fields.tsx`, needs: 'A file of its own, and the shared Optional in place of 0 for none' },
+  distance: { control: 'Feet (a Scrub in steps of 5, then "ft.")', file: `${SHEETS}/creature-fields.tsx`, needs: 'A file of its own' },
   area: { control: 'SlotForm, the `area` fields', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'Nothing' },
   duration: { control: 'PickList, the `duration` choices', file: 'components/create/SlotEditor.tsx, choices in lib/create/slots.ts', needs: 'Nothing' },
-  ability: { control: 'ListPick for one, AbilityChips for several', file: `${PAGE}/ListPick.tsx, ${PAGE}/Chips.tsx`, needs: 'One list of labels: full names in a list, STR on a chip' },
-  skill: { control: 'ChipSet', file: `${PAGE}/Chips.tsx`, needs: 'A most, and picks kept in the list\'s order' },
+  ability: { control: 'ListPick for one, AbilityChips for several', file: `${PAGE}/ListPick.tsx, ${PAGE}/Chips.tsx`, needs: 'Nothing' },
+  skill: { control: 'ChipSet', file: `${PAGE}/Chips.tsx`, needs: 'Nothing' },
   'damage type': { control: 'ListPick for one, ChipSet for several', file: `${PAGE}/ListPick.tsx, ${PAGE}/Chips.tsx`, needs: 'Nothing' },
   condition: { control: 'PickList, the `condition` choices', file: 'components/create/SlotEditor.tsx, choices in lib/create/slots.ts', needs: 'Nothing' },
   size: { control: 'ListPick', file: `${PAGE}/ListPick.tsx`, needs: 'Nothing' },
   recharge: { control: 'RechargeField', file: `${SHEETS}/creature-fields.tsx`, needs: 'A shared file, and an amount regained (a DiceField, or all) for an item' },
-  uses: { control: 'UsesField', file: `${SHEETS}/creature-fields.tsx`, needs: 'The shared Optional in place of 0 for none' },
+  uses: { control: 'UsesField', file: `${SHEETS}/creature-fields.tsx`, needs: 'Nothing' },
   charges: { control: 'DiceField with `flat` and `bonus`', file: `${PAGE}/DiceField.tsx`, needs: 'As for dice' },
-  cost: { control: 'CostField (an amount and a coin)', file: `${SHEETS}/equipment-sheet.tsx`, needs: 'A shared file, and a name the class option\'s CostField doesn\'t also have' },
+  cost: { control: 'CostField (an amount and a coin)', file: `${SHEETS}/equipment-sheet.tsx`, needs: 'A shared file' },
   'one link': { control: 'RefPick', file: `${PAGE}/RefPick.tsx`, needs: 'The author\'s own library, for a subclass\'s class' },
   'a list of links': { control: 'RefList (a RefPick or plain words, a count, a note, and × per row, over a RefSearch)', file: `${PAGE}/RefList.tsx`, needs: 'Nothing' },
   name: { control: 'EditText', file: `${PAGE}/EditText.tsx`, needs: 'The name checks TextField has, for an entry\'s own name' },
   prose: { control: 'EditText with `prose` (RulesField, RulesTextEditor)', file: `${PAGE}/EditText.tsx`, needs: 'Nothing' },
-  'an optional value': { control: 'Optional (a faint + add, then the value and ×)', file: `${PAGE}/Field.tsx`, needs: 'A stacked form for prose' },
+  'an optional value': { control: 'Optional (a faint + add, then the value and ×)', file: `${PAGE}/Field.tsx`, needs: 'Nothing' },
   'an ordered list': { control: 'EntryList', file: `${PAGE}/EntryList.tsx`, needs: 'Nothing' },
   // Not in the issue's list of kinds; without them these controls would be counted nowhere.
   'a choice from a list': { control: 'ListPick', file: `${PAGE}/ListPick.tsx`, needs: 'Nothing' },
@@ -159,7 +159,7 @@ export const CENSUS: readonly CensusRow[] = [
 
   // --- Distance
   row('distance', 'creature', 'Walking speed, reach, range', 'Scrub', 'always', 'follows', 'The same steps and "ft."', 'creature-sheet/CreatureSheet|Scrub|Walk', 'creature-action/ActionFields|Scrub'),
-  row('distance', 'creature', 'Other speeds, senses, telepathy, long range', 'Scrub', 'zero', 'follows', 'How it is left out counts under "an optional value"', 'creature-sheet/CreatureSheet|Feet', 'creature-action/ActionFields|Optional|Long', 'creature-fields/Feet', 'creature-fields/Optional'),
+  row('distance', 'creature', 'Other speeds, senses, telepathy, long range', 'Scrub', 'zero', 'follows', 'How it is left out counts under "an optional value"', 'creature-sheet/CreatureSheet|Feet', 'creature-action/ActionFields|Optional|Long', 'creature-action/ActionFields|Scrub|Long', 'creature-fields/Feet', 'creature-fields/DashNumber'),
   row('distance', 'equipment', 'A weapon\'s range', 'Scrub', 'chip', 'follows', '', 'equipment-sheet/EquipmentSheet|Scrub|Normal', 'equipment-sheet/EquipmentSheet|Scrub|Long'),
   row('distance', 'spell', 'Range', 'Scrub', 'none', 'change', 'Steps of 1, from 60 to 61 feet; make it 5 for feet, and keep the unit list for miles', 'spell-sheet/SpellSheet|Scrub|Range', 'spell-sheet/SpellSheet|ListPick|Range'),
   row('distance', 'species', 'Speed', 'Scrub', 'always', 'follows', 'Prints "30 feet", as the species page does', 'species-sheet/SpeciesSheet|Scrub'),
@@ -167,7 +167,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('distance', 'all', 'A distance a phrase asks for', 'number box', 'words', 'change', 'The same Scrub', 'SlotEditor/Field|input'),
 
   // --- Area and duration
-  row('area', 'spell', 'The Range line\'s area', 'ListPick', 'chip', 'follows', 'The area form\'s fields, on the line', 'spell-sheet/SpellSheet|ToggleChip|Area', 'spell-sheet/SpellSheet|Scrub|Area', 'spell-sheet/SpellSheet|ListPick|Area', 'spell-sheet/SpellSheet|Optional', 'spell-sheet/SpellSheet|Scrub|`Area'),
+  row('area', 'spell', 'The Range line\'s area', 'ListPick', 'chip', 'follows', 'The area form\'s fields, on the line', 'spell-sheet/SpellSheet|Scrub|Area', 'spell-sheet/SpellSheet|ListPick|Area', 'spell-sheet/SpellSheet|Optional', 'spell-sheet/SpellSheet|Scrub|`Area'),
   row('area', 'all', 'An area in text', 'SlotForm', 'words', 'follows', '', 'SlotEditor/Field|ListPick'),
   row('area', 'creature', 'Whom a save targets', 'SlotForm', 'typed', 'follows', 'A one-line text with the area form beside it', 'creature-action/ActionFields|EditText|Targets'),
   row('duration', 'all', 'How long something lasts, in text', 'PickList', 'words', 'follows', 'Text by the contract, so nothing reopens it'),
@@ -178,7 +178,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('ability', `${RULES} background`, 'Several abilities', 'chips', 'chip', 'follows', '', 'feat-sheet/FeatSheet|AbilityChips', 'feat-sheet/FeatSheet|AbilityJoin', 'class-sheet/ClassSheet|AbilityChips', 'class-sheet/ClassSheet|AbilityJoin', 'background-sheet/BackgroundSheet|AbilityChips', 'RulesDataEditor/FieldControl|AbilityChips', 'RulesDataEditor/FieldControl|ToggleChip|All', 'Chips/AbilityChips', 'Chips/AbilityJoin'),
   row('ability', 'creature', 'Saving throw proficiencies', 'chips', 'chip', 'keep', 'A chip under each score, carrying the save it changes', 'creature-sheet/CreatureSheet|Chip'),
   row('ability', 'all', 'An ability in text', 'PickList', 'words', 'keep', 'A word, not a value (contract); typing narrows it, which a browser list in a text can\'t', 'RulesDataEditor/ModifierValue|ListPick'),
-  row('skill', `${RULES} background`, 'Several skills', 'chips', 'chip', 'follows', 'One look from three pieces of code, which is lens D\'s', 'class-sheet/ClassSheet|ToggleChip|vocabularyName', 'background-sheet/BackgroundSheet|ToggleChip|vocabularyName', 'RulesDataEditor/FieldControl|ChipSet', 'RulesDataEditor/ChipSet', 'RulesDataEditor/FieldControl|ToggleChip|Expertise', 'RulesDataEditor/FieldControl|ToggleChip|Tool', 'Chips/ChipSet'),
+  row('skill', `${RULES} background`, 'Several skills', 'chips', 'chip', 'follows', '', 'class-sheet/ClassSheet|ChipSet|Skills', 'background-sheet/BackgroundSheet|ChipSet|Skill', 'RulesDataEditor/FieldControl|ChipSet', 'RulesDataEditor/FieldControl|ToggleChip|Expertise', 'RulesDataEditor/FieldControl|ToggleChip|Tool', 'Chips/ChipSet'),
   row('skill', 'creature', 'Skills', 'CycleChip', 'chip', 'keep', 'Three states and a bonus each, where a chip holds two', 'creature-sheet/CreatureSheet|CycleChip', 'Chips/CycleChip'),
 
   // --- Damage type, condition, size
@@ -194,7 +194,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('recharge', 'creature', 'An action\'s recharge', 'ListPick', 'none', 'follows', '', 'creature-action/ActionFields|RechargeField', 'creature-fields/RechargeField'),
   row('recharge', 'item', 'How charges come back', 'DiceField', 'optional', 'keep', 'An amount and a time, where a creature\'s is a roll; both read when first', 'item-sheet/ChargesRecharge|ListPick', 'item-sheet/ChargesRecharge|DiceField', 'item-sheet/ChargesRecharge|EditText'),
   row('recharge', 'creature', 'A breath from /, "Recharge breath"', 'plain words', 'typed', 'change', 'Goes: an action has fields for it (contract)'),
-  row('uses', 'creature', 'An action\'s daily uses, legendary uses', 'Scrub', 'zero', 'follows', '', 'creature-action/ActionFields|UsesField', 'creature-fields/UsesField', 'creature-sheet/CreatureSheet|Scrub|Uses', 'creature-sheet/CreatureSheet|Optional|Uses'),
+  row('uses', 'creature', 'An action\'s daily uses, legendary uses', 'Scrub', 'zero', 'follows', '', 'creature-action/ActionFields|UsesField', 'creature-fields/UsesField', 'creature-sheet/CreatureSheet|Scrub|Uses', 'creature-sheet/CreatureSheet|DashNumber|Uses'),
   row('uses', 'creature', 'How often a spell is cast', 'Scrub', 'zero', 'follows', '0 reads "at will", which is what it means', 'creature-fields/SpellRows|Scrub'),
   row('charges', 'item', 'Charges held', 'DiceField', 'card', 'follows', '', 'item-sheet/ItemSheet|DiceField'),
   row('charges', 'item', 'Charges a casting costs', 'Scrub', 'optional', 'keep', 'A least and a most, never dice', 'item-sheet/ItemSpellCasting|RangeField'),
@@ -204,7 +204,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('cost', 'equipment', 'A price, and a variant\'s', 'Scrub', 'always', 'follows', '', 'equipment-sheet/EquipmentSheet|CostField', 'equipment-sheet/CostField'),
   row('cost', 'spell', 'A material\'s cost', 'Scrub', 'chip', 'keep', 'Stored in GP alone, for filters; the material\'s words print the coin', 'spell-sheet/SpellSheet|Scrub|Cost', 'spell-sheet/SpellSheet|ToggleChip|Costs'),
   row('cost', 'class background', 'Starting gold', 'Scrub', 'optional', 'keep', 'Stored in GP alone', 'StartingEquipmentCard/StartingEquipmentCard|Scrub|`Option', 'StartingEquipmentCard/StartingEquipmentCard|Optional'),
-  row('cost', 'class', 'What a class option costs', 'Scrub', 'optional', 'keep', 'A number of what the class counts, not of coins; rename it so two CostFields don\'t stand for two things', 'OptionCard/OptionCard|CostField', 'CostField/CostField'),
+  row('cost', 'class', 'What a class option costs', 'Scrub', 'optional', 'keep', 'A number of what the class counts, not of coins', 'OptionCard/OptionCard|OptionCostField', 'OptionCostField/OptionCostField'),
 
   // --- Links
   row('one link', 'background', 'The feat and the tool', 'RefPick', 'always', 'follows', '', 'background-sheet/BackgroundSheet|RefPick'),
@@ -219,8 +219,8 @@ export const CENSUS: readonly CensusRow[] = [
   row('a list of links', 'creature', 'Spells and their daily uses', 'RefList', 'row', 'follows', 'With casts per day', 'creature-sheet/CreatureSheet|SpellRows', 'creature-fields/SpellRows|RefList'),
   row('a list of links', 'class', 'Tools the class trains', 'RefList', 'row', 'follows', '', 'class-training-sheet/TrainingLines|RefList'),
   row('a list of links', 'class', 'The spell list', 'rows', 'row', 'keep', 'A table by level, most of it read from the spells themselves', 'class-sheet/SpellList'),
-  row('a list of links', 'spell', 'Classes', 'chips', 'chip', 'keep', 'A dozen classes, on or off, with no notes', 'spell-sheet/SpellSheet|ToggleChip|classLabel'),
-  row('a list of links', `equipment ${RULES}`, 'Weapon properties, armor and weapon groups, kinds of tool', 'chips', 'chip', 'keep', 'Short fixed sets with no notes', 'equipment-sheet/EquipmentSheet|ToggleChip|prop.label', 'class-training-sheet/TrainingLines|ToggleChip', 'RulesDataEditor/RulesDataRows'),
+  row('a list of links', 'spell', 'Classes', 'chips', 'chip', 'keep', 'A dozen classes, on or off, with no notes', 'spell-sheet/SpellSheet|ChipSet|Classes'),
+  row('a list of links', `equipment ${RULES}`, 'Weapon properties, armor and weapon groups, kinds of tool', 'chips', 'chip', 'keep', 'Short fixed sets with no notes', 'equipment-sheet/EquipmentSheet|ChipSet|Weapon properties', 'class-training-sheet/TrainingLines|ChipSet', 'RulesDataEditor/RulesDataRows'),
 
   // --- Names and prose
   row('name', 'all', 'The entry\'s name', 'EditText', 'always', 'follows', '', 'creature-sheet/CreatureSheet|EditText|Name', 'spell-sheet/SpellSheet|EditText|Name', 'item-sheet/ItemSheet|EditText|Name', 'equipment-sheet/EquipmentSheet|EditText|Name', 'class-sheet/ClassSheet|EditText|Name', 'subclass-sheet/SubclassSheet|EditText|Name', 'species-sheet/SpeciesSheet|EditText|Name', 'background-sheet/BackgroundSheet|EditText|Name', 'feat-sheet/FeatSheet|EditText|Name', 'condition-sheet/ConditionSheet|EditText|Name'),
@@ -233,31 +233,32 @@ export const CENSUS: readonly CensusRow[] = [
   row('prose', 'spell class background', 'A short text that holds links: a casting trigger, a starting equipment line', 'prose', 'empty', 'follows', 'The editor\'s one-line form', 'spell-sheet/SpellSheet|EditText|Trigger', 'RefList/RefList|EditText|name'),
 
   // --- Optional values
-  row('an optional value', 'item equipment class background feat', 'Weight, cost, DC, gold, level, recharge', 'Scrub', 'optional', 'follows', '', 'item-sheet/ItemSpellCasting|Optional', 'item-sheet/ItemSheet|Optional', 'equipment-sheet/EquipmentSheet|Optional', 'feat-sheet/FeatSheet|Optional', 'CostField/CostField|Optional', 'Field/Optional'),
+  row('an optional value', 'item equipment class background feat', 'Weight, cost, DC, gold, level, recharge', 'Scrub', 'optional', 'follows', '', 'item-sheet/ItemSpellCasting|Optional', 'item-sheet/ItemSheet|Optional', 'equipment-sheet/EquipmentSheet|Optional', 'feat-sheet/FeatSheet|Optional', 'OptionCostField/OptionCostField|Optional', 'creature-sheet/CreatureSheet|Optional|Second size', 'species-sheet/SpeciesSheet|Optional', 'Field/Optional'),
   row('an optional value', RULES, 'A modifier\'s or grant\'s optional parts', 'Scrub', 'optional', 'follows', 'The same add and ×', 'RulesDataEditor/RowFields'),
   row('an optional value', 'item class', 'A part with a card or a section: charges, spells, spellcasting', 'rows', 'card', 'follows', 'The same add; Remove is a word in a card\'s foot and × on a line', 'item-sheet/ItemSheet|GhostAdd|Charges', 'item-sheet/ItemSheet|GhostAdd|Spells', 'class-sheet/ClassSheet|GhostAdd|sayText', 'class-sheet/ClassSheet|RemoveButton|Remove spellcasting'),
   row('an optional value', 'creature', 'Skills, resistances, gear, spellcasting, a section', 'rows', 'card', 'follows', '', 'creature-sheet/CreatureSheet|GhostAdd|label', 'creature-sheet/CreatureSheet|GhostAdd|Spellcasting', 'creature-sheet/CreatureSheet|GhostAdd|Legendary'),
   row('an optional value', 'creature', 'Speeds, senses, telepathy, uses, long range', 'Scrub', 'zero', 'change', 'Shows "— ft." for none; a faint add and × say what is missing'),
-  row('an optional value', 'creature', 'A text of an action, or a spellcasting note', 'prose', 'vanish', 'change', 'Emptying it takes the box away mid-edit, and there is no ×', 'creature-action/ActionFields|GhostAdd|PROSE', 'creature-sheet/CreatureSheet|GhostAdd|Note'),
-  row('an optional value', 'equipment', 'A tool\'s Craft', 'prose', 'vanish', 'change', 'As above', 'equipment-sheet/EquipmentSheet|GhostAdd|Craft'),
-  row('an optional value', 'class feat', 'Repeatable', 'prose', 'chip', 'change', 'A chip adds it here, and a faint add everywhere else a text is optional', 'feat-sheet/FeatSheet|ToggleChip', 'OptionCard/OptionCard|ToggleChip'),
-  row('an optional value', 'spell', 'Area, material, cost', 'Scrub', 'chip', 'change', 'The V, S, M chips stay; Area and Costs GP become adds with an ×', 'spell-sheet/SpellSheet|ToggleChip|M'),
-  row('an optional value', 'equipment', 'The most Dexterity adds', 'Scrub', 'chip', 'change', 'A faint add and ×, as Strength beside it has', 'equipment-sheet/EquipmentSheet|ToggleChip|max'),
-  row('an optional value', 'equipment', 'Variants', 'rows', 'card', 'change', 'Remove variants sits among the adds and looks like one', 'equipment-sheet/EquipmentSheet|GhostAdd|Variants'),
+  row('an optional value', 'creature', 'A text of an action, or a spellcasting note', 'prose', 'optional', 'follows', '', 'creature-action/ActionFields|GhostAdd|PROSE', 'EditText/RemovableText', 'EditText/OptionalText', 'creature-sheet/CreatureSheet|OptionalText|Note'),
+  row('an optional value', 'equipment', 'A tool\'s Craft', 'prose', 'optional', 'follows', '', 'equipment-sheet/EquipmentSheet|OptionalText'),
+  row('an optional value', 'class feat', 'Repeatable', 'prose', 'optional', 'follows', '', 'feat-sheet/FeatSheet|Optional|FEAT_REPEATABLE', 'OptionCard/OptionCard|Optional'),
+  row('an optional value', 'spell', 'Area, material, cost', 'Scrub', 'chip', 'change', 'The V, S, M chips stay; Costs GP is still a chip', 'spell-sheet/SpellSheet|ToggleChip|M'),
+  row('an optional value', 'equipment', 'The most Dexterity adds', 'Scrub', 'optional', 'follows', '', 'equipment-sheet/EquipmentSheet|Optional|Max'),
+  row('an optional value', 'equipment', 'Variants', 'rows', 'card', 'follows', 'The same add, and × on their heading', 'equipment-sheet/EquipmentSheet|GhostAdd|Variant', 'equipment-sheet/EquipmentSheet|RemoveButton|Remove variants'),
   row('an optional value', 'all', 'Notes left empty', 'EditText', 'empty', 'keep', 'A one-word box costs less room than an add', 'background-sheet/BackgroundSheet|EditText|Feat note', 'background-sheet/BackgroundSheet|EditText|Tool note'),
 
   // --- Ordered lists
-  row('an ordered list', 'creature class subclass species feat condition', 'Actions, features, options, traits, benefits, effects', 'EntryList', 'card', 'follows', '', 'creature-sheet/CreatureSheet|EntryList', 'creature-sheet/CreatureSheet|GhostAdd|Add', 'class-sheet/ClassSheet|EntryList', 'class-sheet/ClassSheet|GhostAdd|`${blank', 'subclass-sheet/SubclassSheet|EntryList', 'species-sheet/SpeciesSheet|EntryList', 'feat-sheet/FeatSheet|EntryList', 'feat-sheet/FeatSheet|GhostAdd', 'condition-sheet/ConditionSheet|EntryList', 'EntryList/EntryList'),
+  row('an ordered list', 'creature class subclass species feat condition', 'Actions, features, options, traits, benefits, effects', 'EntryList', 'card', 'follows', '', 'creature-sheet/CreatureSheet|EntryList', 'creature-sheet/CreatureSheet|GhostAdd|capitalize', 'class-sheet/ClassSheet|EntryList', 'class-sheet/ClassSheet|GhostAdd|`${blank', 'subclass-sheet/SubclassSheet|EntryList', 'species-sheet/SpeciesSheet|EntryList', 'feat-sheet/FeatSheet|EntryList', 'feat-sheet/FeatSheet|GhostAdd', 'condition-sheet/ConditionSheet|EntryList', 'EntryList/EntryList'),
   row('an ordered list', BLOCK, 'An embedded stat block\'s traits and actions', 'RepeatList', 'card', 'change', 'EntryList', 'StatBlockEditor/StatBlockEditor|RepeatList'),
-  row('an ordered list', 'creature', 'An action\'s damage rolls', 'rows', 'row', 'change', 'The first is the hit and the rest are riders, so the order matters and can\'t be changed', 'creature-action/ActionFields|GhostAdd|damage.length'),
-  row('an ordered list', `item equipment ${RULES} background`, 'Rows: variants, modifiers, grants, stat blocks, equipment options, columns, option lists', 'rows', 'row', 'change', 'No way to reorder; ↑ and ↓ in the card where a row has one', 'item-sheet/ItemSheet|GhostAdd|Variant', 'item-sheet/ItemSheet|Row', 'item-sheet/ModifierEditor|Row', 'item-sheet/ModifierEditor|GhostAdd', 'item-sheet/ItemModifiersMargin', 'equipment-sheet/EquipmentSheet|GhostAdd|Variant', 'equipment-sheet/EquipmentSheet|RemoveButton', 'RulesDataEditor/Rows|', 'RulesDataEditor/OptionEditor|Row', 'RulesDataEditor/LevelRows|', 'RulesDataEditor/FieldControl|Row', 'RulesDataEditor/FieldControl|GhostAdd', 'StatBlocksPanel/StatBlocksPanel', 'class-sheet/ClassSheet|GhostAdd|', 'class-sheet/ClassSheet|RemoveButton|`Remove ${list', 'background-sheet/BackgroundSheet|GhostAdd', 'species-sheet/SpeciesSheet|GhostAdd', 'species-sheet/SpeciesSheet|RemoveButton', 'FeatureCard/FeatureCard|GhostAdd', 'FeatureCard/FeatureCard|RemoveButton'),
+  row('an ordered list', 'creature', 'An action\'s damage rolls', 'rows', 'row', 'follows', '', 'creature-action/ActionFields|GhostAdd|Damage', 'creature-action/ActionFields|MoveButtons'),
+  row('an ordered list', 'item equipment class background', 'Rows whose order prints: variants, equipment options, columns', 'rows', 'row', 'follows', '', 'item-sheet/ItemSheet|GhostAdd|Variant', 'item-sheet/ItemSheet|Row', 'item-sheet/ItemSheet|MoveButtons', 'equipment-sheet/EquipmentSheet|GhostAdd|Variant', 'equipment-sheet/EquipmentSheet|RemoveButton', 'equipment-sheet/EquipmentSheet|MoveButtons', 'class-sheet/ClassSheet|GhostAdd|', 'class-sheet/ClassSheet|MoveButtons', 'background-sheet/BackgroundSheet|GhostAdd', 'StartingEquipmentCard/StartingEquipmentCard|MoveButtons'),
+  row('an ordered list', `item equipment ${RULES}`, 'Rows whose order doesn\'t print: modifiers, grants, stat blocks, option lists', 'rows', 'row', 'keep', 'Nothing printed follows their order', 'item-sheet/ModifierEditor|Row', 'item-sheet/ModifierEditor|GhostAdd', 'item-sheet/ItemModifiersMargin', 'RulesDataEditor/Rows|', 'RulesDataEditor/OptionEditor|Row', 'RulesDataEditor/LevelRows|', 'RulesDataEditor/FieldControl|Row', 'RulesDataEditor/FieldControl|GhostAdd', 'StatBlocksPanel/StatBlocksPanel', 'class-sheet/ClassSheet|RemoveButton|`Remove ${list', 'FeatureCard/FeatureCard|GhostAdd', 'FeatureCard/FeatureCard|RemoveButton'),
 
   // --- The kinds the issue doesn't list
   row('a choice from a list', 'creature spell item equipment class species feat subclass', 'Type, school, rarity, group, kind, category, progression', 'ListPick', 'always', 'follows', '', 'creature-sheet/CreatureSheet|ListPick|Type', 'creature-sheet/CreatureSheet|ListPick|Alignment', 'creature-sheet/CreatureSheet|ListPick|Components', 'creature-action/ActionFields|ListPick|Kind', 'spell-sheet/SpellSheet|ListPick|School', 'item-sheet/ItemSheet|ListPick', 'item-sheet/BaseItemEditor|ListPick', 'item-sheet/ModifierEditor|ListPick', 'equipment-sheet/EquipmentSheet|ListPick|Group', 'class-sheet/ClassSheet|ListPick|Progression', 'species-sheet/SpeciesSheet|ListPick|Creature', 'feat-sheet/FeatSheet|ListPick', 'RulesDataEditor/RowFields|ListPick', 'RulesDataEditor/Rows|ListPick', 'RulesDataEditor/FieldControl|ListPick'),
   row('a choice from a list', 'creature', 'Armor', 'ListPick', 'none', 'follows', 'With "other…" for words of one\'s own', 'creature-sheet/CreatureSheet|ArmorPick', 'creature-fields/ArmorPick'),
   row('a choice from a list', 'creature', 'Initiative proficiency', 'CycleChip', 'always', 'keep', 'Reads as the skills\' proficiency does', 'creature-sheet/CreatureSheet|CycleChip|Initiative'),
-  row('yes or no', 'creature spell item equipment class background', 'Lair, Ritual, Concentration, Cursed, Attunement, Consumed, Hover', 'chips', 'chip', 'follows', '', 'creature-sheet/CreatureSheet|ToggleChip', 'spell-sheet/SpellSheet|ToggleChip', 'item-sheet/ItemSheet|ToggleChip', 'item-sheet/ModifierEditor|ToggleChip', 'item-sheet/ChargesRecharge|ToggleChip', 'equipment-sheet/EquipmentSheet|ToggleChip', 'class-sheet/ClassSheet|ToggleChip', 'background-sheet/BackgroundSheet|ToggleChip', 'Chips/ToggleChip'),
-  row('words with usual wordings', `item equipment ${RULES}`, 'Who may attune, ammunition, storage, a prerequisite, a language', 'SuggestText', 'empty', 'follows', '', 'item-sheet/ItemSheet|SuggestText', 'equipment-sheet/EquipmentSheet|SuggestText', 'feat-sheet/FeatSheet|SuggestText', 'RulesDataEditor/FieldControl|SuggestText', 'RulesDataEditor/OwnName', 'RulesDataEditor/FieldControl|OwnName', 'CostField/CostField|SuggestText'),
+  row('yes or no', 'creature spell item equipment class background', 'Lair, Ritual, Concentration, Cursed, Attunement, Consumed, Hover', 'chips', 'chip', 'follows', '', 'creature-sheet/CreatureSheet|ToggleChip', 'spell-sheet/SpellSheet|ToggleChip', 'item-sheet/ItemSheet|ToggleChip', 'item-sheet/ModifierEditor|ChipSet', 'item-sheet/ChargesRecharge|ToggleChip', 'equipment-sheet/EquipmentSheet|ToggleChip', 'class-sheet/ClassSheet|ToggleChip', 'background-sheet/BackgroundSheet|ToggleChip', 'Chips/ToggleChip'),
+  row('words with usual wordings', `item equipment ${RULES}`, 'Who may attune, ammunition, storage, a prerequisite, a language', 'SuggestText', 'empty', 'follows', '', 'item-sheet/ItemSheet|SuggestText', 'equipment-sheet/EquipmentSheet|SuggestText', 'feat-sheet/FeatSheet|SuggestText', 'RulesDataEditor/FieldControl|SuggestText', 'RulesDataEditor/OwnName', 'RulesDataEditor/FieldControl|OwnName', 'OptionCostField/OptionCostField|SuggestText'),
   row('a short note', 'creature spell equipment class subclass species background item', 'Notes, a tagline, a material, a line in other words', 'EditText', 'empty', 'follows', '', 'creature-sheet/CreatureSheet|EditText', 'creature-action/ActionFields|EditText|PROSE_LABELS.attackNote', 'creature-fields/', 'spell-sheet/SpellSheet|EditText', 'equipment-sheet/EquipmentSheet|EditText|Weight', 'FeatureCard/FeatureCard|EditText', 'subclass-sheet/SubclassSheet|EditText|Tagline', 'species-sheet/SpeciesSheet|EditText|Traits', 'species-sheet/HeightField|EditText', 'Margin/Margin|EditText|Summary', 'AuthorField/AuthorField'),
 ];
 

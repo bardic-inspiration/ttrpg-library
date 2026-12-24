@@ -212,7 +212,7 @@ const builders: Record<string, Builder> = {
     await r.form.done();
     await r.prose('Benefit', r.stats.text);
     for (const [i, benefit] of s<{ name: string; text: string }[]>(r.stats.benefits ?? []).entries()) {
-      await r.form.press(i === 0 ? '+ Named benefits' : '+ Benefit', r.sheet);
+      await r.form.press(i === 0 ? '+ Named benefit' : '+ Benefit', r.sheet);
       const at = await r.form.openCard(`benefits.${i}`);
       await r.form.fill(`Benefit ${i + 1} name`, benefit.name, at);
       await r.prose('Text', benefit.text, at);
@@ -365,7 +365,7 @@ const builders: Record<string, Builder> = {
         await r.prose('Prerequisite', pre, c);
         await r.prose('Text', part.stats.text, c);
         if (part.stats.repeatable !== undefined) {
-          await c.locator(`[data-control-path="optionLists.${i}.options.${j}.repeatable-toggle"]`).click();
+          await c.getByRole('button', { name: '+ Repeatable', exact: true }).click();
           await r.prose('Repeatable', part.stats.repeatable, c);
         }
         await r.form.done();
@@ -543,7 +543,7 @@ const builders: Record<string, Builder> = {
       }
       for (const [i, d] of damage.entries()) {
         const name = `Damage ${i + 1}`;
-        if ((await at.getByRole('group', { name, exact: true }).count()) === 0) await form.press(i === 0 ? '+ Damage' : '+ More damage', at);
+        if ((await at.getByRole('group', { name, exact: true }).count()) === 0) await form.press('+ Damage', at);
         const row = at.getByRole('group', { name, exact: true });
         const [count, die] = d.dice.split('d');
         await form.number(`${name} dice`, count!, row);
@@ -594,7 +594,7 @@ const builders: Record<string, Builder> = {
     }
     const legendary = c.legendaryActions;
     if (legendary) {
-      await form.press('+ Legendary actions', sheet);
+      await form.press('+ Legendary action', sheet);
       for (const [i, a] of s<Json[]>(legendary.items).entries()) {
         if (i > 0) await form.press('Add legendary action', sheet);
         await action(`legendary.${i}`, a);

@@ -120,7 +120,7 @@ export const PROBES: Probe[] = [
   {
     name: 'A-3 typing right after a chip', type: 'creature', expect: 'a space, or no gap that looks like one',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('Deals /damage roll');
@@ -262,7 +262,7 @@ export const PROBES: Probe[] = [
   {
     name: 'Escape right after @', type: 'creature', expect: 'only the menu closes',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('See @');
@@ -275,7 +275,7 @@ export const PROBES: Probe[] = [
   {
     name: 'an unfilled slot on a creature’s sheet', type: 'creature', expect: 'the sheet prints its label',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('/save or condition');
@@ -287,7 +287,7 @@ export const PROBES: Probe[] = [
   {
     name: 'a list first in a trait’s text', type: 'creature', expect: 'the sheet prints a list, as the editor shows one',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('- One');

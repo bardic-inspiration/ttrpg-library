@@ -1,15 +1,14 @@
 // The equipment create form's sheet (docs/site/create.md#the-equipment-form).
-import { keepFocus } from '#site/components/shared/focus.ts';
 import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
-import { ABILITIES, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { move } from '#site/lib/move.ts';
+import { ABILITIES, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import EditText, { OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
-import { Field, Fields, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
@@ -86,10 +85,13 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   // --- Weapon helpers -------------------------------------------------------------------------
   const updateWeapon = (next: Weapon) => patch({ weapon: next });
 
-  const hasProperty = (weapon: Weapon, id: string): boolean =>
-    (weapon.properties ?? []).some((p) => p.ref === `weapon-property/${id}`);
-
-  const toggleProperty = (weapon: Weapon, id: string, pressed: boolean) => updateWeapon(withProperty(weapon, id, pressed));
+  const propertyIds = (weapon: Weapon): string[] => (weapon.properties ?? []).map((p) => p.ref.replace('weapon-property/', ''));
+  /** The one chip pressed or released, with what it brings or takes along. */
+  const setProperties = (weapon: Weapon, next: string[]) => {
+    const held = propertyIds(weapon);
+    const added = next.find((id) => !held.includes(id));
+    updateWeapon(withProperty(weapon, added ?? held.find((id) => !next.includes(id))!, added !== undefined));
+  };
 
   // --- Armor helpers --------------------------------------------------------------------------
   const updateArmor = (next: Armor) => patch({ armor: next });
@@ -189,7 +191,10 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
 
       {hasVariants ? (
         <div class="statblock-section" data-control-path="variants">
-          <h3 class="statblock-section__title">Variants</h3>
+          <h3 class="statblock-section__title">
+            Variants
+            <RemoveButton label="Remove variants" onClick={() => clearVariants()} />
+          </h3>
           <DataTable
             layout="static"
             columns={[
@@ -198,7 +203,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
               { key: 'storage', label: 'Storage' },
               { key: 'weight', label: 'Weight (lb.)' },
               { key: 'cost', label: 'Cost' },
-              { key: 'remove', label: <span class="visually-hidden">Remove</span> },
+              { key: 'remove', label: <span class="visually-hidden">Move or remove</span> },
             ]}
             rows={(stats.variants ?? []).map((v, i) => ({
               key: String(i),
@@ -238,20 +243,22 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                     <CostField label={`Variant ${i + 1} cost`} path={`variants.${i}.cost`} cost={v.cost ?? { amount: 1, unit: 'gp' }} onChange={(next) => updateVariant(i, { ...v, cost: next })} />
                   </Optional>
                 ),
-                remove: <RemoveButton label={`Remove variant ${i + 1}`} onClick={() => removeVariant(i)} />,
+                remove: (
+                  <span class="page-row-actions">
+                    {stats.variants!.length > 1 && <MoveButtons follow name={(at) => `variant ${at + 1}`} index={i} count={stats.variants!.length} onMove={(to) => patch({ variants: move(stats.variants!, i, to) })} />}
+                    <RemoveButton label={`Remove variant ${i + 1}`} onClick={() => removeVariant(i)} />
+                  </span>
+                ),
               },
             }))}
           />
           <div class="page-adds">
             <GhostAdd label="Variant" onAdd={addVariant} />
-            <Button variant="ghost" class="page-ghost-add" onClick={(event: Event) => (keepFocus((event.currentTarget as Element).parentElement), clearVariants())}>
-              Remove variants
-            </Button>
           </div>
         </div>
       ) : (
         <div class="statblock-section">
-          <GhostAdd label="Variants" onAdd={startVariants} />
+          <GhostAdd label="Variant" onAdd={startVariants} />
         </div>
       )}
 
@@ -278,11 +285,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 controls={['weapon.range', 'weapon.range.normal', 'weapon.range.long', 'weapon.ammunition', 'weapon.versatile']}
                 editor={
                   <>
-                    <div class="page-chip-group" role="group" aria-label="Weapon properties">
-                      {WEAPON_PROPERTIES.map((prop) => (
-                        <ToggleChip key={prop.id} label={prop.label} value={hasProperty(stats.weapon!, prop.id)} onChange={(pressed) => toggleProperty(stats.weapon!, prop.id, pressed)} />
-                      ))}
-                    </div>
+                    <ChipSet label="Weapon properties" options={WEAPON_PROPERTIES.map(({ id, label }) => ({ value: id, label }))} value={propertyIds(stats.weapon)} onChange={(next) => setProperties(stats.weapon!, next)} />
                     {(stats.weapon.range || stats.weapon.ammunition !== undefined || stats.weapon.versatile !== undefined) && (
                       <Fields>
                         {stats.weapon.range && (
@@ -359,17 +362,16 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                     onChange={(dex) => updateArmor(dex ? { ...stats.armor!, dex: true } : without(stats.armor!, 'dex', 'dexMax'))}
                   />
                   {stats.armor.dex && (
-                    <span class="page-inline-group">
-                      <ToggleChip
-                        label="max"
-                        path="armor.dexMax-toggle"
-                        value={stats.armor.dexMax !== undefined}
-                        onChange={(capped) => updateArmor(capped ? { ...stats.armor!, dexMax: 2 } : without(stats.armor!, 'dexMax'))}
-                      />
-                      {stats.armor.dexMax !== undefined && (
-                        <Scrub label="Most the Dexterity modifier adds" path="armor.dexMax" value={stats.armor.dexMax} min={1} onChange={(dexMax) => updateArmor({ ...stats.armor!, dexMax })} />
-                      )}
-                    </span>
+                    <Optional
+                      label="Max"
+                      path="armor.dexMax"
+                      present={stats.armor.dexMax !== undefined}
+                      onAdd={() => updateArmor({ ...stats.armor!, dexMax: 2 })}
+                      onRemove={() => updateArmor(without(stats.armor!, 'dexMax'))}
+                    >
+                      <span aria-hidden="true">max</span>
+                      <Scrub label="Most the Dexterity modifier adds" path="armor.dexMax" value={stats.armor.dexMax ?? 2} min={1} onChange={(dexMax) => updateArmor({ ...stats.armor!, dexMax })} />
+                    </Optional>
                   )}
                 </>
               )}

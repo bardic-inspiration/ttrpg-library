@@ -1,5 +1,6 @@
 // The fields of one trait, action, bonus action, reaction, or legendary action, as its editor card holds them
 // (docs/site/create.md#the-creature-form). They follow the action's kind, and the parts few actions have wait behind a ghost add.
+import type { ComponentChildren } from 'preact';
 import { useContext, useId, useState } from 'preact/hooks';
 import type { Ability, Action, CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { namedWeapon, type WeaponRow } from '#rulesets/dnd-5e-2024/weapons.ts';
@@ -11,13 +12,14 @@ import EditText, { RemovableText } from '#site/components/create/page/EditText.t
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import { RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import DamageFields from '#site/components/create/DamageFields.tsx';
 import SlotEditor from '#site/components/create/SlotEditor.tsx';
 import Popover from '#site/components/shared/Popover.tsx';
+import { move } from '#site/lib/move.ts';
 import { targetsArea } from '#site/lib/create/slots.ts';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
-import { Field, Optional, RechargeField, UsesField } from './creature-fields.tsx';
+import { RechargeField, UsesField } from './creature-fields.tsx';
 import { ABILITY_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 
@@ -32,7 +34,7 @@ const KIND_LABELS: Record<Action['kind'], string> = {
 type Damage = NonNullable<Action['damage']>[number];
 
 /** One of an action's damage rolls, the damage fields as a row, and the × that takes it out. */
-function ActionDamage({ name, damage, rider, mods, onChange, onRemove }: { name: string; damage: Damage; rider: boolean; mods: Record<Ability, number> | undefined; onChange: (damage: Damage) => void; onRemove: () => void }) {
+function ActionDamage({ name, damage, rider, mods, onChange, onRemove, order }: { name: string; damage: Damage; order: ComponentChildren; rider: boolean; mods: Record<Ability, number> | undefined; onChange: (damage: Damage) => void; onRemove: () => void }) {
   const { dice, amount, bonus, ...rest } = damage;
   return (
     <div class="page-damage-row" role="group" aria-label={name}>
@@ -55,7 +57,10 @@ function ActionDamage({ name, damage, rider, mods, onChange, onRemove }: { name:
           }
         />
       </div>
-      <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
+      <span class="page-row-actions">
+        {order}
+        <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
+      </span>
     </div>
   );
 }
@@ -203,7 +208,7 @@ export default function ActionFields({ path, list, action, derived, onChange, we
     </>
   );
   return (
-    <div class="page-card-fields page-card-fields--stretch">
+    <Fields>
       <Field label="Name">
         <EditText label="Name" path={`${path}.name`} value={action.name} placeholder="Name" onChange={(name) => set({ name: name ?? '' })} />
         <ListPick
@@ -232,8 +237,17 @@ export default function ActionFields({ path, list, action, derived, onChange, we
           )}
           {uses('range') && (
             <span>
-              range <Scrub label="Range (ft)" path={`${path}.range`} value={action.range?.normal ?? 5} min={5} max={1000} step={5} onChange={(normal) => set({ range: { ...action.range, normal } })} />/
-              <Optional label="Long range (ft)" value={action.range?.long} max={4000} step={5} onChange={(long) => set({ range: { normal: action.range?.normal ?? 5, long } })} /> ft.
+              range <Scrub label="Range (ft)" path={`${path}.range`} value={action.range?.normal ?? 5} min={5} max={1000} step={5} onChange={(normal) => set({ range: { ...action.range, normal } })} />
+              {action.range?.long === undefined && ' ft. '}
+              <Optional
+                label="Long range"
+                present={action.range?.long !== undefined}
+                onAdd={() => set({ range: { normal: action.range?.normal ?? 5, long: (action.range?.normal ?? 5) * 4 } })}
+                onRemove={() => set({ range: { normal: action.range?.normal ?? 5 } })}
+              >
+                /
+                <Scrub label="Long range (ft)" value={action.range?.long ?? 5} min={5} max={4000} step={5} onChange={(long) => set({ range: { normal: action.range?.normal ?? 5, long } })} /> ft.
+              </Optional>
             </span>
           )}
         </Field>
@@ -262,6 +276,17 @@ export default function ActionFields({ path, list, action, derived, onChange, we
                 name={`Damage ${i + 1}`}
                 damage={d}
                 rider={i > 0}
+                order={damage.length > 1 && (
+                  <MoveButtons
+                    follow
+                    name={(at) => `damage ${at + 1}`}
+                    index={i}
+                    count={damage.length}
+                    // A rider's condition has no place on the first roll.
+                    blocked={{ earlier: i === 1 && d.condition !== undefined, later: i === 0 && damage[1]?.condition !== undefined }}
+                    onMove={(to) => setDamage(move(damage, i, to))}
+                  />
+                )}
                 mods={derived?.abilityMods}
                 onChange={(next) => setDamage(damage.map((it, at) => (at === i ? next : it)))}
                 // The first roll takes no condition, so the rider that becomes it drops its own.
@@ -285,12 +310,12 @@ export default function ActionFields({ path, list, action, derived, onChange, we
       {uses('text') && <EditText label="Text" path={`${path}.text`} prose="rules" value={action.text} onChange={(text) => set({ text: text ?? '' })} />}
       {(uses('damage') || waiting.length > 0) && (
         <div class="page-chip-group">
-          {uses('damage') && <GhostAdd label={damage.length ? 'More damage' : 'Damage'} onAdd={() => setDamage([...damage, { dice: '1d6', type: damage.at(-1)?.type ?? 'slashing' }])} />}
+          {uses('damage') && <GhostAdd label="Damage" onAdd={() => setDamage([...damage, { dice: '1d6', type: damage.at(-1)?.type ?? 'slashing' }])} />}
           {waiting.map((field) => (
             <GhostAdd key={field} label={PROSE_LABELS[field]} onAdd={() => setAsked(new Set([...asked, field]))} />
           ))}
         </div>
       )}
-    </div>
+    </Fields>
   );
 }

@@ -3,7 +3,7 @@
 import { useContext } from 'preact/hooks';
 import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext } from '#site/components/create/editor-env.ts';
-import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ChipSet } from '#site/components/create/page/Chips.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import { Field, Fields } from '#site/components/create/page/Field.tsx';
@@ -12,7 +12,7 @@ import RefList from '#site/components/create/page/RefList.tsx';
 import { ARMOR_GROUPS, WEAPON_GROUPS } from '#site/components/create/page/rules-fields.ts';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import { sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import { armorOf, ARMOR_ORDER, readTools, TOOL_KINDS, toggled, toolsText, weaponsOf, WEAPON_ORDER, withTraining, type ToolTraining, type WeaponTraining } from './class-training.ts';
+import { armorOf, readTools, TOOL_KINDS, toolsText, weaponsOf, withTraining, type ToolTraining, type WeaponTraining } from './class-training.ts';
 import { isTool, type EquipmentRecord } from './equipment-groups.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
 
@@ -61,11 +61,12 @@ export default function TrainingLines({ stats, library, onChange }: { stats: Cla
         editor={
           <Fields>
             <Field label="Armor">
-              <div class="page-chip-group" role="group" aria-label="Armor training">
-                {ARMOR_GROUPS.map(({ id, label }) => (
-                  <ToggleChip key={id} label={label} value={armor.includes(id)} onChange={(on) => onChange(withTraining(stats, { armor: toggled(armor, id, on, ARMOR_ORDER), weapons }, nameOf))} />
-                ))}
-              </div>
+              <ChipSet
+                label="Armor training"
+                options={ARMOR_GROUPS.map(({ id, label }) => ({ value: id, label }))}
+                value={armor}
+                onChange={(next) => onChange(withTraining(stats, { armor: next as typeof armor, weapons }, nameOf))}
+              />
             </Field>
             <PrintedAs path="armor.text" value={stats.armor} onChange={(text) => onChange({ ...stats, armor: text ?? '' })} />
           </Fields>
@@ -81,37 +82,24 @@ export default function TrainingLines({ stats, library, onChange }: { stats: Cla
         editor={
           <Fields>
             <Field label="Weapons">
-              <div class="page-chip-group" role="group" aria-label="Weapon proficiencies">
-                {WEAPON_GROUPS.map(({ value: group, label }) => (
-                  <ToggleChip
-                    key={group}
-                    label={label}
-                    value={weapons.some((weapon) => weapon.group === group)}
-                    onChange={(on) =>
-                      setWeapons(WEAPON_ORDER.flatMap((each) => (each === group ? (on ? [{ group }] : []) : weapons.filter((weapon) => weapon.group === each))))
-                    }
-                  />
-                ))}
-              </div>
+              <ChipSet
+                label="Weapon proficiencies"
+                options={WEAPON_GROUPS}
+                value={weapons.map((weapon) => weapon.group)}
+                onChange={(next) => setWeapons((next as WeaponTraining['group'][]).map((group) => weapons.find((weapon) => weapon.group === group) ?? { group }))}
+              />
             </Field>
             {weapons.map((weapon) => {
               const chosen = (weapon.properties ?? []).map(({ ref }) => ref);
               const label = WEAPON_GROUPS.find((group) => group.value === weapon.group)!.label;
               return (
                 <Field key={weapon.group} label={`${label.split(' ')[0]}, only with`}>
-                  <div class="page-chip-group" role="group" aria-label={`${label}, only with`}>
-                    {[...properties, ...chosen.filter((ref) => !properties.includes(ref))].map((ref) => (
-                      <ToggleChip
-                        key={ref}
-                        label={nameOf(ref)}
-                        value={chosen.includes(ref)}
-                        onChange={(on) => {
-                          const next = on ? [...chosen, ref] : chosen.filter((each) => each !== ref);
-                          setWeapons(weapons.map((each) => (each === weapon ? { group: weapon.group, ...(next.length > 0 && { properties: next.map((each) => ({ ref: each })) }) } : each)));
-                        }}
-                      />
-                    ))}
-                  </div>
+                  <ChipSet
+                    label={`${label}, only with`}
+                    options={[...properties, ...chosen.filter((ref) => !properties.includes(ref))].map((ref) => ({ value: ref, label: nameOf(ref) }))}
+                    value={chosen}
+                    onChange={(next) => setWeapons(weapons.map((each) => (each === weapon ? { group: weapon.group, ...(next.length > 0 && { properties: next.map((ref) => ({ ref })) }) } : each)))}
+                  />
                 </Field>
               );
             })}
@@ -144,11 +132,7 @@ export default function TrainingLines({ stats, library, onChange }: { stats: Cla
             </Field>
             <Field label="Choose">
               <Scrub label="Tools to choose" path="tools.choose" value={tools.choose} min={1} max={9} onChange={(choose) => setTools({ choose })} />
-              <div class="page-chip-group" role="group" aria-label="Kinds of tool to choose from">
-                {TOOL_KINDS.map(({ ref, name }) => (
-                  <ToggleChip key={ref} label={name} value={tools.kinds.includes(ref)} onChange={(on) => setTools({ kinds: toggled(tools.kinds, ref, on, TOOL_KINDS.map((kind) => kind.ref)) })} />
-                ))}
-              </div>
+              <ChipSet label="Kinds of tool to choose from" options={TOOL_KINDS.map(({ ref, name }) => ({ value: ref, label: name }))} value={tools.kinds} onChange={(kinds) => setTools({ kinds })} />
             </Field>
             <PrintedAs path="tools.text" value={stats.tools} onChange={setToolWords} />
           </Fields>

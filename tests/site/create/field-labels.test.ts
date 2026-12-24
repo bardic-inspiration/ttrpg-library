@@ -17,7 +17,7 @@ describe('the stat block editor', () => {
   it('names every field by its visible label', () => {
     for (const match of fields) {
       const start = match.index! + match[0].length;
-      const label = /<span class="create-field__label">([^<]*)<\/span>/.exec(html.slice(start, start + 400));
+      const label = /<span class="create-field__label"(?: aria-hidden="true")?>([^<]*)<\/span>/.exec(html.slice(start, start + 400));
       expect(label, match[0]).not.toBeNull();
       if (match[1] === 'div') expect(match[0]).toContain(`aria-label="${label![1]}"`);
       else expect(match[1]).toBe('label'); // a <label> wrapping its control names it by the label's text
