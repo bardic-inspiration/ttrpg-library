@@ -48,10 +48,10 @@
     {"level": 9, "oneTarget": {"min": 70, "max": 90, "dice": "15d10"}, "area": {"min": 55, "max": 70, "dice": "15d8"}, "typicalArea": "60-foot-radius Sphere"}
   ],
   "item": [
-    {"rarity": "common", "flatBonus": 0, "spellLevel": 0, "saveDc": 13, "spellAttack": 5, "extraDamage": null, "charges": 3, "note": "Spells: a cantrip, or a 1st-level spell once per day. Charges: up to 3."},
-    {"rarity": "uncommon", "flatBonus": 1, "spellLevel": 2, "saveDc": 13, "spellAttack": 5, "extraDamage": "1d4", "charges": 7},
-    {"rarity": "rare", "flatBonus": 2, "spellLevel": 4, "saveDc": 15, "spellAttack": 7, "extraDamage": "1d6", "charges": 10},
-    {"rarity": "very-rare", "flatBonus": 3, "spellLevel": 6, "saveDc": 17, "spellAttack": 9, "extraDamage": "2d6", "charges": 20},
-    {"rarity": "legendary", "flatBonus": 3, "spellLevel": 9, "saveDc": 18, "spellAttack": 10, "extraDamage": "3d6", "charges": 50, "note": "Flat bonus: +3, plus a second strong property."}
+    {"rarity": "common", "flatBonus": 0, "armorBonus": 0, "spellLevel": 0, "saveDc": 13, "spellAttack": 5, "extraDamage": null, "charges": 3, "note": "Spells: a cantrip, or a 1st-level spell once per day. Charges: up to 3."},
+    {"rarity": "uncommon", "flatBonus": 1, "armorBonus": 0, "spellLevel": 2, "saveDc": 13, "spellAttack": 5, "extraDamage": "1d4", "charges": 7},
+    {"rarity": "rare", "flatBonus": 2, "armorBonus": 1, "spellLevel": 4, "saveDc": 15, "spellAttack": 7, "extraDamage": "1d6", "charges": 10},
+    {"rarity": "very-rare", "flatBonus": 3, "armorBonus": 2, "spellLevel": 6, "saveDc": 17, "spellAttack": 9, "extraDamage": "2d6", "charges": 20},
+    {"rarity": "legendary", "flatBonus": 3, "armorBonus": 3, "spellLevel": 9, "saveDc": 18, "spellAttack": 10, "extraDamage": "3d6", "charges": 50, "note": "Flat bonus: +3, plus a second strong property."}
   ]
 }

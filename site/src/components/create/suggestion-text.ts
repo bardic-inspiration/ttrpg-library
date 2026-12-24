@@ -12,7 +12,7 @@ export function uncountedText({ sources, spells }: Uncounted): string {
 const plain = (rarity: string): string => rarity.replace('-', ' ');
 
 export function chipText(chip: SuggestionChip): { label: string; detail: string; use?: string } {
-  const { column, target, actual, estimate, chosen, miss, pieces = [], dex = 0 } = chip.facts;
+  const { column, target, actual, estimate, chosen, miss, pieces = [], dex = 0, attunement, concentration } = chip.facts;
   if (chip.kind === 'armor') {
     const names = pieces.map((p) => p.name).join(' and ');
     const bare = pieces.every((p) => p.name === 'shield');
@@ -33,11 +33,11 @@ export function chipText(chip: SuggestionChip): { label: string; detail: string;
   if (chip.kind === 'level') {
     return {
       label: `Damage reads as level ${estimate}`,
-      detail: `Damage of ${actual} is about a level ${estimate} spell (${target} damage); this one is level ${chosen}.`,
+      detail: `Damage of ${actual} is about a level ${estimate} spell (${target} damage); this one is level ${chosen}.${concentration ? ' Damage that repeats usually takes Concentration.' : ''}`,
     };
   }
   return {
     label: `Its numbers read as ${plain(estimate)}`,
-    detail: `The item's charges, spells, bonus, and extra damage fit the ${plain(target)} row of the balance targets; it is marked ${plain(chosen)}.`,
+    detail: `The item's charges, spells, bonus, and extra damage fit the ${plain(target)} row of the balance targets; it is marked ${plain(chosen)}.${attunement ? ' An item this strong usually requires attunement.' : ''}`,
   };
 }

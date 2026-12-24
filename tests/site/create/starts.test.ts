@@ -5,9 +5,12 @@ import { join } from 'node:path';
 import { h, render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CreatePage from '#site/components/create/CreatePage.tsx';
-import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
+import { balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import { itemHints, spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
 import { namedWeapon, weaponRows } from '#rulesets/dnd-5e-2024/weapons.ts';
-import type { EquipmentStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { EquipmentStats, ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { chipText } from '#site/components/create/suggestion-text.ts';
+import { levelChips, rarityChips } from '#site/lib/create/suggestions.ts';
 import { weaponAttack, withKind } from '#site/rulesets/dnd-5e-2024/forms/creature-action.tsx';
 import { blankAction } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { checkBundle, pickOption, read, RULESET } from './helpers.ts';
@@ -176,5 +179,38 @@ describe('an attack named for a weapon', { timeout: 30_000 }, () => {
     expect(button(el, 'Use Longsword')).toBeUndefined();
     await press(el, 'Undo');
     expect(el.querySelector('[data-card-path="gear"]')).toBeNull();
+  });
+});
+
+describe('an item’s rarity chip', () => {
+  const none = () => undefined;
+  const item = (stats: Partial<ItemStats>): ItemStats => ({ category: 'wondrous-item', rarity: 'common', attunement: { required: false }, effect: '', ...stats });
+  const chip = (stats: ItemStats) => rarityChips(stats, itemHints(stats), balance, none)[0];
+  const bonus = (value: number, kind = 'attack-bonus') => [{ kind, value }] as ItemStats['modifiers'];
+  const armor = (rarity: ItemStats['rarity'], rest: Partial<ItemStats> = {}) => item({ category: 'armor', rarity, baseItem: { any: [{ ref: 'equipment-group/heavy-armor' }] }, ...rest });
+
+  it('reads the Rules data’s bonuses, then the text’s', () => {
+    expect(chip(item({ modifiers: bonus(3) }))?.facts.estimate).toBe('very-rare');
+    expect(chip(item({ modifiers: bonus(1), effect: 'You have a +3 bonus to AC.' }))).toBeUndefined();
+    expect(chip(item({ effect: 'You have a +3 bonus to AC.' }))?.facts.estimate).toBe('very-rare');
+  });
+
+  it('puts armor’s bonus a rarity higher, and a shield’s where a weapon’s is', () => {
+    const plate = armor('uncommon', { effect: 'You have a +2 bonus to AC while wearing this armor.' });
+    expect(chip(plate)?.facts.estimate).toBe('very-rare');
+    expect(chip({ ...plate, baseItem: { oneOf: [{ ref: 'equipment/shield' }] } })).toBeUndefined();
+    expect(chip(armor('rare', { modifiers: bonus(1, 'ac-bonus') }))).toBeUndefined();
+  });
+
+  it('speaks at two steps off, not one', () => {
+    expect(chip(item({ rarity: 'uncommon', modifiers: bonus(2) }))).toBeUndefined();
+  });
+
+  it('says in a chip’s reason what the guideline asks of a strong item and a repeating spell', () => {
+    expect(chipText(chip(item({ modifiers: bonus(3) }))!).detail).toContain('requires attunement');
+    expect(chipText(chip(item({ modifiers: bonus(3), attunement: { required: true } }))!).detail).not.toContain('requires attunement');
+    const hints = { dice: '8d6', repeating: true };
+    expect(chipText(levelChips(9, hints, balance)[0]!).detail).toContain('Concentration');
+    expect(chipText(levelChips(9, hints, balance, true)[0]!).detail).not.toContain('Concentration');
   });
 });
