@@ -156,7 +156,9 @@ class Rebuild {
     const parts = this.parts.filter((p) => p.type === 'class-feature');
     for (const [i, part] of parts.entries()) {
       await this.form.press('+ Feature', this.sheet);
-      const card = await this.form.openCard(`${prefix}.${i}`);
+      // A feature moves to its place by level and its card goes with it, so it's read as the one that's open.
+      await this.form.card(`${prefix}.${i}`).or(this.form.page.locator(`[data-card-body^="${prefix}."]`)).first().waitFor();
+      const card = this.form.page.locator(`[data-card-body^="${prefix}."]`);
       await this.form.fill('Feature name', part.name, card);
       const levels = part.stats.levels as (number | { level: number; note?: string })[];
       for (const [n, item] of levels.entries()) {
@@ -455,8 +457,9 @@ const builders: Record<string, Builder> = {
     for (const [i, spell] of spells.entries()) {
       if (i === 0) await r.form.press('+ Spells', r.sheet);
       const card = await r.form.openCard('spells');
-      if (i > 0) await r.search('Add a spell from the library', spell.spell, card);
-      else await r.form.pick('Spell 1', nameOf(spell.spell.ref), card.locator('.page-row').first());
+      const first = card.getByLabel('Spell 1', { exact: true });
+      if (i > 0 || (await first.count()) === 0) await r.search('Add a spell from the library', spell.spell, card);
+      else await r.form.pick('Spell 1', nameOf(spell.spell.ref), card);
       const row = card.getByRole('group', { name: `Spell ${i + 1}`, exact: true });
       if (spell.chargeCost) {
         await r.form.press('+ Charges', row);
