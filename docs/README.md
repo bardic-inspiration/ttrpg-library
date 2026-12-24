@@ -2,8 +2,9 @@
 
 The index of `docs/` and the conventions every doc follows. The approach was
 decided in #196. These docs describe what is built; design not yet built is in
-the development tracks' specs, [`spec/tracks/`](../spec/tracks/README.md), and
-in a version spec, `spec/v<version>/`, while one is open. What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md); decisions
+the development tracks' specs, [`spec/tracks/`](../spec/tracks/README.md), in
+a plan's spec, `spec/<name>.md`, until it is built, and in a version spec,
+`spec/v<version>/`, while one is open. What each release changed is in [`CHANGELOG.md`](../CHANGELOG.md); decisions
 live in PR descriptions, and the [Principles](../AGENTS.md#principles) live in
 [`AGENTS.md`](../AGENTS.md). Historical decisions through v1.3.0 are kept at
 the `v1.3.0` tag, and the first spec, `SPEC.md`, is kept
@@ -51,8 +52,9 @@ Each rule is stated once, in the place its reader already looks:
   and dev sessions.
 - **Skills and guidelines**: rules that routines follow. A routine reads only
   these and `docs/`, never the specs.
-- **The specs** ([`spec/tracks/`](../spec/tracks/README.md), and a version
-  spec, `spec/v<version>/`, while one is open): design that isn't built yet.
+- **The specs** ([`spec/tracks/`](../spec/tracks/README.md), a plan's
+  `spec/<name>.md`, and a version spec, `spec/v<version>/`, while one is open):
+  design that isn't built yet.
 - **Code, schemas, and data files**: the exact rules. A doc explains them and
   links to them; it doesn't restate them. A field's meaning goes in its
   schema's `description` keyword, not in a table in a doc.
