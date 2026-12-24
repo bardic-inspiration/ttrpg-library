@@ -63,7 +63,7 @@ export type MentionFinder = (text: string, seen: Set<string>) => { from: number;
 
 /** Values written as plain words, which the editor marks; pressing one opens its control on it. */
 export interface TextValues {
-  /** The values in one block of text, each with the kind of control it opens. */
+  /** The values in one block of stored text, its links and tokens as written, each with the kind of control it opens. */
   find: (text: string) => { from: number; to: number; kind: SlotKind }[];
   /** The control on the words as written; `replace` puts new words in their place, and `keep` holds them until it closes. */
   editor: (words: string, kind: SlotKind, replace: (text: string) => void, keep: (text: string) => void) => ComponentChildren;
@@ -110,6 +110,9 @@ interface MenuItem {
   run: () => void;
 }
 
+/** What the panel on a value in words is headed. */
+const VALUE_TITLES: Partial<Record<SlotKind, string>> = { area: 'Area', damage: 'Damage', dice: 'Dice' };
+
 const HINT = 'Type / for blocks and values, @ to link';
 
 /** The blocks `/` offers in every field, above its phrases and values. */
@@ -120,6 +123,25 @@ const CONTROL = 'input, select, textarea, button, [role=spinbutton]';
 
 /** The open chip and the closed menus change with no edit of their own. */
 const change = (state: EditorState, value: SurfaceChange) => state.tr.setMeta(surfaces, value);
+
+/** An atom between `from` and `to` as it is stored. */
+const written = (node: PMNode): string => (ATOMS.has(node.type.name) ? `{${String(node.attrs.body)}}` : '\uFFFC');
+const storedBetween = (doc: PMNode, from: number, to: number): string => doc.textBetween(from, to, undefined, written);
+
+/** One block's text as it is stored, and the position in the document at each of its offsets. */
+function storedBlock(node: PMNode, start: number): { text: string; at: (number | undefined)[] } {
+  let text = '';
+  const at: (number | undefined)[] = [];
+  node.forEach((child, offset) => {
+    const pos = start + offset;
+    const words = child.isText ? child.text! : written(child);
+    // Nothing starts or ends inside an atom.
+    for (let i = 0; i < words.length; i++) at.push(child.isText || i === 0 ? pos + i : undefined);
+    text += words;
+  });
+  at.push(start + node.content.size);
+  return { text, at };
+}
 
 /** `content` in `marks`, on top of its own. */
 const marked = (content: Fragment, marks: readonly Mark[]): Fragment => {
@@ -267,7 +289,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     const open = valuedRef.current;
     if (open) draft.current = undefined;
     const editor = view.current;
-    if (write && open && editor && text !== undefined && text !== open.words && editor.state.doc.textBetween(open.from, open.to) === open.words) {
+    if (write && open && editor && text !== undefined && text !== open.words && storedBetween(editor.state.doc, open.from, open.to) === open.words) {
       editor.dispatch(editor.state.tr.replaceWith(open.from, open.to, inlineFrom(text, marksAt(editor.state, open.from, open.to))));
     }
     setValued((valuedRef.current = null));
@@ -407,10 +429,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
                 // A table's header names its die, which the table's own buttons pick.
                 if (node.type.name === 'table_header') return false;
                 if (!node.isTextblock) return true;
-                const text = node.textBetween(0, node.content.size, undefined, '\uFFFC');
+                const { text, at } = storedBlock(node, pos + 1);
                 for (const found of values.find(text)) {
-                  const from = pos + 1 + found.from;
-                  const to = pos + 1 + found.to;
+                  const from = at[found.from];
+                  const to = at[found.to];
+                  if (from === undefined || to === undefined) continue;
                   decorations.push(
                     Decoration.inline(from, to, { class: 'rte-value', title: 'Change this value', 'data-value': found.kind, 'data-from': String(from), 'data-to': String(to) }),
                   );
@@ -479,7 +502,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             const from = Number(value.dataset.from);
             const to = Number(value.dataset.to);
             draft.current = undefined;
-            setValued((valuedRef.current = { from, to, kind: value.dataset.value as SlotKind, words: v.state.doc.textBetween(from, to) }));
+            setValued((valuedRef.current = { from, to, kind: value.dataset.value as SlotKind, words: storedBetween(v.state.doc, from, to) }));
             return true;
           }
           const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('.rte-mention');
@@ -770,7 +793,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const slotsLeft = state ? slotsIn(state.doc).length : 0;
 
   // The words a value's control was opened on, gone once an edit has moved them.
-  const words = valued && state && valued.to <= state.doc.content.size && state.doc.textBetween(valued.from, valued.to) === valued.words ? valued : null;
+  const words = valued && state && valued.to <= state.doc.content.size && storedBetween(state.doc, valued.from, valued.to) === valued.words ? valued : null;
   if (words && editor && !chipNode) {
     try {
       const c = editor.coordsAtPos(words.from);
@@ -880,7 +903,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           panelRef={panel}
           anchor={anchor}
           open
-          label={words.kind === 'damage' ? 'Damage' : 'Dice'}
+          label={VALUE_TITLES[words.kind] ?? 'Value'}
           trigger="click"
           placement="auto"
           class="rte-menu rte-menu--chip"
@@ -890,7 +913,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             if (reason === 'escape') editor?.focus();
           }}
         >
-          <p class="rte-menu__title">{words.kind === 'damage' ? 'Damage' : 'Dice'}</p>
+          <p class="rte-menu__title">{VALUE_TITLES[words.kind] ?? 'Value'}</p>
           {values?.editor(words.words, words.kind, (text) => replaceWords(words.from, words.to, text), keepDraft)}
         </Floating>
       )}

@@ -97,6 +97,70 @@ export function areaText(shape: string, size: number, second: number, shapeText:
   return toMarkdown(withArticle(area));
 }
 
+/** The area form's fields, in the order it reads: the Range line of a spell shows the same ones. */
+export const AREA_FIELDS = [
+  { key: 'size', label: 'Size', control: 'number', min: 5, max: 5280, step: 5, unit: 'ft.' },
+  { key: 'shape', label: 'Shape', control: 'options', options: SHAPES },
+  { key: 'width', label: 'Width', control: 'number', min: 5, max: 5280, step: 5, unit: 'ft.', when: (v: SlotValues) => v.shape === 'line' },
+  { key: 'height', label: 'Height', control: 'number', min: 5, max: 5280, step: 5, unit: 'ft.', when: (v: SlotValues) => v.shape === 'cylinder' },
+] as const satisfies readonly SlotField[];
+
+const SHAPE_VALUES: ReadonlyMap<string, string> = new Map(SHAPES.flatMap((s) => [[s.value, s.value], [s.label, s.value]]));
+/** A shape as written: a link to its rules, or its word. */
+const WRITTEN_SHAPE = `(\\{ref:glossary/(?:${SHAPES.map((s) => s.value).join('|')})(?: [^{}]*)?\\}|(?:${SHAPES.map((s) => s.label).join('|')})\\b)`;
+const AREA_WORDS = `(?:\\b([Aa])n? )?\\b(\\d+)-foot(?:-radius(?:, (\\d+)-foot-high)?|-long, (\\d+)-foot-wide)? ${WRITTEN_SHAPE}`;
+const AREAS = new RegExp(AREA_WORDS, 'g');
+const AREA = new RegExp(`^${AREA_WORDS}$`);
+const shapeOf = (written: string): string | undefined => SHAPE_VALUES.get(/^\{ref:glossary\/([a-z]+)/.exec(written)?.[1] ?? written);
+
+/**
+ * The area form. It reads back its own words, keeping the article and the way the shape was written, linked or not. `linked` is how
+ * a shape chosen anew is written.
+ */
+export function areaSpec(start: { size: number; shape: string }, linked: (shape: string) => string): Extract<SlotSpec, { control: 'form' }> {
+  const other = { width: 5, height: 40 };
+  const text = (v: SlotValues): string => {
+    const shape = String(v.shape);
+    const kept = v.as !== undefined && shapeOf(String(v.as)) === shape ? String(v.as) : linked(shape);
+    const words = areaText(shape, Number(v.size), Number(shape === 'line' ? v.width : v.height), kept);
+    if (v.article === '') return words.replace(/^an? /i, '');
+    return v.article === 'A' ? `A${words.slice(1)}` : words;
+  };
+  return {
+    control: 'form',
+    fields: AREA_FIELDS,
+    start: { ...start, ...other },
+    text,
+    read: (written) => {
+      const [, article = '', size, height, width, as = ''] = AREA.exec(written) ?? [];
+      const shape = shapeOf(as);
+      if (size === undefined || shape === undefined) return undefined;
+      const values = { size: Number(size), shape, width: Number(width ?? other.width), height: Number(height ?? other.height), article, as };
+      // Words of another shape's, such as a Cube with a radius, are left as they are.
+      return text(values) === written ? values : undefined;
+    },
+  };
+}
+
+/** The areas in one block of stored text that the area form opens on. */
+export function editableAreas(text: string): { from: number; to: number; kind: 'area' }[] {
+  const { read } = areaSpec({ size: 20, shape: 'sphere' }, (shape) => wordFor('areaShape', shape));
+  return [...text.matchAll(AREAS)].flatMap((m) => (read!(m[0]) ? [{ from: m.index, to: m.index + m[0].length, kind: 'area' as const }] : []));
+}
+
+/**
+ * The area in the plain words of whom a save targets: what the area form opens on, and what the targets become with its words. With
+ * no area there yet, one is added.
+ */
+export function targetsArea(targets: string): { spec: Extract<SlotSpec, { control: 'form' }>; values?: SlotValues; put: (area: string) => string } {
+  const spec = areaSpec({ size: 15, shape: 'cone' }, (shape) => wordFor('areaShape', shape));
+  const found = editableAreas(targets)[0];
+  if (found) {
+    return { spec, values: spec.read!(targets.slice(found.from, found.to))!, put: (area) => targets.slice(0, found.from) + area + targets.slice(found.to) };
+  }
+  return { spec, put: (area) => (targets.trim() === '' ? sayText('slot.targets', { area }) : sayText('slot.targetsIn', { targets: targets.trim(), area })) };
+}
+
 /** "1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)". */
 export const cantripText = (die: string): string => {
   const faces = die.slice(die.indexOf('d'));
@@ -204,17 +268,7 @@ export function slotSpecs({ type, rules, tokenText, derived, level }: SlotContex
 
   return {
     ability: { control: 'pick', options: plain(ABILITIES.map((a) => a.label)) },
-    area: {
-      control: 'form',
-      fields: [
-        { key: 'size', label: 'Size', control: 'number', min: 5, max: 5280, step: 5, unit: 'ft.' },
-        { key: 'shape', label: 'Shape', control: 'options', options: SHAPES },
-        { key: 'width', label: 'Width', control: 'number', min: 5, max: 5280, step: 5, unit: 'ft.', when: (v) => v.shape === 'line' },
-        { key: 'height', label: 'Height', control: 'number', min: 5, max: 5280, step: 5, unit: 'ft.', when: (v) => v.shape === 'cylinder' },
-      ],
-      start: creature ? { size: 30, shape: 'cone', width: 5, height: 40 } : { size: 20, shape: 'sphere', width: 5, height: 40 },
-      text: (v) => areaText(String(v.shape), Number(v.size), Number(v.shape === 'line' ? v.width : v.height), linked(`glossary/${v.shape}`, wordFor('areaShape', String(v.shape)))),
-    },
+    area: areaSpec(creature ? { size: 30, shape: 'cone' } : { size: 20, shape: 'sphere' }, (shape) => linked(`glossary/${shape}`, wordFor('areaShape', shape))),
     attack: { control: 'pick', options: plain(labels('slotAttack')) },
     'attack-bonus': creature ? check('atk', 'str') : number('Bonus', 5, { min: -5, max: 20 }, signed),
     'cantrip-scaling': {

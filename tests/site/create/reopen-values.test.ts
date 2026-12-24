@@ -11,7 +11,7 @@ import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import RulesField from '#site/components/create/RulesField.tsx';
 import { CREATURE_TOKENS, mentionFinder, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
-import { slotSpecs, type SlotSpec, type SlotValues } from '#site/lib/create/slots.ts';
+import { editableAreas, slotSpecs, targetsArea, type SlotSpec, type SlotValues } from '#site/lib/create/slots.ts';
 import { loadEntries } from '#site/lib/data/library.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
@@ -60,6 +60,43 @@ describe('reading what the DC, attack bonus, and modifier forms write', () => {
     const [ability] = form('save-dc').fields;
     expect(ability).toMatchObject({ control: 'options' });
     expect((ability as unknown as { options: { label: string }[] }).options.map((o) => o.label)).toContain(`Constitution (${tokenText('dc:con')})`);
+  });
+});
+
+describe('areas in words', () => {
+  const area = specs.area as Form;
+
+  it('gives back every shape and size, linked or plain', () => {
+    for (const shape of ['cone', 'cube', 'cylinder', 'emanation', 'line', 'sphere']) {
+      for (const size of [5, 8, 30, 120]) {
+        const values: SlotValues = { size, shape, width: shape === 'line' ? 10 : 5, height: shape === 'cylinder' ? 25 : 40 };
+        expect(area.read!(area.text(values))).toMatchObject(values);
+        const plain = targetsArea('').spec;
+        expect(plain.read!(plain.text({ ...values, article: 'A' }))).toMatchObject(values);
+      }
+    }
+    expect(area.read!('a 20-foot-radius Cube')).toBeUndefined();
+  });
+
+  it('reads every area in the library it marks', () => {
+    let count = 0;
+    for (const { entry } of loadEntries(loadRules())) {
+      for (const { text } of stringsIn(entry, '')) {
+        for (const { from, to } of editableAreas(text)) {
+          const words = text.slice(from, to);
+          expect(area.text(area.read!(words)!)).toBe(words);
+          count++;
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(100);
+  });
+
+  it('adds an area to whom a save targets, and changes the one there', () => {
+    const added = targetsArea('');
+    expect(added.put(added.spec.text(added.spec.start))).toBe('each creature in a 15-foot Cone');
+    const found = targetsArea('each creature in an 80-foot Cone it can see');
+    expect(found.put(found.spec.text({ ...found.values!, size: 30 }))).toBe('each creature in a 30-foot Cone it can see');
   });
 });
 
@@ -126,6 +163,23 @@ describe('in the editor', () => {
     await editor.choose('Ability', ability);
     await editor.submit();
     await vi.waitFor(() => expect(editor.stored()).toBe(`A ${expected} here.`));
+  });
+
+  it('opens the list of conditions on a link to one', async () => {
+    const editor = await mount('It is {ref:condition/prone}.');
+    await editor.open();
+    const options = [...editor.panel()!.querySelectorAll('[role="option"]')];
+    expect(options.length).toBe(15);
+  });
+
+  it('opens the area form on the words of an area, and updates them', async () => {
+    const editor = await mount('Fire fills a 20-foot-radius {ref:glossary/sphere} here.');
+    await vi.waitFor(() => expect(editor.el.querySelector('.rte-value')).not.toBeNull());
+    editor.el.querySelector<HTMLElement>('.rte-value')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.waitFor(() => expect(editor.panel()?.querySelector('.slot-editor')).not.toBeNull());
+    await editor.choose('Shape', 'cube');
+    await editor.submit();
+    await vi.waitFor(() => expect(editor.stored()).toBe('Fire fills a 20-foot {ref:glossary/cube} here.'));
   });
 
   it('gives the proficiency bonus nothing but its ×', async () => {

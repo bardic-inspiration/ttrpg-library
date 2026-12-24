@@ -39,6 +39,8 @@
     "slot.areaCylinder": "{size}-foot-radius, {height}-foot-high {shape}",
     "slot.areaLine": "{size}-foot-long, {width}-foot-wide {shape}",
     "slot.area": "{size}-foot {shape}",
+    "slot.targets": "each creature in {area}",
+    "slot.targetsIn": "{targets} in {area}",
     "slot.cantripScaling": "{one} when you reach levels 5 ({two}), 11 ({three}), and 17 ({four})",
     "slot.damage": "{dice} {type} damage",
     "spell.cantrip": "{school} Cantrip",
