@@ -116,6 +116,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <dd>
           <EditableLine
             path="feat"
+            empty={!featSummary}
             label="Feat"
             controls={['feat.ref', 'feat.note']}
             editor={
@@ -159,6 +160,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <dd>
           <EditableLine
             path="skills"
+            empty={!skillsSummary}
             label="Skill Proficiencies"
             editor={
               <div class="page-chip-group" role="group" aria-label="Skill Proficiencies">
@@ -176,6 +178,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <dd>
           <EditableLine
             path="tool"
+            empty={!toolSummary}
             label="Tool Proficiency"
             controls={['tool.ref', 'tool.note', 'tool.choose']}
             editor={

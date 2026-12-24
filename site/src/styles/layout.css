@@ -4,6 +4,16 @@
  * gutters, and the breakpoint's knobs come from components.css.
  */
 @layer layout {
+  /* Shown only while Tab is on it, over the top of the page, so nothing moves. */
+  .skip-link:focus {
+    position: fixed;
+    inset-block-start: var(--space-xs);
+    inset-inline-start: var(--space-xs);
+    z-index: 7;
+    padding: var(--space-xs);
+    background: var(--color-surface);
+  }
+
   /*
    * Keep the scrollbar's room whether or not the page scrolls, so the shell doesn't shift sideways
    * when a page grows or shrinks past the viewport, as the Library does as its filters change.

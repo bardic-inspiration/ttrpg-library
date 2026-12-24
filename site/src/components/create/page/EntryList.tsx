@@ -6,7 +6,7 @@ import { capitalize } from '#lib/wording/grammar.ts';
 import Button from '#site/components/shared/Button.tsx';
 import { move } from '#site/components/shared/RepeatList.tsx';
 import { PageFormContext } from './context.ts';
-import EditableLine from './EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import GhostAdd from './GhostAdd.tsx';
 
 export interface EntryListProps<T> {
@@ -95,10 +95,7 @@ export default function EntryList<T>({
     setOpen(`${path}.${to}`);
   };
 
-  const removeAt = (index: number) => {
-    onChange(items.filter((_, i) => i !== index));
-    setOpen(undefined);
-  };
+  const removeAt = (index: number) => onChange(items.filter((_, i) => i !== index));
 
   const add = () => {
     const nextIndex = items.length;
@@ -139,9 +136,7 @@ export default function EntryList<T>({
                   ↓
                 </Button>
                 {actions?.(index)}
-                <Button variant="ghost" onClick={() => removeAt(index)}>
-                  Remove
-                </Button>
+                <RemoveFromCard path={itemPath} onRemove={() => removeAt(index)} />
               </>
             }
           >

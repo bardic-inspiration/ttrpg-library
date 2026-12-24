@@ -1,5 +1,6 @@
 // Faint "+ Part" button for page forms (docs/site/create.md#page-forms): sits where an optional
 // part would print, adds the part, and optionally opens its editor card.
+import { focusAdded } from '#site/components/shared/focus.ts';
 import { useContext } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 import { PageFormContext } from './context.ts';
@@ -25,6 +26,7 @@ export default function GhostAdd({ label, name, onAdd, openPath, path }: GhostAd
       data-control-path={path}
       aria-label={name}
       onClick={() => {
+        focusAdded();
         onAdd();
         if (openPath) setOpen(openPath);
       }}

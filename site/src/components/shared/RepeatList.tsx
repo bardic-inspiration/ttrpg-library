@@ -1,6 +1,7 @@
 // The repeat list (docs/site/components.md#component-reference "Repeat list"): an ordered list of editable items. Each
 // item is a disclosure whose summary is the item's own line, so a collapsed item reads as it will print; it opens to its
 // fields. Items are added, removed, and moved up and down, by buttons the keyboard reaches.
+import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import Button from './Button.tsx';
@@ -44,7 +45,7 @@ export default function RepeatList<T>({ label, noun, items, render, summary, onC
             <div class="repeat-list__tools">
               <Button variant="ghost" label={`Move ${noun} ${i + 1} up`} disabled={i === 0} onClick={() => onChange(move(items, i, i - 1))}>↑</Button>
               <Button variant="ghost" label={`Move ${noun} ${i + 1} down`} disabled={i === items.length - 1} onClick={() => onChange(move(items, i, i + 1))}>↓</Button>
-              <Button variant="ghost" label={`Remove ${noun} ${i + 1}`} onClick={() => onChange(items.filter((_, at) => at !== i))}>×</Button>
+              <Button variant="ghost" label={`Remove ${noun} ${i + 1}`} onClick={(event: Event) => (keepFocus((event.currentTarget as Element).closest('li')), onChange(items.filter((_, at) => at !== i)))}>×</Button>
             </div>
           </li>
         ))}

@@ -2,6 +2,7 @@
 // spellcasting above the class table, the table with its features, columns, and per-level counts, the features as class-feature
 // components, the subclass track, starting equipment, the spell list, multiclassing, and the option lists with their class-option
 // components. Rules data (grants, training) sits in the margin.
+import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { slug } from '#lib/check/names.ts';
@@ -15,7 +16,7 @@ import Facts from '#site/components/shared/Facts.tsx';
 import FactsCell from '#site/components/shared/FactsCell.tsx';
 import { ABILITIES, AbilityChips, AbilityJoin, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiePick from '#site/components/create/page/DiePick.tsx';
-import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
 import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
@@ -325,9 +326,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             </Fields>
           }
           actions={
-            <Button variant="ghost" onClick={() => setColumns(replaceAt(columns, i))}>
-              Remove
-            </Button>
+            <RemoveFromCard path={`columns.${i}.heading`} onRemove={() => setColumns(replaceAt(columns, i))} />
           }
         >
           {column.name || <span class="page-placeholder">Column</span>}
@@ -470,7 +469,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
                 </div>
               }
               actions={
-                <Button variant="ghost" disabled={skillsFrom.length === 0} onClick={() => patch({ skills: { choose: stats.skills.choose } })}>
+                <Button variant="ghost" disabled={skillsFrom.length === 0} onClick={(event: Event) => (keepFocus((event.currentTarget as Element).parentElement), patch({ skills: { choose: stats.skills.choose } }))}>
                   Clear
                 </Button>
               }

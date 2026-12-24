@@ -433,6 +433,14 @@
   }
 
   /* An item of more than one row. */
+  /* An optional text and its ×. */
+  .page-optional-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-xs);
+  }
+
   .page-row-block {
     display: flex;
     flex-direction: column;

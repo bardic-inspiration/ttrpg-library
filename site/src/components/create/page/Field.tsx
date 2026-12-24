@@ -1,6 +1,7 @@
 // The parts every editor card and margin panel is laid out with (docs/site/create.md#page-forms): `Fields` lines up labels beside
 // their controls, `Field` is one of them, `Row` is one item of a list with its × at the end, `RemoveButton` is that ×, and `Optional`
 // is a value an entry may leave out.
+import { itemOf, keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
 import Button from '#site/components/shared/Button.tsx';
 import CloseIcon from '#site/icons/Close.tsx';
@@ -35,7 +36,13 @@ export function Fields({ class: extra, children }: { class?: string; children: C
 /** The × that takes out a row, a part, or a value; `label` says which. */
 export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button variant="ghost" class="page-remove" label={label} onClick={onClick}>
+    <Button variant="ghost" class="page-remove"
+      label={label}
+      onClick={(event: Event) => {
+        keepFocus(itemOf(event.currentTarget as Element));
+        onClick();
+      }}
+    >
       <CloseIcon />
     </Button>
   );

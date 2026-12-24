@@ -1,5 +1,6 @@
 // A field's suggestions (docs/site/create.md#suggestions): its chips, which open the target and the reason in a popover and can be
 // dismissed, and a dot strip of where its value sits among the library's entries. Nothing here changes a value.
+import { keepFocus } from '#site/components/shared/focus.ts';
 import { useContext, useRef, useState } from 'preact/hooks';
 import { Chip } from '#site/components/shared/Controls.tsx';
 import Button from '#site/components/shared/Button.tsx';
@@ -36,9 +37,12 @@ function Suggestion({ chip, onDismiss }: { chip: SuggestionChip; onDismiss: () =
       <Chip tone="suggestion" onPress={() => setOpen(!open)} title="Why?">
         {label}
       </Chip>
-      <Floating anchor={anchor} open={open} label={label} trigger="click" onClose={() => setOpen(false)}>
+      <Floating anchor={anchor} open={open} label={label} trigger="click" onClose={(reason) => {
+        setOpen(false);
+        if (reason === 'escape') anchor.current?.querySelector('button')?.focus();
+      }}>
         <p class="suggest__detail">{detail}</p>
-        <Button onClick={onDismiss}>Dismiss</Button>
+        <Button onClick={() => (keepFocus(anchor.current), onDismiss())}>Dismiss</Button>
       </Floating>
     </span>
   );

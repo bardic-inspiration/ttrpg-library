@@ -68,6 +68,12 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(html).toMatch(/<div class="shell"><nav id="contents" class="contents"[^>]*aria-label="Contents"[\s\S]*<\/nav>\s*<div class="shell__scrim" hidden><\/div>\s*<div class="shell__main"><header class="site-header">[\s\S]*<\/header>\s*<main class="site-main">/);
   });
 
+  it('starts every page with a link past the shell, to the content (docs/site/shell.md#the-frame)', async () => {
+    const html = await renderBase({ title: 'Test' });
+    expect(html).toMatch(/<body>\s*<a class="skip-link visually-hidden" href="#main">Skip to content<\/a>/);
+    expect(html).toMatch(/<div class="site-main__inner" id="main" tabindex="-1">/);
+  });
+
   it('heads the main column with the top bar: the menu button, hidden until the drawer script runs, then search, which opens the defaultType page (docs/site/shell.md#page-header)', async () => {
     const html = await renderBase({ title: 'Test' });
     const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));

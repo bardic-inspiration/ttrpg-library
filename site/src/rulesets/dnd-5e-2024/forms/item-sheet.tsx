@@ -10,7 +10,7 @@ import { ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
 import { DICE } from '#site/components/create/page/DiePick.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
-import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import { Field, Fields, Optional, Row } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import { PageFormContext } from '#site/components/create/page/context.ts';
@@ -435,13 +435,12 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
               <EditableLine
                 path="baseItem"
                 inline
+                empty={!stats.baseItem}
                 label="Base item"
                 editor={<BaseItemEditor base={stats.baseItem} library={library} onChange={(baseItem) => update({ baseItem })} />}
                 actions={
                   stats.baseItem && (
-                    <Button variant="ghost" onClick={() => update({ baseItem: undefined })}>
-                      Remove
-                    </Button>
+                    <RemoveFromCard path="baseItem" onRemove={() => update({ baseItem: undefined })} />
                   )
                 }
               >
@@ -563,9 +562,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                   </Fields>
                 }
                 actions={
-                  <Button variant="ghost" onClick={() => update({ charges: undefined })}>
-                    Remove
-                  </Button>
+                  <RemoveFromCard path="charges" onRemove={() => update({ charges: undefined })} />
                 }
               >
                 {chargesLine(stats) ?? String(charges.max)}
@@ -674,9 +671,7 @@ export function ItemModifiersMargin({ draft, onChange, focus }: PageProps) {
             />
           }
           actions={
-            <Button variant="ghost" onClick={() => setModifiers(modifiers.filter((_, at) => at !== i))}>
-              Remove
-            </Button>
+            <RemoveFromCard path={`modifiers.${i}`} onRemove={() => setModifiers(modifiers.filter((_, at) => at !== i))} />
           }
         >
           {modifierLine(modifier)}

@@ -43,7 +43,7 @@ export function OptionList({ id, label, options, active, selected, onPick, empty
   const shown = options.slice(0, MOST);
   return (
     <>
-      <ul class="option-list" role="listbox" id={id} aria-label={label} ref={list}>
+      <ul class="option-list" role="listbox" tabIndex={-1} id={id} aria-label={label} ref={list}>
         {shown.flatMap((option, i) => [
           ...(option.group && option.group !== shown[i - 1]?.group
             ? [<li key={`group-${option.group}`} class="option-list__group" role="presentation">{option.group}</li>]

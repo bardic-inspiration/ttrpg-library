@@ -161,6 +161,12 @@ function chipView(node: PMNode, { props, open, remove }: ChipActions): NodeView 
   return { dom, ignoreMutation: () => true, stopEvent: (event) => event.type === 'click' || (event.target as HTMLElement | null) === cross };
 }
 
+/** Lets go of the selected words, which closes the selection bar, and keeps the caret where they ended. */
+function closeSelection(editor: EditorView): void {
+  editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, editor.state.selection.to)));
+  editor.focus();
+}
+
 function marksOn(state: EditorState, name: 'em' | 'strong'): boolean {
   const { from, to, empty } = state.selection;
   const type = schema.marks[name]!;
@@ -363,6 +369,14 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       transformPasted: (slice) => (ownPaste ? slice : joinWrapped(slice)),
       handleKeyDown: (_v, event) => {
         const menu = active.current;
+        // Escape closes the selection bar, and only it: the card around the text stays.
+        const selected = editor.state.selection;
+        if (event.key === 'Escape' && !menu && !selected.empty && selected instanceof TextSelection) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeSelection(editor);
+          return true;
+        }
         if (!menu || menu.items.length === 0) return false;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           const step = event.key === 'ArrowDown' ? 1 : -1;
@@ -723,7 +737,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         </Floating>
       )}
       {caret && !menu && chip === null && selecting && (
-        <Floating key={`sel-${state!.selection.from}`} anchor={anchor} open label="Format" trigger="click" placement="auto" focus={false} class="rte-menu rte-menu--bar" onClose={() => undefined}>
+        <Floating key={`sel-${state!.selection.from}`} anchor={anchor} open label="Format" trigger="click" placement="auto" focus={false} class="rte-menu rte-menu--bar" onClose={(reason) => reason === 'escape' && editor && closeSelection(editor)}>
           <div class="rte-bar" role="toolbar" aria-label="Format">
             <Button variant="ghost" aria-pressed={marksOn(state!, 'strong')} onMouseDown={keep} onClick={() => run(toggleMark(schema.marks.strong!))}>
               <strong>Bold</strong>

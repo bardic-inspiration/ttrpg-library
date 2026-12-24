@@ -4,7 +4,7 @@
 import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import EditText from './EditText.tsx';
-import EditableLine from './EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import { Field, Fields, Optional, Row } from './Field.tsx';
 import RefPick from './RefPick.tsx';
 import RefSearch from './RefSearch.tsx';
@@ -105,13 +105,12 @@ export default function StartingEquipmentCard({
   return (
     <EditableLine
       path={path}
+      empty={!hasContent}
       label={`Equipment option ${letter}`}
       controls={controls}
       actions={
         canRemove && onRemove ? (
-          <Button variant="ghost" onClick={onRemove}>
-            Remove
-          </Button>
+          <RemoveFromCard path={path} onRemove={onRemove} />
         ) : undefined
       }
       editor={

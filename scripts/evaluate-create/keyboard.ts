@@ -26,6 +26,11 @@ class Hands {
     this.keys += tabs;
     this.steps.push({ step, tabs, focusWas, lost: focusWas === 'the page' && this.steps.length > 0 });
   }
+  /** Past the site's shell, by the first link a Tab reaches. */
+  async skip(): Promise<void> {
+    await this.reach('Skip to content');
+    await this.press('Enter');
+  }
   async press(...keys: string[]): Promise<void> {
     for (const key of keys) { await this.form.page.keyboard.press(key); await this.form.page.waitForTimeout(80); this.keys += 1; }
   }
@@ -33,7 +38,7 @@ class Hands {
 }
 const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
   'task 1, damage typed': { type: 'creature', run: async (h) => {
-    await h.reach('Name'); await h.type('Cinder Hound');
+    await h.skip(); await h.reach('Name'); await h.type('Cinder Hound');
     await h.reach('+ Traits'); await h.press('Enter');
     await h.reach('Name', 'trait name'); await h.type('Burning Hide');
     await h.reach('Uses per day'); await h.press('ArrowUp');
@@ -43,7 +48,7 @@ const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
     await h.reach('Author', 'Author box'); await h.type('Newcomer'); await h.press('Tab');
   } },
   'task 1, damage from /': { type: 'creature', run: async (h) => {
-    await h.reach('Name'); await h.type('Cinder Hound');
+    await h.skip(); await h.reach('Name'); await h.type('Cinder Hound');
     await h.reach('+ Traits'); await h.press('Enter');
     await h.reach('Text'); await h.type('A creature that hits it takes /damage'); await h.press('ArrowDown', 'Enter');
     // The value now stands before the cursor. The keys that select it are the only way to its box.
@@ -52,7 +57,7 @@ const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
     h.steps.push({ step: `open the value’s box: ${box ? 'opened' : 'didn’t open'}`, tabs: 0, focusWas: await h.focus(), lost: false });
   } },
   'task 4': { type: 'spell', run: async (h) => {
-    await h.reach('Name'); await h.type('Cinder Burst');
+    await h.skip(); await h.reach('Name'); await h.type('Cinder Burst');
     await h.reach('Level'); await h.press('ArrowUp', 'ArrowUp');
     await h.reach('Area'); await h.press('Enter');
     await h.reach('Effect'); await h.type('/area sp'); await h.press('Enter', 'Enter');
