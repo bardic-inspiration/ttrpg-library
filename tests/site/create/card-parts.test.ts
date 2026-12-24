@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import type { BackgroundStats, ClassStats, CreatureStats, ItemStats, EquipmentStats, FeatStats, SpeciesStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
+import { fixtures, loadComponentsFor } from './helpers.ts';
 import type { Draft, PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
@@ -152,4 +153,46 @@ describe('rows that print in their order', () => {
     expect(form.stats().rarityVariants!.map((v) => v.variant)).toEqual(['+2', '+1']);
     expect((form.stats().modifiers![0] as unknown as { variantValues: unknown }).variantValues).toEqual([['+2', 2], ['+1', 1]]);
   });
+});
+
+describe('the labels of a card', () => {
+  /** A card's controls with two names of their own, and its printed labels a screen reader would read beside them. A native `<label>` is the name itself. */
+  const faults = (card: HTMLElement): string[] => [
+    ...[...card.querySelectorAll('.page-field__label, .page-margin__label, .create-field__label')]
+      .filter((label) => !label.closest('label, [aria-hidden="true"]'))
+      .map((label) => `read twice: ${label.textContent}`),
+    ...[...card.querySelectorAll<HTMLInputElement>('input, select, textarea')]
+      .filter((control) => control.hasAttribute('aria-label') && (control.labels?.length ?? 0) > 0)
+      .map((control) => `two names: ${control.getAttribute('aria-label')}`),
+    ...[...card.querySelectorAll('input, select, textarea, [role="spinbutton"], [role="textbox"]')]
+      .filter((control) => !control.hasAttribute('aria-label') && !control.getAttribute('aria-labelledby') && !(control as HTMLInputElement).labels?.length)
+      .map((control) => `no name: ${control.outerHTML.slice(0, 80)}`),
+  ];
+
+  it('are printed for the eye alone, and every control has one name', async () => {
+    const found: string[] = [];
+    let cards = 0;
+    for (const { type, id, entry } of fixtures) {
+      const form = forms[type] as PageFormModule | undefined;
+      if (!form) continue;
+      const draft = form.toDraft(entry);
+      const components = loadComponentsFor(entry);
+      draft.components = Object.fromEntries((form.components ?? []).map((spec) => [spec.type, spec.toDraft(components.filter((c) => c.type === spec.type))]));
+      const { el } = sheet(type, draft);
+      await flush();
+      for (const line of [...el.querySelectorAll<HTMLElement>('[data-card-path]')]) {
+        const path = line.dataset.cardPath!;
+        line.querySelector<HTMLElement>(':scope > .page-line__trigger')?.click();
+        await flush();
+        const card = el.querySelector<HTMLElement>(`[data-card-body="${path}"]`) ?? document.querySelector<HTMLElement>(`[data-card-body="${path}"]`);
+        if (!card) continue;
+        cards++;
+        found.push(...faults(card).map((fault) => `${type}/${id} ${path}: ${fault}`));
+      }
+      render(null, root!);
+      root!.remove();
+    }
+    expect(cards).toBeGreaterThan(50);
+    expect([...new Set(found)]).toEqual([]);
+  }, 120_000);
 });
