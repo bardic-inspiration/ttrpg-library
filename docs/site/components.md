@@ -147,7 +147,9 @@ caller styles it.
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
-  `buttonRef` so a caller can return focus when its panel closes. `Details` is a
+  `buttonRef` so a caller can return focus when its panel closes. Its `line`
+  layout lies under a printed line that names it, with no chevron, as an
+  `inline` [`EntryList`](create.md#page-forms)'s items do. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
 - **Throughline list** (`.throughline`, in `shared.css`). A bullet list as small
@@ -297,11 +299,11 @@ caller styles it.
   position at its value (`markerPosition`, inset half of `--slider-thumb-size`
   at either end) and hidden from assistive technology. Styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
-- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items, such as the stat block editor's: `items`,
+- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items: `items`,
   `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
   line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A page
-  form's own lists are its `EntryList`. Removing one keeps focus in the list (`shared/focus.ts`).
+  form's own lists are its `EntryList`, so only the style guide shows it. Removing one keeps focus in the list (`shared/focus.ts`).
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
   shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),

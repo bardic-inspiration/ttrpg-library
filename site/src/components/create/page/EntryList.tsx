@@ -1,13 +1,18 @@
 // Repeating paragraphs for page forms (docs/site/create.md#page-forms): each item is an EditableLine
-// that opens an EditorCard with move and remove actions, followed by a GhostAdd button.
+// that opens an EditorCard with move and remove actions, followed by a GhostAdd button. With `layout="inline"`,
+// for a list that is itself inside a card, an item opens in place under its line instead.
 import type { ComponentChildren } from 'preact';
-import { useContext, useRef } from 'preact/hooks';
+import { useContext, useId, useRef, useState } from 'preact/hooks';
 import { capitalize } from '#lib/wording/grammar.ts';
+import Button from '#site/components/shared/Button.tsx';
+import { DisclosureButton } from '#site/components/shared/Disclosure.tsx';
+import { keepFocus } from '#site/components/shared/focus.ts';
 import { move } from '#site/lib/move.ts';
 import { PageFormContext } from './context.ts';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import { MoveButtons } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
+import { openBeside } from './link.ts';
 
 export interface EntryListProps<T> {
   /** Base path for items (`${path}.${index}`). */
@@ -32,6 +37,57 @@ export interface EntryListProps<T> {
   actions?: (index: number) => ComponentChildren;
   /** Printed after the items and before the add button, such as a creature's Spellcasting. */
   after?: ComponentChildren;
+  /**
+   * `inline` is for a list inside a card, where a second card would hide the first on a phone: one item at a time opens in place,
+   * under its line. Its line or Escape closes it, and the card stays open.
+   */
+  layout?: 'inline';
+}
+
+interface InlineItemProps {
+  path: string;
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  summary: ComponentChildren;
+  editor: ComponentChildren;
+  actions: ComponentChildren;
+}
+
+/** One item of an `inline` list: its line, and under it, while it's open, its fields. */
+function InlineItem({ path, label, open, onToggle, summary, editor, actions }: InlineItemProps) {
+  const contentId = useId();
+  const editorId = useId();
+  const own = useRef<HTMLDivElement>(null);
+  return (
+    <div
+      class="page-entry-list__item"
+      ref={own}
+      onKeyDown={(event) => {
+        // An Escape a control inside has used, such as a menu's, isn't for the item.
+        if (!open || event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        own.current?.querySelector<HTMLElement>('.page-line__trigger')?.focus();
+        onToggle();
+      }}
+    >
+      <div class={open ? 'page-line page-line--open' : 'page-line'}>
+        <DisclosureButton layout="line" class="page-line__trigger" path={path} controls={editorId} labelledBy={contentId} open={open} onToggle={onToggle} label={null} />
+        <div class="page-line__content" id={contentId} onClick={(event) => !openBeside(event) && onToggle()}>
+          {summary}
+        </div>
+      </div>
+      <div class="page-entry-list__editor" id={editorId} role="group" aria-label={label} hidden={!open}>
+        {open && (
+          <>
+            {editor}
+            <div class="page-editor-card__actions">{actions}</div>
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -61,8 +117,12 @@ export default function EntryList<T>({
   controls,
   actions,
   after,
+  layout,
 }: EntryListProps<T>) {
   const { setOpen, focus } = useContext(PageFormContext);
+  /** The open item of an `inline` list, which the form's one open card doesn't count. */
+  const [here, setHere] = useState<number>();
+  const openItem = (index: number) => (layout === 'inline' ? setHere(index) : setOpen(`${path}.${index}`));
   const latest = useRef({ items, onChange });
   latest.current = { items, onChange };
 
@@ -74,7 +134,7 @@ export default function EntryList<T>({
     latest.current.onChange(move([...list], index, to));
     const from = `${path}.${index}.`;
     if (control?.startsWith(from)) focus(`${path}.${to}.${control.slice(from.length)}`);
-    else setOpen(`${path}.${to}`);
+    else openItem(to);
   };
 
   const updateAt = (index: number, next: T) => {
@@ -92,7 +152,7 @@ export default function EntryList<T>({
   const moveItem = (from: number, to: number) => {
     if (to < 0 || to >= items.length) return;
     onChange(move([...items], from, to));
-    setOpen(`${path}.${to}`);
+    openItem(to);
   };
 
   const removeAt = (index: number) => onChange(items.filter((_, i) => i !== index));
@@ -103,13 +163,43 @@ export default function EntryList<T>({
     const list = [...items, create()];
     const to = order ? placeOf(list, nextIndex, order) : nextIndex;
     onChange(to === nextIndex ? list : move(list, nextIndex, to));
-    setOpen(`${path}.${to}`);
+    openItem(to);
   };
 
   return (
     <div class="page-entry-list" role="group" aria-label={label} data-control-path={path}>
       {items.map((item, index) => {
         const itemPath = `${path}.${index}`;
+        const moves = <MoveButtons name={(at) => `${noun} ${at + 1}`} index={index} count={items.length} onMove={(to) => moveItem(index, to)} follow={layout === 'inline'} />;
+        if (layout === 'inline') {
+          return (
+            <InlineItem
+              key={itemPath}
+              path={itemPath}
+              label={`${noun} ${index + 1}`}
+              open={here === index}
+              onToggle={() => setHere(here === index ? undefined : index)}
+              summary={summary(item, index)}
+              editor={here === index && render(item, index, (next) => updateAt(index, next))}
+              actions={
+                <>
+                  {moves}
+                  {actions?.(index)}
+                  <Button
+                    variant="ghost"
+                    onClick={(event: Event) => {
+                      keepFocus((event.currentTarget as Element).closest('.page-entry-list__item'));
+                      setHere(undefined);
+                      removeAt(index);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </>
+              }
+            />
+          );
+        }
         return (
           <EditableLine
             key={itemPath}
@@ -119,7 +209,7 @@ export default function EntryList<T>({
             editor={render(item, index, (next) => updateAt(index, next))}
             actions={
               <>
-                <MoveButtons name={(at) => `${noun} ${at + 1}`} index={index} count={items.length} onMove={(to) => moveItem(index, to)} />
+                {moves}
                 {actions?.(index)}
                 <RemoveFromCard path={itemPath} onRemove={() => removeAt(index)} />
               </>
