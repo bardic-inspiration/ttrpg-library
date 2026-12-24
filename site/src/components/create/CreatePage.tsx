@@ -14,7 +14,7 @@ import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { lookupsFrom, type LookupEntry } from '#site/lib/rules/lookups.ts';
 import { termMatcher } from '#lib/text.ts';
 import { srdNamesOf } from '#lib/check/names.ts';
-import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
+import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, refTargetNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { findRolls } from '#rulesets/dnd-5e-2024/hints.ts';
 import { slotSpecs } from '#site/lib/create/slots.ts';
@@ -780,7 +780,7 @@ export default function CreatePage(props: CreatePageProps) {
     const sideTarget = form.target?.(other.entry);
     return (
       <PreviewBoundary>
-        <EntryWithParts template={template} entry={other.entry} components={other.components} derived={deriveFor(other.entry.stats)} refs={{ names, ruleset }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
+        <EntryWithParts template={template} entry={other.entry} components={other.components} derived={deriveFor(other.entry.stats)} refs={{ names: refTargetNames(rulesetRecords, loaded.rules), ruleset, plain: true }} lookups={loaded.lookups} module={loaded.module} {...(sideTarget && { target: sideTarget })} />
       </PreviewBoundary>
     );
   };
