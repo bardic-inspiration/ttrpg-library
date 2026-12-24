@@ -28,7 +28,7 @@ import EntryList from '#site/components/create/page/EntryList.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
-import RefRows, { type RefRow } from '#site/components/create/page/RefRows.tsx';
+import RefList, { type RefRow } from '#site/components/create/page/RefList.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import {
   abilityRows,
@@ -49,7 +49,7 @@ import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
-import { ArmorPick, Feet, Field, Optional, SpellRows } from './creature-fields.tsx';
+import { ArmorPick, Feet, Field, Optional, SpellRows, ConditionChips } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 import type { PageProps } from './types.ts';
@@ -421,12 +421,10 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                   <span class="page-card-label">Damage</span>
                   <ChipSet label="Damage immunities" path="immunities.damage" options={DAMAGE_OPTIONS} value={stats.immunities?.damage} other="Other damage immunity" onChange={(damage) => update({ immunities: { ...stats.immunities, damage: damage.length ? damage : undefined } })} />
                   <span class="page-card-label">Conditions</span>
-                  <RefRows
-                    label="Conditions"
-                    path="immunities.conditions"
-                    items={stats.immunities?.conditions ?? []}
+                  <ConditionChips
+                    value={stats.immunities?.conditions}
                     records={records('condition')}
-                    onChange={(next) => update({ immunities: { ...stats.immunities, conditions: next.length ? (next as { ref: string; note?: string }[]) : undefined } })}
+                    onChange={(conditions) => update({ immunities: { ...stats.immunities, conditions } })}
                   />
                 </>,
               )}
@@ -435,7 +433,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 'gear',
                 'Gear',
                 printed(safe(() => gearLine(stats, names)), refs),
-                <RefRows label="Gear" path="gear.items" items={(stats.gear ?? []) as RefRow[]} records={records('equipment', 'item')} text count onChange={(gear) => update({ gear: gear.length ? gear : undefined })} />,
+                <RefList label="Gear" path="gear.items" rows={(stats.gear ?? []) as RefRow[]} records={records('equipment', 'item')} noted count={999} text={{}} onChange={(gear) => update({ gear: gear.length ? gear : undefined })} />,
                 ['gear.items'],
               )}
             {line(

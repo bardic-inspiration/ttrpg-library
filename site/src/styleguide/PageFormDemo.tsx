@@ -17,7 +17,7 @@ import LevelTrack, { type LevelTrackCell } from '../components/create/page/Level
 import OptionCard from '../components/create/page/OptionCard.tsx';
 import RangeField from '../components/create/page/RangeField.tsx';
 import RefPick from '../components/create/page/RefPick.tsx';
-import RefRows, { type RefRow } from '../components/create/page/RefRows.tsx';
+import RefList, { type RefRow } from '../components/create/page/RefList.tsx';
 import StartingEquipmentCard from '../components/create/page/StartingEquipmentCard.tsx';
 import GhostAdd from '../components/create/page/GhostAdd.tsx';
 import ListPick from '../components/create/page/ListPick.tsx';
@@ -126,7 +126,7 @@ function SampleSheet({ draft, onChange, focus }: PageProps) {
       <div>
         <RefPick label="Arcane focus" path="focus" value={stats.focus} records={RECORDS} placeholder="Choose equipment…" onChange={(focus) => setStats({ focus })} />
       </div>
-      <RefRows label="Gear" path="gear" items={stats.gear} records={RECORDS} text count onChange={(gear) => setStats({ gear })} />
+      <RefList label="Gear" path="gear" rows={stats.gear} records={RECORDS} noted count={999} text={{}} onChange={(gear) => setStats({ gear })} />
       <StartingEquipmentCard index={0} path="equipment.0" option={stats.equipment} library={RECORDS} onChange={(equipment) => setStats({ equipment })} />
       <LevelTrack title="Subclass features" path="subclassLevels" cells={cells} />
       <EntryList

@@ -67,6 +67,27 @@
     content: none;
   }
 
+  /* A one-line text sits in its line as a plain box does: underlined, as wide as its words, and wrapping when long. */
+  .rte--line {
+    display: inline-grid;
+    vertical-align: bottom;
+  }
+  .rte--line .rte__box {
+    border: none;
+    border-block-end: var(--border-width) dotted var(--color-rule);
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    min-block-size: 0;
+  }
+  /* The hint stands for the empty line, so it takes its own room and shows without focus. */
+  .rte--line .rte__content .rte-empty::before,
+  .rte--line .rte__content:not(:focus) .rte-empty::before {
+    content: attr(data-hint);
+    block-size: auto;
+    font-style: italic;
+  }
+
   /* Chips: a token shows its value, a ref its name, a slot what it asks for; each is one atom of the line, as tall as its text. */
   .rte-chip.chip {
     align-items: center;

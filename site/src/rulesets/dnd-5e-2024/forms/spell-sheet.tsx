@@ -223,7 +223,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               <>
                 <EditText
                   label="Trigger"
-                  wrap
+                  links
                   path="castingTime.trigger"
                   value={castingTime.trigger}
                   placeholder="which you take when…"

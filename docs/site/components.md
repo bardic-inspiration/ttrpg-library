@@ -611,7 +611,7 @@ caller styles it.
   card, focus back to the line a card closes from, problem-link focus),
   `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (sideways drag,
   ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
-  `CycleChip`, `AbilityChips`, `AbilityJoin`, `ChipSet`, `ListPick`, `RefRows`, `RefPick` (a library ref by name),
+  `CycleChip`, `AbilityChips`, `AbilityJoin`, `ChipSet`, `ListPick`, `RefList`, `RefPick` (a library ref by name),
   `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
   `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
   and the cards and track the component types share: `StartingEquipmentCard`,

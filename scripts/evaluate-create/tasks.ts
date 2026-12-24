@@ -49,7 +49,7 @@ export const TASKS: readonly Task[] = [
     await w.tap(w.button('Shield', w.sheet()), 'Shield');
     // Nothing moves AC, so a newcomer stops here with 12. One who knows the rule types 20.
     await w.add(w.button('+ Gear'), '+ Gear');
-    const search = w.card().getByRole('combobox').first();
+    const search = w.labeled('Add to Gear from the library');
     await w.find(search, 'plate', 'Plate Armor', 'gear search');
     await w.find(search, 'shield', 'Shield', 'gear search');
     await w.done();

@@ -6,7 +6,7 @@ import { tableNodes } from 'prosemirror-tables';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from 'prosemirror-state';
 import { CellSelection, TableMap } from 'prosemirror-tables';
 import { dieNames } from '#site/icons/die.ts';
-import { parse, serialize, settle, type DocNode } from './markdown-subset.ts';
+import { parse, parseLine, serialize, settle, type DocNode } from './markdown-subset.ts';
 
 const atom = (kind: 'token' | 'ref' | 'slot'): NodeSpec => ({
   inline: true,
@@ -53,6 +53,9 @@ export const schema = new Schema({
 
 /** The editor document for stored text. */
 export const docFrom = (source: string): PMNode => schema.nodeFromJSON(parse(source));
+
+/** The editor document for a one-line text. */
+export const lineFrom = (source: string): PMNode => schema.nodeFromJSON(parseLine(source));
 
 /** The stored text for an editor document. */
 export const textFrom = (doc: PMNode): string => serialize(doc.toJSON() as DocNode);
@@ -111,6 +114,24 @@ export function joinWrapped(slice: Slice): Slice {
     } else out.push(node);
   });
   return new Slice(Fragment.from(out), slice.openStart, slice.openEnd);
+}
+
+/** A paste into a one-line text: every block's words, in a row, with a space where a line or a block ended. */
+export function joinLine(slice: Slice): Slice {
+  const nodes: PMNode[] = [];
+  const space = () => nodes.length > 0 && !/\s$/.test(nodes.at(-1)!.text ?? '') && nodes.push(schema.text(' '));
+  const inline = (node: PMNode) => (node.type.name === 'hard_break' ? space() : nodes.push(node));
+  slice.content.descendants((node) => {
+    if (node.isTextblock) {
+      space();
+      // A list's marker is all that says it was one.
+      node.forEach(inline);
+      return false;
+    }
+    if (node.isInline) inline(node);
+    return true;
+  });
+  return new Slice(Fragment.from(schema.nodes.paragraph!.create(null, nodes)), 1, 1);
 }
 
 /** A table cell holds one paragraph, so the paragraphs and breaks of a pasted one are joined with spaces. */

@@ -3,11 +3,9 @@
 // `StartingOption` shape without mutating untouched entries.
 import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
-import EditText from './EditText.tsx';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
-import { Field, Fields, Optional, Row } from './Field.tsx';
-import RefPick from './RefPick.tsx';
-import RefSearch from './RefSearch.tsx';
+import { Field, Fields, Optional } from './Field.tsx';
+import RefList from './RefList.tsx';
 import Scrub from './Scrub.tsx';
 import { refName } from '#site/lib/create/ref-name.ts';
 import { startingOption } from '#site/rulesets/dnd-5e-2024/lib/starting-equipment.ts';
@@ -84,16 +82,6 @@ export default function StartingEquipmentCard({
     onChange(next);
   };
 
-  const updateItem = (j: number, item: StartingItem) => {
-    const nextItems = items.slice();
-    nextItems[j] = item;
-    updateItems(nextItems);
-  };
-
-  const removeItem = (j: number) => {
-    updateItems(items.filter((_, idx) => idx !== j));
-  };
-
   const setGp = (gp: number | undefined) => {
     const { gp: _gp, ...rest } = option;
     onChange(gp === undefined ? rest : { ...rest, gp });
@@ -116,54 +104,19 @@ export default function StartingEquipmentCard({
       editor={
         <Fields>
           <Field label="Items" stacked>
-            <div class="page-rows" data-control-path={`${path}.items`}>
-              {items.map((item, j) => {
-                const itemPath = `${path}.items.${j}`;
-                const name = `Option ${letter} item ${j + 1}`;
-                const text = typeof item === 'string';
-                return (
-                  <Row key={j} remove={`Remove option ${letter} item ${j + 1}`} onRemove={() => removeItem(j)}>
-                    {text ? (
-                      <span class="page-row__words">
-                        <EditText label={`${name} text`} path={itemPath} value={item} placeholder="as printed, such as 20 Arrows" onChange={(val) => updateItem(j, val ?? '')} />
-                      </span>
-                    ) : (
-                      <>
-                        <RefPick label={name} path={`${itemPath}.ref`} value={item.ref} records={equipment} placeholder="Choose equipment…" onChange={(ref) => updateItem(j, { ...item, ref })} />
-                        <Scrub
-                          label={`${name} count`}
-                          path={`${itemPath}.count`}
-                          value={item.count ?? 1}
-                          min={1}
-                          max={999}
-                          format={(n) => `× ${n}`}
-                          onChange={(count) => {
-                            const { count: _count, ...rest } = item;
-                            updateItem(j, count === 1 ? rest : { ...rest, count });
-                          }}
-                        />
-                        <EditText
-                          label={`${name} note`}
-                          path={`${itemPath}.note`}
-                          value={item.note ?? ''}
-                          placeholder="note"
-                          onChange={(note) => {
-                            const { note: _note, ...rest } = item;
-                            updateItem(j, note ? { ...rest, note } : rest);
-                          }}
-                        />
-                      </>
-                    )}
-                  </Row>
-                );
-              })}
-              <RefSearch
-                label={`Add to option ${letter} from the library`}
-                records={equipment}
-                onRef={(ref) => updateItems([...items, { ref }])}
-                onText={(typed) => updateItems([...items, typed])}
-              />
-            </div>
+            <RefList<StartingItem>
+              label={`Option ${letter} items`}
+              row={`Option ${letter} item`}
+              path={`${path}.items`}
+              keys={{ link: 'ref' }}
+              add={`Add to option ${letter} from the library`}
+              rows={items}
+              onChange={updateItems}
+              records={equipment}
+              noted
+              count={999}
+              text={{ links: true, placeholder: 'as printed, such as 20 Arrows' }}
+            />
           </Field>
           <Field label="Gold">
             <Optional label="Gold" present={option.gp !== undefined} onAdd={() => setGp(10)} onRemove={() => setGp(undefined)}>

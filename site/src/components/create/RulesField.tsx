@@ -22,16 +22,20 @@ export interface RulesFieldProps {
   kind?: TextKind;
   /** What's around the field already names it, such as a section's heading. */
   hideLabel?: boolean;
+  /** What an empty one-line field says. */
+  placeholder?: string;
 }
 
 /** The kind of slot whose form words each thing a chip can hold. */
 const FORM_OF: Partial<Record<string, SlotKind>> = { dmg: 'damage', atk: 'attack-bonus', dc: 'save-dc', 'authored-dc': 'save-dc', mod: 'modifier' };
 const TITLES: Partial<Record<SlotKind, string>> = { area: 'Area', condition: 'Condition', damage: 'Damage', dice: 'Dice', 'attack-bonus': 'Attack bonus', 'save-dc': 'Save DC', modifier: 'Ability modifier' };
 
-export default function RulesField({ label, hint, value, onChange, kind = 'rules', hideLabel }: RulesFieldProps) {
+export default function RulesField({ label, hint, value, onChange, kind = 'rules', hideLabel, placeholder }: RulesFieldProps) {
   const env = useContext(EditorEnvContext);
   const text = value ?? '';
-  const rules = env?.type === 'creature' && kind !== 'lore';
+  // A one-line text holds links only: nothing to fill, and no values to write.
+  const line = kind === 'line';
+  const rules = env?.type === 'creature' && kind !== 'lore' && !line;
   const literals = rules && env?.tables ? literalsIn(text, env.derived, env.tables) : [];
   const notes = [
     ...blocklistMessages(text, env?.blocklist).map((message) => ({ level: 'error', message })),
@@ -54,6 +58,8 @@ export default function RulesField({ label, hint, value, onChange, kind = 'rules
         hideLabel
         value={text}
         onChange={(next) => onChange(next === '' ? undefined : next)}
+        line={line}
+        {...(placeholder !== undefined && { placeholder })}
         {...(env && {
           refs: env.refs,
           refLabel: env.refLabel,
@@ -75,10 +81,12 @@ export default function RulesField({ label, hint, value, onChange, kind = 'rules
           ...(tokenText && { tokenText, tokens: env.tokens }),
           ...(env.tables && env.derived && tokenText && { typedToken: (phrase: string) => typedDamage(phrase, env.derived!, env.tables!) }),
           // Areas are words with their shape linked in any text; damage and dice are words too, but for a creature's, which are tokens.
-          values: {
-            find: (words) => [...(env.type === 'creature' ? [] : editableRolls(words)), ...editableAreas(words)].sort((a, b) => a.from - b.from),
-            editor: reopen,
-          },
+          ...(!line && {
+            values: {
+              find: (words: string) => [...(env.type === 'creature' ? [] : editableRolls(words)), ...editableAreas(words)].sort((a, b) => a.from - b.from),
+              editor: reopen,
+            },
+          }),
         })}
       />
       {hint && <span class="create-field__hint">{hint}</span>}
