@@ -175,7 +175,8 @@ Some values start from what the creature already says, and stay the author's to 
   and ability (`weaponAttack`) and adds the weapon to Gear. The number of dice stays the author's, though never fewer than the weapon
   rolls, and so do a longer reach and a two-handed die. The weapons come with the creature's calibration file;
 - while the spells are changed, **Shows** follows what they do, one chip at a time, until the author sets it: the attack bonus when a
-  spell makes a spell attack, and the save DC unless the spells only attack. The page reads each spell from the library as it's added;
+  spell makes a spell attack, and the save DC unless the spells only attack. Opening a creature reads no spell: the page reads them from the library
+  once the author changes the list;
 - a new saving throw starts with “Half damage.” on a success, and Hover goes when the Fly speed does.
 
 Every entry prints in full from the moment it's added. A value token still being typed reads as its text, and dice the ruleset can't

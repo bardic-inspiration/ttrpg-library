@@ -40,7 +40,7 @@ async function openPage(served: Record<string, unknown> = {}, type: 'creature' |
     ...Object.fromEntries(spells.map((entry) => [`${entry.id}.json`, entry])),
     ...served,
   };
-  vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(files[url.split('/').pop()!] ?? { rows: [] }), { status: 200 }));
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(files[url.split('/').pop()!] ?? { rows: [] }), { status: 200 })));
   root = document.createElement('div');
   document.body.appendChild(root);
   render(h(CreatePage, { base: '/', ruleset: RULESET, type, form: type, template: type === 'item' ? 'item-card' : 'creature-stat-block', label: type }), root);
@@ -80,6 +80,24 @@ describe('a creature’s starts', { timeout: 30_000 }, () => {
     await press(el, 'Attack bonus');
     await cast(el, 'Mage Armor');
     expect(pressed(el, 'Attack bonus')).toBe(false);
+  });
+
+  it('loads no spell until the author changes a caster’s spells, then follows the new ones', async () => {
+    const mage = read('content', RULESET, 'creature', 'mage.json') as { stats: CreatureStats };
+    const served = Object.fromEntries(spellRefs(mage.stats.spellcasting).map((ref) => ref.split('/')[1]!).map((id) => [`${id}.json`, spell(id)]));
+    window.history.replaceState(null, '', '/?from=mage');
+    const el = await openPage({ ...served, 'mage.json': mage });
+    const asked = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((url) => url.includes('/spell/'));
+    expect(asked()).toEqual([]);
+
+    el.querySelector<HTMLButtonElement>('[data-card-path="spellcasting"] > .page-line__trigger')!.click();
+    await flush();
+    // The Mage’s spells call for the save DC alone, which a spell attack adds the bonus to.
+    expect(pressed(el, 'Attack bonus')).toBe(false);
+    await cast(el, 'Fire Bolt');
+    expect(pressed(el, 'Attack bonus')).toBe(true);
+    expect(pressed(el, 'Save DC')).toBe(true);
+    expect(asked()).not.toEqual([]);
   });
 
   it('links only a spell that has a ref', () => {

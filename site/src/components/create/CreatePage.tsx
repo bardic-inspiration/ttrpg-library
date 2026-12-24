@@ -2,7 +2,7 @@
 // the form module's page form (the entry's sheet, edited in place, beside the margin). The form module, the check bundle,
 // the lookups, and the library's names load here, so only the create pages carry them.
 import { Component, type ComponentChildren } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { Registry } from '#lib/registry.ts';
@@ -349,8 +349,14 @@ export default function CreatePage(props: CreatePageProps) {
   }, [loaded, open, author]);
   const entry = built?.entry;
   const components = built?.components ?? [];
-  // The library entries the page form reads (its module's `links`), each loaded once with its components.
-  const linkKeys = loaded?.form.links && open ? loaded.form.links(open.draft) : undefined;
+  // The library entries the page form reads (its module's `links`, and what its sheet asks for), each loaded once with
+  // its components.
+  const links = loaded?.form.links && open ? loaded.form.links(open.draft) : undefined;
+  const [asked, setAsked] = useState<readonly string[]>([]);
+  const load = useCallback((keys: readonly string[]) => {
+    setAsked((now) => (keys.every((key) => now.includes(key)) ? now : [...new Set([...now, ...keys])]));
+  }, []);
+  const linkKeys = asked.length ? [...(links ?? []), ...asked] : links;
   // The author's own records stand beside them, by `<type>/<id>`; an id the library holds is the library's entry.
   const userLibrary = useUserLibrary();
   const mine = useMemo(() => {
@@ -403,7 +409,7 @@ export default function CreatePage(props: CreatePageProps) {
       ...components.map((c, i) => [`${c.type}/${c.id}`, labels[i]!] as const),
     ]);
     // An entry of the author's own isn't in the Library, where a published entry's refs must resolve.
-    const unpublished = objectRefs(entry.stats).filter(({ ref }) => linkKeys?.includes(ref) && mine.has(ref));
+    const unpublished = objectRefs(entry.stats).filter(({ ref }) => links?.includes(ref) && mine.has(ref));
     const stats = open?.draft.stats;
     let derived: Derived | undefined;
     if (type === 'creature') {
@@ -879,6 +885,7 @@ export default function CreatePage(props: CreatePageProps) {
               derived={derived}
               library={pageRecords}
               {...(linked && { linked })}
+              load={load}
               mine={ownRecords}
               data={loaded.data}
               {...(entry && { id: entry.id })}

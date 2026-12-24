@@ -79,7 +79,7 @@ const settledAction = (action: Action): Action => ({ ...action, name: action.nam
 const printed = (line: PropertyLine | undefined, refs: TextRefs | undefined): ComponentChildren =>
   line && (line.markdown ? <span dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(line.value, refs) }} /> : line.value);
 
-export default function CreatureSheet({ draft, onChange, derived, library = [], open, linked }: PageProps) {
+export default function CreatureSheet({ draft, onChange, derived, library = [], open, linked, load }: PageProps) {
   const env = useContext(EditorEnvContext);
   const locks = useContext(LockContext);
   const refs = env?.textRefs;
@@ -214,15 +214,16 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     const { save, attack } = spellcastingShows(found as SpellStats[]);
     return { noSaveDc: save ? undefined : true, includeAttack: attack ? true : undefined };
   };
-  // What the chips read before the author changed the spells, held until the new spells load. Each chip still reading
-  // that follows the new spells; one the author set stays, and so does a draft that is only opened.
-  const followed = useRef<ReturnType<typeof shownBy>>(undefined);
+  // The spellcasting before the author changed its spells, held until the old and new spells load: only a change asks for
+  // them. Each chip still reading what the old spells call for follows the new ones; one the author set stays.
+  const followed = useRef<CreatureStats['spellcasting']>(undefined);
   const setSpells = (patch: Partial<NonNullable<CreatureStats['spellcasting']>>) => {
-    followed.current ??= shownBy(spell);
+    followed.current ??= spell;
+    load?.([...spellRefs(followed.current), ...spellRefs({ ...spell!, ...patch })]);
     setSpell(patch);
   };
   useEffect(() => {
-    const before = followed.current;
+    const before = followed.current && shownBy(followed.current);
     const after = before && spell && shownBy(spell);
     if (!after) return;
     followed.current = undefined;

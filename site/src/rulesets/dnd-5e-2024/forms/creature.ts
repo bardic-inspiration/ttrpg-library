@@ -119,9 +119,6 @@ export function controlOf(message: string): string | undefined {
   return key;
 }
 
-/** The library spells the creature casts, which say what its Spellcasting line shows. */
-export const links = (draft: Draft): string[] => spellRefs((draft.stats as CreatureStats).spellcasting);
-
 const module: PageFormModule = {
   layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankStats(), rest: {} }),
@@ -129,7 +126,6 @@ const module: PageFormModule = {
   toEntry,
   controlOf,
   takesParts: true,
-  links,
   target: creatureTarget,
   Sheet: CreatureSheet,
   entryFields: CreatureEntryFields,
