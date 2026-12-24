@@ -7,7 +7,10 @@ import EditText, { RemovableText } from '#site/components/create/page/EditText.t
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import { Adjusted, DamageRow, Field, Optional, RechargeField, UsesField } from './creature-fields.tsx';
+import { RemoveButton } from '#site/components/create/page/Field.tsx';
+import DamageFields from '#site/components/create/DamageFields.tsx';
+import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
+import { Field, Optional, RechargeField, UsesField } from './creature-fields.tsx';
 import { ABILITY_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 
@@ -18,6 +21,37 @@ const KIND_LABELS: Record<Action['kind'], string> = {
   'melee-or-ranged-attack': 'Melee or ranged attack',
   save: 'Saving throw',
 };
+
+type Damage = NonNullable<Action['damage']>[number];
+
+/** One of an action's damage rolls, the damage fields as a row, and the × that takes it out. */
+function ActionDamage({ name, damage, rider, mods, onChange, onRemove }: { name: string; damage: Damage; rider: boolean; mods: Record<Ability, number> | undefined; onChange: (damage: Damage) => void; onRemove: () => void }) {
+  const { dice, amount, bonus, ...rest } = damage;
+  return (
+    <div class="page-damage-row" role="group" aria-label={name}>
+      <div class="page-inline-row">
+        {rider && <span>plus</span>}
+        <DamageFields
+          name={name}
+          layout="row"
+          allows={{ ability: true, adjust: true, fixed: true, words: true, condition: rider }}
+          modifier={(damage.ability && mods?.[damage.ability]) || 0}
+          value={{ ...rest, dice: dice ?? amount ?? 1, ...(bonus !== undefined && { adjust: bonus }) }}
+          onChange={({ dice: rolled, adjust, ability, type, ...kept }) =>
+            onChange({
+              ...kept,
+              ...(typeof rolled === 'number' ? { amount: rolled } : { dice: rolled }),
+              ...(ability && { ability: ability as Ability }),
+              ...(type && { type: type as NonNullable<Damage['type']> }),
+              ...(adjust !== undefined && { bonus: adjust }),
+            })
+          }
+        />
+      </div>
+      <RemoveButton label={`Remove ${name}`} onClick={onRemove} />
+    </div>
+  );
+}
 
 /** What each list's entries can be. A trait describes something always true of the creature, or a save it forces; it is never an attack. */
 export const LIST_KINDS: Record<string, readonly Action['kind'][]> = {
@@ -144,7 +178,7 @@ export default function ActionFields({ path, list, action, derived, onChange }: 
         <Field label="Damage">
           <div class="page-ref-rows" data-control-path={`${path}.damage`}>
             {damage.map((d, i) => (
-              <DamageRow
+              <ActionDamage
                 key={i}
                 name={`Damage ${i + 1}`}
                 damage={d}

@@ -25,20 +25,10 @@ export const TASKS: readonly Task[] = [
     await w.number(w.labeled('Uses per day', w.card()), 1, 'Uses');
     await w.tap(w.editor('Text'), 'Text');
     await w.type('A creature that hits it with a melee attack takes ');
-    await w.detour('/damage puts in 2d6 Slashing with no choice; its box takes only code, and Enter there splits the paragraph', 'E-1, C-1, C-6, E-6', async () => {
-      await w.insert('/damage', 'Damage roll');
-      await w.tap(w.page.locator('.rte-chip__words').last(), 'the damage value');
-      const box = w.page.locator('.rte-menu--chip input');
-      await w.fill(box, '', 'its box');
-      await box.fill('1d6 fire');
-      await w.look();
-      await box.fill('dmg:1d6:fire');
-      await w.key('Enter');
-      await w.key('Control+z');
-      await w.key('Control+a');
-      await w.key('Backspace');
-    });
-    await w.type('A creature that hits it with a melee attack takes 1d6 Fire damage.');
+    await w.insert('/damage', 'Damage roll');
+    await w.number(w.labeled('Dice: number of dice'), 1, 'number of dice');
+    await w.tap(w.button('Insert'), 'Insert');
+    await w.type('.');
     await w.done();
     await w.finish('A hound with a burning hide.');
   } },
@@ -49,8 +39,6 @@ export const TASKS: readonly Task[] = [
     await w.number(w.labeled('Uses per day', w.card()), 1, 'Uses');
     await w.tap(w.editor('Text'), 'Text');
     await w.type('A creature that hits it with a melee attack takes 3 (1d6) Fire damage.');
-    await w.page.waitForTimeout(400);
-    await w.tap(w.button('Convert to token'), 'Convert to token');
     await w.done();
     await w.finish('A hound with a burning hide.');
   } },

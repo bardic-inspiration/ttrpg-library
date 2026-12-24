@@ -1,5 +1,6 @@
 // The creature create form's sheet (docs/site/create.md#the-creature-form): the creature stat block, edited in place. Every
 // printed line is the detail page's own wording (lib/creature.ts), and every stored value is edited where it prints.
+import { parseSlot } from '#lib/slots.ts';
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency } from '#rulesets/dnd-5e-2024/types.ts';
@@ -47,7 +48,8 @@ import { renderInlineMarkdown, type TextRefs } from '#site/lib/entries/markdown.
 import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
-import { Adjusted, ArmorPick, Feet, Field, Optional, SpellRows } from './creature-fields.tsx';
+import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
+import { ArmorPick, Feet, Field, Optional, SpellRows } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction } from './creature.ts';
 import type { PageProps } from './types.ts';
@@ -64,9 +66,10 @@ function safe<T>(print: () => T): T | undefined {
   }
 }
 
-/** Prose as it can print now: a value token still being typed reads as its text, rather than stopping the entry from printing. */
+/** Prose as it can print now: a value token still being typed reads as its text, rather than stopping the entry from printing. A blank
+ * prints as its label. */
 const settled = (text: string | undefined): string | undefined =>
-  text?.replace(/\{([^{}]*)\}/g, (raw, body: string) => (body.startsWith('ref:') || parseToken(body, tables).token ? raw : body));
+  text?.replace(/\{([^{}]*)\}/g, (raw, body: string) => (body.startsWith('ref:') || parseSlot(body) || parseToken(body, tables).token ? raw : body));
 
 const PROSE = ['text', 'onHit', 'onFailure', 'onSuccess', 'onFailureOrSuccess'] as const;
 const settledAction = (action: Action): Action => ({ ...action, name: action.name || 'Unnamed', ...Object.fromEntries(PROSE.flatMap((field) => (action[field] === undefined ? [] : [[field, settled(action[field])]]))) });

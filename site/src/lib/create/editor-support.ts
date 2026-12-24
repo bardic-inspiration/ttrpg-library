@@ -94,7 +94,7 @@ export const CREATURE_TOKENS: TokenItem[] = [
   { id: 'atk', label: 'Attack bonus', body: 'atk:str' },
   { id: 'dc', label: 'Save DC', body: 'dc:con' },
   { id: 'dc-fixed', label: 'Fixed DC', body: 'dc=15' },
-  { id: 'dmg', label: 'Damage roll', body: 'dmg:2d6+str:slashing' },
+  { id: 'dmg', label: 'Damage roll', body: 'dmg:2d6+str:slashing', hint: 'Dice and type', opens: { kind: 'damage', label: 'Damage' } },
   { id: 'mod', label: 'Ability modifier', body: 'mod:str' },
   { id: 'pb', label: 'Proficiency bonus', body: 'pb' },
 ];
@@ -197,6 +197,15 @@ function tokenFor(match: string, derived: DerivedCreature, tables: Tables): stri
     return ability ? `{dmg:${dice}+${ability}}` : undefined;
   }
   return undefined;
+}
+
+/** The token body a damage phrase typed in full stands for, "7 (2d6) Fire damage"; undefined where no ability gives its numbers. */
+export function typedDamage(phrase: string, derived: DerivedCreature, tables: Tables): string | undefined {
+  const match = /^(\d+ \([^)]+\)) ([A-Z][a-z]+) damage$/.exec(phrase);
+  const type = match?.[2]!.toLowerCase();
+  if (!match || !tables.damageTypes.includes(type!)) return undefined;
+  const token = tokenFor(match[1]!, derived, tables);
+  return token && `${token.slice(1, -1)}:${type}`;
 }
 
 /** The literal numbers in creature prose that the validator rejects, outside any token, with the token that replaces each. */

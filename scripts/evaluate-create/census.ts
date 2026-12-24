@@ -12,8 +12,8 @@ const SHEETS = 'rulesets/dnd-5e-2024/forms';
 export const STANDARDS = {
   'whole number': { control: 'Scrub', file: `${PAGE}/Scrub.tsx`, needs: 'The arrow keys once it has been clicked, as they work before a click' },
   dice: { control: 'DiceField', file: `${PAGE}/DiceField.tsx`, needs: 'Its count and bonus as Scrubs: a drag, Shift for 10, a most, and Escape that keeps the card open' },
-  damage: { control: 'SlotForm, the `damage` fields', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'To open on a value already there; a fixed amount, an adjustment, and a type in words, for an action; to sit in a card as well as a popover' },
-  DC: { control: 'Adjusted with an ability ListPick', file: `${SHEETS}/creature-fields.tsx`, needs: 'A file of its own, a "fixed" choice for a DC no ability gives, and to open from a chip in text' },
+  damage: { control: 'DamageFields', file: 'components/create/DamageFields.tsx', needs: 'Nothing' },
+  DC: { control: 'Adjusted with an ability ListPick', file: `${PAGE}/Adjusted.tsx`, needs: 'A "fixed" choice for a DC no ability gives, and to open from a chip in text' },
   'attack bonus': { control: 'Adjusted with an ability ListPick', file: `${SHEETS}/creature-fields.tsx`, needs: 'As for a DC' },
   distance: { control: 'Feet (a Scrub in steps of 5, then "ft.")', file: `${SHEETS}/creature-fields.tsx`, needs: 'A file of its own, and the shared Optional in place of 0 for none' },
   area: { control: 'SlotForm, the `area` fields', file: 'components/create/SlotEditor.tsx, fields in lib/create/slots.ts', needs: 'To open on a value already there, and to sit on the spell sheet\'s Range line' },
@@ -66,6 +66,7 @@ const CONTROL = {
   EntryList: { shown: 'A paragraph per item', edited: 'Click it for its card; ↑ and ↓ in the card', cleared: 'Remove every item' },
   RepeatList: { shown: 'A folded line per item', edited: 'Unfold it; ↑, ↓, and × beside it', cleared: 'Remove every item' },
   rows: { shown: 'A row per item', edited: 'In the row; no reordering', cleared: 'Remove every row' },
+  DamageFields: { shown: 'Dice, die, what\'s added, and type, under labels in a popover or as a row in a card', edited: 'The fields; in a popover, then Insert or Update. Pressing the value opens them again', cleared: 'Can\'t be' },
   'token box': { shown: 'A chip with the value', edited: 'A box holding the token\'s code, such as dmg:2d6+str:slashing', cleared: '×' },
   'plain words': { shown: 'Plain words', edited: 'Typed over as text', cleared: 'Backspace' },
   'button strip': { shown: 'A row of drawn dice', edited: 'Press one', cleared: 'Type over the header' },
@@ -117,7 +118,7 @@ const BLOCK = 'spell item';
 export const CENSUS: readonly CensusRow[] = [
   // --- Whole numbers
   row('whole number', 'creature', 'Armor Class, hit dice, ability scores, challenge rating', 'Scrub', 'always', 'follows', '', 'creature-sheet/CreatureSheet|Scrub|Armor', 'creature-sheet/CreatureSheet|Scrub|Hit dice', 'creature-sheet/CreatureSheet|Scrub|row.ability', 'creature-sheet/CreatureSheet|Scrub|Challenge'),
-  row('whole number', 'creature', 'Initiative and skill bonuses', 'Adjusted', 'always', 'follows', 'A Scrub that stores a difference', 'creature-sheet/CreatureSheet|Adjusted|Initiative', 'creature-sheet/CreatureSheet|Adjusted|`${label} bonus`', 'creature-fields/Adjusted|Scrub'),
+  row('whole number', 'creature', 'Initiative and skill bonuses', 'Adjusted', 'always', 'follows', 'A Scrub that stores a difference', 'creature-sheet/CreatureSheet|Adjusted|Initiative', 'creature-sheet/CreatureSheet|Adjusted|`${label} bonus`', 'Adjusted/Adjusted|Scrub'),
   row('whole number', 'creature', 'A modifier or proficiency bonus in text', 'token box', 'slash', 'change', 'Pick the ability from a list; the proficiency bonus has nothing to edit', 'RulesTextEditor/RulesTextEditor|input|Value'),
   row('whole number', 'spell', 'Level and casting time amount', 'Scrub over steps', 'always', 'follows', '', 'spell-sheet/SpellSheet|Scrub|Level', 'spell-sheet/SpellSheet|Scrub|Casting'),
   row('whole number', 'item', 'A modifier\'s value, and one per variant', 'Scrub', 'always', 'follows', '', 'item-sheet/ModifierEditor|Scrub'),
@@ -143,12 +144,12 @@ export const CENSUS: readonly CensusRow[] = [
   row('dice', 'all', 'The die a table rolls', 'button strip', 'chip', 'change', 'DiePick in the table strip'),
 
   // --- Damage
-  row('damage', 'creature', 'An action\'s damage', 'rows', 'row', 'change', 'The damage form, with a fixed amount, an adjustment, and a type in words', 'creature-action/ActionFields|DamageRow', 'creature-fields/DamageRow'),
-  row('damage', 'creature', 'Damage in text from a phrase', 'token box', 'slash', 'change', 'Added with the form, edited as code: open the form again', 'RulesTextEditor/RulesTextEditor|input|Value'),
-  row('damage', 'creature', 'Damage in text from /, "Damage roll"', 'token box', 'slash', 'change', 'No form at all: it inserts 2d6 + STR Slashing', 'RulesTextEditor/RulesTextEditor|input|Value'),
-  row('damage', 'all but creature', 'Damage in text', 'SlotForm', 'words', 'change', 'Added with the form, then plain words nothing reopens (contract)', 'SlotEditor/Field|ListPick'),
-  row('damage', 'equipment', 'A weapon\'s damage', 'DiceField', 'always', 'change', 'The same two fields as the form; make them the form\'s', 'equipment-sheet/EquipmentSheet|DiceField|Damage', 'equipment-sheet/EquipmentSheet|ListPick|Damage type'),
-  row('damage', BLOCK, 'Damage in an embedded stat block', 'SlotForm', 'words', 'change', 'As damage in text', 'StatBlockEditor/StatBlockEditor|TextField|Text'),
+  row('damage', 'creature', 'An action\'s damage', 'DamageFields', 'row', 'follows', '', 'creature-action/ActionDamage|DamageFields', 'creature-action/ActionDamage|RemoveButton'),
+  row('damage', 'creature', 'Damage in text from a phrase', 'DamageFields', 'slash', 'follows', '', 'SlotEditor/SlotForm|DamageFields'),
+  row('damage', 'creature', 'Damage in text from /, "Damage roll", or typed', 'DamageFields', 'slash', 'follows', '', 'SlotEditor/SlotForm|DamageFields'),
+  row('damage', 'all but creature', 'Damage in text', 'DamageFields', 'words', 'follows', '', 'SlotEditor/SlotForm|DamageFields'),
+  row('damage', 'equipment', 'A weapon\'s damage', 'DamageFields', 'always', 'follows', '', 'equipment-sheet/EquipmentSheet|DamageFields'),
+  row('damage', BLOCK, 'Damage in an embedded stat block', 'DamageFields', 'words', 'follows', '', 'StatBlockEditor/StatBlockEditor|TextField|Text'),
 
   // --- DC and attack bonus
   row('DC', 'creature', 'An action\'s save, and Spellcasting\'s', 'Adjusted', 'always', 'follows', '', 'creature-action/ActionFields|Adjusted|Save DC', 'creature-sheet/CreatureSheet|Adjusted|Spell save'),
@@ -263,6 +264,6 @@ export const CENSUS: readonly CensusRow[] = [
 ];
 
 /** Controls that hold no value of the entry: a primitive's own insides, and the tools' dialogs. */
-export const NOT_PLACES: readonly string[] = ['Scrub/Scrub', 'EditText/EditText', 'ListPick/ListPick', 'Field/Row', 'DiceField/DiceField', 'CompareDialog/', 'PartsBin/', 'RescaleDialog/', 'Suggest/', 'fields/SelectField'];
+export const NOT_PLACES: readonly string[] = ['DamageFields/', 'Scrub/Scrub', 'EditText/EditText', 'ListPick/ListPick', 'Field/Row', 'DiceField/DiceField', 'CompareDialog/', 'PartsBin/', 'RescaleDialog/', 'Suggest/', 'fields/SelectField'];
 
 export const describe = (r: CensusRow) => ({ ...CONTROL[r.control], ...PRESENCE[r.presence] });

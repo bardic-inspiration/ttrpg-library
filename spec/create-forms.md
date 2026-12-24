@@ -58,9 +58,6 @@ A value is an object when something depends on it, it changes with the entry, or
 
 | Value | Where | Control, to add and to reopen | Stored | Built by |
 |---|---|---|---|---|
-| Damage, dice | Creature text | **Damage form** | `{dmg:…}`, as today | #949 |
-| Damage, dice | Any other text | The same form, opened by pressing the words | Words, as today | #949 |
-| Damage | An action, a weapon | The same fields, as rows in the card | `damage[]`, `weapon.damage`, as today | #949 |
 | Save DC, attack bonus, ability modifier | Creature text | An ability, the number it gives, and any adjustment; “fixed” for a DC no ability gives | `{dc:…}`, `{dc=…}`, `{atk:…}`, `{mod:…}`, as today | #950 |
 | Area | Any text; whom a creature's save targets | **Area form** | Words with the shape linked, as today; `save.targets` stays plain words | #950 |
 | Area | A spell's Range line | The same form | `range.area`, with **two new optional fields**, `width` (Line) and `height` (Cylinder) | #950 |
@@ -82,43 +79,15 @@ A phrase in `skeletons.json` names the kinds it suits; the default is `rules`.
 | `lore` | Descriptions and introductions | Blocks |
 | `line` | A casting trigger, a starting equipment line | Links only, on one line |
 
-## One damage form, which opens again
-
-Built by #949.
-
-- **`DamageFields`** (new, `c/DamageFields.tsx`): how many dice, which die, what's added, and the type, in that order. It serves four places, so each passes what it allows, as data:
-
-| Place | Layout | Also allows |
-|---|---|---|
-| Creature text | `form` | An ability |
-| Other text | `form` | A plain bonus |
-| An action's damage | `row` | An ability, an adjustment, a fixed amount, a type in words, “when it applies” |
-| A weapon's damage | `row` | A fixed amount |
-
-- **Reopening.** A slot's spec gains `read(text)`, the inverse of `text(values)`. A token's chip and a filled slot open the same form through it, and the form's button says **Insert** or **Update**.
-- **Creature text.** “Damage roll” in `/` opens the form in place of inserting a fixed roll. The box of code is gone for `dmg`.
-- **Other text (C-8).** The editor marks “8d6 Fire damage” and dice as values: a decoration over plain words, like a rule mention, so the text stays text. Pressing it opens the form; Update replaces the words. **One parser:** `findRolls(text)` in the ruleset's `hints.ts` gives each roll and its place, and the estimates read it too.
-- **The preview** in the form says both ways of reading it: “7 (2d6) Fire damage: 2d6, 7 on average”.
-- **Typed damage (E-17).** In creature text, “3 (1d6) Fire damage” becomes a value when it's finished, as “DC 15” already does, and Backspace undoes it. The “use the token” message goes for what converts by itself.
-
-**Order:**
-
-1. `findRolls`, with the estimates moved onto it and their results unchanged over the library.
-2. `DamageFields` and `read`, in the slot form.
-3. Creature text, other text, actions, weapons, in that order. Delete `DamageRow`'s own controls.
-
-**Makes false:** `docs/site/create.md`: “Slots”, “The editor in the forms”, “The creature form”; `docs/site/components.md` if `slotEditor` changes shape.
-
 ## Reopen a DC, an attack bonus, an area, and a condition
 
 Built by #950.
 
 - **DC, attack bonus, modifier (C-6).** `/` offers each once and opens a form: the ability, each with the number it gives now, and the adjustment. A DC also has **Fixed**, for `{dc=…}`. Pressing the chip opens it again. `Adjusted` and its ability pick move from `f/creature-fields.tsx` to `c/page/`, and the action's card uses the same. The proficiency bonus has nothing to edit, so its chip has only its ×. `SLOT_KINDS` gains `save-dc` and `modifier`, for creatures.
 - **Condition (C-14).** A link to a condition opens the list of conditions; any other link opens the search.
-- **Area.** The area form opens again on its words, by the reading in #949. A creature's save targets offer it, and stay plain words.
-- **Range line (C-19).** The form's fields sit on the line. `spell.schema.json`'s `range.area` gains `width` (only for a line) and `height` (only for a cylinder): optional integers, at least 1. The page prints them when given: “120 feet (60-foot Line, 5 feet wide)”. No entry changes.
-- **Blanks (A-21).** The creature sheet prints an unfilled blank as “‹Ability›”, as the other forms do: `settled` in `creature-sheet.tsx` takes the braces off tokens only.
-- C-5, the contract, is met once this and #949, #951, and #952 are in.
+- **Area.** The area form opens again on its words, by `read`, as damage does. A creature's save targets offer it, and stay plain words.
+- **Range line (C-19).** The area form's fields sit on the line. `spell.schema.json`'s `range.area` gains `width` (only for a line) and `height` (only for a cylinder): optional integers, at least 1. The page prints them when given: “120 feet (60-foot Line, 5 feet wide)”. No entry changes.
+- C-5, the contract, is met once this and #951 and #952 are in.
 
 **Order:**
 
@@ -173,7 +142,7 @@ Built by #953.
 - **Gear (B-4).** Picking armor or Shield beside AC adds it to Gear when it isn't there. Taking it off AC leaves Gear alone.
 - **Which way (E-19).** The CR chip says it on its face: “AC 12 is below CR 1's 13”. It waits while the armor chip shows, so the page never gives two answers.
 - **Rescale.** It leaves an AC that comes from armor, and says so in its list.
-- **Damage per round (B-2).** One line under the number: “Not counted: Fire Aura (3d6), 4 spells.” It reads prose with `findRolls` from #949. When all of a creature's damage is in prose, the line shows in place of nothing. The estimate doesn't change. A CR 0 creature's XP counts damage in prose (`xpFor`).
+- **Damage per round (B-2).** One line under the number: “Not counted: Fire Aura (3d6), 4 spells.” It reads prose with `findRolls`. When all of a creature's damage is in prose, the line shows in place of nothing. The estimate doesn't change. A CR 0 creature's XP counts damage in prose (`xpFor`).
 
 **Order:**
 
@@ -341,7 +310,7 @@ Built by #961.
 
 Built by #962.
 
-- **Links and values (C-13).** On a create sheet, a link looks as it does on the entry's page. A value has the dotted underline, in `--create-accent`. A line that opens a card shows its edge faintly at rest on a touch screen, and on hover or focus elsewhere. In tokens (`--create-*` in `tokens/components.css`), not per form. Values the editor marks inside text (#949) use the same underline.
+- **Links and values (C-13).** On a create sheet, a link looks as it does on the entry's page. A value has the dotted underline, in `--create-accent`. A line that opens a card shows its edge faintly at rest on a touch screen, and on hover or focus elsewhere. In tokens (`--create-*` in `tokens/components.css`), not per form. Values the editor marks inside text use the same underline.
 - **Trait names (E-4).** `Base.astro` loads `@fontsource/alegreya/700-italic.css`, so the browser stops faking it. It's a file more only on pages that print bold italic; say in the PR what it weighs.
 - **Skills (E-5).** “Animal Handling” and “Sleight of Hand” fit on one line at 1440px.
 - **Level track (E-26).** At 390px a cut cell or a fade at the edge shows that it scrolls, and it opens scrolled to the class's next empty level.

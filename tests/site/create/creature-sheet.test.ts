@@ -195,4 +195,11 @@ describe('the creature page', () => {
     expect(el.querySelectorAll('.creature-sheet__abilities [role="spinbutton"]')).toHaveLength(6);
     expect(printed(el, 'actions.0')).toContain('Melee Attack Roll:');
   });
+
+  it('prints a blank still to fill as its label', async () => {
+    const jackal = read('content', RULESET, 'creature', 'jackal.json') as { stats: CreatureStats };
+    const blank = { ...jackal, stats: { ...jackal.stats, traits: [{ name: 'Hide', kind: 'other', text: 'Takes {slot:damage:Damage}.' }] } };
+    const el = await openPage('?from=jackal', { 'jackal.json': blank });
+    expect(printed(el, 'traits.0')).toContain('Takes ‹Damage›.');
+  });
 });

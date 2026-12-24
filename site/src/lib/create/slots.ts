@@ -3,6 +3,7 @@
 // Pure, so the tests fill every kind without a browser.
 import type { SlotKind } from '#lib/slots.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
+import { findRolls, type Roll } from '#rulesets/dnd-5e-2024/hints.ts';
 import type { LookupEntry } from '#site/lib/rules/lookups.ts';
 import { markdown, name as wordFor, optionsOf, sayMarkdown, sayText, toMarkdown, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
@@ -22,11 +23,38 @@ export type SlotField = { key: string; label: string; when?: (values: SlotValues
   | { control: 'options'; options: readonly { value: string; label: string }[] }
 );
 
+/** What a place that takes damage allows beyond dice and a type (`components/create/DamageFields.tsx`). */
+export interface DamageAllows {
+  /** An ability whose modifier is added. */
+  ability?: boolean;
+  /** A number written after the dice. */
+  plain?: boolean;
+  /** A change to the ability's modifier. */
+  adjust?: boolean;
+  /** An amount with no roll. */
+  fixed?: boolean;
+  /** A type said in words. */
+  words?: boolean;
+  /** When it applies. */
+  condition?: boolean;
+  /** No type. */
+  untyped?: boolean;
+}
+
 export type SlotSpec =
   /** A list, narrowed by what's typed; text the list doesn't hold can be used as typed. */
   | { control: 'pick'; options: readonly SlotOption[] }
   /** A few fields, and the text they make. */
-  | { control: 'form'; fields: readonly SlotField[]; start: SlotValues; text: (values: SlotValues) => string }
+  | {
+      control: 'form';
+      fields: readonly SlotField[];
+      start: SlotValues;
+      text: (values: SlotValues) => string;
+      /** The values a written text holds, so the form opens on them again: the inverse of `text`. */
+      read?: (text: string) => SlotValues | undefined;
+      /** The fields are the damage form's, over `dice`, `ability`, and `type`. */
+      damage?: DamageAllows;
+    }
   /** Words only the author has: the slot is typed over in place. */
   | { control: 'text' };
 
@@ -72,6 +100,36 @@ const compact = (dice: string): string => dice.replace(/\s+/g, '');
 
 /** The damage a spell starts with: one target's at its own level, from `balance.json`. Any other text takes a level 3 area's. */
 const spellDice = (level: number | undefined): string => (balance.spell as Balance['spell']).find((row) => row.level === level)?.oneTarget.dice ?? '8d6';
+
+const DAMAGE_WORDS = new Map(DAMAGE_TYPES.map((t) => [t.label, t.value]));
+
+/** The roll that is the whole of `text`. */
+const wholeRoll = (text: string): Roll | undefined => findRolls(text).find((roll) => roll.from === 0 && roll.to === text.length);
+
+/** A roll in words as the dice box writes it, "2d6 + 3". A number taken away has no box, so it isn't read. */
+const wordDice = ({ dice, bonus }: Roll): string | undefined => (bonus === undefined ? dice : bonus > 0 ? `${dice} + ${bonus}` : undefined);
+
+function readDamage(text: string, creature: boolean): SlotValues | undefined {
+  const roll = wholeRoll(text);
+  if (!roll || roll.token !== (creature || undefined)) return undefined;
+  if (creature) return { dice: roll.dice, ability: roll.ability ?? '', type: roll.types[0] ?? '' };
+  const dice = wordDice(roll);
+  const type = roll.types.length === 1 ? DAMAGE_WORDS.get(roll.types[0]!) : undefined;
+  return dice !== undefined && type !== undefined ? { dice, ability: '', type } : undefined;
+}
+
+/**
+ * The rolls in one block of words that a form opens on: damage of one type whole, and otherwise the dice, so the words after them
+ * stay. Each names the slot kind whose form it is.
+ */
+export function editableRolls(text: string): { from: number; to: number; kind: 'damage' | 'dice' }[] {
+  return findRolls(text).flatMap((roll): { from: number; to: number; kind: 'damage' | 'dice' }[] => {
+    if (roll.token || wordDice(roll) === undefined) return [];
+    if (roll.types.length === 1 && DAMAGE_WORDS.has(roll.types[0]!)) return [{ from: roll.from, to: roll.to, kind: 'damage' as const }];
+    const written = /^\d+d\d+(?: ?\+ ?\d+)?/.exec(text.slice(roll.from))![0];
+    return [{ from: roll.from, to: roll.from + written.length, kind: 'dice' as const }];
+  });
+}
 
 /** The control each kind of slot opens, for the prose of one entry type. */
 export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Record<SlotKind, SlotSpec> {
@@ -123,19 +181,15 @@ export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Recor
     'creature-size': { control: 'pick', options: plain(labels('size')) },
     damage: {
       control: 'form',
-      fields: [
-        // A creature's roll adds an ability, which its sheet works out; a spell's or item's is as written.
-        { key: 'dice', label: 'Dice', control: 'dice', ...(!creature && { bonus: true }) },
-        ...(creature
-          ? [{ key: 'ability', label: 'Ability', control: 'options' as const, options: [{ value: '', label: 'none' }, ...ABILITIES] }]
-          : []),
-        { key: 'type', label: 'Type', control: 'options', options: DAMAGE_TYPES },
-      ],
+      fields: [],
+      // A creature's roll adds an ability, which its sheet works out; a spell's or item's is as written.
+      damage: creature ? { ability: true, untyped: true } : { plain: true },
       start: { dice: creature ? '2d6' : spellDice(level), type: 'fire', ability: '' },
       text: ({ dice, ability, type: damage }) =>
         creature
-          ? `{dmg:${compact(String(dice))}${ability ? `+${ability}` : ''}:${damage}}`
+          ? `{dmg:${compact(String(dice))}${ability ? `+${ability}` : ''}${damage ? `:${damage}` : ''}}`
           : sayText('slot.damage', { dice: String(dice), type: wordFor('damageType', String(damage)) }),
+      read: (text) => readDamage(text, creature),
     },
     'damage-type': { control: 'pick', options: plain(DAMAGE_TYPES.map((t) => t.label)) },
     dice: {
@@ -143,6 +197,12 @@ export function slotSpecs({ type, rules, tokenText, level }: SlotContext): Recor
       fields: [{ key: 'dice', label: 'Dice', control: 'dice', ...(!creature && { bonus: true }) }],
       start: { dice: type === 'item' ? '1d6 + 1' : '1d8' },
       text: ({ dice }) => (creature ? `{dmg:${compact(String(dice))}}` : String(dice)),
+      read: (text) => {
+        const roll = wholeRoll(text);
+        if (!roll || roll.token !== (creature || undefined) || roll.ability || roll.types.length > 0) return undefined;
+        const dice = creature ? roll.dice : wordDice(roll);
+        return dice === undefined ? undefined : { dice };
+      },
     },
     duration: {
       control: 'pick',
