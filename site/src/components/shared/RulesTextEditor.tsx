@@ -21,7 +21,7 @@ import { dieNode } from '#site/icons/die.ts';
 import { Decoration, DecorationSet, EditorView, type NodeView } from 'prosemirror-view';
 import { parseSlot, slotBody, slotLabel, type Slot, type SlotKind } from '#lib/slots.ts';
 import {
-  ATOMS, blankTable, docFrom, DICE, inlineFrom, isCaption, joinCells, joinWrapped, menuTrigger, nextSlot, removeTable, schema, settleStep,
+  ATOMS, blankTable, docFrom, DICE, inlineFrom, isCaption, joinCells, joinLine, joinWrapped, lineFrom, menuTrigger, nextSlot, removeTable, schema, settleStep,
   slotsIn, startsAWord, surfaces, surfacesPlugin, tableAt, textFrom, type MenuTrigger, type SurfaceChange,
 } from '#site/lib/create/rules-text-schema.ts';
 import { rankItems } from '#site/lib/create/skeletons.ts';
@@ -105,6 +105,10 @@ export interface RulesTextEditorProps {
   /** The token a phrase typed in full stands for, "7 (2d6) Fire damage". */
   typedToken?: (phrase: string) => string | undefined;
   values?: TextValues;
+  /** A short text on one line, holding links only: `/` offers them, and Enter does nothing. */
+  line?: boolean;
+  /** What an empty editor says in place of the hint on `/` and `@`. */
+  placeholder?: string;
   /** Underlines the rules names a click links. */
   mentions?: MentionFinder;
   class?: string;
@@ -124,6 +128,7 @@ interface MenuItem {
 const VALUE_TITLES: Partial<Record<SlotKind, string>> = { area: 'Area', damage: 'Damage', dice: 'Dice' };
 
 const HINT = 'Type / for blocks and values, @ to link';
+const LINE_HINT = 'Type / or @ to link';
 
 /** The blocks `/` offers in every field, above its phrases and values. */
 const BLOCKS = { bullets: 'Bulleted list', numbers: 'Numbered list', table: 'Table', runIn: 'Run-in heading' };
@@ -225,7 +230,7 @@ function marksOn(state: EditorState, name: 'em' | 'strong'): boolean {
   return empty ? false : state.doc.rangeHasMark(from, to, type);
 }
 
-export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], slotEditor, mentions, chipEditor, typedToken, values, hideLabel, class: extra, viewRef }: RulesTextEditorProps) {
+export default function RulesTextEditor({ label, value, onChange, tokenText, refs, refLabel, tokens = [], snippets = [], slotEditor, mentions, chipEditor, typedToken, values, line, placeholder, hideLabel, class: extra, viewRef }: RulesTextEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
@@ -233,8 +238,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   const view = useRef<EditorView | null>(null);
   // The texts the editor has sent and the parent has not yet handed back, oldest first: a value that comes back is an echo of one of them, however late.
   const pending = useRef<string[]>([]);
-  const latest = useRef({ onChange, tokenText, refLabel, mentions, slotEditor, chipEditor, typedToken, values });
-  latest.current = { onChange, tokenText, refLabel, mentions, slotEditor, chipEditor, typedToken, values };
+  const latest = useRef({ onChange, tokenText, refLabel, mentions, slotEditor, chipEditor, typedToken, values, placeholder });
+  latest.current = { onChange, tokenText, refLabel, mentions, slotEditor, chipEditor, typedToken, values, placeholder };
   const [snap, setSnap] = useState<EditorState | null>(null);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -334,6 +339,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    const read = line ? lineFrom : docFrom;
     const q = (name: string) => schema.nodes[name]!;
     const dcRule = new InputRule(/(^|\s)DC (\d{1,2}) $/, (state, match, start, end) => {
       const body = `dc=${match[2]}`;
@@ -364,14 +370,19 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           },
         },
       }),
-      inputRules({
-        rules: [
-          wrappingInputRule(/^\s*[-*]\s$/, q('bullet_list')),
-          wrappingInputRule(/^(\d+)\.\s$/, q('ordered_list'), (match) => ({ order: Number(match[1]) })),
-          dcRule,
-          damageRule,
-        ],
-      }),
+      // A line has no blocks to start and no values to write.
+      ...(line
+        ? [keymap({ Enter: (state) => !(state.selection instanceof NodeSelection), 'Shift-Enter': () => true })]
+        : [
+            inputRules({
+              rules: [
+                wrappingInputRule(/^\s*[-*]\s$/, q('bullet_list')),
+                wrappingInputRule(/^(\d+)\.\s$/, q('ordered_list'), (match) => ({ order: Number(match[1]) })),
+                dcRule,
+                damageRule,
+              ],
+            }),
+          ]),
       keymap({
         Backspace: chainCommands(undoInputRule, removeTable(-1)),
         Delete: removeTable(1),
@@ -453,26 +464,26 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
             }
             const { $from, empty } = state.selection;
             if (empty && $from.parent.type.name === 'paragraph' && $from.parent.content.size === 0 && $from.depth <= 3 && !['table_cell', 'table_header'].includes($from.node(Math.max(0, $from.depth - 1)).type.name)) {
-              decorations.push(Decoration.node($from.before(), $from.after(), { class: 'rte-empty', 'data-hint': HINT }));
+              decorations.push(Decoration.node($from.before(), $from.after(), { class: 'rte-empty', 'data-hint': line ? (latest.current.placeholder ?? LINE_HINT) : HINT }));
             }
             return DecorationSet.create(state.doc, decorations);
           },
         },
       }),
     ];
-    const state = EditorState.create({ doc: docFrom(value), plugins });
+    const state = EditorState.create({ doc: read(value), plugins });
     /** Whether the paste in hand was copied from an editor of this kind, which keeps its own paragraphs. */
     let ownPaste = false;
     const editor = new EditorView(el, {
       state,
       nodeViews: chipViews(),
-      attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, class: 'rte__content rules-text' },
+      attributes: { role: 'textbox', 'aria-multiline': String(!line), 'aria-label': label, class: 'rte__content rules-text' },
       transformPastedHTML: (html) => {
         ownPaste = html.includes('data-pm-slice');
         return ownPaste || !/<t[dh][\s>]/i.test(html) ? html : joinCells(html);
       },
       transformPastedText: (text) => ((ownPaste = false), text),
-      transformPasted: (slice) => (ownPaste ? slice : joinWrapped(slice)),
+      transformPasted: (slice) => (line ? joinLine(slice) : ownPaste ? slice : joinWrapped(slice)),
       handleKeyDown: (_v, event) => {
         const menu = active.current;
         // Escape closes the selection bar, and only it: the card around the text stays.
@@ -592,7 +603,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     }
     if (value === textFrom(editor.state.doc)) return;
     pending.current = [];
-    editor.updateState(EditorState.create({ doc: docFrom(value), plugins: editor.state.plugins }));
+    editor.updateState(EditorState.create({ doc: (line ? lineFrom : docFrom)(value), plugins: editor.state.plugins }));
     setSnap(editor.state);
   }, [value]);
 
@@ -618,7 +629,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
   // What is open, and where. One surface at a time: a trigger menu, the chip editor, the table tools, or the selection menu.
   const open = state ? surfaces.getState(state)! : null;
   const chip = open?.chip ?? null;
-  matches.current = (kind, query) => startsAWord(query, kind === 'ref' ? (refs?.(query) ?? []).map((hit) => hit.label) : [...Object.values(BLOCKS), ...snippets.filter((s) => !s.note).map((s) => s.label), ...tokens.map((t) => t.label)]);
+  matches.current = (kind, query) => startsAWord(query, line || kind === 'ref' ? (refs?.(query) ?? []).map((hit) => hit.label) : [...Object.values(BLOCKS), ...snippets.filter((s) => !s.note).map((s) => s.label), ...tokens.map((t) => t.label)]);
   const trigger = state && focused ? menuTrigger(state, matches.current) : null;
   const triggerOpen = trigger && !open!.dismissed.includes(trigger.from) ? trigger : null;
   const link = state && linking && state.selection.from === linking.from && state.selection.to === linking.to ? linking : null;
@@ -728,8 +739,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
 
   let menu: { key: string; title: string; items: MenuItem[]; empty: string; note?: string | undefined } | null = null;
   if (editor && state) {
-    const target = triggerOpen?.kind === 'ref' ? triggerOpen : link;
-    if (triggerOpen?.kind === 'slash') menu = { key: `slash-${triggerOpen.from}`, title: 'Insert', items: slashItems(triggerOpen.query, triggerOpen.from, triggerOpen.to), empty: 'Nothing matches.', note: noteFor(triggerOpen.query) };
+    const target = line || triggerOpen?.kind === 'ref' ? (triggerOpen ?? link) : link;
+    if (!line && triggerOpen?.kind === 'slash') menu = { key: `slash-${triggerOpen.from}`, title: 'Insert', items: slashItems(triggerOpen.query, triggerOpen.from, triggerOpen.to), empty: 'Nothing matches.', note: noteFor(triggerOpen.query) };
     else if (target) {
       menu = {
         key: `link-${target.from}`,
@@ -842,7 +853,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
     return () => el.removeEventListener('focusout', left);
   }, [panelKey]);
   return (
-    <div class={['rte', extra].filter(Boolean).join(' ')} ref={wrap}>
+    <div class={['rte', line && 'rte--line', extra].filter(Boolean).join(' ')} ref={wrap}>
       {!hideLabel && (
         <span class="rte__label" aria-hidden="true">
           {label}
@@ -878,15 +889,19 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       {caret && !menu && chip === null && !words && selecting && (
         <Floating key={`sel-${state!.selection.from}`} anchor={anchor} open label="Format" trigger="click" placement="auto" focus={false} class="rte-menu rte-menu--bar" onClose={(reason) => reason === 'escape' && editor && closeSelection(editor)}>
           <div class="rte-bar" role="toolbar" aria-label="Format">
-            <Button variant="ghost" aria-pressed={marksOn(state!, 'strong')} onMouseDown={keep} onClick={() => run(toggleMark(schema.marks.strong!))}>
-              <strong>Bold</strong>
-            </Button>
+            {!line && (
+              <Button variant="ghost" aria-pressed={marksOn(state!, 'strong')} onMouseDown={keep} onClick={() => run(toggleMark(schema.marks.strong!))}>
+                <strong>Bold</strong>
+              </Button>
+            )}
             <Button variant="ghost" aria-pressed={marksOn(state!, 'em')} onMouseDown={keep} onClick={() => run(toggleMark(schema.marks.em!))}>
               <em>Italic</em>
             </Button>
-            <Button variant="ghost" aria-pressed={marksOn(state!, 'em') && marksOn(state!, 'strong')} onMouseDown={keep} onClick={runIn}>
-              Run-in heading
-            </Button>
+            {!line && (
+              <Button variant="ghost" aria-pressed={marksOn(state!, 'em') && marksOn(state!, 'strong')} onMouseDown={keep} onClick={runIn}>
+                Run-in heading
+              </Button>
+            )}
             {refs && (
               <Button variant="ghost" onMouseDown={keep} onClick={() => setLinking({ from: state!.selection.from, to: state!.selection.to, query: state!.doc.textBetween(state!.selection.from, state!.selection.to, ' ') })}>
                 Link

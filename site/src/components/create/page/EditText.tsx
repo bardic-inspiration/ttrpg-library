@@ -21,15 +21,24 @@ export interface EditTextProps {
   hideLabel?: boolean;
   /** A line as long as its text: it wraps instead of scrolling in its box. It stays one line, so Enter does nothing. */
   wrap?: boolean;
+  /** A one-line text that can hold a link: the link shows as its target's name. */
+  links?: boolean;
   class?: string;
 }
 
-export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, class: extra }: EditTextProps) {
+export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, links, class: extra }: EditTextProps) {
   if (prose) {
     return (
       <div class={['page-edit-text', 'page-edit-text--prose', extra].filter(Boolean).join(' ')} data-control-path={path}>
         <RulesField label={label} value={value} onChange={onChange} kind={prose} {...(hint && { hint })} {...(hideLabel && { hideLabel })} />
       </div>
+    );
+  }
+  if (links) {
+    return (
+      <span class={['page-edit-text', 'page-edit-text--prose', 'page-edit-text--line', extra].filter(Boolean).join(' ')} data-control-path={path}>
+        <RulesField label={label} value={value} onChange={onChange} kind="line" hideLabel {...(placeholder && { placeholder })} />
+      </span>
     );
   }
   if (wrap) {

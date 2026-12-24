@@ -8,7 +8,7 @@ import { SLOT_VALUES } from './slots.ts';
  * What a text field of a form is for, which decides what `/` offers in it: rules text, a spell's higher-level slot or cantrip
  * upgrade box, a requirement or other bookkeeping, or flavour.
  */
-export type TextKind = 'rules' | 'higher-level' | 'cantrip-upgrade' | 'note' | 'lore';
+export type TextKind = 'rules' | 'higher-level' | 'cantrip-upgrade' | 'note' | 'lore' | 'line';
 
 export interface Skeleton {
   id: string;
@@ -31,7 +31,7 @@ const ATTACKS_NOTE: SnippetItem = { id: 'note-attacks', label: 'Attacks are adde
  * other phrases. A creature's damage and dice are its own tokens. Flavour takes neither.
  */
 export function snippetsFor(skeletons: Skeleton[], type: string, kind: TextKind): SnippetItem[] {
-  if (kind === 'lore') return [];
+  if (kind === 'lore' || kind === 'line') return [];
   const phrases = skeletons.filter((s) => s.types.includes(type) && (s.fields ?? ['rules']).includes(kind));
   const phrase = (s: Skeleton): SnippetItem => ({ id: s.id, label: s.label, hint: 'Phrase', text: s.text, ...(s.keywords && { keywords: s.keywords }), ...(s.fields && { first: true }) });
   const values = SLOT_VALUES.filter((value) => type !== 'creature' || (value.kind !== 'damage' && value.kind !== 'dice')).map(

@@ -125,7 +125,7 @@ export default function StartingEquipmentCard({
                   <Row key={j} remove={`Remove option ${letter} item ${j + 1}`} onRemove={() => removeItem(j)}>
                     {text ? (
                       <span class="page-row__words">
-                        <EditText label={`${name} text`} path={itemPath} value={item} placeholder="as printed, such as 20 Arrows" onChange={(val) => updateItem(j, val ?? '')} />
+                        <EditText label={`${name} text`} links path={itemPath} value={item} placeholder="as printed, such as 20 Arrows" onChange={(val) => updateItem(j, val ?? '')} />
                       </span>
                     ) : (
                       <>

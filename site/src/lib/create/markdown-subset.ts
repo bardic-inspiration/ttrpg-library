@@ -156,6 +156,11 @@ export function parse(source: string): DocNode {
   return { type: 'doc', content: content.length > 0 ? content : [paragraph([])] };
 }
 
+/** The document for a one-line text: one paragraph, so what would start a block reads as words. */
+export function parseLine(source: string): DocNode {
+  return { type: 'doc', content: [paragraph(inline(Lexer.lexInline(source.replace(/\s*\n\s*/g, ' '))))] };
+}
+
 // --- Settling ------------------------------------------------------------------------------------
 
 type MarkType = DocMark['type'];
