@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bardic-inspiration/agent-kit/main/docs/policy.schema.json",
+  "setup": "npm ci --no-audit --no-fund",
+  "checks": ["npm run check", "npm test", "npm run validate", "npm run build"],
+  "docsChecks": "npm run links",
+  "docs": {
+    "paths": ["*.md", "docs/**", ".github/ISSUE_TEMPLATE/*.md", ".github/pull_request_template.md"],
+    "except": ["docs/routines.md", "ATTRIBUTION.md"]
+  },
+  "title": { "pattern": "^[a-z][a-z0-9 ,/-]*: \\S", "help": "<area>: <summary>", "max": 100 },
+  "groups": {
+    "content": ["content/**", "assets/images/**"],
+    "originals": ["tests/fixtures/originals/**", "tests/originals/**"]
+  },
+  "requiredChecks": ["validate", "kit / pr"],
+  "kinds": {
+    "content": {
+      "about": "Entries and art",
+      "head": ["gen/**", "revise/**", "manual/**"],
+      "paths": ["content/**", "assets/images/**", "ATTRIBUTION.md"],
+      "titlePattern": "^(Add|Revise) ",
+      "sections": ["Entries", "Warnings", "Self-review"],
+      "checks": ["npm run validate", "npm run build"]
+    },
+    "standalone": { "agentMerge": true }
+  }
+}

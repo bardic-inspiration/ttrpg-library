@@ -12,9 +12,9 @@ description: Import SRD 5.2 entries into the library for an SRD import stage (do
 
 How a session imports SRD content and keeps it right. [SRD and custom entries](../../../docs/content-model.md#srd-and-custom-entries) and
 [SRD import](../../../docs/generation.md#srd-import) are the source of truth. The `generate` skill
-(`.claude/skills/generate/SKILL.md`, "SRD entries") holds the rules for
+(`.agents/skills/generate/SKILL.md`, "SRD entries") holds the rules for
 writing each entry, and the `revise` skill
-(`.claude/skills/revise/SKILL.md`) holds the rules for changing one. Follow
+(`.agents/skills/revise/SKILL.md`) holds the rules for changing one. Follow
 both exactly; this skill adds the workflow that makes a large import
 consistent. The full import is done: `npm run srd-coverage` reports no
 missing records.

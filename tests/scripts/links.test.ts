@@ -109,9 +109,9 @@ describe('checkLinks', () => {
 
 describe('isScanned', () => {
   it('scans text files and skips content, fixtures, lockfiles, and binaries', () => {
-    expect(isScanned('scripts/lane/index.ts')).toBe(true);
+    expect(isScanned('scripts/links/index.ts')).toBe(true);
     expect(isScanned('AGENTS.md')).toBe(true);
-    expect(isScanned('.github/workflows/validate.yml')).toBe(true);
+    expect(isScanned('.github/workflows/ci.yml')).toBe(true);
     expect(isScanned('content/dnd-5e-2024/spell/fireball.json')).toBe(false);
     expect(isScanned('tests/fixtures/library/valid/x.json')).toBe(false);
     expect(isScanned('package-lock.json')).toBe(false);

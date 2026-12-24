@@ -54,20 +54,20 @@ describe(DOC, () => {
   };
 
   it('wires import and content requests to the generate skill, and imports to the import script', () => {
-    expect(step(4)).toContain('`.claude/skills/generate/SKILL.md`');
+    expect(step(4)).toContain('`.agents/skills/generate/SKILL.md`');
     expect(step(4)).toContain('`npm run import`');
     expect(step(4)).toContain('`config/licenses.json`');
-    expect(step(5)).toContain('`.claude/skills/generate/SKILL.md`');
+    expect(step(5)).toContain('`.agents/skills/generate/SKILL.md`');
   });
 
   it('wires revisions and revise requests to the revise skill', () => {
-    expect(step(2)).toContain('`.claude/skills/revise/SKILL.md`');
-    expect(step(3)).toContain('`.claude/skills/revise/SKILL.md`');
+    expect(step(2)).toContain('`.agents/skills/revise/SKILL.md`');
+    expect(step(3)).toContain('`.agents/skills/revise/SKILL.md`');
   });
 
   it('wires gap-fill to the picker and the generate skill', () => {
     expect(step(6)).toContain('`npm run gap-fill`');
-    expect(step(6)).toContain('`.claude/skills/generate/SKILL.md`');
+    expect(step(6)).toContain('`.agents/skills/generate/SKILL.md`');
     expect(step(6)).toContain('`defaults.gapFill.enabled`');
     expect(step(6)).toContain('`defaults.gapFill.count`');
   });

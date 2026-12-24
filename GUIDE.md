@@ -82,7 +82,8 @@ More: [`docs/generation.md`](docs/generation.md).
 | `tests/` | Tests, mirroring the source folders, with fixtures |
 | `docs/` | Reference docs for developers |
 | `spec/` | Designs not built yet |
-| `.claude/` | Session settings, skills, and subagents |
+| `.agents/` | The PR policy and this project's skills |
+| `.claude/` | Session settings |
 | `.github/` | Workflows, issue forms, and PR templates |
 | `site/src/pages/` | Routes |
 | `site/src/layouts/` | Page layouts |

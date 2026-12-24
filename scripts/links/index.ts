@@ -2,7 +2,7 @@ import { dirname, normalize } from 'node:path';
 
 // The link check (docs/workflow.md#link-check). Docs are cited by file and
 // heading, so a renamed heading or a moved file must fail CI wherever it was
-// cited. Uses only Node built-ins: the `lane` job runs it without `npm ci`.
+// cited. Uses only Node built-ins: the `links` job runs it without `npm ci`.
 
 const TEXT = /\.(md|ts|tsx|astro|mjs|js|json|ya?ml|css|sh)$/;
 /** Data, not prose: entries and fixtures, the lockfile, and this check's own tests. */
