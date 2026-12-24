@@ -37,7 +37,7 @@ async function openPage(served: Record<string, unknown> = {}, type: 'creature' |
   vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(files[url.split('/').pop()!] ?? { rows: [] }), { status: 200 }));
   root = document.createElement('div');
   document.body.appendChild(root);
-  render(h(CreatePage, { base: '/', ruleset: RULESET, type, form: type, template: `${type}-stat-block`, label: type }), root);
+  render(h(CreatePage, { base: '/', ruleset: RULESET, type, form: type, template: type === 'item' ? 'item-card' : 'creature-stat-block', label: type }), root);
   for (let i = 0; i < 20 && !root.querySelector('.page-form'); i++) await flush();
   await flush();
   return root;
