@@ -79,8 +79,8 @@ function SlotForm({ label, spec, onFill, reads = (text) => text, values: written
         onFill(spec.text(latest.current));
       }}
       onKeyDown={(event) => {
-        // Enter in a list or a box puts the value in, as in any form.
-        if (event.key !== 'Enter' || (event.target as HTMLElement).tagName === 'BUTTON') return;
+        // Enter in a list or a box puts the value in, as in any form. On a button it presses it, and on a number it opens it.
+        if (event.key !== 'Enter' || (event.target as HTMLElement).matches('button, [role="spinbutton"]')) return;
         event.preventDefault();
         form.current?.requestSubmit();
       }}

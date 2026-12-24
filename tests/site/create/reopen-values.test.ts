@@ -171,6 +171,20 @@ describe('in the editor', () => {
     await vi.waitFor(() => expect(editor.stored()).toBe(`A ${expected} here.`));
   });
 
+  it('opens a focused number on Enter, and puts the value in on Enter in its box', async () => {
+    const editor = await mount('A {dc=15} here.');
+    await editor.open();
+    const enter = (at: string) => editor.panel()!.querySelector(at)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    enter('[role="spinbutton"][aria-label="DC"]');
+    await vi.waitFor(() => expect(editor.panel()?.querySelector('input[aria-label="DC"]')).toBeTruthy());
+    expect(editor.stored()).toBe('A {dc=15} here.');
+    const input = editor.panel()!.querySelector<HTMLInputElement>('input[aria-label="DC"]')!;
+    input.value = '17';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    enter('input[aria-label="DC"]');
+    await vi.waitFor(() => expect(editor.stored()).toBe('A {dc=17} here.'));
+  });
+
   it('opens the list of conditions on a link to one', async () => {
     const editor = await mount('It is {ref:condition/prone}.');
     await editor.open();
