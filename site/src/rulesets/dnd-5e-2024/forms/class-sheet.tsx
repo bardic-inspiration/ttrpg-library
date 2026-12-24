@@ -38,7 +38,7 @@ import { name as vocabularyName, sayText, valuesOf } from '#site/rulesets/dnd-5e
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
 import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
-import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
+import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setFirstCantrips, setRun, spellRowsOf, spellsNaming } from './class.ts';
 import TrainingLines, { useRefName } from './class-training-sheet.tsx';
 import { withTraining } from './class-training.ts';
 import type { Draft, PageProps } from './types.ts';
@@ -277,10 +277,13 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   };
   /** The run of levels the cell being edited sets, which stays the run it began with while its value is typed. */
   const run = useRef<{ cell: string; end: number } | undefined>(undefined);
-  const setLevels = <T,>(cell: string, values: readonly T[], level: number, value: T): T[] => {
+  const runOf = (cell: string, values: readonly unknown[], level: number): number => {
     if (run.current?.cell !== cell) run.current = { cell, end: runEnd(values, level) };
-    return setRun(values, level, run.current.end, value);
+    return run.current.end;
   };
+  const setLevels = <T,>(cell: string, values: readonly T[], level: number, value: T): T[] => setRun(values, level, runOf(cell, values, level), value);
+  /** Level 1's cantrips as they were before this edit, and as it left them: a value typed on the way mustn't stay in a later level. */
+  const firstCantrips = useRef<{ before: readonly number[]; after: string } | undefined>(undefined);
   const setCell = (column: number, level: number, value: string | undefined) => {
     const target = columns[column]!;
     setColumns(replaceAt(columns, column, { ...target, values: setLevels(`${column}.${level}`, target.values, level, value ?? '') }));
@@ -293,7 +296,15 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const setCount = (key: 'cantrips' | 'prepared', level: number, value: number) => {
     if (!spellcasting) return;
     const list = spellcasting[key] ?? [];
-    setSpellcasting({ ...spellcasting, [key]: setLevels(`${key}.${level}`, list, level, value) });
+    const cell = `${key}.${level}`;
+    if (key !== 'cantrips' || level !== 0) return setSpellcasting({ ...spellcasting, [key]: setLevels(cell, list, level, value) });
+    // An undo, or another cell's edit, starts the edit over.
+    const last = firstCantrips.current;
+    const before = last && run.current?.cell === cell && last.after === list.join() ? last.before : list;
+    if (before === list) run.current = undefined;
+    const next = setFirstCantrips(before, runOf(cell, before, level), value);
+    firstCantrips.current = { before, after: next.join() };
+    setSpellcasting({ ...spellcasting, cantrips: next });
   };
 
   const valid = derivedClass(derived);

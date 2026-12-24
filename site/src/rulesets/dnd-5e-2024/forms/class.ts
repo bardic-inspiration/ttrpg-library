@@ -73,6 +73,13 @@ export function runEnd(values: readonly unknown[], at: number): number {
 /** `values` with `value` from `at` through `end`: what a level gains, it keeps until the next change. */
 export const setRun = <T>(values: readonly T[], at: number, end: number, value: T): T[] => values.map((now, i) => (i >= at && i <= end ? value : now));
 
+/**
+ * Level 1's cantrips set to `value` through `end`, with each later level that had fewer raised to it, so a count never
+ * falls because level 1 was filled in.
+ */
+export const setFirstCantrips = (values: readonly number[], end: number, value: number): number[] =>
+  setRun(values, 0, end, value).map((now) => Math.max(now, value));
+
 /** A new class's stats: the required properties, empty, at a d8 hit die, no armor training, and a level 3 subclass. */
 export const blankClass = (): ClassStats => ({
   primaryAbility: { abilities: [] },

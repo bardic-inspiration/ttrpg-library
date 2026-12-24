@@ -1,11 +1,14 @@
 // A test aid for the create forms' /evaluate rounds, lens B (rule coverage): for each rule of `rules.ts` a script can test on a
 // finished entry, whether the entry breaks it. `library-breaks.ts` runs these over the library, since a warning that fires on SRD
 // entries is wrong. Nothing here is a ruleset check, and the site doesn't import it.
+import { areasIn, multiattackNames, plainText } from '../../rulesets/dnd-5e-2024/checks.ts';
 import { abilityMod, deriveCreature, diceAverage } from '../../rulesets/dnd-5e-2024/derive.ts';
 import { costInGp } from '../../rulesets/dnd-5e-2024/equipment.ts';
 import { itemHints } from '../../rulesets/dnd-5e-2024/hints.ts';
 import { tables } from '../../rulesets/dnd-5e-2024/index.ts';
 import type { Ability, Action, BackgroundStats, ClassFeatureStats, ClassStats, CreatureStats, EquipmentStats, FeatStats, ItemStats, SpeciesStats, SpellStats, StartingOption, SubclassStats } from '../../rulesets/dnd-5e-2024/types.ts';
+
+export { areasIn, multiattackNames };
 
 export interface LibraryEntry {
   type: string;
@@ -56,16 +59,6 @@ const weaponNamed = (a: Action, library: Library): LibraryEntry | undefined => {
   const found = library.get(`equipment/${lower(a.name).replace(/[^a-z0-9]+/g, '-')}`);
   return (found?.stats as EquipmentStats | undefined)?.weapon ? found : undefined;
 };
-const NUMBER = 'one|two|three|four|five|six|seven|eight|\\d+';
-
-/** The attack names a Multiattack's text gives ("two Claw attacks", "using Bite or Claw in any combination"). */
-export function multiattackNames(text: string): string[] {
-  const plain = text.replace(/\{[^{}]*\}/g, ' ').replace(/[*_]/g, '');
-  const counted = [...plain.matchAll(new RegExp(`\\b(?:${NUMBER})\\s+((?:[A-Z][\\w'’-]+)(?:\\s+[A-Z][\\w'’-]+)*)\\s+attacks?\\b`, 'g'))].map((m) => m[1]!);
-  const using = [...plain.matchAll(/\busing ([A-Z][^.;]*?)(?: in any combination|[.;]|$)/g)].flatMap((m) => m[1]!.split(/,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+/)).filter((n) => /^[A-Z][\w'’ -]+$/.test(n));
-  return [...new Set([...counted, ...using].map((n) => n.trim().replace(/ (?:once|twice)(?: more| each)?$/, '')))];
-}
-
 const DAMAGE_WORD = 'Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder';
 /** Whether prose deals damage dice of its own: a `{dmg:…}` token. */
 export const damageInProse = (text: string): string[] => [...text.matchAll(/\{dmg:(\d+d\d+)[^{}]*\}/g)].map((m) => m[1]!);
@@ -81,11 +74,6 @@ const background = (breaks: (s: BackgroundStats, library: Library, entry: Librar
 const feat = (breaks: (s: FeatStats, library: Library, entry: LibraryEntry) => Verdict): LibraryBreak => ({ type: 'feat', breaks: (e, l) => breaks(e.stats as FeatStats, l, e) });
 const species = (breaks: (s: SpeciesStats, library: Library, entry: LibraryEntry) => Verdict): LibraryBreak => ({ type: 'species', breaks: (e, l) => breaks(e.stats as SpeciesStats, l, e) });
 
-const plainText = (text: string): string => text.replace(/\{ref:[a-z-]+\/([a-z0-9-]+)(?:\|([^{}]*))?\}/g, (_, id: string, label?: string) => label ?? id.replace(/-/g, ' '));
-const SHAPES = 'cone|cube|cylinder|emanation|line|sphere';
-/** The areas a text names: "20-foot-radius Sphere", "60-foot Cone". */
-export const areasIn = (text: string): { size: number; shape: string }[] =>
-  [...plainText(text).matchAll(new RegExp(`(\\d+)-foot(?:-radius|-long|-square)?,?(?: \\d+-foot-(?:wide|high|tall|thick))?,? (${SHAPES})\\b`, 'gi'))].map((m) => ({ size: Number(m[1]), shape: lower(m[2]!) }));
 const firstDamage = (text: string): string | undefined => new RegExp(`(\\d+d\\d+)(?: \\+ [^.]{0,40}?)? (?:${DAMAGE_WORD})`).exec(text)?.[1];
 
 /** The spell levels of the Spell Scroll table (SRD 5.2 "Magic Items A–Z"): the save DC and attack bonus a spell of a level gives. */

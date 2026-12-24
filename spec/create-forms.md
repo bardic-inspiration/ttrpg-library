@@ -60,34 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Warn when an entry contradicts itself
-
-Built by #956.
-
-In `rulesets/dnd-5e-2024/checks.ts` and `equipment.ts`, level `warning`. Lens B's rule list (`scripts/evaluate-create/rules.ts`) has each rule's source and test.
-
-| Type | Warns when |
-|---|---|
-| Creature | AC is under 10 + DEX · Multiattack names an attack it doesn't have · a damage type is in two defense lists · extra uses in a lair, with no lair · a long range isn't over the normal one |
-| Spell | “above N” isn't its own level · the text's area isn't the Range line's · Instantaneous, but “for the duration” · “within range” of Self or Touch |
-| Item | A casting costs more charges than it holds · the text counts other charges than it has · armor made from no armor, or a weapon from no weapon (ammunition counts as one) · Cursed, with no curse in the text |
-| Equipment | Versatile and Two-Handed · Light and Heavy · Loading without Ammunition · Nick without Light · a Ranged weapon with no Ammunition or Thrown |
-| Class | Its two saves aren't one of DEX, CON, WIS and one of STR, INT, CHA · cantrips or prepared spells fall as the level rises · it lets a player choose more skills than it lists |
-
-- Words are a player's, and say what to do: “Bites with a Multiattack of three, but has no Bite. Rename it, or add the attack.”
-- Setting level 1's cantrips on a class raises the levels after it that were lower, so the form doesn't cause the fall itself.
-- **Not built**, from lens B's 33: `ac-gear`, `attack-in-prose`, `recharge-name`, `swarm-size`, `components`, `consumable`, `attune-text`, `reach`, `columns-fall`, `multiclass-training`, `spell-levels`, `feat-note`.
-- **Guidelines** (`guidelines/item.md`). The recharge line matches the SRD, where most items give back more than half: “usually about half to all of `max`”. Attunement at +2 or a level 3 spell reads as usual, not required.
-
-**Order:**
-
-1. Each warning, with a passing and a failing case.
-2. Run them over the library.
-3. Words in the forms, and each one's control.
-4. The guideline.
-
-**Makes false:** `docs/rulesets/dnd-5e-2024.md` “Consistency checks”.
-
 ## One set of parts for every card
 
 Built by #957.

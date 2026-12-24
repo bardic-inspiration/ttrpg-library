@@ -228,6 +228,25 @@ const RULES: readonly [RegExp, Words][] = [
 /** `message` with each `<type>/<id>` that `names` knows reading as its name: "Feature 1 is at level 2, not one of Paladin's subclass levels". */
 export const nameRefs = (message: string, names: ReadonlyMap<string, string>): string => message.replace(/(?<![:/\w-])[a-z-]+\/[a-z0-9-]+/g, (ref) => names.get(ref) ?? ref);
 
+/** Where the path's words don't name the control, for the checks whose own words need none of ours: a whole line's lead. */
+const LEADS: readonly [RegExp, (path: string, stats: unknown) => string][] = [
+  [/^stats\.ac\.value$/, () => 'Armor class'],
+  [/^stats\.immunities\.damage$/, () => 'Immunities'],
+  [/^stats\.legendaryActions\.usesInLair$/, () => 'Legendary actions'],
+  [/\]\.(uses|range\.long)$/, (path, stats) => pathWords(path.replace(/\.(uses|range\.long)$/, ''), stats)],
+  [/^stats\.range\.area\./, () => 'Area'],
+  [/^stats\.range\.kind$/, () => 'Range'],
+  [/^stats\.duration\.kind$/, () => 'Duration'],
+  [/^stats\.spells\[\d+\]\.(maxC|c)hargeCost$/, (path, stats) => pathWords(path.replace(/\.\w+$/, ''), stats)],
+  [/^stats\.charges\.max$/, () => 'Charges'],
+  [/^stats\.baseItem\./, () => 'Made from'],
+  [/^stats\.weapon\.properties$/, () => 'Properties'],
+  [/^stats\.weapon\.mastery$/, () => 'Mastery'],
+  [/^stats\.spellcasting\.cantrips\[/, () => 'Cantrips'],
+  [/^stats\.spellcasting\.prepared\[/, () => 'Prepared spells'],
+  [/^stats\.skills\.choose$/, () => 'Skills'],
+];
+
 /** How many problems the hero links to; the count beside them opens the rest. */
 const FIRST_PROBLEMS = 5;
 
@@ -258,7 +277,9 @@ export function problemText(reported: string, wording: Wording = {}): string {
   const [, path, rule] = own;
   const label = pathWords(path!, wording.stats);
   const found = RULES.find(([pattern]) => pattern.test(rule!));
-  return found ? say(found, rule!, label, path!, wording) : `${label}: ${rule}`;
+  if (found) return say(found, rule!, label, path!, wording);
+  const lead = LEADS.find(([pattern]) => pattern.test(path!));
+  return `${lead ? lead[1](path!, wording.stats) : label}: ${rule}`;
 }
 
 /** A rule's words: a function gives the whole line, and a string follows the path's words. */

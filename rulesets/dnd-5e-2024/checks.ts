@@ -3,7 +3,7 @@
 
 import { atLevel, chosenGrants, deriveCharacter, deriveCharacterLinked, equipmentOf, optionOf } from './characters.ts';
 import { deriveClass, levelOf } from './classes.ts';
-import { attackBonus, deriveCreature, saveDc } from './derive.ts';
+import { abilityMod, attackBonus, deriveCreature, saveDc } from './derive.ts';
 import { findTokens, renderToken } from './tokens.ts';
 import type {
   Ability,
@@ -33,6 +33,24 @@ import type { Issue, LinkedEntry, LinkTarget, NameLookup } from '../module.ts';
 
 const MAX_ATTACK_BONUS = 17;
 const MAX_SAVE_DC = 30;
+
+const COUNT_WORD = 'one|two|three|four|five|six|seven|eight|\\d+';
+const AREA_SHAPES = 'cone|cube|cylinder|emanation|line|sphere';
+
+/** Prose with each link read as the words it shows. */
+export const plainText = (text: string): string => text.replace(/\{ref:[a-z-]+\/([a-z0-9-]+)(?:\|([^{}]*))?\}/g, (_, id: string, label?: string) => label ?? id.replace(/-/g, ' '));
+
+/** The attack names a Multiattack's text gives ("two Claw attacks", "using Bite or Claw in any combination"). */
+export function multiattackNames(text: string): string[] {
+  const plain = text.replace(/\{[^{}]*\}/g, ' ').replace(/[*_]/g, '');
+  const counted = [...plain.matchAll(new RegExp(`\\b(?:${COUNT_WORD})\\s+((?:[A-Z][\\w'’-]+)(?:\\s+[A-Z][\\w'’-]+)*)\\s+attacks?\\b`, 'g'))].map((m) => m[1]!);
+  const using = [...plain.matchAll(/\busing ([A-Z][^.;]*?)(?: in any combination|[.;]|$)/g)].flatMap((m) => m[1]!.split(/,\s*(?:or\s+|and\s+)?|\s+or\s+|\s+and\s+/)).filter((n) => /^[A-Z][\w'’ -]+$/.test(n));
+  return [...new Set([...counted, ...using].map((n) => n.trim().replace(/ (?:once|twice)(?: more| each)?$/, '')))];
+}
+
+/** The areas a text names: "20-foot-radius Sphere", "60-foot Cone". */
+export const areasIn = (text: string): { size: number; shape: string }[] =>
+  [...plainText(text).matchAll(new RegExp(`(\\d+)-foot(?:-radius|-long|-square)?,?(?: \\d+-foot-(?:wide|high|tall|thick))?,? (${AREA_SHAPES})\\b`, 'gi'))].map((m) => ({ size: Number(m[1]), shape: m[2]!.toLowerCase() }));
 
 /** Literal numbers in creature prose that look derived, and the token to use instead (docs/rulesets.md#text-tokens). */
 export const LITERALS: { pattern: RegExp; token: string }[] = [
@@ -65,6 +83,14 @@ function proseFields(stats: CreatureStats): { path: string; text: string }[] {
     fields.push({ path: 'stats.spellcasting.note', text: stats.spellcasting.note });
   }
   return fields;
+}
+
+/** Each action of a creature with its path. */
+function actionsOf(stats: CreatureStats): { path: string; action: Action }[] {
+  return [
+    ...ACTION_LISTS.flatMap((list) => (stats[list] ?? []).map((action, i) => ({ path: `stats.${list}[${i}]`, action }))),
+    ...(stats.legendaryActions?.items ?? []).map((action, i) => ({ path: `stats.legendaryActions.items[${i}]`, action })),
+  ];
 }
 
 /** Each action with its path and derived values. */
@@ -158,13 +184,70 @@ export function checkCreature(stats: CreatureStats, tables: Tables): Issue[] {
     }
   }
 
+  checkCreatureContradictions(stats, warning);
+
   return issues;
+}
+
+/** Each defense list of damage types, in the order a repeat is reported against the later one. */
+const defenses = (stats: CreatureStats) =>
+  [
+    { path: 'stats.immunities.damage', name: 'Immunities', types: stats.immunities?.damage ?? [] },
+    { path: 'stats.resistances', name: 'Resistances', types: stats.resistances ?? [] },
+    { path: 'stats.vulnerabilities', name: 'Vulnerabilities', types: stats.vulnerabilities ?? [] },
+  ];
+
+function checkCreatureContradictions(stats: CreatureStats, warning: (path: string, message: string) => void): void {
+  const least = 10 + abilityMod(stats.abilities?.dex);
+  if (stats.ac?.value < least) {
+    warning('stats.ac.value', `${stats.ac.value} is under 10 + DEX (${least}), which every creature has: raise it to ${least} or more`);
+  }
+
+  const actions = actionsOf(stats);
+  const lower = (name: string | undefined) => (name ?? '').toLowerCase();
+  const has = [...actions.map(({ action }) => lower(action.name)), ...(stats.spellcasting ? ['spellcasting'] : [])];
+  const multi = actions.find(({ path, action }) => path.startsWith('stats.actions[') && /^multiattack/i.test(action.name ?? ''));
+  if (multi?.action.text) {
+    const missing = multiattackNames(multi.action.text).filter((n) => {
+      const wanted = n.toLowerCase();
+      return !has.some((h) => h === wanted || h.startsWith(`${wanted} (`) || `${h}s` === wanted || h === `${wanted}s`);
+    });
+    if (missing.length > 0) {
+      const names = missing.join(' or ');
+      warning(`${multi.path}.text`, `it names ${names}, but the creature has no ${names}: rename an attack, or add it`);
+    }
+  }
+
+  const listed = new Map<string, string>();
+  for (const { path, name, types } of defenses(stats)) {
+    for (const type of types) {
+      const first = listed.get(type);
+      if (first !== undefined && first !== name) warning(path, `${type[0]!.toUpperCase()}${type.slice(1)} is in ${first} too: keep it in one of them`);
+      else listed.set(type, name);
+    }
+  }
+
+  if (!stats.lair) {
+    const extra = [
+      ...(stats.legendaryActions?.usesInLair !== undefined ? ['stats.legendaryActions.usesInLair'] : []),
+      ...actions.flatMap(({ path, action }) => (/in lair/i.test(action.uses ?? '') ? [`${path}.uses`] : [])),
+    ];
+    for (const path of extra) warning(path, 'has more uses in a lair, but the creature has no lair: turn on Lair, or remove the extra uses');
+  }
+
+  for (const { path, action } of actions) {
+    const { normal, long } = action.range ?? {};
+    if (normal !== undefined && long !== undefined && long <= normal) {
+      warning(`${path}.range.long`, `the long range, ${long} ft., isn't over the normal ${normal} ft.: raise it, or clear it`);
+    }
+  }
 }
 
 /** Item checks (docs/rulesets/dnd-5e-2024.md#consistency-checks "Item"). */
 export function checkItem(stats: ItemStats): Issue[] {
   const issues: Issue[] = [];
   const error = (path: string, message: string) => issues.push({ level: 'error', path, message });
+  const warning = (path: string, message: string) => issues.push({ level: 'warning', path, message });
 
   if ((stats.category === 'armor' || stats.category === 'weapon') && stats.baseItem === undefined) {
     error('stats.baseItem', `a ${stats.category} needs a baseItem: { "oneOf": [{ "ref": "equipment/longsword" }] } or { "any": [{ "ref": "equipment/medium-armor" }] }`);
@@ -209,6 +292,20 @@ export function checkItem(stats: ItemStats): Issue[] {
       if (literal) issues.push({ level: 'warning', path: 'stats.effect', message: `"${literal[0]}" restates ${path}.attackBonus; the template renders it` });
     }
   });
+
+  const max = stats.charges?.max;
+  if (typeof max === 'number') {
+    (stats.spells ?? []).forEach((spell, i) => {
+      const [key, cost] = spell.maxChargeCost !== undefined ? ['maxChargeCost', spell.maxChargeCost] : ['chargeCost', spell.chargeCost];
+      if (cost !== undefined && cost > max) warning(`stats.spells[${i}].${key}`, `a casting spends ${cost} charges, but the item holds ${max}: lower the cost, or raise the charges`);
+    });
+    const said = /\bhas (\d+) charges\b/.exec(stats.effect ?? '')?.[1];
+    if (said !== undefined && Number(said) !== max) warning('stats.charges.max', `the text says ${said} charges, but the item has ${max}: change one to match`);
+  }
+  // A spell that lifts curses isn't a curse of the item's own.
+  if (stats.cursed && !/\bcurs(?:e|es|ed)\b/i.test(plainText(stats.effect ?? '').replace(/(?:remove|bestow) curse/gi, ''))) {
+    warning('stats.cursed', "the text never says what the curse does: describe the curse, or turn Cursed off");
+  }
   return issues;
 }
 
@@ -248,6 +345,24 @@ export function checkSpell(stats: SpellStats): Issue[] {
   }
   if (castingTime.unit !== 'reaction' && castingTime.unit !== 'bonus-action' && castingTime.trigger !== undefined) {
     error('stats.castingTime.trigger', 'a trigger is allowed only on a reaction or bonus action casting time');
+  }
+  const warning = (path: string, message: string) => issues.push({ level: 'warning', path, message });
+  const effect = stats.effect ?? '';
+  if (stats.level > 0) {
+    const off = [...(stats.higherLevels ?? '').matchAll(/slot levels? above (\d)/g)].map((m) => Number(m[1])).find((n) => n !== stats.level);
+    if (off !== undefined) warning('stats.higherLevels', `it counts slots above ${off}, but the spell is level ${stats.level}: write “above ${stats.level}”`);
+  }
+  const { area } = range;
+  const named = areasIn(effect);
+  if (area?.shape && area.size && named.length > 0 && !named.some((a) => a.shape === area.shape && a.size === area.size)) {
+    const said = named.map((a) => `${a.size}-foot ${a.shape}`).join(', ');
+    warning('stats.range.area.size', `the Range line says ${area.size}-foot ${area.shape}, but the text says ${said}: make them match`);
+  }
+  if (duration.kind === 'instantaneous' && /\bfor the duration\b|\buntil the spell ends\b/i.test(effect)) {
+    warning('stats.duration.kind', 'the spell is Instantaneous, but its text lasts “for the duration”: give it a duration, or reword the text');
+  }
+  if ((range.kind === 'self' || range.kind === 'touch') && /\bwithin range\b/i.test(effect)) {
+    warning('stats.range.kind', `the text says “within range”, but a range of ${range.kind === 'self' ? 'Self' : 'Touch'} has no distance: give a distance, or reword the text`);
   }
   if (stats.level === 0 && stats.ritual) {
     issues.push({ level: 'warning', path: 'stats.ritual', message: 'a cantrip is marked ritual; confirm it' });
