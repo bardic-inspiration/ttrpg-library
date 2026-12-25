@@ -2,12 +2,15 @@
 // The rules-text editor's menus and panels (docs/site/create.md#the-rules-text-editor): where `/` and `@` open, that a chip's
 // panel always closes, and that a value changed in it is kept.
 import { afterEach, describe, expect, it } from 'vitest';
-import { h, render } from 'preact';
+import { h, render, type ComponentChildren } from 'preact';
+import { useContext, useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { TextSelection } from 'prosemirror-state';
 import { CellSelection } from 'prosemirror-tables';
 import type { EditorView } from 'prosemirror-view';
 import RulesTextEditor, { type RulesTextEditorProps } from '#site/components/shared/RulesTextEditor.tsx';
+import { PageFormContext } from '#site/components/create/page/context.ts';
+import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import SlotEditor from '#site/components/create/SlotEditor.tsx';
 import { textFrom } from '#site/lib/create/rules-text-schema.ts';
 
@@ -35,11 +38,21 @@ const props: Partial<RulesTextEditorProps> = {
     }),
 };
 
-async function mount(value = '', more: Partial<RulesTextEditorProps> = {}) {
+/** The editor in a page form's card, which Done takes down. */
+function inCard(editor: ComponentChildren) {
+  const Card = () => {
+    const [open, setOpen] = useState<string | undefined>('text');
+    const context = { ...useContext(PageFormContext), open, setOpen };
+    return h(PageFormContext.Provider, { value: context }, h(EditableLine, { path: 'text', label: 'Text', editor }, 'Text'));
+  };
+  return h(Card, null);
+}
+
+async function mount(value = '', more: Partial<RulesTextEditorProps> = {}, wrap: (editor: ComponentChildren) => ComponentChildren = (editor) => editor) {
   const view = { current: null as EditorView | null };
   const changes: string[] = [];
   await act(() => {
-    render(h(RulesTextEditor, { label: 'Text', value, onChange: (v) => changes.push(v), viewRef: view, ...props, ...more }), host);
+    render(wrap(h(RulesTextEditor, { label: 'Text', value, onChange: (v: string) => changes.push(v), viewRef: view, ...props, ...more })), host);
   });
   await act(() => view.current!.focus());
   // happy-dom reports a selection change while ProseMirror is still setting it, which a browser never does, so it isn't read back.
@@ -84,12 +97,12 @@ const DICE_FORM = {
 };
 
 describe('a value changed in its panel', () => {
-  const open = async () => {
+  const open = async (card = false) => {
     const tokenEditor = (_body: string, replace: (text: string) => void, keep: (text: string) => void) => ({
       title: 'Damage',
       control: h(SlotEditor, { label: 'Damage', spec: DICE_FORM, values: { dice: '2d6', type: 'slashing' }, onFill: replace, onDraft: keep }),
     });
-    const editor = await mount('Hit for {dmg:2d6:slashing} now.', { chipEditor: tokenEditor });
+    const editor = await mount('Hit for {dmg:2d6:slashing} now.', { chipEditor: tokenEditor }, card ? inCard : undefined);
     await click(host.querySelector('.rte-chip__words')!);
     const box = panel()!.querySelector('select')!;
     expect(panel()!.contains(document.activeElement)).toBe(true);
@@ -116,10 +129,21 @@ describe('a value changed in its panel', () => {
     expect(stored()).toBe(KEPT);
   });
 
-  it.each(['the card’s Done', 'elsewhere'])('is kept by a press on %s', async () => {
+  const pointerDown = (el: Element) => act(() => void el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+
+  it('is kept by a press elsewhere', async () => {
     const { changes } = await open();
-    await act(() => void outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await pointerDown(outside);
     expect(panel()).toBeNull();
+    expect(changes.at(-1)).toBe(KEPT);
+  });
+
+  it('is kept by a press on the card’s Done', async () => {
+    const { changes } = await open(true);
+    const done = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Done')!;
+    await pointerDown(done);
+    await click(done);
+    expect(document.querySelector('.rte')).toBeNull();
     expect(changes.at(-1)).toBe(KEPT);
   });
 

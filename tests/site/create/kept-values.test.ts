@@ -3,7 +3,7 @@
 // starts, keeps, and gives back.
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import type { EquipmentStats, ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
@@ -210,9 +210,9 @@ describe('+ Spells on an item', () => {
     const form = sheet<ItemStats>('item', forms.item!.blank!().stats as ItemStats);
     await press('+ Spells');
     expect(form.stats().spells).toBeUndefined();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add a spell from the library');
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Add a spell from the library'));
     await press('Done');
-    expect(document.activeElement?.textContent).toBe('+ Spells');
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('+ Spells'));
   });
 });
 
