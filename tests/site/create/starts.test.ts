@@ -114,6 +114,8 @@ describe('a creature’s starts', { timeout: 30_000 }, () => {
       el.querySelector<HTMLElement>('[role="spinbutton"][aria-label="Fly (ft)"]')!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       await flush();
     };
+    // Only a creature that flies is offered Hover.
+    expect(button(el, 'Hover')).toBeUndefined();
     await fly('ArrowUp');
     await press(el, 'Hover');
     expect(line()).toContain('hover');

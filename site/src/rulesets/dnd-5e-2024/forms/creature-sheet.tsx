@@ -406,7 +406,8 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                         onChange={(value) => update({ speed: { ...speed, [mode]: value, ...(mode === 'fly' && !value && { hover: undefined }) } })}
                       />
                     ))}
-                    <ToggleChip label="Hover" value={speed?.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />
+                    {/* A stray Hover stays in reach, so it can be turned off. */}
+                    {(speed?.fly || speed?.hover) && <ToggleChip label="Hover" value={speed.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />}
                     <Field label="Note">
                       <EditText label="Speed note" value={speed?.note} placeholder="such as 40 ft. (wolf form only)" onChange={(note) => update({ speed: { ...speed, note } })} />
                     </Field>
