@@ -58,7 +58,8 @@ export default function LevelTrack({ title, cells, labels = [], path, openAt }: 
   useLayoutEffect(() => {
     const box = scroller.current!;
     const cell = box.querySelectorAll<HTMLElement>('.page-level-track__cell')[cells.findIndex((each) => each.level === openAt)];
-    if (cell && cell.offsetLeft + cell.offsetWidth > box.clientWidth) box.scrollLeft = cell.offsetLeft - (box.clientWidth - cell.offsetWidth) / 2;
+    // A cell's width to spare, so the level doesn't open under the fade.
+    if (cell && cell.offsetLeft + 2 * cell.offsetWidth > box.clientWidth) box.scrollLeft = cell.offsetLeft - (box.clientWidth - cell.offsetWidth) / 2;
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const resized = new ResizeObserver(measure);
