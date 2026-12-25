@@ -1,0 +1,80 @@
+@layer components {
+  /* A filter button: its label, a count or range, then a chevron; the accent and its tint while active. */
+  .filter {
+    flex: none;
+  }
+
+  .filter-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    block-size: var(--filter-button-height);
+    padding-inline: var(--space-xs);
+    border: var(--border-width) solid var(--color-control-border);
+    border-radius: var(--filter-button-radius);
+    background: var(--control-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--list-cell-size);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &[aria-expanded='true'] {
+      border-color: var(--color-text);
+    }
+
+    &[data-active] {
+      border-color: var(--accent);
+      background: var(--filter-active-bg);
+      color: var(--accent);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  .filter-button__range {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A count reads on a pressed chip's or toggle's fill too. */
+  .filter-button[data-active] .count--plain {
+    color: inherit;
+  }
+
+  /* A popover's choices: one radio or checkbox per row, its count at the row's end. */
+  .menu__values {
+    display: grid;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A choice's own choices sit indented under it. */
+  .menu__values .menu__values {
+    padding-inline-start: var(--menu-indent);
+  }
+
+  .menu__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-2xs);
+
+    & > label {
+      display: flex;
+      flex: 1;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      min-inline-size: 0;
+    }
+
+    & > .menu__values {
+      flex-basis: 100%;
+    }
+  }
+}
