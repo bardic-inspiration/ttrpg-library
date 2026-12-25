@@ -75,7 +75,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
   const rowButtons = useRef(new Map<string, HTMLElement>());
   const rowsRef = useRef<HTMLUListElement>(null);
-  const pressed = useRef<{ x: number; y: number } | undefined>();
+  const pressed = useRef<{ x: number; y: number } | undefined>(undefined);
   const gliding = useRef(false);
   const glided = useRef(false);
 
