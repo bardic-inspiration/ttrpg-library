@@ -412,11 +412,12 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
   // Features and the subclass track.
   const featureLevels = new Set(features.flatMap((f) => (f.stats.levels ?? []).map(levelNumber)));
-  /** A new feature's level: the first level with no feature and no subclass feature, else the last feature's. */
+  const later = new Set(stats.subclassLevels.slice(1));
+  /** The first level with no feature and no subclass feature, if the class has one left. */
+  const emptyLevel = Array.from({ length: LEVELS }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
+  /** A new feature's level: the empty one, else the last feature's. */
   const nextLevel = (): number => {
-    const later = new Set(stats.subclassLevels.slice(1));
-    const open = Array.from({ length: LEVELS }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
-    return open ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 1) : 1);
+    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 1) : 1);
   };
   const toggleSubclassLevel = (level: number) => {
     const on = stats.subclassLevels.includes(level);
@@ -549,7 +550,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
         />
       </section>
 
-      <LevelTrack title="Subclass features" path="subclassLevels" cells={trackCells} />
+      <LevelTrack title="Subclass features" path="subclassLevels" cells={trackCells} openAt={emptyLevel} />
 
       <section class="statblock-section" data-control-path="equipment">
         <h3 class="statblock-section__title">{words.startingEquipment}</h3>

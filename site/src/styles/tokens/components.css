@@ -1194,12 +1194,15 @@
     /* The edge of a line that opens a card, at rest. Where the pointer can hover, it shows on hover and focus alone. */
     --create-line-rest-edge: var(--border-width) solid transparent;
     --create-card-width: 32rem;
-    --create-skill-width: 13rem;
+    /* A skill's column: its longest name, its bonus, and its chip on one line. Its card is wide enough for two. */
+    --create-skill-width: 15.5rem;
+    --create-skill-card-width: 36rem;
     --create-die-size: 1.5rem;
     --create-lock-size: 0.875rem;
     --create-card-sheet-max: 90dvb;
     --create-chip-pad: 0.1rem;
     --create-remove-size: 0.8rem;
+    --create-track-fade: var(--space-xl);
     /* The most controls a list's row lines up, its × included. */
     --create-row-columns: 5;
     /* A card's labels sit beside their controls and its rows line up; on a phone, labels go over them and rows wrap. */

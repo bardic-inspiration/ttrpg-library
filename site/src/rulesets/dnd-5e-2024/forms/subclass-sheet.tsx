@@ -82,11 +82,12 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
   // Until its class loads, a feature can take any level.
   const track = trackFor(parentSlug, stats, linked, features, (index) => focus(`features.${index}`));
 
-  /** A new feature's level: the class's first subclass level without a feature yet, else the last feature's. */
+  /** The class's first subclass level without a feature yet, if there is one. */
+  const taken = new Set(features.flatMap((f) => (f.stats.levels ?? []).map(levelNumber)));
+  const emptyLevel = track?.subclassLevels.find((level) => !taken.has(level));
+  /** A new feature's level: the empty one, else the last feature's. */
   const nextLevel = (): number => {
-    const taken = new Set(features.flatMap((f) => (f.stats.levels ?? []).map(levelNumber)));
-    const open = track?.subclassLevels.find((level) => !taken.has(level));
-    return open ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 3) : (track?.subclassLevels[0] ?? 3));
+    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 3) : (track?.subclassLevels[0] ?? 3));
   };
 
   return (
@@ -121,7 +122,7 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
 
       <EditText label="Intro" path="text" value={stats.text} prose="lore" onChange={(text) => patch({ text: text ?? '' })} />
 
-      {track && <LevelTrack title={track.title} cells={track.cells} labels={track.labels} />}
+      {track && <LevelTrack title={track.title} cells={track.cells} labels={track.labels} openAt={emptyLevel} />}
 
       <FeatureList features={features} onChange={setFeatures} create={() => blankFeature(nextLevel())} {...(track?.subclassLevels.length && { allowed: track.subclassLevels })} />
     </StatBlock>

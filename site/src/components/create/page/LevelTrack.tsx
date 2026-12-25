@@ -2,7 +2,9 @@
 // tokens: a cell with a feature is a button that opens that feature's card, and a cell marked `stray` holds a feature at
 // a level the track doesn't give one (the problem says why). Labels under the cells name the features at each marked level.
 // On the class form (docs/site/create.md#the-class-form) each cell is a toggle (`pressed`), and a dot marks the levels
-// that hold class features (`marked`).
+// that hold class features (`marked`). Where the track is wider than its box, it fades at each edge that has more levels past
+// it, and it opens with `openAt` in view.
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
 
 export interface LevelTrackCell {
@@ -35,13 +37,45 @@ export interface LevelTrackProps {
   labels?: readonly LevelTrackLabel[];
   /** Control path for problem-link focus, which lands on its first cell. */
   path?: string;
+  /** The level to have in view when the track opens. */
+  openAt?: number | undefined;
 }
 
-export default function LevelTrack({ title, cells, labels = [], path }: LevelTrackProps) {
+export default function LevelTrack({ title, cells, labels = [], path, openAt }: LevelTrackProps) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ before: false, after: false });
+
+  const measure = () => {
+    const box = scroller.current;
+    if (!box) return;
+    // Within a pixel of an end counts as there: a zoomed page scrolls by fractions.
+    const before = box.scrollLeft > 1;
+    const after = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+    setMore((was) => (was.before === before && was.after === after ? was : { before, after }));
+  };
+
+  // Once, as the track opens: later changes leave it where the author has it.
+  useLayoutEffect(() => {
+    const box = scroller.current!;
+    const cell = box.querySelectorAll<HTMLElement>('.page-level-track__cell')[cells.findIndex((each) => each.level === openAt)];
+    if (cell && cell.offsetLeft + cell.offsetWidth > box.clientWidth) box.scrollLeft = cell.offsetLeft - (box.clientWidth - cell.offsetWidth) / 2;
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const resized = new ResizeObserver(measure);
+    resized.observe(box);
+    return () => resized.disconnect();
+  }, []);
+
   return (
     <div class="page-level-track" role="group" aria-label={title} data-control-path={path}>
       <p class="page-level-track__title">{title}</p>
-      <div class="page-level-track__scroll">
+      <div
+        class="page-level-track__scroll"
+        ref={scroller}
+        onScroll={measure}
+        {...(more.before && { 'data-more-before': true })}
+        {...(more.after && { 'data-more-after': true })}
+      >
         <div class="page-level-track__cells">
           {cells.map((cell) => {
             const className = [
