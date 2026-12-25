@@ -150,9 +150,11 @@
   /*
    * Pipe tables from markdown text (docs/content-model.md#tables-in-text, docs/site/templates.md#templates), one style site-wide.
    * The box scrolls on its own when the table is wider than its column, so
-   * the page never scrolls sideways.
+   * the page never scrolls sideways. It is positioned, so a cell's visually hidden text scrolls with the table
+   * instead of lying outside the box.
    */
   .md-table {
+    position: relative;
     max-inline-size: 100%;
     overflow-x: auto;
   }
@@ -192,8 +194,8 @@
   .md-table .md-table__cell--right { text-align: end; }
   .md-table .md-table__cell--nowrap { white-space: nowrap; }
 
-  /* On screen, a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
-  :is(.entry-sheet, [data-mode='screen']) .md-table,
+  /* On screen (on a Sheet, or in a screen stat block), a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
+  :is(.sheet, [data-mode='screen']) .md-table,
   .data-table {
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--statblock-box-radius);
