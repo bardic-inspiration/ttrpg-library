@@ -69,7 +69,7 @@
   }
 
   /* The Recent Searches modal dialog (docs/site/search.md#recent-searches). */
-  .search-dialog {
+  .dialog.search-dialog {
     margin: var(--search-top) auto auto;
     inline-size: var(--search-width);
     max-inline-size: 100vw;

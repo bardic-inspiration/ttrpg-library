@@ -42,8 +42,9 @@
     border-radius: var(--modal-sheet-radius);
   }
 
-  /* Centered: the browser's own centering, the caller's markup drawing the sheet. */
+  /* Centered in the screen, the caller's markup drawing the sheet. */
   .dialog--center {
+    margin: auto;
     background: transparent;
     overflow: visible;
   }
@@ -79,6 +80,7 @@
   /* The style guide's still copy: in place, not modal, as tall as its content. */
   .dialog--sample {
     position: static;
+    margin: 0;
     block-size: auto;
     max-block-size: none;
   }
