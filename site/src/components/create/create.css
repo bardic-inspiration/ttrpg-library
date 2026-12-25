@@ -41,7 +41,6 @@
     }
   }
 
-  /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
   .create-header .page-hero__eyebrow {
     overflow-wrap: anywhere;
   }
@@ -92,6 +91,7 @@
     gap: var(--space-2xs) var(--space-s);
   }
 
+  /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
   .create-header__autosaved {
     order: var(--create-autosaved-order);
     flex: var(--create-autosaved-flex);
