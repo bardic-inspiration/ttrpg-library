@@ -140,8 +140,9 @@
     --font-size-slider-tick: 0.75rem;
     /* Subclass hero, track, and level-medal timeline. */
     --font-size-subclass-track-label: 0.78rem;
-    --font-size-feature-medal-top: 0.625rem;
-    --font-size-feature-medal: 1.5rem;
+    /* The medal's word and number shrink in step with --size-feature-medal, so the word stays inside it. */
+    --font-size-feature-medal-top: clamp(0.475rem, 1.3333vw, 0.625rem);
+    --font-size-feature-medal: clamp(1.14rem, 3.2vw, 1.5rem);
     --font-size-feature-medal-top-compact: 0.5rem;
     --font-size-feature-medal-compact: 1.05rem;
     /* Spell library glyphs, seal, and table group titles. */
