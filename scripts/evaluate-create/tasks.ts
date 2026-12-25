@@ -82,18 +82,11 @@ export const TASKS: readonly Task[] = [
     await w.number(w.labeled('Level', w.sheet()), 3, 'Level');
     await w.tap(w.button('+ Area', w.sheet()), '+ Area');
     await w.tap(w.editor('Effect'), 'Effect');
-    await w.detour('/sav, then Enter, takes Ability instead of the saving throw phrase', 'E-9', async () => {
-      await w.type('/sav');
-      await w.key('Enter');
-      await w.key('Escape');
-      await w.key('Control+a');
-      await w.key('Backspace');
-    });
     await w.insert('/area', 'Area spell');
     await w.tap(w.button('Insert'), 'Insert');
     await w.type('dex');
     await w.key('Enter');
-    await w.type('8');
+    // The damage goes in at the dice the phrase starts with.
     await w.key('Enter');
     // The next box, and its phrase, with the dice and level it starts at.
     const higher = w.page.locator('.rte__content:visible').nth(1);

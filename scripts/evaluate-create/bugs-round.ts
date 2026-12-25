@@ -1,11 +1,12 @@
-// Puts the runs of lens A (issue #925) into one results file, the baseline a later round compares with.
-//   RUNS=snapshots/evaluate OUT=tests/fixtures/create/bugs-round-1.json npx tsx scripts/evaluate-create/bugs-round.ts
+// Puts the runs of lens A (issue #925) into one results file, to compare with the round before.
+//   RUNS=snapshots/evaluate ROUND=2 COMMIT=<sha> npx tsx scripts/evaluate-create/bugs-round.ts
 // RUNS holds the scripts' own outputs: `plain-*.json`, `spell-*.json`, and `odd-*.json` (random-editor), `browser.json`, `slash.json`,
 // `rebuild.json`, `grid.json`, `sweep.json`, `probes.json`, `tools.json`, and `findings.json`, the scores and findings written by hand.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RUNS = process.env.RUNS ?? 'snapshots/evaluate';
+const ROUND = Number(process.env.ROUND ?? 1);
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(RUNS, name), 'utf8')) as T;
 interface Random { type: string; alphabet: string; without: string[]; seeds: [number, number]; sequences: number; failing: number; serious: number; rules: Record<string, { sequences: number; seeds: number[]; examples: { seed: number; edits: string[]; saw: string }[] }> }
 
@@ -32,12 +33,12 @@ const probes = (name: string) => {
 const rebuild = read<{ diff: string[]; reloaded: string[]; failed?: string }[]>('rebuild.json');
 const result = {
   lens: 'A (Bugs)',
-  round: 1,
+  round: ROUND,
   issue: 925,
-  commit: process.env.COMMIT ?? '5e561d8',
+  commit: process.env.COMMIT,
   set: 'tests/fixtures/create/set-1.json',
   ...read<object>('findings.json'),
-  random: { editor: random('plain-'), editorSpellWithoutBreaks: random('spell-'), editorOddWithoutBreaks: random('odd-'), browser: read<object>('browser.json') },
+  random: { editor: random('plain-'), editorSpell: random('spell-'), editorOdd: random('odd-'), browser: read<object>('browser.json') },
   slashMenu: read<object>('slash.json'),
   rebuild: { fixtures: rebuild.length, same: rebuild.filter((r) => !r.failed && r.diff.length === 0).length, sameAfterReload: rebuild.filter((r) => !r.failed && r.reloaded.length === 0).length, rows: rebuild },
   grid: read<object>('grid.json'),
@@ -45,6 +46,6 @@ const result = {
   probes: probes('probes.json'),
   tools: probes('tools.json'),
 };
-const out = process.env.OUT ?? 'tests/fixtures/create/bugs-round-1.json';
+const out = process.env.OUT ?? `tests/fixtures/create/bugs-round-${ROUND}.json`;
 writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
 console.log(`${out}: ${result.random.editor.broken} of ${result.random.editor.sequences} sequences broke a rule; ${result.rebuild.same} of ${result.rebuild.fixtures} rebuilds the same; probes ${result.probes.held} of ${result.probes.cases}, tools ${result.tools.held} of ${result.tools.cases}`);

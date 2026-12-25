@@ -1,6 +1,6 @@
 // Lens D's probes (issue #925), not an npm script: `DIST=<built site> npx tsx scripts/evaluate-create/twins.ts` opens the create pages and
 // checks what a reader sees of the code that is written twice: two controls for one value on one page, one value worded two ways, and
-// one job done by two dialogs. It writes PROBES (default `snapshots/evaluate/twins.json`) and a capture of each page at three widths.
+// one job done by two dialogs. `ONLY=<part of a name>` runs those probes alone, and PROBES_ONLY leaves the captures out. It writes PROBES (default `snapshots/evaluate/twins.json`) and a capture of each page at three widths.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Page } from 'playwright';
@@ -39,6 +39,7 @@ const clear = async (body: ReturnType<Page['locator']>) => {
 };
 
 async function probe(name: string, run: () => Promise<unknown>) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try {
     found[name] = await run();
   } catch (error) {

@@ -14,6 +14,7 @@ import { countBreaks, loadLibraryFiles } from './library-breaks.ts';
 import { changed, changesOf, onePerInput, type Change, type Opened, type Schemas } from './perturb.ts';
 import { moved, readPage, startBench, type Reading } from './read-sheet.ts';
 import { LIBRARY_BREAKS, type LibraryEntry } from './rule-breaks.ts';
+import { runStarts } from './start-passes.ts';
 import { COMPONENTS, GLOSSARY_WITHOUT_RULES, RULES, STATUSES, TABLES, glossaryRules } from './rules.ts';
 import type { CreatureStats } from '../../rulesets/dnd-5e-2024/types.ts';
 
@@ -143,7 +144,7 @@ if (wants('tests')) {
 }
 
 if (wants('controls')) {
-  results.controls = await runControls(bench, openedOf);
+  results.controls = [...(await runControls(bench, openedOf)), ...(await runStarts(bench, openedOf))];
   if (pass) console.log(JSON.stringify(results.controls, null, 1));
 }
 const errors = bench.errors;

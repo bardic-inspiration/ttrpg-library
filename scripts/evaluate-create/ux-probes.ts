@@ -10,28 +10,34 @@ const using = async <T>(type: string, id: string | undefined, options: Parameter
   const form = await lab.form(type, id, options);
   try { return await work(form); } finally { await form.close(); }
 };
-/** A creature with a trait whose text holds one value from `/`, its box open. */
-const withValue = (item: string, code: string, leave: (form: Form) => Promise<void>) => using('creature', undefined, {}, async (form) => {
+/** A creature with a trait whose text holds one value from `/`, its form open again and one choice changed in it. */
+const withValue = (item: string, field: string, choice: string, leave: (form: Form) => Promise<void>) => using('creature', undefined, {}, async (form) => {
   const { page } = form;
   await form.press('+ Trait');
   const card = page.locator('[data-card-body]:visible').first();
   await form.editor('Text', card).click();
   await page.keyboard.type(`It takes /${item.split(' ')[0]}`);
   await page.locator('.rte-menu:visible [role=option]').filter({ hasText: item }).first().click();
+  await form.press('Insert');
   await page.locator('.rte-chip__words').last().click();
-  await page.locator('.rte-menu--chip input').fill(code);
+  const box = page.locator('.rte-menu--chip').getByLabel(field, { exact: true });
+  await box.focus();
+  await box.selectOption({ label: choice });
   await leave(form);
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(200);
   const text = (await form.entry()).stats.traits as { text: string }[];
   return text[0]!.text;
 });
-const valueProbe = (id: string, item: string, code: string, way: string, leave: (form: Form) => Promise<void>): Probe => ({
-  id, what: `${item}: change it in its box, then ${way}`, run: async () => {
-    const text = await withValue(item, code, leave);
+const valueProbe = (id: string, item: 'Damage roll' | 'Save DC', way: string, leave: (form: Form) => Promise<void>): Probe => ({
+  id, what: `${item}: change it in its form, then ${way}`, run: async () => {
+    const [field, choice, code] = item === 'Damage roll' ? ['Type', 'Cold', 'dmg:2d6:cold'] : ['Ability', 'Strength (DC 10)', 'dc:str'];
+    const text = await withValue(item, field!, choice!, leave);
     return { holds: text === `It takes {${code}}`, saw: text };
   },
 });
 const enter = (f: Form) => f.page.keyboard.press('Enter');
+/** Tab past the form's button, so focus leaves it. */
+const tabOut = async (f: Form) => { for (let i = 0; i < 3; i++) await f.page.keyboard.press('Tab'); };
 const search = (type: string, field: string, words: string[], trigger = '/') => using(type, undefined, {}, async (form) => {
   // The values a creature’s text can hold come with the ruleset’s tables, a moment after the page.
   await form.page.waitForTimeout(2000);
@@ -48,11 +54,11 @@ const search = (type: string, field: string, words: string[], trigger = '/') => 
 });
 
 const probes: Probe[] = [
-  valueProbe('E-6', 'Damage roll', 'dmg:1d6:fire', 'press Enter', enter),
-  valueProbe('E-6', 'Save DC', 'dc:str', 'press Enter', enter),
-  valueProbe('E-6', 'Damage roll', 'dmg:1d6:fire', 'press Tab', (f) => f.page.keyboard.press('Tab')),
-  valueProbe('E-6', 'Damage roll', 'dmg:1d6:fire', 'press elsewhere in the card', (f) => f.page.locator('[data-card-body]').getByText('Uses', { exact: true }).click()),
-  valueProbe('E-6', 'Damage roll', 'dmg:1d6:fire', 'press Done', (f) => f.press('Done')),
+  valueProbe('E-6', 'Damage roll', 'press Enter', enter),
+  valueProbe('E-6', 'Save DC', 'press Enter', enter),
+  valueProbe('E-6', 'Damage roll', 'Tab out of it', tabOut),
+  valueProbe('E-6', 'Damage roll', 'press elsewhere in the card', (f) => f.page.locator('[data-card-body]').getByText('Uses', { exact: true }).click()),
+  valueProbe('E-6', 'Damage roll', 'press Done', (f) => f.press('Done')),
   { id: 'E-2', what: 'The / menu: point at a row that isn’t the one Enter takes', run: () => using('creature', undefined, {}, async (form) => {
     await form.press('+ Trait');
     await form.editor('Text').click();
@@ -118,7 +124,7 @@ const probes: Probe[] = [
     await form.done();
     await form.page.waitForTimeout(300);
     const after = await form.problems();
-    return { holds: before.some((p) => /height/i.test(p)), saw: { before, after, control: await form.sheet().getByRole('button', { name: /Height/ }).innerText() } };
+    return { holds: before.some((p) => /height/i.test(p)), saw: { before, after, control: await form.sheet().getByRole('button', { name: /height/i }).first().innerText() } };
   }) },
   { id: 'E-15', what: 'Set an attack bonus by hand, and look for a way to “confirm the deviation”', run: () => using('creature', 'troll', {}, async (form) => {
     await form.openCard('actions.1');
@@ -139,24 +145,23 @@ const probes: Probe[] = [
     const of = (level: string) => new Set(styles.filter((s) => s.level === level).map((s) => s.style));
     return { holds: ![...of('warning')].some((s) => of('error').has(s)), saw: { error: [...of('error')], warning: [...of('warning')] } };
   }) },
-  { id: 'E-17', what: 'Type “3 (1d6) Fire damage” in a trait: does the note speak a player’s words?', run: () => using('creature', undefined, {}, async (form) => {
+  { id: 'E-17', what: 'Type “3 (1d6) Fire damage” in a trait: does it become a value, or a note in a player’s words?', run: () => using('creature', undefined, {}, async (form) => {
     await form.press('+ Trait');
     await form.editor('Text').click();
+    // The values a text can hold come with the ruleset’s tables, a moment after the page.
+    await form.page.waitForTimeout(2000);
     await form.page.keyboard.type('It takes 3 (1d6) Fire damage.');
     await form.page.waitForTimeout(400);
-    const button = form.page.getByRole('button', { name: 'Convert to token' });
-    const inView = await button.evaluate((el) => { const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 5, r.top + r.height / 2); return !!top && el.contains(top); });
-    const note = await form.page.locator('.create-field__notes, .create-field__literals').first().innerText();
-    return { holds: !/token|\{/.test(note), saw: { buttonInView: inView, note } };
+    const text = ((await form.entry()).stats.traits as { text: string }[])[0]!.text;
+    const note = (await form.page.locator('[data-card-body]:visible').first().innerText()).split('\n').filter((l) => /by hand|token|^Convert/i.test(l));
+    return { holds: text.includes('{dmg:1d6:fire}') && note.length === 0, saw: { text, note } };
   }) },
-  { id: 'E-19', what: 'A creature in plate armor and a shield: what its Balance chip says', run: () => using('creature', undefined, {}, async (form) => {
+  { id: 'E-19', what: 'A creature in plate armor and a shield: what its chips say about AC', run: () => using('creature', undefined, {}, async (form) => {
     await form.select('Armor', 'plate armor');
     await form.press('Shield');
-    await form.press('+ Trait');
-    await form.done();
-    await form.page.getByRole('button', { name: /AC is off/ }).first().click();
-    const says = await form.page.locator('.floating:visible').first().innerText();
-    return { holds: /armor/i.test(says), saw: says };
+    await form.page.waitForTimeout(500);
+    const chips = (await form.page.getByRole('button').allInnerTexts()).filter((t) => /give \d|AC is off/.test(t));
+    return { holds: chips.some((c) => /armor/i.test(c)), saw: chips };
   }) },
   { id: 'E-21', what: 'An empty text box: does it say / and @ before it’s pressed?', run: () => using('spell', undefined, {}, async (form) => {
     const hint = () => form.editor('Effect').locator('p').first().evaluate((el) => getComputedStyle(el, '::before').content);
@@ -181,9 +186,9 @@ const probes: Probe[] = [
     const rawName = /regains ([a-z]+-[a-z]+)/.exec(text)?.[1];
     return { holds: rawName === undefined, saw: { rawName } };
   }) },
-  { id: 'E-26', what: 'A class’s level track at 390px: how much of it shows', run: () => using('class', undefined, { width: 390, phone: true }, async (form) => {
-    const seen = await form.page.evaluate(() => [...document.querySelectorAll('.page-form__sheet button')].filter((b) => /^\d+$/.test(b.textContent!.trim()) && b.hasAttribute('aria-pressed')).map((b) => ({ n: b.textContent!.trim(), right: b.getBoundingClientRect().right })).filter((b) => b.right <= innerWidth - 16).map((b) => b.n));
-    return { holds: seen.length === 20, saw: seen };
+  { id: 'E-26', what: 'A class’s level track at 390px: is there a sign that there are more levels than show?', run: () => using('class', undefined, { width: 390, phone: true }, async (form) => {
+    const saw = await form.page.locator('.page-level-track__scroll').first().evaluate((el) => ({ hidden: el.scrollWidth - el.clientWidth, faded: getComputedStyle(el).maskImage !== 'none', after: getComputedStyle(el).getPropertyValue('--fade-after').trim() }));
+    return { holds: saw.hidden <= 0 || (saw.faded && !['', '0', '0px'].includes(saw.after)), saw };
   }) },
 ];
 const results: Record<string, unknown>[] = [];

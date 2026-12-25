@@ -151,7 +151,10 @@ export class Form {
   }
   async press(label: string | RegExp, within: Locator = this.scope()): Promise<void> {
     await within.getByRole('button', { name: label, ...(typeof label === 'string' && { exact: true }) }).locator('visible=true').first().click();
+    await this.settle();
   }
+  /** An add takes the cursor to its new box a moment after the press; typing sooner than a person could loses the first key. */
+  settle = () => this.page.waitForTimeout(120);
   /** Types a name into a combobox and takes the match with that name. */
   async pick(label: string, name: string, within?: Locator): Promise<void> {
     const box = this.control(label, within);

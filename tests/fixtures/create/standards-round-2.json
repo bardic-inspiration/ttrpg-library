@@ -1,0 +1,3440 @@
+{
+  "method": {
+    "commit": "55695c9",
+    "criteria": [
+      "One way",
+      "Predictable",
+      "Object or text",
+      "Same words"
+    ],
+    "goal": 8,
+    "scripts": [
+      "scripts/evaluate-create/standards.ts",
+      "scripts/evaluate-create/behaviour.ts",
+      "scripts/evaluate-create/census-checks.ts"
+    ],
+    "browser": "Chromium only"
+  },
+  "judged": {
+    "scores": [
+      {
+        "component": "Rules-text editor",
+        "oneWay": 8,
+        "predictable": 7,
+        "objectOrText": 8,
+        "sameWords": 7,
+        "was": {
+          "oneWay": 6,
+          "predictable": 5,
+          "objectOrText": 5,
+          "sameWords": 6
+        },
+        "evidence": "One editor, and each field offers what suits it (C-20 fixed). The table die is still a button strip; Tab differs by list (C-12); “Convert to token” is still shown"
+      },
+      {
+        "component": "Objects in text",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 3,
+          "predictable": 4,
+          "objectOrText": 3,
+          "sameWords": 5
+        },
+        "evidence": "Damage follows its standard in 6 of 6 places (was 0), and every value opens again (C-1, C-6, C-8, C-14 fixed). C-24, C-25"
+      },
+      {
+        "component": "Creature",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 5,
+          "predictable": 5,
+          "objectOrText": 5,
+          "sameWords": 6
+        },
+        "evidence": "41 of 46 places follow (was 24 of 56). Tags and languages, telepathy, hit dice, Initiative, the table die. C-26"
+      },
+      {
+        "component": "Spell",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 6,
+          "predictable": 6,
+          "objectOrText": 5,
+          "sameWords": 7
+        },
+        "evidence": "22 of 25 follow. Costs GP, the Duration line, the table die; Range takes a width and height and steps by 5 (C-19, C-22 fixed)"
+      },
+      {
+        "component": "Item",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 7,
+        "was": {
+          "oneWay": 6,
+          "predictable": 6,
+          "objectOrText": 5,
+          "sameWords": 5
+        },
+        "evidence": "28 of 30 follow. Charges a casting costs. Its modifiers still say “Only while”, “Applies to”, “Damage roll bonus” (C-18)"
+      },
+      {
+        "component": "Equipment",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 9,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 7,
+          "predictable": 7,
+          "objectOrText": 8,
+          "sameWords": 7
+        },
+        "evidence": "26 of 28 follow. The mastery, the table die. Craft and the most DEX adds are fixed (C-9, C-10)"
+      },
+      {
+        "component": "Class and subclass",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 7,
+          "predictable": 6,
+          "objectOrText": 7,
+          "sameWords": 7
+        },
+        "evidence": "33 of 37 and 22 of 25 follow. The subclass’s class is still a plain list; tools pick in place (C-17 fixed)"
+      },
+      {
+        "component": "Species, background, feat, condition",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 7,
+          "predictable": 7,
+          "objectOrText": 6,
+          "sameWords": 7
+        },
+        "evidence": "23 of 25, 20 of 21, 23 of 24, and 12 of 13 follow. No link code is shown (C-7 fixed)"
+      },
+      {
+        "component": "Margin",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 7,
+        "was": {
+          "oneWay": 7,
+          "predictable": 7,
+          "objectOrText": 7,
+          "sameWords": 6
+        },
+        "evidence": "Rows open the same cards. Rules data words a modifier differently from the item sheet (C-18)"
+      },
+      {
+        "component": "Header, drafts, and tools",
+        "oneWay": 8,
+        "predictable": 8,
+        "objectOrText": 8,
+        "sameWords": 8,
+        "was": {
+          "oneWay": 5,
+          "predictable": 6,
+          "objectOrText": 8,
+          "sameWords": 5
+        },
+        "evidence": "One Compare, “Take” in both places, and one list for a challenge rating (C-21 fixed)"
+      }
+    ],
+    "averages": {
+      "oneWay": {
+        "was": 5.9,
+        "now": 8.0
+      },
+      "predictable": {
+        "was": 5.9,
+        "now": 7.9
+      },
+      "objectOrText": {
+        "was": 5.9,
+        "now": 8.1
+      },
+      "sameWords": {
+        "was": 6.1,
+        "now": 7.7
+      }
+    },
+    "goals": [
+      {
+        "condition": "★ Every kind of value is added and edited by one control",
+        "result": "pass",
+        "number": "23 of 23 kinds (was 15)"
+      },
+      {
+        "condition": "★ 95% of places follow, leaving out approved exceptions",
+        "result": "fail",
+        "number": "82 of 96 places, 85.4% (round 1, counted the same way: 49 of 101, 48.5%). With nothing left out: 82 of 116, 70.7% (was 42.2%)"
+      },
+      {
+        "condition": "Each criterion averages 8, and no score is under 7",
+        "result": "fail",
+        "number": "One way 8.0, Predictable 7.9, Object or text 8.1, Same words 7.7; lowest 7"
+      }
+    ],
+    "findings": {
+      "fixed": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-5",
+        "C-6",
+        "C-7",
+        "C-8",
+        "C-9",
+        "C-11",
+        "C-13",
+        "C-14",
+        "C-15",
+        "C-16",
+        "C-17",
+        "C-19",
+        "C-20",
+        "C-21",
+        "C-22",
+        "C-23"
+      ],
+      "partly": {
+        "C-10": "Costs GP is still a chip; telepathy shows a dash for none",
+        "C-12": "Escape and Enter agree; Tab takes the choice in / and @ and not in a slot list or From Library",
+        "C-18": "Item modifiers, “Regains”, “Convert to token”, and the main text’s label are unchanged"
+      },
+      "leftOut": {
+        "C-4": "spec, Intentionally separate"
+      },
+      "new": [
+        {
+          "id": "C-24",
+          "severity": "S4",
+          "where": "An area written in text",
+          "steps": "Copy Dragonborn, open its second trait, /area, Insert, press the word Sphere",
+          "expected": "The area form",
+          "actual": "The link picker; pressing “a 20-foot-radius” opens the form"
+        },
+        {
+          "id": "C-25",
+          "severity": "S4",
+          "where": "Conditions",
+          "steps": "Open Immunities on a creature; then /condition in a trait",
+          "expected": "One list",
+          "actual": "18 chips with the 3 homebrew conditions; the text list has the 15"
+        },
+        {
+          "id": "C-26",
+          "severity": "S4",
+          "where": "Creature sheet",
+          "steps": "Copy Troll and look at Speed and the line under the name",
+          "expected": "An add looks like the other adds",
+          "actual": "“+ other speeds” and “Second size, swarm…” are underlined as values are"
+        }
+      ]
+    }
+  },
+  "measured": {
+    "sourceControls": 425,
+    "coverage": {
+      "uncovered": [],
+      "unmatched": []
+    },
+    "totals": {
+      "places": {
+        "places": 116,
+        "follows": 82,
+        "keep": 29,
+        "change": 5,
+        "approved": 20,
+        "followsPct": 70.7,
+        "settledPct": 95.7,
+        "planPct": 85.4
+      },
+      "formPlaces": {
+        "places": 358,
+        "follows": 250,
+        "keep": 94,
+        "change": 14,
+        "approved": 84,
+        "followsPct": 69.8,
+        "settledPct": 96.1,
+        "planPct": 91.2
+      },
+      "controls": {
+        "controls": 404,
+        "follows": 334,
+        "keep": 64,
+        "change": 6,
+        "followsPct": 82.7,
+        "settledPct": 98.5
+      }
+    },
+    "byKind": {
+      "whole number": {
+        "places": 16,
+        "follows": 13,
+        "keep": 3,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 81.3,
+        "settledPct": 100,
+        "planPct": 86.7
+      },
+      "dice": {
+        "places": 7,
+        "follows": 4,
+        "keep": 2,
+        "change": 1,
+        "approved": 0,
+        "followsPct": 57.1,
+        "settledPct": 85.7,
+        "planPct": 57.1
+      },
+      "damage": {
+        "places": 6,
+        "follows": 6,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "DC": {
+        "places": 3,
+        "follows": 2,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 66.7,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "attack bonus": {
+        "places": 3,
+        "follows": 2,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 66.7,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "distance": {
+        "places": 7,
+        "follows": 6,
+        "keep": 1,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 85.7,
+        "settledPct": 100,
+        "planPct": 85.7
+      },
+      "area": {
+        "places": 3,
+        "follows": 3,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "duration": {
+        "places": 2,
+        "follows": 1,
+        "keep": 1,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 50
+      },
+      "ability": {
+        "places": 4,
+        "follows": 2,
+        "keep": 2,
+        "change": 0,
+        "approved": 2,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "skill": {
+        "places": 2,
+        "follows": 1,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "damage type": {
+        "places": 2,
+        "follows": 1,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "condition": {
+        "places": 2,
+        "follows": 1,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "size": {
+        "places": 3,
+        "follows": 2,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 66.7,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "recharge": {
+        "places": 2,
+        "follows": 1,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "uses": {
+        "places": 2,
+        "follows": 2,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "charges": {
+        "places": 2,
+        "follows": 1,
+        "keep": 1,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 50,
+        "settledPct": 100,
+        "planPct": 50
+      },
+      "cost": {
+        "places": 4,
+        "follows": 1,
+        "keep": 3,
+        "change": 0,
+        "approved": 3,
+        "followsPct": 25,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "one link": {
+        "places": 4,
+        "follows": 1,
+        "keep": 2,
+        "change": 1,
+        "approved": 1,
+        "followsPct": 25,
+        "settledPct": 75,
+        "planPct": 33.3
+      },
+      "a list of links": {
+        "places": 10,
+        "follows": 7,
+        "keep": 3,
+        "change": 0,
+        "approved": 3,
+        "followsPct": 70,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "name": {
+        "places": 4,
+        "follows": 3,
+        "keep": 0,
+        "change": 1,
+        "approved": 0,
+        "followsPct": 75,
+        "settledPct": 75,
+        "planPct": 75
+      },
+      "prose": {
+        "places": 4,
+        "follows": 4,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "an optional value": {
+        "places": 13,
+        "follows": 9,
+        "keep": 2,
+        "change": 2,
+        "approved": 2,
+        "followsPct": 69.2,
+        "settledPct": 84.6,
+        "planPct": 81.8
+      },
+      "an ordered list": {
+        "places": 5,
+        "follows": 4,
+        "keep": 1,
+        "change": 0,
+        "approved": 1,
+        "followsPct": 80,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "a choice from a list": {
+        "places": 3,
+        "follows": 2,
+        "keep": 1,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 66.7,
+        "settledPct": 100,
+        "planPct": 66.7
+      },
+      "yes or no": {
+        "places": 1,
+        "follows": 1,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "words with usual wordings": {
+        "places": 1,
+        "follows": 1,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      },
+      "a short note": {
+        "places": 1,
+        "follows": 1,
+        "keep": 0,
+        "change": 0,
+        "approved": 0,
+        "followsPct": 100,
+        "settledPct": 100,
+        "planPct": 100
+      }
+    },
+    "byForm": {
+      "creature": {
+        "places": 56,
+        "follows": 41,
+        "keep": 12,
+        "change": 3,
+        "approved": 10,
+        "followsPct": 73.2,
+        "settledPct": 94.6,
+        "planPct": 89.1
+      },
+      "spell": {
+        "places": 33,
+        "follows": 22,
+        "keep": 9,
+        "change": 2,
+        "approved": 8,
+        "followsPct": 66.7,
+        "settledPct": 93.9,
+        "planPct": 88
+      },
+      "item": {
+        "places": 40,
+        "follows": 28,
+        "keep": 11,
+        "change": 1,
+        "approved": 10,
+        "followsPct": 70,
+        "settledPct": 97.5,
+        "planPct": 93.3
+      },
+      "equipment": {
+        "places": 36,
+        "follows": 26,
+        "keep": 9,
+        "change": 1,
+        "approved": 8,
+        "followsPct": 72.2,
+        "settledPct": 97.2,
+        "planPct": 92.9
+      },
+      "class": {
+        "places": 48,
+        "follows": 33,
+        "keep": 14,
+        "change": 1,
+        "approved": 11,
+        "followsPct": 68.8,
+        "settledPct": 97.9,
+        "planPct": 89.2
+      },
+      "subclass": {
+        "places": 33,
+        "follows": 22,
+        "keep": 9,
+        "change": 2,
+        "approved": 8,
+        "followsPct": 66.7,
+        "settledPct": 93.9,
+        "planPct": 88
+      },
+      "species": {
+        "places": 33,
+        "follows": 23,
+        "keep": 9,
+        "change": 1,
+        "approved": 8,
+        "followsPct": 69.7,
+        "settledPct": 97,
+        "planPct": 92
+      },
+      "background": {
+        "places": 28,
+        "follows": 20,
+        "keep": 7,
+        "change": 1,
+        "approved": 7,
+        "followsPct": 71.4,
+        "settledPct": 96.4,
+        "planPct": 95.2
+      },
+      "feat": {
+        "places": 32,
+        "follows": 23,
+        "keep": 8,
+        "change": 1,
+        "approved": 8,
+        "followsPct": 71.9,
+        "settledPct": 96.9,
+        "planPct": 95.8
+      },
+      "condition": {
+        "places": 19,
+        "follows": 12,
+        "keep": 6,
+        "change": 1,
+        "approved": 6,
+        "followsPct": 63.2,
+        "settledPct": 94.7,
+        "planPct": 92.3
+      }
+    },
+    "words": {
+      "buttons": {
+        "Apply": 1,
+        "Cancel": 2,
+        "Close": 4,
+        "Delete": 1,
+        "Dismiss": 1,
+        "Done": 3,
+        "Remove": 1,
+        "Remove all": 1,
+        "Remove column": 1,
+        "Remove row": 1,
+        "Remove table": 1,
+        "Take": 2
+      },
+      "adds": {
+        "+ Charges": 1,
+        "+ Column": 1,
+        "+ Damage": 1,
+        "+ Equipment option": 2,
+        "+ Language": 1,
+        "+ Legendary action": 2,
+        "+ Level": 1,
+        "+ Modifier": 1,
+        "+ Named benefit": 1,
+        "+ Option": 1,
+        "+ Option list": 1,
+        "+ PROSE_LABELS[field]": 1,
+        "+ Spellcasting": 1,
+        "+ Spells": 1,
+        "+ Stat block": 1,
+        "+ Variant": 3,
+        "+ Variant value": 1,
+        "+ capitalize(noun)": 2,
+        "+ field.label": 1,
+        "+ keyWord": 1,
+        "+ label": 5,
+        "+ noun": 1,
+        "+ sayText('class.glanceSpellcasting')": 1,
+        "+ sayText('feat.increaseName')": 1
+      },
+      "placeholders": {
+        "+ note": 1,
+        "+1": 2,
+        "1d6 + 1 daily at dawn": 1,
+        "Arrow": 1,
+        "Background description": 1,
+        "Background name": 1,
+        "Benefit name": 1,
+        "Choose a feat…": 1,
+        "Choose a tool…": 1,
+        "Choose…": 1,
+        "Class name": 1,
+        "Column name": 1,
+        "Comma-separated": 2,
+        "Condition name": 1,
+        "Creature name": 1,
+        "Equipment name": 1,
+        "Feat benefit text": 1,
+        "Feat name": 1,
+        "Feature name": 1,
+        "Item name": 1,
+        "Language": 1,
+        "Large Dragon, Neutral": 1,
+        "Link to…": 1,
+        "Name": 1,
+        "One-line summary": 1,
+        "Option list name": 1,
+        "Option name": 2,
+        "Other…": 1,
+        "Points": 1,
+        "Species name": 1,
+        "Spell name": 1,
+        "Subclass name": 1,
+        "Tagline": 1,
+        "This weapon": 1,
+        "Trait name": 1,
+        "Variant name": 1,
+        "Your name": 1,
+        "`${label}…`": 1,
+        "all components": 1,
+        "by whom…": 1,
+        "defaultIntro": 1,
+        "describe it": 1,
+        "field.label": 1,
+        "material, with any cost as printed": 1,
+        "no ability": 1,
+        "no armor": 1,
+        "none": 5,
+        "not a swarm": 1,
+        "note": 4,
+        "of the type…": 1,
+        "placeholder": 2,
+        "shortName({ ...stats, shortName: undefined }, draft.name)": 1,
+        "such as 40 ft. (wolf form only)": 1,
+        "such as Cleric": 1,
+        "such as each creature in a 15-foot Cone": 1,
+        "such as unimpeded by magical Darkness": 1,
+        "such as with Advantage if…": 1,
+        "such as with Mind Blank": 1,
+        "tags": 1,
+        "text.placeholder": 1,
+        "when it applies": 1,
+        "which you take when…": 1,
+        "with no final period": 1
+      }
+    }
+  },
+  "standards": {
+    "whole number": {
+      "control": "Scrub",
+      "file": "components/create/page/Scrub.tsx",
+      "needs": "The arrow keys once it has been clicked, as they work before a click"
+    },
+    "dice": {
+      "control": "DiceField",
+      "file": "components/create/page/DiceField.tsx",
+      "needs": "Its count and bonus as Scrubs: a drag, Shift for 10, a most, and Escape that keeps the card open"
+    },
+    "damage": {
+      "control": "DamageFields",
+      "file": "components/create/DamageFields.tsx",
+      "needs": "Nothing"
+    },
+    "DC": {
+      "control": "SlotForm, the DC fields: an ability, its Adjusted number, or Fixed",
+      "file": "components/create/SlotEditor.tsx, fields in lib/create/slots.ts",
+      "needs": "Nothing"
+    },
+    "attack bonus": {
+      "control": "SlotForm, the attack bonus fields: an ability and its Adjusted number",
+      "file": "components/create/SlotEditor.tsx, fields in lib/create/slots.ts",
+      "needs": "Nothing"
+    },
+    "distance": {
+      "control": "Feet (a Scrub in steps of 5, then \"ft.\")",
+      "file": "rulesets/dnd-5e-2024/forms/creature-fields.tsx",
+      "needs": "A file of its own"
+    },
+    "area": {
+      "control": "SlotForm, the `area` fields",
+      "file": "components/create/SlotEditor.tsx, fields in lib/create/slots.ts",
+      "needs": "Nothing"
+    },
+    "duration": {
+      "control": "PickList, the `duration` choices",
+      "file": "components/create/SlotEditor.tsx, choices in lib/create/slots.ts",
+      "needs": "Nothing"
+    },
+    "ability": {
+      "control": "ListPick for one, AbilityChips for several",
+      "file": "components/create/page/ListPick.tsx, components/create/page/Chips.tsx",
+      "needs": "Nothing"
+    },
+    "skill": {
+      "control": "ChipSet",
+      "file": "components/create/page/Chips.tsx",
+      "needs": "Nothing"
+    },
+    "damage type": {
+      "control": "ListPick for one, ChipSet for several",
+      "file": "components/create/page/ListPick.tsx, components/create/page/Chips.tsx",
+      "needs": "Nothing"
+    },
+    "condition": {
+      "control": "PickList, the `condition` choices",
+      "file": "components/create/SlotEditor.tsx, choices in lib/create/slots.ts",
+      "needs": "Nothing"
+    },
+    "size": {
+      "control": "ListPick",
+      "file": "components/create/page/ListPick.tsx",
+      "needs": "Nothing"
+    },
+    "recharge": {
+      "control": "RechargeField",
+      "file": "rulesets/dnd-5e-2024/forms/creature-fields.tsx",
+      "needs": "A shared file, and an amount regained (a DiceField, or all) for an item"
+    },
+    "uses": {
+      "control": "UsesField",
+      "file": "rulesets/dnd-5e-2024/forms/creature-fields.tsx",
+      "needs": "Nothing"
+    },
+    "charges": {
+      "control": "DiceField with `flat` and `bonus`",
+      "file": "components/create/page/DiceField.tsx",
+      "needs": "As for dice"
+    },
+    "cost": {
+      "control": "CostField (an amount and a coin)",
+      "file": "rulesets/dnd-5e-2024/forms/equipment-sheet.tsx",
+      "needs": "A shared file"
+    },
+    "one link": {
+      "control": "RefPick",
+      "file": "components/create/page/RefPick.tsx",
+      "needs": "The author's own library, for a subclass's class"
+    },
+    "a list of links": {
+      "control": "RefList (a RefPick or plain words, a count, a note, and × per row, over a RefSearch)",
+      "file": "components/create/page/RefList.tsx",
+      "needs": "Nothing"
+    },
+    "name": {
+      "control": "EditText",
+      "file": "components/create/page/EditText.tsx",
+      "needs": "Nothing"
+    },
+    "prose": {
+      "control": "EditText with `prose` (RulesField, RulesTextEditor)",
+      "file": "components/create/page/EditText.tsx",
+      "needs": "Nothing"
+    },
+    "an optional value": {
+      "control": "Optional (a faint + add, then the value and ×)",
+      "file": "components/create/page/Field.tsx",
+      "needs": "Nothing"
+    },
+    "an ordered list": {
+      "control": "EntryList",
+      "file": "components/create/page/EntryList.tsx",
+      "needs": "Nothing"
+    },
+    "a choice from a list": {
+      "control": "ListPick",
+      "file": "components/create/page/ListPick.tsx",
+      "needs": "Nothing"
+    },
+    "yes or no": {
+      "control": "ToggleChip",
+      "file": "components/create/page/Chips.tsx",
+      "needs": "Nothing"
+    },
+    "words with usual wordings": {
+      "control": "SuggestText",
+      "file": "components/create/page/SuggestText.tsx",
+      "needs": "Nothing"
+    },
+    "a short note": {
+      "control": "EditText",
+      "file": "components/create/page/EditText.tsx",
+      "needs": "Nothing"
+    }
+  },
+  "census": [
+    {
+      "kind": "whole number",
+      "forms": [
+        "creature"
+      ],
+      "place": "Armor Class, hit dice, ability scores, challenge rating",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "creature"
+      ],
+      "place": "Initiative and skill bonuses",
+      "control": "Adjusted",
+      "shown": "The derived number, underlined; colored once adjusted",
+      "edited": "Drag, arrow keys, or click and type, which stores the difference",
+      "cleared": "Set back to the derived number",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows",
+      "reason": "A Scrub that stores a difference"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "creature"
+      ],
+      "place": "A modifier in text",
+      "control": "SlotForm",
+      "shown": "Labeled fields in a popover, with the words they make",
+      "edited": "Fields, then Insert or Enter",
+      "cleared": "Can't be",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows",
+      "reason": "Pick the ability from a list; the proficiency bonus has nothing to edit"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "spell"
+      ],
+      "place": "Level and casting time amount",
+      "control": "Scrub over steps",
+      "shown": "An underlined word or number",
+      "edited": "Drag, arrow keys, or click and type",
+      "cleared": "Emptied, the old value comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "item"
+      ],
+      "place": "A modifier's value, and one per variant",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "equipment"
+      ],
+      "place": "Amounts, weights, armor, mount, and vehicle numbers",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "class"
+      ],
+      "place": "Skills and tools to choose, cantrips and prepared spells by level",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "class"
+      ],
+      "place": "A table column's values by level",
+      "control": "EditText",
+      "shown": "Underlined words",
+      "edited": "Type",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "keep",
+      "reason": "A column holds any words: a count, \"1d6\", or \"+2\""
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "class",
+        "subclass"
+      ],
+      "place": "The subclass levels",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "A set of levels out of 20, on the track the class page prints"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "class",
+        "subclass"
+      ],
+      "place": "A feature's level, and each repeat",
+      "control": "Scrub over steps",
+      "shown": "An underlined word or number",
+      "edited": "Drag, arrow keys, or click and type",
+      "cleared": "Emptied, the old value comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "feat"
+      ],
+      "place": "Least level and ability score",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "Every number of a modifier or grant, and the levels of its rows",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "creature",
+        "class",
+        "background"
+      ],
+      "place": "How many of an item: gear, starting equipment",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "spell",
+        "item"
+      ],
+      "place": "An embedded stat block's ability scores",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A number a phrase asks for: a count, a spell level",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows",
+      "reason": "Scrubbed in the slot form"
+    },
+    {
+      "kind": "whole number",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "How many dice, and what is added",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "A box takes “8d6 + 2” typed in one go, which a scrubbed number can't",
+      "approved": "spec, Intentionally separate: DiceField’s box"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "equipment"
+      ],
+      "place": "A weapon's two-handed die",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "A damage die, once or by level",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A roll in text",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "creature"
+      ],
+      "place": "A roll in text from a phrase",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "class"
+      ],
+      "place": "The hit die",
+      "control": "DiePick",
+      "shown": "A drawn die",
+      "edited": "A menu of dice",
+      "cleared": "Can't be",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "One die, never a count: DiceField with `one` is the same picker"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "creature"
+      ],
+      "place": "Hit dice",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "The size sets the die and Constitution the bonus, so only the count is the author's"
+    },
+    {
+      "kind": "dice",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "The die a table rolls",
+      "control": "button strip",
+      "shown": "A row of drawn dice",
+      "edited": "Press one",
+      "cleared": "Type over the header",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "change",
+      "reason": "DiePick in the table strip"
+    },
+    {
+      "kind": "damage",
+      "forms": [
+        "creature"
+      ],
+      "place": "An action's damage",
+      "control": "DamageFields",
+      "shown": "Dice, die, what's added, and type, under labels in a popover or as a row in a card",
+      "edited": "The fields; in a popover, then Insert or Update. Pressing the value opens them again",
+      "cleared": "Can't be",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "damage",
+      "forms": [
+        "creature"
+      ],
+      "place": "Damage in text from a phrase",
+      "control": "DamageFields",
+      "shown": "Dice, die, what's added, and type, under labels in a popover or as a row in a card",
+      "edited": "The fields; in a popover, then Insert or Update. Pressing the value opens them again",
+      "cleared": "Can't be",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows"
+    },
+    {
+      "kind": "damage",
+      "forms": [
+        "creature"
+      ],
+      "place": "Damage in text from /, \"Damage roll\", or typed",
+      "control": "DamageFields",
+      "shown": "Dice, die, what's added, and type, under labels in a popover or as a row in a card",
+      "edited": "The fields; in a popover, then Insert or Update. Pressing the value opens them again",
+      "cleared": "Can't be",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows"
+    },
+    {
+      "kind": "damage",
+      "forms": [
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "Damage in text",
+      "control": "DamageFields",
+      "shown": "Dice, die, what's added, and type, under labels in a popover or as a row in a card",
+      "edited": "The fields; in a popover, then Insert or Update. Pressing the value opens them again",
+      "cleared": "Can't be",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows"
+    },
+    {
+      "kind": "damage",
+      "forms": [
+        "equipment"
+      ],
+      "place": "A weapon's damage",
+      "control": "DamageFields",
+      "shown": "Dice, die, what's added, and type, under labels in a popover or as a row in a card",
+      "edited": "The fields; in a popover, then Insert or Update. Pressing the value opens them again",
+      "cleared": "Can't be",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "damage",
+      "forms": [
+        "spell",
+        "item"
+      ],
+      "place": "Damage in an embedded stat block",
+      "control": "DamageFields",
+      "shown": "Dice, die, what's added, and type, under labels in a popover or as a row in a card",
+      "edited": "The fields; in a popover, then Insert or Update. Pressing the value opens them again",
+      "cleared": "Can't be",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows"
+    },
+    {
+      "kind": "DC",
+      "forms": [
+        "creature"
+      ],
+      "place": "An action's save, and Spellcasting's",
+      "control": "Adjusted",
+      "shown": "The derived number, underlined; colored once adjusted",
+      "edited": "Drag, arrow keys, or click and type, which stores the difference",
+      "cleared": "Set back to the derived number",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "DC",
+      "forms": [
+        "creature"
+      ],
+      "place": "A DC in text, derived or fixed",
+      "control": "SlotForm",
+      "shown": "Labeled fields in a popover, with the words they make",
+      "edited": "Fields, then Insert or Enter",
+      "cleared": "Can't be",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows"
+    },
+    {
+      "kind": "DC",
+      "forms": [
+        "item"
+      ],
+      "place": "A spell's save DC",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "No ability gives an item's DC, so it is a plain number; print it \"DC 13\", as a creature's",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: Scrub in an Optional"
+    },
+    {
+      "kind": "attack bonus",
+      "forms": [
+        "creature"
+      ],
+      "place": "An action's attack",
+      "control": "Adjusted",
+      "shown": "The derived number, underlined; colored once adjusted",
+      "edited": "Drag, arrow keys, or click and type, which stores the difference",
+      "cleared": "Set back to the derived number",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "attack bonus",
+      "forms": [
+        "creature"
+      ],
+      "place": "An attack bonus in text",
+      "control": "SlotForm",
+      "shown": "Labeled fields in a popover, with the words they make",
+      "edited": "Fields, then Insert or Enter",
+      "cleared": "Can't be",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows"
+    },
+    {
+      "kind": "attack bonus",
+      "forms": [
+        "item"
+      ],
+      "place": "A spell's attack bonus",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "No ability gives it; a plain signed number",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: Scrub in an Optional"
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "creature"
+      ],
+      "place": "Walking speed, reach, range",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows",
+      "reason": "The same steps and \"ft.\""
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "creature"
+      ],
+      "place": "Other speeds, senses, telepathy, long range",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Raise the \"—\" above 0",
+      "removed": "Lower it to 0",
+      "verdict": "follows",
+      "reason": "How it is left out counts under \"an optional value\""
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "equipment"
+      ],
+      "place": "A weapon's range",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows"
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "spell"
+      ],
+      "place": "Range",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Pick from \"none\"",
+      "removed": "Pick \"none\"",
+      "verdict": "follows",
+      "reason": "Steps of 5 in feet, 1 in miles"
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "species"
+      ],
+      "place": "Speed",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows",
+      "reason": "Prints \"30 feet\", as the species page does"
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "species"
+      ],
+      "place": "Height",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "A least and a most in whole feet, stored as the words they print"
+    },
+    {
+      "kind": "distance",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A distance a phrase asks for",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows",
+      "reason": "In steps of 5, then \"ft.\""
+    },
+    {
+      "kind": "area",
+      "forms": [
+        "spell"
+      ],
+      "place": "The Range line's area",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows",
+      "reason": "The area form's fields, on the line"
+    },
+    {
+      "kind": "area",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "An area in text",
+      "control": "SlotForm",
+      "shown": "Labeled fields in a popover, with the words they make",
+      "edited": "Fields, then Insert or Enter",
+      "cleared": "Can't be",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows"
+    },
+    {
+      "kind": "area",
+      "forms": [
+        "creature"
+      ],
+      "place": "Whom a save targets",
+      "control": "SlotForm",
+      "shown": "Labeled fields in a popover, with the words they make",
+      "edited": "Fields, then Insert or Enter",
+      "cleared": "Can't be",
+      "added": "Typed",
+      "removed": "Typed",
+      "verdict": "follows",
+      "reason": "A one-line text with the area form beside it"
+    },
+    {
+      "kind": "duration",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "How long something lasts, in text",
+      "control": "PickList",
+      "shown": "A search box over its choices, in a popover",
+      "edited": "Type, arrow, Enter",
+      "cleared": "×",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "follows",
+      "reason": "Text by the contract, so nothing reopens it"
+    },
+    {
+      "kind": "duration",
+      "forms": [
+        "spell"
+      ],
+      "place": "The Duration and Casting Time lines",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "Stored as an amount and a unit, which filters and checks read; a list of phrases can't give them"
+    },
+    {
+      "kind": "ability",
+      "forms": [
+        "creature",
+        "item",
+        "equipment",
+        "class"
+      ],
+      "place": "The one ability a value uses",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows",
+      "reason": "Reads \"STR\" on two forms and \"Strength\" on two: see the words table"
+    },
+    {
+      "kind": "ability",
+      "forms": [
+        "class",
+        "subclass",
+        "species",
+        "feat",
+        "background"
+      ],
+      "place": "Several abilities",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows"
+    },
+    {
+      "kind": "ability",
+      "forms": [
+        "creature"
+      ],
+      "place": "Saving throw proficiencies",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "keep",
+      "reason": "A chip under each score, carrying the save it changes",
+      "approved": "spec for #957: ChipSet leaves a chip that does more than turn on and off"
+    },
+    {
+      "kind": "ability",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "An ability in text",
+      "control": "PickList",
+      "shown": "A search box over its choices, in a popover",
+      "edited": "Type, arrow, Enter",
+      "cleared": "×",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "keep",
+      "reason": "A word, not a value (contract); typing narrows it, which a browser list in a text can't",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: a pick list on insert, then typed"
+    },
+    {
+      "kind": "skill",
+      "forms": [
+        "class",
+        "subclass",
+        "species",
+        "feat",
+        "background"
+      ],
+      "place": "Several skills",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows"
+    },
+    {
+      "kind": "skill",
+      "forms": [
+        "creature"
+      ],
+      "place": "Skills",
+      "control": "CycleChip",
+      "shown": "One chip with the state in force",
+      "edited": "Press it for the next state",
+      "cleared": "Press on round to the first state",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "keep",
+      "reason": "Three states and a bonus each, where a chip holds two",
+      "approved": "spec for #957: ChipSet leaves a chip that does more than turn on and off"
+    },
+    {
+      "kind": "damage type",
+      "forms": [
+        "creature"
+      ],
+      "place": "Resistances, vulnerabilities, damage immunities",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows"
+    },
+    {
+      "kind": "damage type",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A damage type in text",
+      "control": "PickList",
+      "shown": "A search box over its choices, in a popover",
+      "edited": "Type, arrow, Enter",
+      "cleared": "×",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "keep",
+      "reason": "A word (contract)",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: a pick list on insert, then typed"
+    },
+    {
+      "kind": "condition",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A condition in text",
+      "control": "PickList",
+      "shown": "A search box over its choices, in a popover",
+      "edited": "Type, arrow, Enter",
+      "cleared": "×",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "follows"
+    },
+    {
+      "kind": "condition",
+      "forms": [
+        "creature"
+      ],
+      "place": "Condition immunities",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "keep",
+      "reason": "A chip each, as the damage immunities above them, where text picks one from a list",
+      "approved": "spec for #952: condition immunities become chips"
+    },
+    {
+      "kind": "size",
+      "forms": [
+        "creature",
+        "species"
+      ],
+      "place": "Size",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "size",
+      "forms": [
+        "creature"
+      ],
+      "place": "A second size, a swarm's size",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Pick from \"none\"",
+      "removed": "Pick \"none\"",
+      "verdict": "follows",
+      "reason": "In its card: \"+ Second size\" with ×, and a list with \"not a swarm\""
+    },
+    {
+      "kind": "size",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A creature size in text",
+      "control": "PickList",
+      "shown": "A search box over its choices, in a popover",
+      "edited": "Type, arrow, Enter",
+      "cleared": "×",
+      "added": "/ in the text, then its picker",
+      "removed": "Backspace, as text",
+      "verdict": "keep",
+      "reason": "A word (contract)",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: a pick list on insert, then typed"
+    },
+    {
+      "kind": "recharge",
+      "forms": [
+        "creature"
+      ],
+      "place": "An action's recharge",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Pick from \"none\"",
+      "removed": "Pick \"none\"",
+      "verdict": "follows"
+    },
+    {
+      "kind": "recharge",
+      "forms": [
+        "item"
+      ],
+      "place": "How charges come back",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "An amount and a time, where a creature's is a roll; both read when first",
+      "approved": "spec, Intentionally separate: the two recharges"
+    },
+    {
+      "kind": "uses",
+      "forms": [
+        "creature"
+      ],
+      "place": "An action's daily uses, legendary uses",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Raise the \"—\" above 0",
+      "removed": "Lower it to 0",
+      "verdict": "follows"
+    },
+    {
+      "kind": "uses",
+      "forms": [
+        "creature"
+      ],
+      "place": "How often a spell is cast",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Raise the \"—\" above 0",
+      "removed": "Lower it to 0",
+      "verdict": "follows",
+      "reason": "0 reads \"at will\", which is what it means"
+    },
+    {
+      "kind": "charges",
+      "forms": [
+        "item"
+      ],
+      "place": "Charges held",
+      "control": "DiceField",
+      "shown": "A box, a drawn die, and a box",
+      "edited": "Type or arrow up and down in a box; a menu of dice",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "Remove, in the card",
+      "verdict": "follows"
+    },
+    {
+      "kind": "charges",
+      "forms": [
+        "item"
+      ],
+      "place": "Charges a casting costs",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "A least and a most, never dice"
+    },
+    {
+      "kind": "cost",
+      "forms": [
+        "equipment"
+      ],
+      "place": "A price, and a variant's",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "cost",
+      "forms": [
+        "spell"
+      ],
+      "place": "A material's cost",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "keep",
+      "reason": "Stored in GP alone, for filters; the material's words print the coin",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: a GP Scrub where only GP is stored"
+    },
+    {
+      "kind": "cost",
+      "forms": [
+        "class",
+        "background"
+      ],
+      "place": "Starting gold",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "Stored in GP alone",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: a GP Scrub where only GP is stored"
+    },
+    {
+      "kind": "cost",
+      "forms": [
+        "class"
+      ],
+      "place": "What a class option costs",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "A number of what the class counts, not of coins",
+      "approved": "spec, Intentionally separate: the two CostFields"
+    },
+    {
+      "kind": "one link",
+      "forms": [
+        "background"
+      ],
+      "place": "The feat and the tool",
+      "control": "RefPick",
+      "shown": "The entry's name, with an arrow",
+      "edited": "Type a name and pick",
+      "cleared": "Empty it",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "one link",
+      "forms": [
+        "subclass"
+      ],
+      "place": "The class",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "change",
+      "reason": "RefPick, with \"Your library\" as a heading"
+    },
+    {
+      "kind": "one link",
+      "forms": [
+        "equipment"
+      ],
+      "place": "A weapon's mastery",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "Eight rules primitives, chosen by eye"
+    },
+    {
+      "kind": "one link",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "A library link in text",
+      "control": "PickList",
+      "shown": "A search box over its choices, in a popover",
+      "edited": "Type, arrow, Enter",
+      "cleared": "×",
+      "added": "/ in the text",
+      "removed": "× on the chip",
+      "verdict": "keep",
+      "reason": "A chip in a text opens a popover; @ and the chip search the same library",
+      "approved": "Object contract, decision 5 of the combined list, accepted by the owner: PickList for a link"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "Tools, classes, and spells of a modifier or grant",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "item"
+      ],
+      "place": "Base items and exceptions",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "item"
+      ],
+      "place": "An item's spells",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows",
+      "reason": "With a cost, a DC, and a bonus under each"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "class",
+        "background"
+      ],
+      "place": "Starting equipment",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows",
+      "reason": "With a count"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "creature"
+      ],
+      "place": "Gear",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "creature"
+      ],
+      "place": "Spells and their daily uses",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows",
+      "reason": "With casts per day"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "class"
+      ],
+      "place": "Tools the class trains",
+      "control": "RefList",
+      "shown": "A row per entry: its picker, a count, a note, ×",
+      "edited": "The row's picker, count, and note",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "class"
+      ],
+      "place": "The spell list",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "A table by level, most of it read from the spells themselves",
+      "approved": "spec for #952, Kept as they are"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "spell"
+      ],
+      "place": "Classes",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "keep",
+      "reason": "A dozen classes, on or off, with no notes",
+      "approved": "spec for #952, Kept as they are"
+    },
+    {
+      "kind": "a list of links",
+      "forms": [
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "Weapon properties, armor and weapon groups, kinds of tool",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "keep",
+      "reason": "Short fixed sets with no notes",
+      "approved": "spec for #952, Kept as they are: short fixed sets as chips"
+    },
+    {
+      "kind": "name",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "The entry's name",
+      "control": "EditText",
+      "shown": "Underlined words",
+      "edited": "Type",
+      "cleared": "Empty it",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "name",
+      "forms": [
+        "creature",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "feat",
+        "condition"
+      ],
+      "place": "A part's name: an action, a feature, a variant, a column",
+      "control": "EditText",
+      "shown": "Underlined words",
+      "edited": "Type",
+      "cleared": "Empty it",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "name",
+      "forms": [
+        "spell",
+        "item"
+      ],
+      "place": "An embedded stat block's name, type line, and printed lines",
+      "control": "EditText",
+      "shown": "Underlined words",
+      "edited": "Type",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "follows"
+    },
+    {
+      "kind": "name",
+      "forms": [
+        "creature"
+      ],
+      "place": "Tags and languages, several names on one line",
+      "control": "EditList",
+      "shown": "Underlined words with commas",
+      "edited": "Type, with a comma between",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "change",
+      "reason": "Languages have rows with suggestions in a species or feat; use those. Tags stay a line"
+    },
+    {
+      "kind": "prose",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "The main rules text",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "prose",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "The description",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "prose",
+      "forms": [
+        "spell",
+        "item"
+      ],
+      "place": "An embedded stat block's traits and actions",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "prose",
+      "forms": [
+        "spell",
+        "class",
+        "background"
+      ],
+      "place": "A short text that holds links: a casting trigger, a starting equipment line",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "follows",
+      "reason": "The editor's one-line form"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "item",
+        "equipment",
+        "class",
+        "background",
+        "feat"
+      ],
+      "place": "Weight, cost, DC, gold, level, recharge",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "A modifier's or grant's optional parts",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows",
+      "reason": "The same add and ×"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "item",
+        "class"
+      ],
+      "place": "A part with a card or a section: charges, spells, spellcasting",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "A faint \"+ Part\"",
+      "removed": "Remove, in the card",
+      "verdict": "follows",
+      "reason": "The same add; Remove is a word in a card's foot and × on a line"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "creature"
+      ],
+      "place": "Skills, resistances, gear, spellcasting, a section",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "A faint \"+ Part\"",
+      "removed": "Remove, in the card",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "creature"
+      ],
+      "place": "Speeds, senses, daily uses",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Raise the \"—\" above 0",
+      "removed": "Lower it to 0",
+      "verdict": "keep",
+      "reason": "A dash for none: typing over it is quicker than adding each one",
+      "approved": "spec, Intentionally separate: a dash for none"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "creature"
+      ],
+      "place": "Telepathy",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Raise the \"—\" above 0",
+      "removed": "Lower it to 0",
+      "verdict": "change",
+      "reason": "Shows \"— ft.\" for none, and no decision names it with the speeds, senses, and uses"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "creature"
+      ],
+      "place": "A text of an action, or a spellcasting note",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "equipment"
+      ],
+      "place": "A tool's Craft",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "class",
+        "feat"
+      ],
+      "place": "Repeatable",
+      "control": "prose",
+      "shown": "A box with the text as it prints",
+      "edited": "The rules-text editor",
+      "cleared": "Empty it",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "spell"
+      ],
+      "place": "Area, material, cost",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "change",
+      "reason": "The V, S, M chips stay; Costs GP is still a chip"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "equipment"
+      ],
+      "place": "The most Dexterity adds",
+      "control": "Scrub",
+      "shown": "An underlined number",
+      "edited": "Drag, arrow keys (Shift for 10), or click and type",
+      "cleared": "Emptied, the old number comes back",
+      "added": "A faint \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "equipment"
+      ],
+      "place": "Variants",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "A faint \"+ Part\"",
+      "removed": "Remove, in the card",
+      "verdict": "follows",
+      "reason": "The same add, and × on their heading"
+    },
+    {
+      "kind": "an optional value",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "feat",
+        "condition"
+      ],
+      "place": "Notes left empty",
+      "control": "EditText",
+      "shown": "Underlined words",
+      "edited": "Type",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "keep",
+      "reason": "A one-word box costs less room than an add",
+      "approved": "spec for #957, Kept: empty notes"
+    },
+    {
+      "kind": "an ordered list",
+      "forms": [
+        "creature",
+        "class",
+        "subclass",
+        "species",
+        "feat",
+        "condition"
+      ],
+      "place": "Actions, features, options, traits, benefits, effects",
+      "control": "EntryList",
+      "shown": "A paragraph per item",
+      "edited": "Click it for its card; ↑ and ↓ in the card",
+      "cleared": "Remove every item",
+      "added": "A faint \"+ Part\"",
+      "removed": "Remove, in the card",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an ordered list",
+      "forms": [
+        "spell",
+        "item"
+      ],
+      "place": "An embedded stat block's traits and actions",
+      "control": "EntryList",
+      "shown": "A paragraph per item",
+      "edited": "Click it for its card; ↑ and ↓ in the card",
+      "cleared": "Remove every item",
+      "added": "A faint \"+ Part\"",
+      "removed": "Remove, in the card",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an ordered list",
+      "forms": [
+        "creature"
+      ],
+      "place": "An action's damage rolls",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an ordered list",
+      "forms": [
+        "item",
+        "equipment",
+        "class",
+        "background"
+      ],
+      "place": "Rows whose order prints: variants, equipment options, columns",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "follows"
+    },
+    {
+      "kind": "an ordered list",
+      "forms": [
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "Rows whose order doesn't print: modifiers, grants, stat blocks, option lists",
+      "control": "rows",
+      "shown": "A row per item",
+      "edited": "In the row; no reordering",
+      "cleared": "Remove every row",
+      "added": "The From Library search, or \"+ Part\"",
+      "removed": "×",
+      "verdict": "keep",
+      "reason": "Nothing printed follows their order",
+      "approved": "spec for #957 and Left out: reordering only where order prints"
+    },
+    {
+      "kind": "a choice from a list",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "species",
+        "feat",
+        "subclass"
+      ],
+      "place": "Type, school, rarity, group, kind, category, progression",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "follows"
+    },
+    {
+      "kind": "a choice from a list",
+      "forms": [
+        "creature"
+      ],
+      "place": "Armor",
+      "control": "ListPick",
+      "shown": "The word in force, underlined, with an arrow",
+      "edited": "The browser's own list",
+      "cleared": "Only where the list has a \"none\"",
+      "added": "Pick from \"none\"",
+      "removed": "Pick \"none\"",
+      "verdict": "follows",
+      "reason": "With \"other…\" for words of one's own"
+    },
+    {
+      "kind": "a choice from a list",
+      "forms": [
+        "creature"
+      ],
+      "place": "Initiative proficiency",
+      "control": "CycleChip",
+      "shown": "One chip with the state in force",
+      "edited": "Press it for the next state",
+      "cleared": "Press on round to the first state",
+      "added": "Always there",
+      "removed": "Can't be",
+      "verdict": "keep",
+      "reason": "Reads as the skills' proficiency does"
+    },
+    {
+      "kind": "yes or no",
+      "forms": [
+        "creature",
+        "spell",
+        "item",
+        "equipment",
+        "class",
+        "background"
+      ],
+      "place": "Lair, Ritual, Concentration, Cursed, Attunement, Consumed, Hover",
+      "control": "chips",
+      "shown": "A chip per choice, filled when on",
+      "edited": "Press a chip",
+      "cleared": "Press it again",
+      "added": "Press its chip",
+      "removed": "Press the chip again",
+      "verdict": "follows"
+    },
+    {
+      "kind": "words with usual wordings",
+      "forms": [
+        "item",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "feat"
+      ],
+      "place": "Who may attune, ammunition, storage, a prerequisite, a language",
+      "control": "SuggestText",
+      "shown": "Underlined words with an arrow",
+      "edited": "Type, or pick a usual wording",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "follows"
+    },
+    {
+      "kind": "a short note",
+      "forms": [
+        "creature",
+        "spell",
+        "equipment",
+        "class",
+        "subclass",
+        "species",
+        "background",
+        "item"
+      ],
+      "place": "Notes, a tagline, a material, a line in other words",
+      "control": "EditText",
+      "shown": "Underlined words",
+      "edited": "Type",
+      "cleared": "Empty it",
+      "added": "Type in the empty box",
+      "removed": "Empty it",
+      "verdict": "follows"
+    }
+  ],
+  "behaviour": {
+    "numbers": {
+      "Scrub": {
+        "file": "components/create/page/Scrub.tsx",
+        "ArrowUp on focus": "9 → 10",
+        "ArrowUp on focus: focus": "Hit dice",
+        "Shift+ArrowUp on focus": "9 → 19",
+        "Shift+ArrowUp on focus: focus": "Hit dice",
+        "Click, then ArrowUp": "9 → 10",
+        "Click, then ArrowUp: focus": "Hit dice",
+        "Type 4, Enter": "9 → 4",
+        "Type 4, Enter: focus": "Hit dice",
+        "Type 4, Escape": "9 → 9",
+        "Type 4, Escape: focus": "Hit dice",
+        "Empty it, Tab": "9 → 9",
+        "Empty it, Tab: focus": "Lock hit dice",
+        "Type 99999, Tab": "9 → 99",
+        "Type 99999, Tab: focus": "Lock hit dice",
+        "Drag up 60px": "9 → 14",
+        "Drag up 60px: focus": "Hit dice"
+      },
+      "DiceField count": {
+        "file": "components/create/page/DiceField.tsx",
+        "ArrowUp on focus": "7 → 8",
+        "ArrowUp on focus: focus": "Charges",
+        "Shift+ArrowUp on focus": "7 → 17",
+        "Shift+ArrowUp on focus: focus": "Charges",
+        "Click, then ArrowUp": "7 → 8",
+        "Click, then ArrowUp: focus": "Charges",
+        "Type 4, Enter": "7 → 4",
+        "Type 4, Enter: focus": "Charges",
+        "Type 4, Escape": "7 → 7",
+        "Type 4, Escape: focus": "Charges",
+        "Empty it, Tab": "7 → 7",
+        "Empty it, Tab: focus": "Charges: die: fixed",
+        "Type 99999, Tab": "7 → 999",
+        "Type 99999, Tab: focus": "Charges: die: fixed",
+        "Drag up 60px": "7 → 7",
+        "Drag up 60px: focus": "Charges"
+      },
+      "Slot form number": {
+        "file": "components/create/SlotEditor.tsx",
+        "ArrowUp on focus": "20 → 25",
+        "ArrowUp on focus: focus": "Size",
+        "Shift+ArrowUp on focus": "20 → 70",
+        "Shift+ArrowUp on focus: focus": "Size",
+        "Click, then ArrowUp": "20 → 25",
+        "Click, then ArrowUp: focus": "Size",
+        "Type 4, Enter": "20 → the control closed",
+        "Type 4, Enter: focus": "the text",
+        "Type 4, Escape": "20 → 20",
+        "Type 4, Escape: focus": "Size",
+        "Empty it, Tab": "20 → 20",
+        "Empty it, Tab: focus": "Shape",
+        "Type 99999, Tab": "20 → 5280",
+        "Type 99999, Tab: focus": "Shape",
+        "Drag up 60px": "20 → 45",
+        "Drag up 60px: focus": "Size"
+      },
+      "Stat block score": {
+        "file": "components/create/page/Scrub.tsx",
+        "ArrowUp on focus": "19 → 20",
+        "ArrowUp on focus: focus": "STR",
+        "Shift+ArrowUp on focus": "19 → 29",
+        "Shift+ArrowUp on focus: focus": "STR",
+        "Click, then ArrowUp": "19 → 20",
+        "Click, then ArrowUp: focus": "STR",
+        "Type 4, Enter": "19 → 4",
+        "Type 4, Enter: focus": "STR",
+        "Type 4, Escape": "19 → 19",
+        "Type 4, Escape: focus": "STR",
+        "Empty it, Tab": "19 → 19",
+        "Empty it, Tab: focus": "DEX",
+        "Type 99999, Tab": "19 → 30",
+        "Type 99999, Tab: focus": "DEX",
+        "Drag up 60px": "19 → 24",
+        "Drag up 60px: focus": "STR"
+      }
+    },
+    "surfaces": {
+      "Editor card": {
+        "file": "components/create/page/EditableLine.tsx",
+        "Opens": "stays open; focus on the card",
+        "Escape": "closes; focus on the line",
+        "Tab": "stays open; focus on Name",
+        "ArrowDown": "stays open; focus on the card",
+        "End": "stays open; focus on the card",
+        "Enter": "stays open; focus on the card",
+        "Press outside, in the card": "stays open; focus on the card",
+        "Press outside, on the page": "closes; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Rules-text / menu": {
+        "file": "components/shared/RulesTextEditor.tsx",
+        "Opens": "stays open, card stays; focus on the text",
+        "Escape": "closes, card stays; focus on the text",
+        "Tab": "closes, card stays, the value changed; focus on the text",
+        "ArrowDown": "stays open, card stays, highlight Bulleted listOne item  → Numbered listSteps in ; focus on the text",
+        "End": "stays open, card stays; focus on the text",
+        "Enter": "closes, card stays, the value changed; focus on the text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Rules-text @ menu": {
+        "file": "components/shared/RulesTextEditor.tsx",
+        "Opens": "stays open, card stays; focus on the text",
+        "Escape": "closes, card stays; focus on the text",
+        "Tab": "closes, card stays, the value changed; focus on the text",
+        "ArrowDown": "stays open, card stays, highlight ProneCondition → ProficiencyGlossary; focus on the text",
+        "End": "stays open, card stays; focus on the text",
+        "Enter": "closes, card stays, the value changed; focus on the text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Slot form (damage)": {
+        "file": "components/create/SlotEditor.tsx",
+        "Opens": "stays open, card stays; focus on Dice: number of dice",
+        "Escape": "closes, card stays; focus on the text",
+        "Tab": "stays open, card stays; focus on Dice: die: 6d6",
+        "ArrowDown": "stays open, card stays; focus on Dice: number of dice",
+        "End": "stays open, card stays; focus on Dice: number of dice",
+        "Enter": "closes, card stays, the value changed; focus on the text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Species/Create speciesCreate · D"
+      },
+      "Slot list (ability)": {
+        "file": "components/shared/Combobox.tsx (PickList)",
+        "Opens": "stays open, card stays; focus on Ability",
+        "Escape": "closes, card stays; focus on the text",
+        "Tab": "closes, card stays; focus on Later: trait 1",
+        "ArrowDown": "stays open, card stays, highlight Strength → Dexterity; focus on Ability",
+        "End": "stays open, card stays; focus on Ability",
+        "Enter": "closes, card stays, the value changed; focus on the text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Slot form, opened again": {
+        "file": "components/create/SlotEditor.tsx",
+        "Opens": "stays open, card stays; focus on Dice: number of dice",
+        "Escape": "closes, card stays; focus on the text",
+        "Tab": "stays open, card stays; focus on Dice: die: 6d6",
+        "ArrowDown": "stays open, card stays; focus on Dice: number of dice",
+        "End": "stays open, card stays; focus on Dice: number of dice",
+        "Enter": "closes, card stays; focus on the text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Link picker": {
+        "file": "components/shared/Combobox.tsx (PickList)",
+        "Opens": "stays open; focus on Link to",
+        "Escape": "closes; focus on the text",
+        "Tab": "closes; focus on the text",
+        "ArrowDown": "stays open; focus on Link to",
+        "End": "stays open; focus on Link to",
+        "Enter": "closes, the value changed; focus on the text",
+        "Press outside, in the card": "stays open; focus on Link to",
+        "Press outside, on the page": "closes; focus on Library/Spells/Create spellCreate · Fog "
+      },
+      "Combobox (a ref)": {
+        "file": "components/create/page/RefPick.tsx",
+        "Opens": "stays open, card stays; focus on Tool",
+        "Escape": "closes, card stays; focus on Tool",
+        "Tab": "closes, card stays; focus on Tool note",
+        "ArrowDown": "stays open, card stays, highlight Thieves' Tools → Tinker's Tools; focus on Tool",
+        "End": "stays open, card stays; focus on Tool",
+        "Enter": "closes, card stays; focus on Tool",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Backgrounds/Create backgroundCre"
+      },
+      "Suggested words": {
+        "file": "components/create/page/SuggestText.tsx",
+        "Opens": "stays open, card stays; focus on Prerequisite text",
+        "Escape": "closes, card stays; focus on Prerequisite text",
+        "Tab": "closes, card stays; focus on Done",
+        "ArrowDown": "stays open, card stays, highlight Strength or Dexterity  → Fighting Style Feature; focus on Prerequisite text",
+        "End": "stays open, card stays; focus on Prerequisite text",
+        "Enter": "closes, card stays; focus on Prerequisite text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Feats/Create featCreate · Grappl"
+      },
+      "From Library search": {
+        "file": "components/create/page/RefSearch.tsx",
+        "Opens": "stays open, card stays; focus on Add a spell from the library",
+        "Escape": "closes, card stays; focus on Add a spell from the library",
+        "Tab": "closes, card stays; focus on + Note",
+        "ArrowDown": "stays open, card stays, highlight FireballSpell → Fire BoltSpell; focus on Add a spell from the library",
+        "End": "stays open, card stays; focus on Add a spell from the library",
+        "Enter": "closes, card stays, the value changed; focus on Add a spell from the library",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Die menu": {
+        "file": "components/create/page/DiePick.tsx",
+        "Opens": "stays open, card stays; focus on Charges: die",
+        "Escape": "closes, card stays; focus on Charges: die: fixed",
+        "Tab": "stays open, card stays, highlight none → d2; focus on d2",
+        "ArrowDown": "stays open, card stays; focus on Charges: die",
+        "End": "stays open, card stays; focus on Charges: die",
+        "Enter": "stays open, card stays; focus on Charges: die",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Magic Items/Create magic itemCre"
+      },
+      "Selection bar": {
+        "file": "components/shared/RulesTextEditor.tsx",
+        "Opens": "stays open, card stays; focus on the text",
+        "Escape": "closes, card stays; focus on the text",
+        "Tab": "closes, card stays; focus on the page",
+        "ArrowDown": "closes, card stays; focus on the text",
+        "End": "closes, card stays; focus on the text",
+        "Enter": "closes, card stays, the value changed; focus on the text",
+        "Press outside, in the card": "closes, card stays; focus on the card",
+        "Press outside, on the page": "closes, card closes too; focus on Library/Creatures/Create creatureCreate "
+      },
+      "Suggestion popover": {
+        "file": "components/create/Suggest.tsx",
+        "Opens": "stays open; focus on AC 12 is below CR 1's 13",
+        "Escape": "closes; focus on AC 12 is below CR 1's 13",
+        "Tab": "stays open; focus on Dismiss",
+        "ArrowDown": "stays open; focus on AC 12 is below CR 1's 13",
+        "End": "stays open; focus on AC 12 is below CR 1's 13",
+        "Enter": "stays open; focus on AC 12 is below CR 1's 13",
+        "Press outside, in the card": "stays open; focus on AC 12 is below CR 1's 13",
+        "Press outside, on the page": "closes; focus on Library/Creatures/Create creatureCreateN"
+      }
+    },
+    "probes": {
+      "Emptying an optional text: whether its box stays": {
+        "creature spellcasting note, emptied": "stays"
+      },
+      "Emptying an optional text: a creature action read from the library": {
+        "onHit": "stays",
+        "focus": "the text"
+      },
+      "Emptying an optional text: a tool's Craft": "stays",
+      "Emptying an optional text: a feat's Repeatable": "stays",
+      "Tab out of a long list": {
+        "firstTab": "Tool note",
+        "secondTab": "Choose one kind"
+      },
+      "A die menu, opened from the keyboard": "the arrow reaches an item",
+      "The / menu, per field": {
+        "Multiclassing": [
+          "Bulleted list",
+          "Numbered list",
+          "Table",
+          "Run-in heading",
+          "Damage",
+          "Dice",
+          "Area",
+          "Ability",
+          "Condition",
+          "Damage type",
+          "Duration"
+        ],
+        "Option list intro": [
+          "Bulleted list",
+          "Numbered list",
+          "Table",
+          "Run-in heading"
+        ]
+      },
+      "The / menu in a creature trait": [
+        "Bulleted listOne item per line",
+        "Numbered listSteps in order",
+        "TableA grid with a header row",
+        "Run-in headingA bold-italic lead: Heading.",
+        "AreaSize and shape",
+        "AbilitySave or check",
+        "ConditionLinked",
+        "Damage typeA word",
+        "DurationHow long it lasts",
+        "Saving throw effectPhrase",
+        "Save or conditionPhrase",
+        "Attack bonusFrom an ability",
+        "Save DCFrom an ability, or fixed",
+        "Damage rollDice and type",
+        "Ability modifierFrom an ability",
+        "Proficiency bonus+3"
+      ],
+      "Undo inside a text, then on the page": {
+        "undoInText": "restores the text",
+        "undoInNameBox": "restores the name"
+      }
+    },
+    "errors": []
+  },
+  "checks": [
+    {
+      "name": "a breath and charges: not offered as text",
+      "saw": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition"
+      ],
+      "holds": true
+    },
+    {
+      "name": "a list of links, a class's tools: a picker per row",
+      "saw": {
+        "boxes": [
+          "Add a tool"
+        ]
+      },
+      "holds": true
+    },
+    {
+      "name": "a list of links, gear: a row's entry is changed in place",
+      "saw": {
+        "pickers": [
+          "Gear 1",
+          "Gear 2",
+          "Gear 3",
+          "Add to Gear from the library"
+        ]
+      },
+      "holds": true
+    },
+    {
+      "name": "a list of links, spells: a row's spell is changed in place",
+      "saw": {
+        "pickers": 9
+      },
+      "holds": true
+    },
+    {
+      "name": "a number a phrase asks for: scrubbed, a distance in fives",
+      "saw": {
+        "before": "20",
+        "after": "25"
+      },
+      "holds": true
+    },
+    {
+      "name": "a second size: an add with an ×",
+      "saw": {
+        "removes": 1
+      },
+      "holds": true
+    },
+    {
+      "name": "a spell's range in feet: steps of 5",
+      "saw": {
+        "before": "120",
+        "after": "125"
+      },
+      "holds": true
+    },
+    {
+      "name": "a stat block: the page's own controls",
+      "saw": {
+        "scrubbed": 6,
+        "numberFields": 0,
+        "texts": 14
+      },
+      "holds": true
+    },
+    {
+      "name": "ability modifier, creature text: the form adds it and opens again",
+      "saw": {
+        "added": {
+          "controls": [
+            "Ability"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Ability"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "area, text: the form adds it and opens again from its words",
+      "saw": {
+        "added": {
+          "controls": [
+            "Size",
+            "Shape"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Size",
+            "Shape"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "area, the Range line: a width for a line and a height for a cylinder",
+      "saw": {
+        "line": [
+          "+ Width"
+        ],
+        "cylinder": [
+          "+ Height"
+        ]
+      },
+      "holds": true
+    },
+    {
+      "name": "area, whom a save targets: the area form beside the line",
+      "saw": {
+        "fields": [
+          "Size",
+          "Shape"
+        ]
+      },
+      "holds": true
+    },
+    {
+      "name": "attack bonus, creature text: the form adds it and opens again",
+      "saw": {
+        "added": {
+          "controls": [
+            "Ability",
+            "Bonus"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Ability",
+            "Bonus"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "condition immunities: a chip each",
+      "saw": {
+        "chips": 18
+      },
+      "holds": true
+    },
+    {
+      "name": "condition, text: added and reopened in the list of conditions",
+      "saw": {
+        "added": 15,
+        "again": 15
+      },
+      "holds": true
+    },
+    {
+      "name": "damage rolls of an action: the order can be changed",
+      "saw": {
+        "moves": 4
+      },
+      "holds": true
+    },
+    {
+      "name": "damage, an action and a weapon: rows of the same fields",
+      "saw": {
+        "weapon": 1,
+        "row": 1
+      },
+      "holds": true
+    },
+    {
+      "name": "damage, creature text: the form adds it and opens again",
+      "saw": {
+        "added": {
+          "controls": [
+            "Dice: number of dice",
+            "Ability",
+            "Type"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Dice: number of dice",
+            "Ability",
+            "Type"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "damage, other text: the form adds it and opens again from its words",
+      "saw": {
+        "added": {
+          "controls": [
+            "Dice: number of dice",
+            "Dice: added",
+            "Type"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Dice: number of dice",
+            "Dice: added",
+            "Type"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "damage, typed in creature text: it becomes a value",
+      "saw": {
+        "before": 0,
+        "after": 1
+      },
+      "holds": true
+    },
+    {
+      "name": "DC, creature text: the form adds it and opens again",
+      "saw": {
+        "added": {
+          "controls": [
+            "Ability",
+            "DC"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Ability",
+            "DC"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "dice, other text: the form adds it and opens again from its words",
+      "saw": {
+        "added": {
+          "controls": [
+            "Dice: number of dice",
+            "Dice: added"
+          ],
+          "button": "Insert"
+        },
+        "again": {
+          "controls": [
+            "Dice: number of dice",
+            "Dice: added"
+          ],
+          "button": "Update"
+        }
+      },
+      "holds": true
+    },
+    {
+      "name": "equipment variants: an add, ↑ and ↓, and × on their heading",
+      "saw": {
+        "moves": 10,
+        "all": 1
+      },
+      "holds": true
+    },
+    {
+      "name": "links in one-line texts: no code is shown",
+      "saw": "immediately after hitting a target with a Melee weapon or an \nUnarmed Strike\n\n",
+      "holds": true
+    },
+    {
+      "name": "the most Dexterity adds: an add with an ×",
+      "saw": {
+        "add": 0,
+        "removes": 1
+      },
+      "holds": true
+    }
+  ]
+}

@@ -60,25 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Round 2 of the five lenses
-
-Built by #963.
-
-- Use agent-kit's `evaluate` skill with [`docs/evaluation.md`](../docs/evaluation.md), set 1, and the scripts of round 1, on the built integration branch. Five lenses in one session is too much: score one, post it, push its results, and hand over to a fresh session for the next.
-- Scores read `was → now`. A score moves only with new evidence.
-- **Judge the ★ conditions first**, then the scores by the [balance rules](#how-the-lenses-balance): each criterion averages 8, and nothing is under 7.
-- **Balance.** Beside the scores, report what the changes cost: the ten tasks' interactions (315 in round 1), the height of each blank form, the lines of code in the create folders, the number of components, and the share of SRD entries that show a chip or a note. A lens that gained by making one of these worse is a finding.
-- Leave approved exceptions out of lens C's 95%.
-- Where an aid pinned a bug or a control that's gone, update the aid. Fix nothing else.
-
-**Order:**
-
-1. Rebuild and rerun each lens's scripts. Write `tests/fixtures/create/<lens>-round-2.json`.
-2. Score, then post.
-3. Tick the plan's Done when, or list what fails with its number.
-
-**Makes false:** `scripts/evaluate-create/README.md`, for any aid that changed.
-
 ## Intentionally separate
 
 | What stays | Why |

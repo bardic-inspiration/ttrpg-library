@@ -59,7 +59,7 @@ const pasted = (name: string, html: string, text: string, want: string): Probe =
   run: async (form, lab) => {
     await paste(form, 'Effect', html, text);
     const field = form.editor('Effect', form.sheet());
-    const look = async () => ({ text: (await field.innerText()).replace(/\s+/g, ' ').trim(), shape: await field.evaluate((el) => ['p', 'li', 'table', 'td', 'strong', 'em', 'br:not(.ProseMirror-trailingBreak)'].map((t) => `${t.split(':')[0]} ${el.querySelectorAll(t).length}`).join(', ')) });
+    const look = async () => ({ text: (await field.innerText()).replace(/\s+/g, ' ').trim(), shape: await field.evaluate((el) => ['p', 'li', 'table', 'td, th', 'strong', 'em', 'br:not(.ProseMirror-trailingBreak)'].map((t) => `${t.split(':')[0]} ${el.querySelectorAll(t).length}`).join(', ')) });
     const before = await look();
     const stored = String((await stats(form)).effect);
     const problems = (await form.problems()).filter((p) => /ffect/.test(p));

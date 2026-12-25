@@ -51,8 +51,8 @@ const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
     await h.skip(); await h.reach('Name'); await h.type('Cinder Hound');
     await h.reach('+ Trait'); await h.press('Enter');
     await h.reach('Text'); await h.type('A creature that hits it takes /damage'); await h.press('ArrowDown', 'Enter');
-    // The value now stands before the cursor. The keys that select it are the only way to its box.
-    await h.press('ArrowLeft'); await h.press('Enter');
+    // The value’s form holds the cursor. Enter inserts the value, which an arrow selects and Enter opens again.
+    await h.press('Enter'); await h.press('ArrowLeft', 'Enter');
     const box = await h.form.page.locator('.rte-menu--chip input').count();
     h.steps.push({ step: `open the value’s box: ${box ? 'opened' : 'didn’t open'}`, tabs: 0, focusWas: await h.focus(), lost: false });
   } },
@@ -61,9 +61,11 @@ const runs: Record<string, { type: string; run(h: Hands): Promise<void> }> = {
     await h.reach('Level'); await h.press('ArrowUp', 'ArrowUp');
     await h.reach('+ Area'); await h.press('Enter');
     await h.reach('Effect'); await h.type('/area sp'); await h.press('Enter', 'Enter');
-    await h.type('dex'); await h.press('Enter'); await h.type('8'); await h.press('Enter');
+    // The phrase opens its blanks in turn: the area as it starts, the save, then the damage as it starts.
+    await h.press('Enter'); await h.type('dex'); await h.press('Enter', 'Enter');
     await h.reach('Using a Higher-Level Spell Slot'); await h.type('/high'); await h.press('Enter');
-    await h.type('1d6'); await h.press('Enter'); await h.type('3'); await h.press('Enter');
+    // The phrase starts at the spell’s own die and level.
+    await h.press('Enter', 'Enter', 'Enter');
     await h.reach('Summary', 'Summary box'); await h.type('A burst of cinders around a point.');
     await h.reach('Author', 'Author box'); await h.type('Newcomer'); await h.press('Tab');
   } },

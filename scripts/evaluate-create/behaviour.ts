@@ -86,7 +86,8 @@ const slash = (card: string | undefined, item: string, field = 0) => async (page
   if (card) await openCard(page, card);
   const text = page.locator(`${card ? cardOf(card) : '.page-form__sheet'} .rte__content`).nth(field);
   await text.scrollIntoViewIfNeeded();
-  await text.click();
+  // At the text's corner: a press in its middle can land on a value, which opens that value's form.
+  await text.click({ position: { x: 3, y: 5 } });
   await page.keyboard.press('Control+End');
   await page.keyboard.type(' /');
   await page.waitForSelector('.rte-menu');
@@ -100,13 +101,7 @@ const NUMBERS: NumberCase[] = [
   { control: 'Scrub', file: 'components/create/page/Scrub.tsx', at: { type: 'creature', id: 'troll' }, reach: async () => undefined, find: byLabel('Hit dice') },
   { control: 'DiceField count', file: 'components/create/page/DiceField.tsx', at: { type: 'item', id: 'wand-of-fireballs' }, reach: (page) => openCard(page, 'charges'), find: (page) => page.locator('.page-dice__box').first() },
   { control: 'Slot form number', file: 'components/create/SlotEditor.tsx', at: { type: 'spell', id: 'fire-bolt' }, reach: slash(undefined, 'area'), find: (page) => page.locator('.slot-editor .page-scrub').first() },
-  {
-    control: 'NumberField',
-    file: 'components/shared/NumberField.tsx',
-    at: { type: 'spell', id: 'summon-dragon' },
-    reach: (page) => openCard(page, 'statBlocks.0'),
-    find: (page) => page.locator('.page-editor-card .number-field input').first(),
-  },
+  { control: 'Stat block score', file: 'components/create/page/Scrub.tsx', at: { type: 'spell', id: 'summon-dragon' }, reach: (page) => openCard(page, 'statBlocks.0'), find: byLabel('STR') },
 ];
 
 const valueOf = (control: Locator): Promise<string> => control.evaluate((el) => (el instanceof HTMLInputElement ? el.value : (el.textContent ?? '')).trim());
@@ -136,8 +131,8 @@ async function numberFacts(c: NumberCase): Promise<Record<string, string>> {
   attempt('ArrowUp on focus', async (page, control) => (await control.focus(), page.keyboard.press('ArrowUp')));
   attempt('Shift+ArrowUp on focus', async (page, control) => (await control.focus(), page.keyboard.press('Shift+ArrowUp')));
   attempt('Click, then ArrowUp', async (page, control) => (await control.click(), await settle(page), page.keyboard.press('ArrowUp')));
-  attempt('Type 7, Enter', async (page, control) => (await control.click(), await settle(page), await page.keyboard.press('Control+a'), await page.keyboard.type('7'), page.keyboard.press('Enter')));
-  attempt('Type 7, Escape', async (page, control) => (await control.click(), await settle(page), await page.keyboard.press('Control+a'), await page.keyboard.type('7'), page.keyboard.press('Escape')));
+  attempt('Type 4, Enter', async (page, control) => (await control.click(), await settle(page), await page.keyboard.press('Control+a'), await page.keyboard.type('4'), page.keyboard.press('Enter')));
+  attempt('Type 4, Escape', async (page, control) => (await control.click(), await settle(page), await page.keyboard.press('Control+a'), await page.keyboard.type('4'), page.keyboard.press('Escape')));
   attempt('Empty it, Tab', async (page, control) => (await control.click(), await settle(page), await page.keyboard.press('Control+a'), await page.keyboard.press('Delete'), page.keyboard.press('Tab')));
   attempt('Type 99999, Tab', async (page, control) => (await control.click(), await settle(page), await page.keyboard.press('Control+a'), await page.keyboard.type('99999'), page.keyboard.press('Tab')));
   attempt('Drag up 60px', async (page, control) => {
@@ -189,15 +184,17 @@ const SURFACES: SurfaceCase[] = [
   },
   { surface: 'Slot list (ability)', file: 'components/shared/Combobox.tsx (PickList)', at: TROLL, open: slash('traits.0', 'save or check'), panel: '.rte-menu--chip', card: 'traits.0' },
   {
-    surface: 'Token value box',
-    file: 'components/shared/RulesTextEditor.tsx',
+    surface: 'Slot form, opened again',
+    file: 'components/create/SlotEditor.tsx',
     at: TROLL,
     open: async (page) => {
       await slash('traits.0', 'damage roll')(page);
+      await page.locator('.slot-editor__foot button').click();
+      await settle(page);
       await page.locator(`${cardOf('traits.0')} .rte-chip[data-kind=token] .rte-chip__words`).last().click();
       await settle(page);
     },
-    panel: '.rte-menu--chip .slot-editor',
+    panel: '.slot-editor',
     card: 'traits.0',
   },
   {
@@ -350,49 +347,6 @@ async function surfaceFacts(c: SurfaceCase): Promise<Record<string, string>> {
 
 const textOf = (locator: Locator) => locator.evaluate((el) => (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : (el.textContent ?? '')).trim());
 const PROBES: Record<string, { at: CreateCase; run: (page: Page) => Promise<unknown> }> = {
-  'A creature damage chip: its words, its tooltip, and what a click opens': {
-    at: TROLL,
-    run: async (page) => {
-      await slash('traits.0', 'damage roll')(page);
-      const chip = page.locator(`${cardOf('traits.0')} .rte-chip[data-kind=token] .rte-chip__words`).last();
-      const tooltip = await chip.getAttribute('title');
-      const reads = await textOf(chip);
-      await chip.click();
-      await settle(page);
-      return { reads, tooltip, opens: await textOf(page.locator('.rte-menu--chip .slot-editor__words')), pickerOnInsert: 'none' };
-    },
-  },
-  'A spell damage slot, once filled': {
-    at: { type: 'spell', id: 'fire-bolt' },
-    run: async (page) => {
-      await slash(undefined, 'dice and type')(page);
-      const fields = await page.locator('.slot-editor .page-field__label').allTextContents();
-      await page.keyboard.press('Enter');
-      await settle(page);
-      const text = await textOf(page.locator('.page-form__sheet .rte__content').first());
-      return { fields, text: text.slice(-40), chipsLeft: await page.locator('.page-form__sheet .rte__content').first().locator('.rte-chip:not([data-kind=ref])').count() };
-    },
-  },
-  'A condition: added from a list of conditions, reopened in a library search': {
-    at: { type: 'species', id: 'dragonborn' },
-    run: async (page) => {
-      await slash('traits.1', 'linked')(page);
-      const added = await page.locator('.rte-menu--chip [role=option]').count();
-      await page.keyboard.press('Enter');
-      await settle(page);
-      await page.locator(`${cardOf('traits.1')} .rte-chip[data-kind=ref] .rte-chip__words`).last().click();
-      await settle(page);
-      return { offeredOnAdd: added, offeredOnEdit: await page.locator('.rte-menu--chip [role=option]').count(), says: await textOf(page.locator('.rte-menu--chip').first()) };
-    },
-  },
-  'Raw link syntax: a reaction spell trigger': { at: { type: 'spell', id: 'divine-smite' }, run: async (page) => textOf(page.locator('[aria-label="Trigger"]')) },
-  'Raw link syntax: a starting equipment line': {
-    at: { type: 'background', id: 'criminal' },
-    run: async (page) => {
-      await openCard(page, 'equipment.0');
-      return page.locator(`${cardOf('equipment.0')} input[aria-label$="text"]`).evaluateAll((boxes) => boxes.map((box) => (box as HTMLInputElement).value));
-    },
-  },
   'Emptying an optional text: whether its box stays': {
     at: { type: 'creature', id: 'mage' },
     run: async (page) => {

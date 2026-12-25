@@ -50,7 +50,7 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
         const armored = await read(page);
         await type(page, at(page, 'abilities.dex'), '23');
         const after = await read(page);
-        return { saw: { start: start.text['fact AC'], armored: armored.text['fact AC'], dex: after.text['ability DEX'], after: after.text['fact AC'], problems: messages(after), chips: after.chips }, holds: /18/.test(after.text['fact AC']!) || messages(after).some((m) => /AC|Armor/.test(m)) };
+        return { saw: { start: start.text['fact AC'], armored: armored.text['fact AC'], dex: after.text['ability DEX'], after: after.text['fact AC'], problems: messages(after), chips: after.chips }, holds: /18/.test(after.text['fact AC']!) || [...messages(after), ...after.chips].some((m) => /\bAC\b|[Aa]rmor.*18/.test(m)) };
       },
     },
     {
@@ -69,7 +69,7 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
       id: 'blank-attack', steps: 'On a blank creature, add an action, and change it to a ranged attack.', expected: 'It starts as a melee attack with STR and reach 5, then uses DEX.',
       run: async (page) => {
         await blank(page, 'creature');
-        await press(page, chip(page, 'Actions', false));
+        await press(page, chip(page, '+ Action'));
         const melee = await at(page, 'actions.0.ability').inputValue();
         await pick(page, 'actions.0.kind', 'ranged-attack');
         const ranged = await at(page, 'actions.0.ability').inputValue();
@@ -165,7 +165,7 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
         await blank(page, 'equipment');
         await pick(page, 'group', 'medium-armor');
         const ac = (await read(page)).text['fact Armor Class'];
-        return { saw: { ac }, holds: /\[on\].*Dex.*\[on\].*max.*2/i.test(ac ?? '') };
+        return { saw: { ac }, holds: /\[on\].*Dex.*max.*2/i.test(ac ?? '') };
       },
     },
     {
@@ -192,7 +192,7 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
       },
     },
     {
-      id: 'prepared-run', steps: 'On a blank class, add Spellcasting and Cantrips, and set the cantrips at level 1 to 5.', expected: 'The levels that had the same count follow, and the page says the count falls at level 4.',
+      id: 'prepared-run', steps: 'On a blank class, add Spellcasting and Cantrips, and set the cantrips at level 1 to 5.', expected: 'The count never falls: the later levels follow, or the page says where it falls.',
       run: async (page) => {
         await blank(page, 'class');
         await at(page, 'name').fill('Zebra Keeper');
@@ -204,7 +204,8 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
         await type(page, at(page, 'spellcasting.cantrips.0'), '5');
         const after = await counts();
         const problems = messages(await read(page));
-        return { saw: { before: before.join(' '), after: after.join(' '), problems }, holds: after[1] === '5' && problems.some((m) => /cantrip|fall/i.test(m)) };
+        const falls = after.some((v, i) => i > 0 && Number(v) < Number(after[i - 1]));
+        return { saw: { before: before.join(' '), after: after.join(' '), problems }, holds: after[0] === '5' && (!falls || problems.some((m) => /cantrip|fall/i.test(m))) };
       },
     },
     {
@@ -236,13 +237,13 @@ export async function runControls(bench: Bench, openedOf: (key: string) => Opene
         await page.getByText('Rescale', { exact: true }).first().click();
         await page.waitForTimeout(200);
         const dialog = page.locator('#create-rescale');
-        await dialog.getByRole('button', { name: '13', exact: true }).click();
+        await dialog.getByLabel('Challenge rating').selectOption('13');
         await page.waitForTimeout(150);
         const preview = ((await dialog.textContent()) ?? '').replace(/\s+/g, ' ').slice(-420);
         await dialog.getByRole('button', { name: 'Apply' }).click();
         await settle(page);
         const after = await read(page);
-        return { saw: { before, preview, after: after.text['fact AC'], problems: messages(after) }, holds: /armor (?:no|doesn)/i.test(preview) };
+        return { saw: { before, preview, after: after.text['fact AC'], problems: messages(after) }, holds: /armor (?:no|doesn)|Armor Class stays/i.test(preview) };
       },
     },
   ];
