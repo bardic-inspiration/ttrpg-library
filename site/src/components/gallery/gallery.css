@@ -542,7 +542,6 @@
   .list-table__name {
     inline-size: var(--list-name-inline-size);
     max-inline-size: 0;
-    font-weight: normal;
 
     & a {
       font-family: var(--font-body);
@@ -579,6 +578,7 @@
 
   .list-table tbody th.list-table__name {
     padding-inline-start: var(--list-bookmark-padding);
+    font-weight: normal;
   }
 
   .list-table__missing {
@@ -679,10 +679,13 @@
     outline: var(--border-width) solid var(--color-on-accent);
   }
 
+  /* As wide as its pills, so the column holds them in one row, up to the cap, where they wrap. */
   .list-table__abbrs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-3xs);
+    inline-size: max-content;
+    max-inline-size: var(--list-abbrs-max-inline-size);
   }
 
   .list-table__rarity {

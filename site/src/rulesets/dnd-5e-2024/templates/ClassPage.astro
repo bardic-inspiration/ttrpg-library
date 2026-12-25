@@ -311,7 +311,8 @@ const contents: TocItem[] = [
       margin-block-start: var(--flow-text);
     }
 
-    :global(.class-section ul) {
+    /* A list of text is indented; the subclass cards' list runs the section's full width. */
+    :global(.class-section ul:where(:not(.class-subclasses > ul))) {
       padding-inline-start: var(--space-m);
     }
 
@@ -364,7 +365,7 @@ const contents: TocItem[] = [
       border-block-start: var(--border-width) solid var(--color-rule);
     }
 
-    .subclass-card :global(.subclass-card__toggle) {
+    :global(.card[data-subclass-id] .subclass-card__toggle) {
       border-radius: var(--chip-radius);
 
       &[aria-pressed='true'] {

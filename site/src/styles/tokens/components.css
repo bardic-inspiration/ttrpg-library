@@ -530,6 +530,7 @@
     --review-bar-count-width: 2rem;
     --review-bar-height: 0.5rem;
     --review-bar-radius: 0.25rem;
+    --review-bar-track: var(--color-sheet-inset);
     --review-summary-width: 24rem;
 
     /* A display hero (docs/site/components.md#component-reference "PageHero"), and a source page's cards, four to a row where they fit. */
@@ -791,6 +792,8 @@
     --cast-long-bg: var(--color-callout-bg);
     --cast-long-text: var(--accent-spell);
     --class-pill-size: var(--size-class-pill);
+    /* A table cell's pills sit in one row up to four, then wrap. */
+    --list-abbrs-max-inline-size: calc(var(--class-pill-size) * 4 + var(--space-3xs) * 3);
     --class-pill-font-size: var(--font-size-hb-tag);
     --class-pill-bg: var(--color-official-bg);
     --class-pill-text: var(--accent-class);
@@ -936,8 +939,15 @@
 /*
  * A type list's narrow tables (docs/site/gallery.md#gallery "The table"): below a 46rem container, priority 2
  * columns hide; below 34rem, every column but Name and the one picked, so the table never scrolls sideways.
+ * Below 60rem a cell's pills wrap after two, which leaves the width to Name.
  */
 @layer tokens {
+  @container type-list (width < 60rem) {
+    .list-table {
+      --list-abbrs-max-inline-size: calc(var(--class-pill-size) * 2 + var(--space-3xs));
+    }
+  }
+
   @container type-list (width < 46rem) {
     .list-table {
       --list-p2-display: none;

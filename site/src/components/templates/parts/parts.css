@@ -4,8 +4,8 @@
     margin-block-start: var(--flow-text);
   }
 
-  .rules-text ul,
-  .rules-text ol {
+  /* A throughline list (shared/styles/throughline.css) keeps its own indent. */
+  .rules-text :is(ul, ol):where(:not(.throughline)) {
     padding-inline-start: var(--space-m);
   }
 
