@@ -229,6 +229,8 @@ export function measureLeftovers(root: string, files: readonly string[]) {
   const book = JSON.parse(read(join(root, 'rulesets/dnd-5e-2024/phrases.json'))) as { sentences?: Record<string, unknown> };
   const callers = [...markup, ...['rulesets', 'lib', 'scripts'].flatMap((dir) => walk(join(root, dir), /\.tsx?$/)).map((file) => ({ file, text: read(file) }))].map((s) => s.text).join('\n');
   const prefixes = [...callers.matchAll(/`([\w.]+\.)\$\{/g)].map((m) => m[1]!);
+  // A key line's and a card line's keys are built by `keyLineKey`, from a prefix it is given.
+  if (callers.includes('keyLineKey(')) prefixes.push('keyLine.', 'cardLine.');
   const phrases = Object.keys(book.sentences ?? {})
     .filter((key) => !new RegExp(`['"\`]${key.replace(/\./g, '\\.')}['"\`]`).test(callers) && !prefixes.some((prefix) => key.startsWith(prefix)))
     .map((key) => ({ name: key, at: 'rulesets/dnd-5e-2024/phrases.json', used: 'nowhere' }));

@@ -24,12 +24,13 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `rule-coverage.ts` | Lens B: changes one value at a time, tests each rule of `rules.ts`, works the controls, and counts what the library breaks. |
 | `start-passes.ts` | The values a control starts with or offers, each by working the control; `rule-coverage.ts` runs them too. |
 | `census.ts`, `standards.ts` | Lens C: each kind of value, its standard control, and every place it shows; a kept place counts as approved only when its row says where. `RESULTS` names the round. |
+| `duplicates.ts`, `leftovers.ts`, `verdicts.ts`, `twins.ts` | Lens D: copies, typed lists, and unused code, read from the source, a verdict for each pair, and what a reader sees of them. `RESULTS` names the round; `ONLY` runs one probe of `twins.ts`. |
 | `census-checks.ts`, `behaviour.ts` | Lens C: census rows worked in the built forms, and each number box, menu, and card given the same keys. |
 | `srd-notes.ts` | Opens every SRD entry of each form and counts those with a chip or a Note; `DIST` reads an earlier build, to compare. |
 
 A press of the driver waits a moment, since an add takes the cursor to its new box just after it, and typing sooner loses a key.
 
-The other scripts here are the rule-coverage and deduplication rounds' own; each says how to run it in its first lines.
+The other scripts here are the rule-coverage rounds' own; each says how to run it in its first lines.
 
 The random edits in the editor itself run under vitest. Four at once cover 2,000 sequences in about two minutes; keep each to 250, since
 a run holds on to memory:
