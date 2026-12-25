@@ -12,6 +12,7 @@ import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor-env.ts';
 import RulesField from '#site/components/create/RulesField.tsx';
 import { CREATURE_TOKENS, mentionFinder, refChoices, refNames, textRefs, typedDamage } from '#site/lib/create/editor-support.ts';
+import { rankItems, snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { editableRolls, slotSpecs, type SlotSpec, type SlotValues } from '#site/lib/create/slots.ts';
 import { loadEntries } from '#site/lib/data/library.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
@@ -145,6 +146,14 @@ describe('in the editor', () => {
     editor.choose('Type', 'fire');
     await editor.update();
     await vi.waitFor(() => expect(editor.stored()).toBe('Takes {dmg:2d6+str:fire}.'));
+  });
+
+  it('offers a creature’s “Damage roll” above the plain words that match as well', () => {
+    const items = [...snippetsFor(read('rulesets', RULESET, 'skeletons.json') as Skeleton[], 'creature', 'rules'), ...CREATURE_TOKENS];
+    for (const query of ['damage', 'fire']) {
+      const found = rankItems(items, query).map((item) => item.label);
+      expect(found.indexOf('Damage roll'), query).toBeLessThan(found.indexOf('Damage type'));
+    }
   });
 
   it('puts “Damage roll” from / in as a form to fill, not a fixed roll', async () => {

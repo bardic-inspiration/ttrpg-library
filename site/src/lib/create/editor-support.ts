@@ -94,7 +94,7 @@ export function textRefs(records: LibraryName[], rules: LookupEntry[], ruleset: 
 export const CREATURE_TOKENS: TokenItem[] = [
   { id: 'atk', keywords: ['hit', 'attack'], label: 'Attack bonus', body: 'atk:str', hint: 'From an ability', opens: { kind: 'attack-bonus', label: 'Attack bonus' } },
   { id: 'dc', keywords: ['save', 'difficulty'], label: 'Save DC', body: 'dc:con', hint: 'From an ability, or fixed', opens: { kind: 'save-dc', label: 'Save DC' } },
-  { id: 'dmg', label: 'Damage roll', body: 'dmg:2d6+str:slashing', hint: 'Dice and type', keywords: SLOT_VALUES.find((value) => value.kind === 'damage')!.keywords, opens: { kind: 'damage', label: 'Damage' } },
+  { id: 'dmg', label: 'Damage roll', lead: true, body: 'dmg:2d6+str:slashing', hint: 'Dice and type', keywords: SLOT_VALUES.find((value) => value.kind === 'damage')!.keywords, opens: { kind: 'damage', label: 'Damage' } },
   { id: 'mod', keywords: SLOT_VALUES.find((value) => value.kind === 'ability')!.keywords, label: 'Ability modifier', body: 'mod:str', hint: 'From an ability', opens: { kind: 'modifier', label: 'Ability modifier' } },
   { id: 'pb', label: 'Proficiency bonus', body: 'pb' },
 ];

@@ -49,6 +49,8 @@ interface Searched {
   label: string;
   hint?: string;
   keywords?: readonly string[];
+  /** Listed before what a search matches as well as it. */
+  lead?: boolean;
 }
 
 /** How well an item matches: at its label's start, at a word's start, in its hint, in a keyword, or only inside a word. */
@@ -61,7 +63,7 @@ function rank({ label, hint, keywords }: Searched, needle: string): number | und
   return name.includes(needle) ? 4 : undefined;
 }
 
-/** The items a query finds, best match first, and in their own order among equals. */
+/** The items a query finds, best match first; among equals, those that lead, then in their own order. */
 export function rankItems<T extends Searched>(items: readonly T[], query: string): T[] {
   const needle = query.toLowerCase();
   if (!needle) return [...items];
@@ -70,6 +72,6 @@ export function rankItems<T extends Searched>(items: readonly T[], query: string
       const at = rank(item, needle);
       return at === undefined ? [] : [{ item, at }];
     })
-    .sort((a, b) => a.at - b.at)
+    .sort((a, b) => a.at - b.at || Number(Boolean(b.item.lead)) - Number(Boolean(a.item.lead)))
     .map(({ item }) => item);
 }

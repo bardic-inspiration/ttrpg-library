@@ -50,6 +50,8 @@ export interface TokenItem {
   body: string;
   /** A slot it goes in as, so its form words it, where the field has one. */
   opens?: Slot;
+  /** Listed before what a search matches as well as it. */
+  lead?: boolean;
 }
 
 /** Text the `/` menu inserts. Each slot in it is a chip to fill: the first opens on insert, and filling one opens the next. */
@@ -719,6 +721,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         id: token.id,
         label: token.label,
         ...(token.keywords && { keywords: token.keywords }),
+        ...(token.lead && { lead: true }),
         hint: token.hint ?? tokenText?.(token.body) ?? `{${token.body}}`,
         run: () => {
           const slot = token.opens && slotEditor?.(token.opens, () => undefined) ? token.opens : undefined;
