@@ -23,13 +23,13 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  /* Inline editable text and vocabulary pickers: printed value with a dotted underline. */
+  /* Inline editable text and vocabulary pickers: printed value with the value underline, dotted in the accent. */
   .page-edit-text {
     font: inherit;
     color: inherit;
     background: transparent;
     border: none;
-    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     border-radius: 0;
     padding: 0 var(--space-3xs);
     min-inline-size: var(--space-l);
@@ -87,6 +87,16 @@
     border-bottom-color: var(--create-accent);
   }
 
+  /* A one-line text with links, and a value the editor marks in text, take the same underline. */
+  .page-form .rte--line .rte__box {
+    border-block-end: var(--create-value-underline) var(--create-accent);
+  }
+
+  .page-form .rte__content .rte-value {
+    text-decoration-style: var(--create-value-style);
+    text-decoration-color: var(--create-accent);
+  }
+
   .page-edit-text--prose {
     border-bottom: none;
     padding: 0;
@@ -99,7 +109,7 @@
     color: inherit;
     background-color: transparent;
     border: none;
-    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     border-radius: 0;
     padding: 0 var(--combobox-mark-room) 0 var(--space-3xs);
     max-inline-size: 100%;
@@ -132,7 +142,7 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     color: inherit;
-    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     cursor: ns-resize;
     user-select: none;
   }
@@ -157,7 +167,7 @@
   .page-scrub--editing {
     background: transparent;
     border: none;
-    border-bottom: var(--border-width) dotted var(--create-accent);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     border-radius: 0;
     cursor: text;
     user-select: text;
@@ -286,8 +296,13 @@
     text-align: start;
     white-space: normal;
     margin-inline: calc(-1 * var(--create-line-pad));
-    text-decoration: underline dotted var(--color-control-border);
+    text-decoration: underline var(--create-value-style) var(--create-accent);
     text-underline-offset: var(--space-3xs);
+  }
+
+  /* The edge of a line that opens a card, shown at rest where nothing can hover over it. */
+  .page-line > .page-line__trigger {
+    outline: var(--create-line-rest-edge);
   }
 
   .page-line > .page-line__trigger:hover:not(:disabled) {

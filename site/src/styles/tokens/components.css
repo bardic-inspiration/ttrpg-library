@@ -1188,6 +1188,11 @@
     --create-line-radius: var(--radius-tag);
     --create-line-pad: var(--space-3xs);
     --create-line-open-tint: 7%;
+    /* A value to edit: a dotted underline, in --create-accent. A link keeps the page's own, and a problem's is solid. */
+    --create-value-style: dotted;
+    --create-value-underline: var(--border-width) var(--create-value-style);
+    /* The edge of a line that opens a card, at rest. Where the pointer can hover, it shows on hover and focus alone. */
+    --create-line-rest-edge: var(--border-width) solid transparent;
     --create-card-width: 32rem;
     --create-skill-width: 13rem;
     --create-die-size: 1.5rem;
@@ -1208,6 +1213,12 @@
     --suggest-dot-size: 0.25rem;
     --suggest-you-size: 0.5rem;
     --neighbour-width: 14rem;
+  }
+
+  @media (hover: none) {
+    :root {
+      --create-line-rest-edge: var(--border-width) solid var(--color-rule);
+    }
   }
 
   @media (width <= 51.25rem) {
