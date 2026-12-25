@@ -762,7 +762,8 @@ export default function CreatePage(props: CreatePageProps) {
   };
   const setAuthorText = (value: string) => {
     setAuthor(value);
-    setEdits((n) => n + 1);
+    // Who the author is changes a draft, but doesn't start one.
+    if (open.key || edits > 0) setEdits((n) => n + 1);
     try {
       window.localStorage.setItem(AUTHOR_STORAGE_KEY, value);
     } catch {
