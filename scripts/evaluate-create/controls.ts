@@ -10,7 +10,7 @@ export const CONTROLS: ReadonlySet<string> = new Set([
   'Scrub', 'DiceField', 'DiePick', 'RangeField', 'EditText', 'EditList', 'ListPick', 'SuggestText', 'ToggleChip', 'CycleChip', 'AbilityChips', 'AbilityJoin',
   'ChipSet', 'RefPick', 'PickList', 'RefSearch', 'EntryList', 'Optional', 'OptionalText', 'DashNumber', 'MoveButtons', 'GhostAdd', 'LevelTrack', 'CostField', 'OptionCostField', 'RemoveButton', 'Row',
   // Controls one form or card declares.
-  'Adjusted', 'Feet', 'ArmorPick', 'RechargeField', 'UsesField', 'DamageFields', 'SpellRows', 'HeightField', 'EquipmentRefs', 'RefList', 'LevelRows', 'ModifierValue', 'OwnName', 'PrintedAs',
+  'Adjusted', 'Feet', 'RemovableText', 'ArmorPick', 'RechargeField', 'UsesField', 'DamageFields', 'SpellRows', 'HeightField', 'EquipmentRefs', 'RefList', 'LevelRows', 'ModifierValue', 'OwnName', 'PrintedAs',
   // The site's own fields and the plain elements.
   'NumberField', 'TextField', 'RepeatList', 'Chip', 'input', 'select', 'textarea',
 ]);

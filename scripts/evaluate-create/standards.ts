@@ -1,6 +1,7 @@
 // Lens C's results (issue #925), not an npm script: `npx tsx scripts/evaluate-create/standards.ts` checks the census (`census.ts`)
 // against the controls the forms' source mounts (`controls.ts`), counts how many places follow their kind's standard, lists the words
-// of the forms' buttons and placeholders, and writes it all to RESULTS with the behavior table (`behaviour.ts`) from BEHAVIOUR.
+// of the forms' buttons and placeholders, and writes it all to RESULTS with the behavior table (`behaviour.ts`) from BEHAVIOUR and the
+// census's checks (`census-checks.ts`) from CHECKS.
 // The round's judgments in that file (`judged`: scores, contract, findings, goals) stay as they are.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -32,7 +33,9 @@ export function tally(rows: readonly CensusRow[]) {
   const share = (by: (r: CensusRow) => number) => {
     const total = count(rows, by);
     const [follows, keep, change] = (['follows', 'keep', 'change'] as const).map((verdict) => count(rows.filter((r) => r.verdict === verdict), by)) as [number, number, number];
-    return { places: total, follows, keep, change, followsPct: pct(follows, total), settledPct: pct(follows + keep, total) };
+    // The plan's count: approved exceptions left out, and every other place either follows or doesn't.
+    const approved = count(rows.filter((r) => r.approved), by);
+    return { places: total, follows, keep, change, approved, followsPct: pct(follows, total), settledPct: pct(follows + keep, total), planPct: pct(follows, total - approved) };
   };
   return { places: share(() => 1), formPlaces: share((r) => r.forms.length) };
 }
@@ -81,16 +84,18 @@ export function measure(root: string) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = process.cwd();
-  const file = process.env.RESULTS ?? join(root, 'tests/fixtures/create/standards-round-1.json');
+  const file = process.env.RESULTS ?? join(root, 'tests/fixtures/create/standards-round-2.json');
   const behaviour = process.env.BEHAVIOUR ?? join(root, 'snapshots/evaluate/behaviour.json');
+  const checks = process.env.CHECKS ?? join(root, 'snapshots/evaluate/census-checks.json');
   const kept = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}) as Record<string, unknown>;
   const measured = measure(root);
   const results = {
     ...kept,
     measured,
     standards: STANDARDS,
-    census: CENSUS.map((r) => ({ kind: r.kind, forms: r.forms, place: r.place, control: r.control, ...describe(r), verdict: r.verdict, ...(r.reason && { reason: r.reason }) })),
+    census: CENSUS.map((r) => ({ kind: r.kind, forms: r.forms, place: r.place, control: r.control, ...describe(r), verdict: r.verdict, ...(r.reason && { reason: r.reason }), ...(r.approved && { approved: r.approved }) })),
     ...(existsSync(behaviour) && { behaviour: JSON.parse(readFileSync(behaviour, 'utf8')) as unknown }),
+    ...(existsSync(checks) && { checks: JSON.parse(readFileSync(checks, 'utf8')) as unknown }),
   };
   writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);
   console.log(JSON.stringify(measured, null, 1));
