@@ -167,10 +167,6 @@
     margin-inline-start: auto;
   }
 
-  .type-list__create {
-    text-decoration-line: none;
-  }
-
   .toolbar {
     position: sticky;
     inset-block-start: var(--top-bar-block-size);
@@ -218,47 +214,6 @@
     }
   }
 
-  /* A filter button: its label, a count or range, then a chevron; the accent and its tint while active. */
-  .filter {
-    flex: none;
-  }
-
-  .filter-button {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3xs);
-    block-size: var(--filter-button-height);
-    padding-inline: var(--space-xs);
-    border: var(--border-width) solid var(--color-control-border);
-    border-radius: var(--filter-button-radius);
-    background: var(--control-bg);
-    color: var(--color-text);
-    font-family: var(--font-ui);
-    font-size: var(--list-cell-size);
-    white-space: nowrap;
-    cursor: pointer;
-
-    &[aria-expanded='true'] {
-      border-color: var(--color-text);
-    }
-
-    &[data-active] {
-      border-color: var(--accent);
-      background: var(--filter-active-bg);
-      color: var(--accent);
-    }
-
-    &:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
-    }
-  }
-
-
-  .filter-button__range {
-    font-variant-numeric: tabular-nums;
-  }
   .popover__none {
     color: var(--color-text-muted);
   }
@@ -278,44 +233,13 @@
     font-weight: var(--font-weight-label);
   }
 
-  .menu__values {
-    display: grid;
-    gap: var(--space-3xs);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* A group's groups, and Homebrew's sources and authors, sit indented under it. */
-  .menu__values .menu__values,
-  .menu__nested {
-    padding-inline-start: var(--menu-indent);
-  }
-
+  /* Homebrew's sources and authors sit indented under it. */
   .menu__nested {
     display: grid;
+    flex-basis: 100%;
     gap: var(--filters-gap);
     margin-block-start: var(--space-3xs);
-  }
-
-  .menu__value {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3xs) var(--space-2xs);
-
-    & > label {
-      display: flex;
-      flex: 1;
-      justify-content: space-between;
-      gap: var(--space-xs);
-      min-inline-size: 0;
-    }
-
-    & > .menu__values,
-    & > .menu__nested {
-      flex-basis: 100%;
-    }
+    padding-inline-start: var(--menu-indent);
   }
 
   /* Values with no matches show dimmed. */
@@ -333,11 +257,6 @@
     list-style: none;
   }
 
-
-  /* A count reads on a pressed chip's or toggle's fill too. */
-  .filter-button[data-active] .count--plain {
-    color: inherit;
-  }
 
   .menu__range {
     display: grid;
@@ -546,7 +465,6 @@
   .list-table__name {
     inline-size: var(--list-name-inline-size);
     max-inline-size: 0;
-    font-weight: normal;
 
     & a {
       font-family: var(--font-body);
@@ -583,6 +501,7 @@
 
   .list-table tbody th.list-table__name {
     padding-inline-start: var(--list-bookmark-padding);
+    font-weight: normal;
   }
 
   .list-table__missing {
@@ -683,10 +602,13 @@
     outline: var(--border-width) solid var(--color-on-accent);
   }
 
+  /* As wide as its pills, so the column holds them in one row, up to the cap, where they wrap. */
   .list-table__abbrs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-3xs);
+    inline-size: max-content;
+    max-inline-size: var(--list-abbrs-max-inline-size);
   }
 
   .list-table__rarity {
@@ -718,19 +640,6 @@
    * Gallery-specific additions to the shared preview shell (PreviewShell.tsx / shared.css):
    * the subtitle, Open page link button, stat-block main area, and loading/error status.
    */
-  /* A link set as a secondary button, as the base styles set a button. */
-  .preview-pane__open {
-    background: var(--control-bg);
-    color: var(--control-text);
-    border: var(--control-border);
-    text-decoration: none;
-    transition: background-color var(--duration-quick);
-
-    &:hover {
-      background: var(--color-bg);
-    }
-  }
-
   .preview-pane__main {
     display: grid;
     align-content: start;

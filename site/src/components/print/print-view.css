@@ -1,8 +1,14 @@
 /* Styles for the print view island (docs/styling.md#styling-system: a Preact island's styles
    sit in one stylesheet beside its components). */
 @layer components {
+  /*
+   * The one track is `minmax(0, 1fr)`: an auto track would grow to its content's
+   * minimum width, and a stat block in columns asks for its widest table once per
+   * column, which widens the sheet for every entry in the set.
+   */
   .print-view {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
   }
 
@@ -25,6 +31,7 @@
 
   .print-view__entries {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-l);
   }
 

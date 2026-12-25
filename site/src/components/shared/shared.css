@@ -25,6 +25,7 @@
 @import './styles/kbd.css';
 @import './styles/dialog.css';
 @import './styles/floating.css';
+@import './styles/choice-menu.css';
 @import './styles/segmented.css';
 @import './styles/sheet.css';
 @import './styles/callout.css';
