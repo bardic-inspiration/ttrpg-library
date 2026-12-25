@@ -46,7 +46,8 @@ const id = `searchable-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
       gap: var(--space-xs);
     }
 
-    .searchable-list__search {
+    /* The field is the shared SearchField's element, which carries no scope of this component. */
+    .searchable-list > :global(.searchable-list__search) {
       max-inline-size: var(--card-min-width);
     }
   }

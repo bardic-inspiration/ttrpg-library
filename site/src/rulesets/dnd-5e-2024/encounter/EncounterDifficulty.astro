@@ -27,6 +27,8 @@ const { stats, derived, characters } = Astro.props;
   @layer components {
     .encounter-difficulty {
       display: grid;
+      /* The column takes the section's width, never its content's: a long line wraps inside it. */
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-s);
     }
   }

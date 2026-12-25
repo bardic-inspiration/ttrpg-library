@@ -147,7 +147,7 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
         <Fragment slot="title">{groupHeading(group)}{group.note && !props.combined && <span class="rule-group__note"> ({group.note})</span>}</Fragment>
         <CopyLinkButton slot="action" class="rule-copy" target={id} title={groupHeading(group)} />
       </SectionHeading>
-      {group.text && <div class="rule-group__text" set:html={html(group.text)} />}
+      {group.text && <div class="rule-group__text rules-text" set:html={html(group.text)} />}
       <RefLinks ctx={props.ctx} key={key} />
       {props.combined ? (
         <RulesTable ctx={props.ctx} primitives={combinedRows} />
@@ -166,7 +166,7 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
   {props.kind === 'prose' && refs && (display === 'collapsible' ? (
     <Accordion level={level} id={id} open={props.open} class="rule-prose__collapsible" headingClass="rule-prose__collapsible-title">
       <Fragment slot="title">{title}</Fragment>
-      {props.section.text && <div set:html={html(props.section.text)} />}
+      {props.section.text && <div class="rules-text" set:html={html(props.section.text)} />}
       {nested.map((inner) => <Astro.self kind="prose" ctx={props.ctx} section={inner} level={level + 1} />)}
     </Accordion>
   ) : (
@@ -181,13 +181,13 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
           <SectionHeading level={level} title={title} />
         )
       )}
-      {props.section.text && <div set:html={html(props.section.text)} />}
+      {props.section.text && <div class="rules-text" set:html={html(props.section.text)} />}
       {timeline ? (
         <Timeline compact>
           {nested.map((inner, index) => (
             <TimelineItem medal={steps ? { num: index + 1, label: `Step ${index + 1}` } : undefined} size="dot">
               <Heading level={level + 1} class="rule-timeline__title">{inner.title}</Heading>
-              {inner.text && <div set:html={html(inner.text)} />}
+              {inner.text && <div class="rules-text" set:html={html(inner.text)} />}
               {(inner.sections ?? []).map((deeper) => <Astro.self kind="prose" ctx={props.ctx} section={deeper} level={level + 2} />)}
             </TimelineItem>
           ))}
@@ -215,6 +215,13 @@ const html = (text: string) => (refs ? renderMarkdown(text, refs, { throughline:
 
     .rule-group__note {
       font-weight: normal;
+    }
+
+    /* A table in a section's text, and the timeline under it, sit a block from the text beside them. */
+    .rules-text > :global(* + .md-table),
+    .rules-text > :global(.md-table + *),
+    .rules-text + :global(.feature-timeline) {
+      margin-block-start: var(--flow-block);
     }
 
     /* A timeline item's title reads as a feature card's, so the marker centers on its first line. */
