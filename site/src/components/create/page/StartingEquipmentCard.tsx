@@ -4,7 +4,6 @@
 import { useContext } from 'preact/hooks';
 import { PageFormContext } from './context.ts';
 import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import { Field, Fields, MoveButtons, Optional } from './Field.tsx';
 import RefList from './RefList.tsx';

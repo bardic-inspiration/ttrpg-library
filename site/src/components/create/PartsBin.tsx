@@ -8,7 +8,6 @@ import Dialog from '#site/components/shared/Dialog.tsx';
 import { fold } from '#lib/text.ts';
 import { matchRank } from '#site/lib/search/search.ts';
 import type { Entry } from '#site/lib/data/library.ts';
-import type { Part, WhyNot } from '#site/lib/create/tools.ts';
 import PartsList, { type PartsListProps } from './PartsList.tsx';
 
 export interface BinRecord {

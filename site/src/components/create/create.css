@@ -112,11 +112,6 @@
     padding: 0;
     list-style: none;
   }
-  .create-fields {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-  }
   .create-field {
     display: grid;
     grid-template-columns: var(--create-label-width) minmax(0, 1fr);

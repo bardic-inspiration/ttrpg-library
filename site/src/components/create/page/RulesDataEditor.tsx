@@ -4,7 +4,6 @@
 // holds its fields; inside a card, where no other card can open, the fields show in place.
 import type { ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
-import Button from '#site/components/shared/Button.tsx';
 import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { EditorEnvContext } from '../editor-env.ts';
 import { isTool, type EquipmentRecord } from '#site/rulesets/dnd-5e-2024/forms/equipment-groups.ts';

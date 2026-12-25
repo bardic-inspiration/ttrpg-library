@@ -6,7 +6,6 @@ import type { ComponentChildren } from 'preact';
 import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { formatCr } from '#lib/format.ts';
 import { capitalize } from '#lib/wording/grammar.ts';
-import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { Chip } from '#site/components/shared/Controls.tsx';

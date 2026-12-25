@@ -3,7 +3,6 @@ import { useContext, useState } from 'preact/hooks';
 import { capitalize } from '#lib/wording/grammar.ts';
 import { toPlain } from '#lib/wording/phrase.ts';
 import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { move } from '#site/lib/move.ts';
 import Suggest from '#site/components/create/Suggest.tsx';
@@ -29,7 +28,7 @@ import { baseItemPhrase, chargesLine, spellText, type BaseLookup } from '#site/r
 import type { ModifierDraft, VariantValue } from './item.ts';
 import type { PageProps } from './types.ts';
 import { WEAPON_WORDS, WHILE_WORDS } from '#site/components/create/page/rules-fields.ts';
-import { optionsOf, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { optionsOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { scrollNumbers, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { SuggestContext } from '#site/components/create/suggest-env.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
@@ -44,7 +43,6 @@ const RARITY_LABEL = new Map<string, string>(RARITY_OPTIONS.map((r) => [r.value,
 const words = (value: string): string => capitalize(value.replace(/-/g, ' '));
 export const rarityLabel = (rarity: string): string => RARITY_LABEL.get(rarity) ?? words(rarity);
 
-const ABILITIES = valuesOf<Ability>('ability');
 const WEAPONS = Object.keys(WEAPON_WORDS) as ModifierWeapon[];
 const WHILES = Object.keys(WHILE_WORDS) as ModifierWhile[];
 /** A modifier's kinds in the item's words and order. */

@@ -1,7 +1,6 @@
 // The margin's Stat blocks panel (docs/site/create.md#page-forms): the stat blocks an entry embeds, each a line whose card edits it as
 // printed. The spell and item forms share it.
 import type { StatBlock } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import { blankStatBlock } from '#site/rulesets/dnd-5e-2024/forms/stat-block.ts';
 import { StatBlockEditor } from '../StatBlockEditor.tsx';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
