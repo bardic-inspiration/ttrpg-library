@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // Slots (docs/site/create.md#slots): each kind writes text its entry type can hold, a filled slot leads to the next, and the validator
 // refuses one left open.
+import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
@@ -14,7 +15,7 @@ import { EditorEnvContext, type EditorEnv } from '#site/components/create/editor
 import RulesField from '#site/components/create/RulesField.tsx';
 import { mentionFinder, refChoices, refNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
-import { areaText, slotSpecs, type SlotSpec } from '#site/lib/create/slots.ts';
+import { areaText, slotSpecs, spellHasArea, type SlotSpec } from '#site/lib/create/slots.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
@@ -48,6 +49,16 @@ describe('what each kind of slot writes', () => {
     const damage = (type: string) => slotSpecs({ type, rules }).damage as Extract<SlotSpec, { control: 'form' }>;
     expect(damage('creature').text({ dice: '2d6', ability: 'str', type: 'slashing' })).toBe('{dmg:2d6+str:slashing}');
     expect(damage('spell').text({ dice: '8d6', type: 'fire' })).toBe('8d6 Fire damage');
+  });
+
+  it('starts a spell’s damage at its level’s area dice where the Range line or the effect has an area', () => {
+    const dice = (stats: Partial<SpellStats>) => {
+      const damage = slotSpecs({ type: 'spell', rules, level: 5, area: spellHasArea(stats) }).damage as Extract<SlotSpec, { control: 'form' }>;
+      return damage.start.dice;
+    };
+    expect(dice({ effect: 'One creature takes the damage.' })).toBe('8d10');
+    expect(dice({ range: { kind: 'self', area: { shape: 'cone', size: 60 } } })).toBe('8d8');
+    expect(dice({ effect: 'Each creature in a 20-foot-radius {ref:glossary/sphere Sphere} burns.' })).toBe('8d8');
   });
 
   it('words an area by its shape', () => {

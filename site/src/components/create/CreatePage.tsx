@@ -17,7 +17,7 @@ import { srdNamesOf } from '#lib/check/names.ts';
 import { CREATURE_TOKENS, mentionFinder, mentionTerms, pickRecords, refChoices, refNames, refTargetNames, textRefs } from '#site/lib/create/editor-support.ts';
 import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { findRolls } from '#rulesets/dnd-5e-2024/hints.ts';
-import { slotSpecs } from '#site/lib/create/slots.ts';
+import { slotSpecs, spellHasArea } from '#site/lib/create/slots.ts';
 import { firstProblems, nameRefs, problemText } from '#site/components/create/problem-text.ts';
 import type { DerivedCreature as Derived, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { prune } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
@@ -454,6 +454,7 @@ export default function CreatePage(props: CreatePageProps) {
   const spell = type === 'spell' ? (entry?.stats as SpellStats | undefined) : undefined;
   const level = spell?.level;
   const rolled = findRolls(spell?.effect ?? '')[0]?.dice;
+  const area = spellHasArea(spell);
   const env = useMemo<EditorEnv | null>(() => {
     if (!loaded) return null;
     // A draft's own parts are named by the ids they opened with, which its text's refs use until it saves.
@@ -484,11 +485,11 @@ export default function CreatePage(props: CreatePageProps) {
       baseItem: loaded.lookups.base,
       mentions: mentionFinder(mentionTerms(rules)),
       snippets: (kind) => snippetsFor(loaded.skeletons, type, kind),
-      slots: slotSpecs({ type, rules, ...(tokenText && { tokenText }), ...(derived && { derived }), ...(level !== undefined && { level }), ...(rolled !== undefined && { effect: rolled }) }),
+      slots: slotSpecs({ type, rules, ...(tokenText && { tokenText }), ...(derived && { derived }), ...(level !== undefined && { level }), ...(rolled !== undefined && { effect: rolled }), area }),
       blocklist: checkContext?.blocklist ?? termMatcher(bundle.blocklist),
       srdNames: checkContext?.srdNames ?? srdNamesOf(bundle.manifest),
     };
-  }, [loaded, checkContext, settled, type, ownParts, level, rolled]);
+  }, [loaded, checkContext, settled, type, ownParts, level, rolled, area]);
 
   // Suggestions follow the settled draft, so a long edit works them out once.
   const suggestions = useMemo(() => {
