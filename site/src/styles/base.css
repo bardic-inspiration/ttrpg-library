@@ -192,8 +192,8 @@
   .md-table .md-table__cell--right { text-align: end; }
   .md-table .md-table__cell--nowrap { white-space: nowrap; }
 
-  /* On screen, a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
-  :is(.entry-sheet, [data-mode='screen']) .md-table,
+  /* On screen (on a Sheet, or in a screen stat block), a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
+  :is(.sheet, [data-mode='screen']) .md-table,
   .data-table {
     border: var(--border-width) solid var(--color-rule);
     border-radius: var(--statblock-box-radius);

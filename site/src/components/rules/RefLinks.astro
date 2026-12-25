@@ -41,7 +41,8 @@ const total = allGroups.reduce((sum, g) => sum + g.targets.length, 0);
 
 <style>
   @layer components {
-    .rule-links-disclosure {
+    /* The disclosure is the shared Details' element, which carries no scope of this component. */
+    :global(.rule-links-disclosure) {
       margin-block-start: var(--space-2xs);
       font-family: var(--font-ui);
       font-size: var(--text-small);
