@@ -3,7 +3,10 @@
  * accent as Recently added's are, and the type menu at the heading's end.
  */
 @layer components {
+  /* Centered on the title's line and no taller than it, so the head is as high as Recently added's beside it. */
   .top-rated__type {
+    align-self: center;
+    margin-block: calc((var(--section-title-size) * var(--leading-heading) - var(--filter-button-height)) / 2);
     margin-inline-start: auto;
   }
 
