@@ -21,6 +21,9 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `ux-round.ts` | Puts the UI/UX outputs into one results file. |
 | `bugs-round.ts` | Puts lens A's outputs into `bugs-round-<n>.json`; `ROUND` names the round and `COMMIT` the site it ran on. |
 | `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
+| `rule-coverage.ts` | Lens B: changes one value at a time, tests each rule of `rules.ts`, works the controls, and counts what the library breaks. |
+| `start-passes.ts` | The values a control starts with or offers, each by working the control; `rule-coverage.ts` runs them too. |
+| `srd-notes.ts` | Opens every SRD entry of each form and counts those with a chip or a Note; `DIST` reads an earlier build, to compare. |
 
 A press of the driver waits a moment, since an add takes the cursor to its new box just after it, and typing sooner loses a key.
 
