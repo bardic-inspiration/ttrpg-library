@@ -60,21 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Tell links from values, and tidy the type
-
-Built by #962.
-
-- **Links and values (C-13).** On a create sheet, a link looks as it does on the entry's page. A value has the dotted underline, in `--create-accent`. A line that opens a card shows its edge faintly at rest on a touch screen, and on hover or focus elsewhere. In tokens (`--create-*` in `tokens/components.css`), not per form. Values the editor marks inside text use the same underline.
-- **Trait names (E-4).** `Base.astro` loads `@fontsource/alegreya/700-italic.css`, so the browser stops faking it. It's a file more only on pages that print bold italic; say in the PR what it weighs.
-- **Skills (E-5).** “Animal Handling” and “Sleight of Hand” fit on one line at 1440px.
-- **Level track (E-26).** At 390px a cut cell or a fade at the edge shows that it scrolls, and it opens scrolled to the class's next empty level.
-
-**Order:**
-
-1. The underline tokens, checked in both themes; then the rest.
-
-**Makes false:** `docs/styling.md` if it describes links on a create sheet.
-
 ## Round 2 of the five lenses
 
 Built by #963.
