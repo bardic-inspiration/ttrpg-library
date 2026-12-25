@@ -432,7 +432,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                       <Chip
                         tone="type"
                         pressed={proficient}
-                        title="Proficiency in this saving throw"
+                        title={`Proficiency in ${row.ability} saving throws`}
                         onChange={(on) => {
                           const next = ABILITY_IDS.filter((a) => (a === ability ? on : stats.saveProficiencies?.includes(a)));
                           update({ saveProficiencies: next.length ? next : undefined });
