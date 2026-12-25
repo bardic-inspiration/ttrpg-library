@@ -167,10 +167,6 @@
     margin-inline-start: auto;
   }
 
-  .type-list__create {
-    text-decoration-line: none;
-  }
-
   .toolbar {
     position: sticky;
     inset-block-start: var(--top-bar-block-size);
@@ -718,19 +714,6 @@
    * Gallery-specific additions to the shared preview shell (PreviewShell.tsx / shared.css):
    * the subtitle, Open page link button, stat-block main area, and loading/error status.
    */
-  /* A link set as a secondary button, as the base styles set a button. */
-  .preview-pane__open {
-    background: var(--control-bg);
-    color: var(--control-text);
-    border: var(--control-border);
-    text-decoration: none;
-    transition: background-color var(--duration-quick);
-
-    &:hover {
-      background: var(--color-bg);
-    }
-  }
-
   .preview-pane__main {
     display: grid;
     align-content: start;
