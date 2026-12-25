@@ -311,13 +311,15 @@ export const PROBES: Probe[] = [
     },
   },
   ...(['', 'evaluator'] as const).map((author): Probe => ({
-    name: `problems for 2.7 hit dice ${author ? 'with an author' : 'on a first visit, no author'}`, type: 'creature', from: 'troll', author, expect: 'a problem names the hit dice',
+    name: `problems for 2.7 hit dice ${author ? 'with an author' : 'on a first visit, no author'}`, type: 'creature', from: 'troll', author, expect: 'a whole number is kept, or a problem names the hit dice',
     run: async (form) => {
       await form.number('Hit dice', '2.7');
       await settled(form);
       const problems = await form.problems();
       const hp = /HP\n?([^\n]*)/.exec(await form.sheetText())?.[1];
-      return { ok: problems.some((p) => /hit dice/i.test(p)), saw: `problems ${JSON.stringify(problems)}; the sheet prints HP ${hp}` };
+      // A whole-number control rounds what's typed, so there may be nothing left to report.
+      const kept = (await form.entry()).stats.hitDice as number;
+      return { ok: Number.isInteger(kept) || problems.some((p) => /hit dice/i.test(p)), saw: `holds ${kept}; problems ${JSON.stringify(problems)}; the sheet prints HP ${hp}` };
     },
   })),
   {
@@ -326,8 +328,10 @@ export const PROBES: Probe[] = [
       await form.fill('Effect 2 name', '', await form.openCard('effects.1'));
       await form.done();
       const problems = await form.problems();
-      if (!problems.some((p) => p.startsWith('Effects'))) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
-      await form.page.locator('.page-margin button').filter({ hasText: problems.at(-1)! }).first().click();
+      // The entry's name and author have problems of their own on a copy.
+      const about = problems.filter((p) => !/^(Name|Author):/.test(p)).at(-1);
+      if (!about) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
+      await form.page.locator('.page-margin button').filter({ hasText: about }).first().click();
       await settled(form);
       return { ok: (await form.card('effects.1').count()) === 1, saw: `${JSON.stringify(problems)}; opened ${JSON.stringify(await form.page.locator('[data-card-body]').evaluateAll((all) => all.map((e) => e.getAttribute('data-card-body'))))}` };
     },
@@ -345,8 +349,10 @@ export const PROBES: Probe[] = [
       await form.page.keyboard.press('Backspace');
       await form.done();
       const problems = await form.problems();
-      if (!problems.some((p) => p.startsWith('Effects'))) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
-      await form.page.locator('.page-margin button').filter({ hasText: problems.at(-1)! }).first().click();
+      // The entry's name and author have problems of their own on a copy.
+      const about = problems.filter((p) => !/^(Name|Author):/.test(p)).at(-1);
+      if (!about) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
+      await form.page.locator('.page-margin button').filter({ hasText: about }).first().click();
       await settled(form);
       return { ok: (await form.card('effects.4').count()) === 1, saw: `${JSON.stringify(problems)}; opened ${JSON.stringify(await form.page.locator('[data-card-body]').evaluateAll((all) => all.map((e) => e.getAttribute('data-card-body'))))}` };
     },

@@ -19,8 +19,10 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `ux-probes.ts` | One check per UI/UX finding a count can show. |
 | `walk.ts` | The walker those use: one interaction at a time, each counted. |
 | `ux-round.ts` | Puts the UI/UX outputs into one results file. |
-| `bugs-round.ts` | Puts the outputs into one results file. |
+| `bugs-round.ts` | Puts lens A's outputs into `bugs-round-<n>.json`; `ROUND` names the round and `COMMIT` the site it ran on. |
 | `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
+
+A press of the driver waits a moment, since an add takes the cursor to its new box just after it, and typing sooner loses a key.
 
 The other scripts here are the rule-coverage and standardization rounds' own; each says how to run it in its first lines.
 
