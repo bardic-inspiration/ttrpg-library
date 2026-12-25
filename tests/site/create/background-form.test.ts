@@ -185,6 +185,18 @@ describe('background page form', () => {
     }
   });
 
+  it('prints a typed equipment line as typed, with its marks, braces, and italics', async () => {
+    const draft = backgroundForm.blank!();
+    (draft.stats as BackgroundStats).equipment = [
+      { items: ['a \\*b\\* &#123;c&#125; snake\\_case', '*old map*', { ref: 'equipment/robe', note: 'a_b *c*' }] },
+    ];
+    const el = mount(h(backgroundForm.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: LIBRARY }));
+    await flush();
+    const line = el.querySelector('[data-card-path="equipment.0"] .page-line__content')!;
+    expect(line.textContent).toContain('a *b* {c} snake_case, old map, and Robe (a_b *c*)');
+    expect(line.querySelector('em')?.textContent).toBe('old map');
+  });
+
   it('saves a completed blank background with zero schema problems', () => {
     const registry = read('config/types.json') as Registry;
     const context = contextFromBundle(checkBundle(), ruleset, registry, new Set());

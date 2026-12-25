@@ -9,7 +9,6 @@ import { dirname, join } from 'node:path';
 import { h, render } from 'preact';
 import { signed as derivedSigned } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { BackgroundStats, ClassStats, EquipmentStats, ItemStats, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import { printedOption } from '#site/components/create/page/StartingEquipmentCard.tsx';
 import { refTargetNames } from '#site/lib/create/editor-support.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
@@ -62,7 +61,7 @@ it('compares the words the sheets and the pages each write', () => {
     const options = ((entry.stats as Partial<BackgroundStats & ClassStats>).equipment ?? []) as StartingOption[];
     // The page's sentence, cut into its options.
     const page = plain(startingEquipment(options, names)).replace(/^Choose [^:]*: /, '').split(/; (?:or )?(?=\([A-Z]\) )/);
-    options.forEach((option, i) => compare('a starting equipment option', entry, printedOption(option, i, names), page[i] ?? ''));
+    options.forEach((_, i) => compare('a starting equipment option', entry, lineOf(entry, `equipment.${i}`), page[i] ?? ''));
   }
   for (const entry of library.background!) {
     const lines = new Map(backgroundLines(entry.stats as BackgroundStats, names).map((line) => [line.label, plain(line.value)]));
