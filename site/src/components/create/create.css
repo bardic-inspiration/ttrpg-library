@@ -41,7 +41,6 @@
     }
   }
 
-  /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
   .create-header .page-hero__eyebrow {
     overflow-wrap: anywhere;
   }
@@ -54,6 +53,8 @@
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
+    /* Narrower buttons, so the buttons and the count share one row on a narrow phone. */
+    --button-padding-inline: var(--space-2xs);
     min-block-size: var(--create-bar-block-size);
     background: var(--header-bg);
     backdrop-filter: blur(var(--header-blur));
@@ -90,6 +91,7 @@
     gap: var(--space-2xs) var(--space-s);
   }
 
+  /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
   .create-header__autosaved {
     order: var(--create-autosaved-order);
     flex: var(--create-autosaved-flex);
@@ -109,11 +111,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .create-fields {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
   }
   .create-field {
     display: grid;

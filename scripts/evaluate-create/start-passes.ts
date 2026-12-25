@@ -79,17 +79,14 @@ export async function runStarts(bench: Bench, openedOf: (key: string) => Opened)
       },
     },
     {
-      id: 'hover-on', steps: 'On a copy of the Troll, which has no Fly speed, turn on Hover.', expected: 'A Fly speed comes with it, or a note says there is none.',
+      id: 'hover-on', steps: 'On a copy of the Troll, which has no Fly speed, look for Hover.', expected: 'Hover isn’t offered.',
       run: async (page) => {
         const opened = openedOf('creature/troll');
         await bench.open(page, opened);
         await bench.edit(page, opened);
-        const before = (await read(page)).problems.map((p) => p.message);
         await openCard(page, 'speed');
-        await press(page, button(page, 'Hover'));
-        const after = await read(page);
-        const said = after.problems.map((p) => p.message).filter((m) => !before.includes(m));
-        return { saw: { speed: after.text['line speed']?.slice(0, 160), said }, holds: said.length > 0 || /Fly \d/.test(after.text['line speed'] ?? '') };
+        const offered = await button(page, 'Hover').count();
+        return { saw: { offered }, holds: offered === 0 };
       },
     },
     {

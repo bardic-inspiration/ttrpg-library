@@ -4,9 +4,10 @@
 import type { SlotKind } from '#lib/slots.ts';
 import { balance, type Balance } from '#rulesets/dnd-5e-2024/balance.ts';
 import { attackBonus, saveDc, signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { areasIn } from '#rulesets/dnd-5e-2024/checks.ts';
 import { findRolls, type Roll } from '#rulesets/dnd-5e-2024/hints.ts';
 import { parseToken } from '#rulesets/dnd-5e-2024/tokens.ts';
-import type { Ability, DerivedCreature, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Ability, DerivedCreature, SpellStats, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 import type { LookupEntry } from '#site/lib/rules/lookups.ts';
 import { markdown, name as wordFor, optionsOf, sayMarkdown, sayText, toMarkdown, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
@@ -76,6 +77,8 @@ export interface SlotContext {
   level?: number;
   /** A spell's effect, whose die what scales it starts from. */
   effect?: string;
+  /** Whether the spell hits an area, which its damage starts from. */
+  area?: boolean;
 }
 
 const labels = (group: string): string[] => optionsOf(group).map((word) => word.label);
@@ -171,8 +174,14 @@ export const cantripText = (die: string): string => {
 
 const compact = (dice: string): string => dice.replace(/\s+/g, '');
 
-/** The damage a spell starts with: one target's at its own level, from `balance.json`. Any other text takes a level 3 area's. */
-const spellDice = (level: number | undefined): string => (balance.spell as Balance['spell']).find((row) => row.level === level)?.oneTarget.dice ?? '8d6';
+/** Whether a spell hits an area: its Range line gives one, or its effect names one. */
+export const spellHasArea = (stats: Partial<SpellStats> | undefined): boolean => stats?.range?.area !== undefined || areasIn(stats?.effect ?? '').length > 0;
+
+/**
+ * The damage a spell starts with: its level's dice from `balance.json`, for an area or for one target. Any other text takes a level
+ * 3 area's.
+ */
+const spellDice = (level: number | undefined, area = false): string => (balance.spell as Balance['spell']).find((row) => row.level === level)?.[area ? 'area' : 'oneTarget'].dice ?? '8d6';
 
 const DAMAGE_WORDS = new Map(DAMAGE_TYPES.map((t) => [t.label, t.value]));
 
@@ -228,7 +237,7 @@ const effectDie = (effect: string | undefined): string | undefined => {
 };
 
 /** The control each kind of slot opens, for the prose of one entry type. */
-export function slotSpecs({ type, rules, tokenText, derived, level, effect }: SlotContext): Record<SlotKind, SlotSpec> {
+export function slotSpecs({ type, rules, tokenText, derived, level, effect, area }: SlotContext): Record<SlotKind, SlotSpec> {
   const creature = type === 'creature';
   const die = effectDie(effect);
   const names = new Map(rules.map((rule) => [rule.key, rule.name]));
@@ -300,7 +309,7 @@ export function slotSpecs({ type, rules, tokenText, derived, level, effect }: Sl
       fields: [],
       // A creature's roll adds an ability, which its sheet works out; a spell's or item's is as written.
       damage: creature ? { ability: true, untyped: true } : { plain: true },
-      start: { dice: creature ? '2d6' : spellDice(level), type: 'fire', ability: '' },
+      start: { dice: creature ? '2d6' : spellDice(level, area), type: 'fire', ability: '' },
       text: ({ dice, ability, type: damage }) =>
         creature
           ? `{dmg:${compact(String(dice))}${ability ? `+${ability}` : ''}${damage ? `:${damage}` : ''}}`

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CreatePage from '#site/components/create/CreatePage.tsx';
 import { resetAuthProvider } from '#site/lib/auth/provider.ts';
 import { TOAST_ID } from '#site/lib/shared/toast.ts';
+import { loadDraft } from '#site/lib/create/drafts.ts';
 import { getUserLibraryProvider, resetUserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { checkBundle, read, RULESET } from './helpers.ts';
 
@@ -78,13 +79,24 @@ describe('a draft with no name', () => {
     expect(records()).toEqual([]);
   });
 
+  it('writes nothing for an author alone, which the first edit then carries', async () => {
+    const el = await openPage('creature', 'stat-block');
+    await set(el, 'author', 'Pip');
+    await leave();
+    expect(records()).toEqual([]);
+    expect(button(el, 'Start from a type, role, and challenge rating')).toBeDefined();
+    await set(el, 'name', 'Mossfire');
+    await leave();
+    expect(loadDraft(records()[0]!.id)!.entry.author).toBe('Pip');
+  });
+
   it('is kept as untitled, then untitled-2, and its first Save takes its name', async () => {
     const first = await openPage();
-    await set(first, 'author', 'Pip');
+    await set(first, 'summary', 'An ember.');
     await leave();
     expect(ids()).toEqual(['untitled']);
     const second = await openPage();
-    await set(second, 'author', 'Ren');
+    await set(second, 'summary', 'A spark.');
     await leave();
     expect(ids()).toEqual(['untitled', 'untitled-2']);
     await set(second, 'name', 'Mossfire');

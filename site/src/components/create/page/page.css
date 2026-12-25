@@ -488,7 +488,6 @@
     }
   }
 
-  /* An item of more than one row. */
   /* An optional text and its ×. */
   .page-optional-text {
     display: grid;
@@ -497,6 +496,7 @@
     gap: var(--space-xs);
   }
 
+  /* An item of more than one row. */
   .page-row-block {
     display: flex;
     flex-direction: column;
@@ -713,12 +713,12 @@
     min-inline-size: 0;
   }
 
-  /* A damage roll wraps beside its Remove. */
   .page-row-actions {
     display: inline-flex;
     align-items: center;
   }
 
+  /* A damage roll wraps beside its Remove. */
   .page-damage-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

@@ -6,7 +6,6 @@ import type { ComponentChildren } from 'preact';
 import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { formatCr } from '#lib/format.ts';
 import { capitalize } from '#lib/wording/grammar.ts';
-import Button from '#site/components/shared/Button.tsx';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { Chip } from '#site/components/shared/Controls.tsx';
@@ -406,7 +405,8 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                         onChange={(value) => update({ speed: { ...speed, [mode]: value, ...(mode === 'fly' && !value && { hover: undefined }) } })}
                       />
                     ))}
-                    <ToggleChip label="Hover" value={speed?.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />
+                    {/* A stray Hover stays in reach, so it can be turned off. */}
+                    {(speed?.fly || speed?.hover) && <ToggleChip label="Hover" value={speed.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />}
                     <Field label="Note">
                       <EditText label="Speed note" value={speed?.note} placeholder="such as 40 ft. (wolf form only)" onChange={(note) => update({ speed: { ...speed, note } })} />
                     </Field>

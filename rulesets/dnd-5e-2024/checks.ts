@@ -28,6 +28,7 @@ import type {
   VariantRuleStats,
 } from './types.ts';
 import equipmentGroups from './rules/equipment-groups.json' with { type: 'json' };
+import { replaceRefTokens } from '#lib/refs.ts';
 import { ACTION_LISTS } from './types.ts';
 import type { Issue, LinkedEntry, LinkTarget, NameLookup } from '../module.ts';
 
@@ -38,7 +39,7 @@ const COUNT_WORD = 'one|two|three|four|five|six|seven|eight|\\d+';
 const AREA_SHAPES = 'cone|cube|cylinder|emanation|line|sphere';
 
 /** Prose with each link read as the words it shows. */
-export const plainText = (text: string): string => text.replace(/\{ref:[a-z-]+\/([a-z0-9-]+)(?:\|([^{}]*))?\}/g, (_, id: string, label?: string) => label ?? id.replace(/-/g, ' '));
+export const plainText = (text: string): string => replaceRefTokens(text, ({ key, text: words }) => words ?? key.slice(key.indexOf('/') + 1).replace(/-/g, ' '));
 
 /** The attack names a Multiattack's text gives ("two Claw attacks", "using Bite or Claw in any combination"). */
 export function multiattackNames(text: string): string[] {

@@ -30,8 +30,10 @@ const SHIELD = /(?:^|,\s*)shield$/i;
 const KNOWN_ARMOR = new Set<string>(Object.values(ARMOR).flat());
 const OTHER = 'other';
 
-/** The Armor Class note as armor picked from a list, a Shield chip, and a box for anything the list lacks. */
-/** The AC's armor and shield. `worn` names the one just picked, when it is from the list. */
+/**
+ * The Armor Class note as armor picked from a list, a Shield chip, and a box for anything the list lacks. `worn` names the armor
+ * just picked, when it is from the list.
+ */
 export function ArmorPick({ note, onChange }: { note: string | undefined; onChange: (note: string | undefined, worn?: string) => void }) {
   const shield = SHIELD.test(note ?? '');
   const armor = (note ?? '').replace(SHIELD, '');

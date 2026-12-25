@@ -4,14 +4,14 @@
 import { useContext } from 'preact/hooks';
 import { PageFormContext } from './context.ts';
 import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import { Field, Fields, MoveButtons, Optional } from './Field.tsx';
 import RefList from './RefList.tsx';
 import Scrub from './Scrub.tsx';
 import { refName } from '#site/lib/create/ref-name.ts';
 import { startingOption } from '#site/rulesets/dnd-5e-2024/lib/starting-equipment.ts';
-import { toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { toMarkdown } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 
 export interface StartingEquipmentCardProps {
   /** Zero-based option index (0 → A, 1 → B, …). */
@@ -32,26 +32,10 @@ export interface StartingEquipmentCardProps {
   worth?: string;
 }
 
+const RULESET = 'dnd-5e-2024';
+
 function optionLetter(index: number): string {
   return String.fromCharCode(65 + index);
-}
-
-/** Formats `{ref:equipment/id Label}` tokens as plain text for the printed summary line. */
-function cleanText(text: string, names: Map<string, string>): string {
-  return text.replace(/\{ref:([^\s}]+)(?:\s+([^}]+))?\}/g, (_match, ref: string, label?: string) => {
-    if (label) return label;
-    return refName(ref, names);
-  });
-}
-
-/** The option as the detail page words it, in plain text. */
-export function printedOption(option: StartingOption, index: number, names: Map<string, string> = new Map()): string {
-  const letter = optionLetter(index);
-  if (!option.items?.length && option.gp === undefined) return `(${letter}) Empty option`;
-  // A ref the library doesn't hold reads as its id's words.
-  const refs = (option.items ?? []).flatMap((item) => (typeof item === 'string' ? [] : [item.ref]));
-  const known = new Map([...refs.map((ref) => [ref, refName(ref)] as const), ...names]);
-  return toPlain(startingOption(option, letter, known), known, (text) => cleanText(text, known));
 }
 
 export default function StartingEquipmentCard({
@@ -96,8 +80,11 @@ export default function StartingEquipmentCard({
     onChange(gp === undefined ? rest : { ...rest, gp });
   };
 
-  const summary = printedOption(option, index, names);
   const hasContent = items.length > 0 || option.gp !== undefined;
+  // A ref the library doesn't hold reads as its id's words.
+  const known = new Map([...items.flatMap((item) => (typeof item === 'string' ? [] : [[item.ref, refName(item.ref)] as const])), ...names]);
+  // The page's own markdown, so a line written in the text editor reads as typed; its links read as names.
+  const printed = renderInlineMarkdown(toMarkdown(startingOption(option, letter, known)), { names: known, ruleset: RULESET, plain: true });
 
   return (
     <EditableLine
@@ -147,7 +134,7 @@ export default function StartingEquipmentCard({
         </Fields>
       }
     >
-      {hasContent ? summary : <span class="page-placeholder">{summary}</span>}
+      {hasContent ? <span dangerouslySetInnerHTML={{ __html: printed }} /> : <span class="page-placeholder">({letter}) Empty option</span>}
     </EditableLine>
   );
 }

@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { areasIn, plainText } from '#rulesets/dnd-5e-2024/checks.ts';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
 import definition from '#rulesets/dnd-5e-2024/ruleset.json' with { type: 'json' };
 import { problemText } from '#site/components/create/problem-text.ts';
@@ -102,5 +103,13 @@ describe('the SRD', () => {
       return warned > entries.length / 100 ? [`${name}: ${warned} of ${entries.length}`] : [];
     });
     expect(over).toEqual([]);
+  });
+});
+
+describe('a link with its own words', () => {
+  it('is read as those words', () => {
+    expect(areasIn('a 20-foot-radius {ref:glossary/sphere Sphere}')).toEqual([{ size: 20, shape: 'sphere' }]);
+    expect(areasIn('a 15-foot {ref:glossary/cone-area-of-effect Cone}')).toEqual([{ size: 15, shape: 'cone' }]);
+    expect(plainText('a {ref:item/armor-of-vulnerability curse of weakness}')).toBe('a curse of weakness');
   });
 });

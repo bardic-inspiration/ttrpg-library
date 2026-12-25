@@ -24,6 +24,38 @@ The overall score takes these together and answers three questions. Does it
 offer more than a typical tool of its kind? Does it reflect Library 5e's look
 and feel? How could it be improved?
 
+### Create form rounds
+
+A round on the create forms scores them through five lenses (issue #925), and
+finding IDs such as A-1 point to its combined list. The target is **8, not 10**,
+because the lenses pull against each other. Bugs are the exception: every one
+that can be fixed is. Elsewhere, when two lenses disagree:
+
+| Pull | Rule |
+|---|---|
+| One control per value, against a place that needs something else | Share the fields, their order, and how keys behave. The layout may differ where it makes the job faster: damage is rows in an action's card and a small form in text, from the same fields. |
+| Less code, against meaning | Merge code that does the same job. Keep two pieces that only look alike, and name them apart. A merge that needs a flag per form is a sign to keep both. |
+| Teaching the rules, against a calm page | Prefer, in this order: start with the right value, offer it in one click, warn, explain. A rule adds nothing to the page while it's kept. No panel gains more than one line of help, and no form gains a list of rules or SRD text. |
+| A better moment in one form, against one more component | Use a component that exists, or give it a named layout ([Components](site/components.md#reuse-extend-or-create)). A new one must serve at least two forms. |
+| A complete fix, against new bugs | Leave out a finding whose fix costs more than it gives, and list it under [Left out](#left-out). |
+
+A case these don't cover goes to the choice that leaves the form simpler to use.
+
+#### Left out
+
+A later round doesn't report these again.
+
+| What | Why |
+|---|---|
+| B-9: balance chips show on 13.1% of SRD creatures | The library's targets differ from the SRD's on purpose. A chip is advice, and says which way |
+| E-12: `@` doesn't offer a creature's own actions | They have no page to link to, and the menu's title says it searches the library |
+| E-27: five lines open a link when pressed on a link | Documented: a line's links are links |
+| M-15: one table for every form's problem links | The forms differ. Only the part all ten share is merged |
+| M-16, M-18 | [Controls kept apart](site/create.md#controls-kept-apart) |
+| 12 of lens B's 33 warnings | Each is rare, plain to see on the sheet, or prevented by a better start |
+| Offers read from text: a material's cost, an item's charges and cast spells, bonuses for Rules data, a subclass's spell table; and hints for a weapon's dice and a background's tool | A chip each, on sheets that already have several |
+| Reordering for every list | Only where order changes what's printed |
+
 ### Fixtures and measurements
 
 - Fixtures are library entries, half SRD and half homebrew, from the simplest to
