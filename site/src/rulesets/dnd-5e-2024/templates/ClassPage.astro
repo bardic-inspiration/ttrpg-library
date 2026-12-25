@@ -311,8 +311,8 @@ const contents: TocItem[] = [
       margin-block-start: var(--flow-text);
     }
 
-    /* A list of text is indented; the card grid is a list too, and runs the section's full width. */
-    :global(.class-section ul:where(:not(.card-grid))) {
+    /* A list of text is indented; the subclass cards' list runs the section's full width. */
+    :global(.class-section ul:where(:not(.class-subclasses > ul))) {
       padding-inline-start: var(--space-m);
     }
 
