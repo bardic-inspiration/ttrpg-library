@@ -5,6 +5,9 @@
     gap: var(--space-3xs);
     min-inline-size: 0;
 
+    /* In a flex row (a Dialog's head), take the row, so Close sits at the panel's far edge. */
+    flex: 1;
+
     & > .source-band {
       justify-self: start;
     }
