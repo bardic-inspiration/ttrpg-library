@@ -7,10 +7,11 @@
   .toast {
     position: fixed;
     inset-block-end: calc(var(--toast-offset) + env(safe-area-inset-bottom, 0%));
-    inset-inline-start: 50%;
+    inset-inline: var(--space-s);
     z-index: var(--toast-z);
-    max-inline-size: calc(100vw - 2 * var(--space-s));
-    margin: 0;
+    inline-size: fit-content;
+    margin-block: 0;
+    margin-inline: auto;
     padding: var(--space-2xs) var(--space-s);
     border-radius: var(--toast-radius);
     background: var(--toast-bg);
@@ -22,7 +23,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(-50%) translateY(var(--toast-rise));
+    transform: translateY(var(--toast-rise));
     transition:
       opacity var(--duration-base),
       transform var(--duration-base),
@@ -32,7 +33,7 @@
   .toast--shown {
     opacity: 1;
     visibility: visible;
-    transform: translateX(-50%);
+    transform: none;
     transition:
       opacity var(--duration-base),
       transform var(--duration-base);
@@ -62,6 +63,7 @@
   .toast--sample {
     position: static;
     display: inline-block;
+    margin-inline: 0;
     opacity: 1;
     visibility: visible;
     transform: none;
