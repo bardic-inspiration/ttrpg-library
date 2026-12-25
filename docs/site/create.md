@@ -97,6 +97,16 @@ Links, values, and plain text are told apart on every sheet. A link looks as it 
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`OptionCostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, an `Optional`.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot. Where the track is wider than its box, it fades at each edge with more levels past it, and it opens with `openAt`, the next level without a feature, in view.
 
+### Controls kept apart
+
+Some controls look alike and do different jobs, so each stays its own:
+
+| What | Why |
+|---|---|
+| A creature's recharge and an item's | One is a d6 range or a rest, the other an amount and a time. They share a label and the order they read in |
+| The two cost fields, `CostField` and `OptionCostField` | One is a price in coins, the other a count of what a class spends |
+| An item's modifiers and the Rules data editor | Two shapes in the schema |
+
 In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
 own box with its first column kept in view. No form module under `site/src/rulesets/*/forms/` imports `RepeatList`
 (`tests/site/create/page-form-imports.test.ts`).
@@ -586,7 +596,7 @@ target, such as a subclass's features against its class's subclass levels, and a
 also runs on the entry and its components, resolving refs to the linked entries the form's `links` names,
 their components, and the draft's own set, and names to the library's entries. A linked entry the library lacks is read from the author's
 [user library](user-library.md), and a
-problem says it must be published first. A component without a name is called by its place ("Feature 2"), and a message's refs read as names.
+note says it must be published first. A component without a name is called by its place ("Feature 2"), and a message's refs read as names.
 
 For a draft opened from an entry (and its `<id>.components.json` when the form declares `components`), **round-trip loss** is also a problem:
 any value of the original or its components that `toEntry(toDraft(original))` drops is listed by its path. The count never reads clean while the
