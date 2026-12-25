@@ -18,9 +18,9 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `reach.ts` | Every line in ten blank forms and set 1: does one press open its card? |
 | `ux-probes.ts` | One check per UI/UX finding a count can show. |
 | `walk.ts` | The walker those use: one interaction at a time, each counted. |
-| `ux-round.ts` | Puts the UI/UX outputs into one results file. |
+| `ux-round.ts` | Puts the UI/UX outputs into `ux-round-<n>.json`; `ROUND` names the round and `COMMIT` the site it ran on. |
 | `bugs-round.ts` | Puts lens A's outputs into `bugs-round-<n>.json`; `ROUND` names the round and `COMMIT` the site it ran on. |
-| `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
+| `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. `capture.ts` takes about ten minutes. |
 | `rule-coverage.ts` | Lens B: changes one value at a time, tests each rule of `rules.ts`, works the controls, and counts what the library breaks. |
 | `start-passes.ts` | The values a control starts with or offers, each by working the control; `rule-coverage.ts` runs them too. |
 | `census.ts`, `standards.ts` | Lens C: each kind of value, its standard control, and every place it shows; a kept place counts as approved only when its row says where. `RESULTS` names the round. |

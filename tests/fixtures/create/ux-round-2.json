@@ -1,0 +1,2432 @@
+{
+  "lens": "E (UI/UX)",
+  "round": 2,
+  "issue": 925,
+  "commit": "55695c9",
+  "set": "tests/fixtures/create/set-1.json",
+  "summary": {
+    "tasks": {
+      "390": {
+        "finished": 10,
+        "withoutCode": 10,
+        "valid": 10,
+        "sound": 7,
+        "interactions": 273,
+        "inDetours": 2,
+        "offScreen": 25,
+        "cursorLost": 0
+      },
+      "1440": {
+        "finished": 10,
+        "withoutCode": 10,
+        "valid": 10,
+        "sound": 7,
+        "interactions": 273,
+        "inDetours": 2,
+        "offScreen": 7,
+        "cursorLost": 0
+      }
+    },
+    "reach": {
+      "390": "392 of 392",
+      "1440": "392 of 392"
+    },
+    "probes": "20 of 21 hold"
+  },
+  "scores": {
+    "Rules-text editor": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 8,
+      "looks": 8,
+      "teaches": 7
+    },
+    "Objects in text": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 8,
+      "freedom": 8,
+      "library": 8,
+      "looks": 8,
+      "teaches": 8
+    },
+    "Creature": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 8,
+      "looks": 8,
+      "teaches": 8
+    },
+    "Spell": {
+      "data": 9,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 8,
+      "freedom": 8,
+      "library": 8,
+      "looks": 9,
+      "teaches": 7
+    },
+    "Item": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 8,
+      "looks": 8,
+      "teaches": 6
+    },
+    "Equipment": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 7,
+      "looks": 8,
+      "teaches": 8
+    },
+    "Class and subclass": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 8,
+      "looks": 8,
+      "teaches": 8
+    },
+    "Species, background, feat, condition": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 8,
+      "freedom": 8,
+      "library": 9,
+      "looks": 8,
+      "teaches": 7
+    },
+    "Margin": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 8,
+      "looks": 8,
+      "teaches": 7
+    },
+    "Header, drafts, and tools": {
+      "data": 8,
+      "intuitiveDesktop": 8,
+      "intuitivePhone": 7,
+      "freedom": 8,
+      "library": 8,
+      "looks": 7,
+      "teaches": 7
+    }
+  },
+  "means": {
+    "data": 8.1,
+    "intuitiveDesktop": 8,
+    "intuitivePhone": 7.3,
+    "freedom": 8,
+    "library": 8,
+    "looks": 8,
+    "teaches": 7.3
+  },
+  "overall": 7,
+  "messages": {
+    "note": "Not judged again as a table. Lens B round 2 counts 0 of 87 messages that name code (16 of 69)."
+  },
+  "taskSound": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": false,
+    "7": false,
+    "8": true,
+    "9": true,
+    "10": false
+  },
+  "findings": {
+    "roundOne": {
+      "E-1": "fixed",
+      "E-2": "fixed",
+      "E-3": "not fixed",
+      "E-4": "fixed",
+      "E-5": "fixed",
+      "E-6": "fixed",
+      "E-7": "fixed",
+      "E-8": "fixed",
+      "E-9": "fixed",
+      "E-10": "fixed",
+      "E-11": "fixed",
+      "E-12": "left out by the spec",
+      "E-13": "fixed",
+      "E-14": "not fixed",
+      "E-15": "fixed",
+      "E-16": "fixed",
+      "E-17": "fixed",
+      "E-18": "not fixed in part",
+      "E-19": "fixed",
+      "E-20": "not fixed in part",
+      "E-21": "fixed",
+      "E-22": "fixed",
+      "E-23": "fixed",
+      "E-24": "not fixed in part",
+      "E-25": "fixed",
+      "E-26": "fixed",
+      "E-27": "left out by the spec"
+    },
+    "new": [
+      {
+        "id": "E-28",
+        "severity": "S3",
+        "what": "Problems covers part of More on screens narrower than 382px"
+      },
+      {
+        "id": "E-29",
+        "severity": "S4",
+        "what": "A species' required trait is added by a faint + like an optional part"
+      },
+      {
+        "id": "E-30",
+        "severity": "S4",
+        "what": "By keyboard, a phrase's level that already shows 3 still has to be entered"
+      },
+      {
+        "id": "E-31",
+        "severity": "S3",
+        "what": "An area spell's damage starts at the one-target dice"
+      }
+    ]
+  },
+  "blankHeights": {
+    "note": "Blank form page height in px at 390 and 1440px, both builds measured the same way",
+    "5e561d8": {
+      "creature": [
+        2297,
+        1573
+      ],
+      "spell": [
+        2040,
+        1535
+      ],
+      "item": [
+        1908,
+        1758
+      ],
+      "equipment": [
+        1443,
+        994
+      ],
+      "class": [
+        3242,
+        2066
+      ],
+      "subclass": [
+        1395,
+        994
+      ],
+      "species": [
+        1397,
+        994
+      ],
+      "background": [
+        1467,
+        917
+      ],
+      "feat": [
+        1537,
+        1134
+      ],
+      "condition": [
+        1293,
+        994
+      ]
+    },
+    "55695c9": {
+      "creature": [
+        2356,
+        1635
+      ],
+      "spell": [
+        2047,
+        1535
+      ],
+      "item": [
+        1948,
+        1792
+      ],
+      "equipment": [
+        1451,
+        994
+      ],
+      "class": [
+        3223,
+        2066
+      ],
+      "subclass": [
+        1403,
+        994
+      ],
+      "species": [
+        1437,
+        994
+      ],
+      "background": [
+        1475,
+        917
+      ],
+      "feat": [
+        1574,
+        1169
+      ],
+      "condition": [
+        1301,
+        994
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "task": 1,
+      "goal": "A trait that deals 1d6 Fire damage to a melee attacker, once a day",
+      "type": "creature",
+      "route": "the / menu",
+      "width": 1440,
+      "finished": true,
+      "interactions": 19,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "creature.ac-unarmored: AC 12, 10 + DEX is 10",
+        "creature.damage-in-prose: Burning Hide deals damage in its text"
+      ],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "cinder-hound",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "beast",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 12
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "traits": [
+              {
+                "name": "Burning Hide",
+                "kind": "other",
+                "text": "A creature that hits it with a melee attack takes {dmg:1d6:fire}.",
+                "uses": "1/day"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 1,
+      "goal": "A trait that deals 1d6 Fire damage to a melee attacker, once a day",
+      "type": "creature",
+      "route": "the / menu",
+      "width": 390,
+      "finished": true,
+      "interactions": 19,
+      "detours": [],
+      "offScreen": [
+        "+ Trait",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "creature.ac-unarmored: AC 12, 10 + DEX is 10",
+        "creature.damage-in-prose: Burning Hide deals damage in its text"
+      ],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "cinder-hound",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "beast",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 12
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "traits": [
+              {
+                "name": "Burning Hide",
+                "kind": "other",
+                "text": "A creature that hits it with a melee attack takes {dmg:1d6:fire}.",
+                "uses": "1/day"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 1.5,
+      "goal": "The same trait, with its damage typed as the books print it, “3 (1d6)”",
+      "type": "creature",
+      "route": "typing",
+      "width": 1440,
+      "finished": true,
+      "interactions": 14,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "creature.ac-unarmored: AC 12, 10 + DEX is 10",
+        "creature.damage-in-prose: Burning Hide deals damage in its text"
+      ],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "cinder-hound",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "beast",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 12
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "traits": [
+              {
+                "name": "Burning Hide",
+                "kind": "other",
+                "text": "A creature that hits it with a melee attack takes {dmg:1d6:fire}.",
+                "uses": "1/day"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 1.5,
+      "goal": "The same trait, with its damage typed as the books print it, “3 (1d6)”",
+      "type": "creature",
+      "route": "typing",
+      "width": 390,
+      "finished": true,
+      "interactions": 14,
+      "detours": [],
+      "offScreen": [
+        "+ Trait",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "creature.ac-unarmored: AC 12, 10 + DEX is 10",
+        "creature.damage-in-prose: Burning Hide deals damage in its text"
+      ],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "cinder-hound",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "beast",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 12
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "traits": [
+              {
+                "name": "Burning Hide",
+                "kind": "other",
+                "text": "A creature that hits it with a melee attack takes {dmg:1d6:fire}.",
+                "uses": "1/day"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 2,
+      "goal": "An armored knight with a shield, and the right AC",
+      "type": "creature",
+      "route": "AC, then its chip",
+      "width": 1440,
+      "finished": true,
+      "interactions": 14,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "iron-warden",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "humanoid",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 20,
+              "note": "plate armor, shield"
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "gear": [
+              {
+                "ref": "equipment/plate-armor"
+              },
+              {
+                "ref": "equipment/shield"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 2,
+      "goal": "An armored knight with a shield, and the right AC",
+      "type": "creature",
+      "route": "AC, then its chip",
+      "width": 390,
+      "finished": true,
+      "interactions": 14,
+      "detours": [],
+      "offScreen": [
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "iron-warden",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "humanoid",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 20,
+              "note": "plate armor, shield"
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "gear": [
+              {
+                "ref": "equipment/plate-armor"
+              },
+              {
+                "ref": "equipment/shield"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 3,
+      "goal": "A breath weapon that recharges, and a Multiattack that uses it",
+      "type": "creature",
+      "route": "three actions",
+      "width": 1440,
+      "finished": true,
+      "interactions": 29,
+      "detours": [
+        {
+          "note": "@ looks for the creature’s own action and offers only the library",
+          "finding": "E-12",
+          "interactions": 2
+        }
+      ],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "creature.ac-unarmored: AC 12, 10 + DEX is 10"
+      ],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "ash-drake",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "beast",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 12
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "actions": [
+              {
+                "name": "Multiattack",
+                "kind": "other",
+                "text": "The drake makes two Claw attacks. It can replace one attack with Ember Breath."
+              },
+              {
+                "name": "Claw",
+                "kind": "melee-attack",
+                "ability": "str",
+                "reach": 5,
+                "damage": [
+                  {
+                    "dice": "1d6",
+                    "ability": "str",
+                    "type": "slashing"
+                  }
+                ]
+              },
+              {
+                "name": "Ember Breath",
+                "kind": "save",
+                "ability": "con",
+                "save": {
+                  "ability": "dex",
+                  "targets": "each creature in a 15-foot Cone"
+                },
+                "damage": [
+                  {
+                    "dice": "4d6",
+                    "type": "fire"
+                  }
+                ],
+                "onSuccess": "Half damage.",
+                "recharge": "5-6"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 3,
+      "goal": "A breath weapon that recharges, and a Multiattack that uses it",
+      "type": "creature",
+      "route": "three actions",
+      "width": 390,
+      "finished": true,
+      "interactions": 29,
+      "detours": [
+        {
+          "note": "@ looks for the creature’s own action and offers only the library",
+          "finding": "E-12",
+          "interactions": 2
+        }
+      ],
+      "offScreen": [
+        "+ Action",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "creature.ac-unarmored: AC 12, 10 + DEX is 10"
+      ],
+      "entries": [
+        {
+          "type": "creature",
+          "id": "ash-drake",
+          "stats": {
+            "size": [
+              "medium"
+            ],
+            "creatureType": "beast",
+            "alignment": "unaligned",
+            "ac": {
+              "value": 12
+            },
+            "hitDice": 2,
+            "speed": {
+              "walk": 30
+            },
+            "abilities": {
+              "str": 10,
+              "dex": 10,
+              "con": 10,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "languages": {
+              "spoken": []
+            },
+            "cr": 1,
+            "actions": [
+              {
+                "name": "Multiattack",
+                "kind": "other",
+                "text": "The drake makes two Claw attacks. It can replace one attack with Ember Breath."
+              },
+              {
+                "name": "Claw",
+                "kind": "melee-attack",
+                "ability": "str",
+                "reach": 5,
+                "damage": [
+                  {
+                    "dice": "1d6",
+                    "ability": "str",
+                    "type": "slashing"
+                  }
+                ]
+              },
+              {
+                "name": "Ember Breath",
+                "kind": "save",
+                "ability": "con",
+                "save": {
+                  "ability": "dex",
+                  "targets": "each creature in a 15-foot Cone"
+                },
+                "damage": [
+                  {
+                    "dice": "4d6",
+                    "type": "fire"
+                  }
+                ],
+                "onSuccess": "Half damage.",
+                "recharge": "5-6"
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 4,
+      "goal": "A leveled area spell that scales, with a save for half damage",
+      "type": "spell",
+      "route": "the Area spell phrase",
+      "width": 1440,
+      "finished": true,
+      "interactions": 22,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "spell",
+          "id": "cinder-burst",
+          "stats": {
+            "level": 3,
+            "school": "evocation",
+            "classes": [
+              {
+                "ref": "class/wizard"
+              }
+            ],
+            "castingTime": {
+              "amount": 1,
+              "unit": "action"
+            },
+            "ritual": false,
+            "range": {
+              "kind": "distance",
+              "feet": 60,
+              "area": {
+                "shape": "sphere",
+                "size": 20
+              }
+            },
+            "components": {
+              "v": true,
+              "s": true
+            },
+            "duration": {
+              "kind": "instantaneous",
+              "concentration": false
+            },
+            "effect": "Each creature in a 20-foot-radius {ref:glossary/sphere} centered on a point you choose within range must make a Dexterity saving throw. On a failed save, a target takes 5d10 Fire damage, or half as much damage on a successful one.",
+            "higherLevels": "The damage increases by 1d10 for each spell slot level above 3."
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 4,
+      "goal": "A leveled area spell that scales, with a save for half damage",
+      "type": "spell",
+      "route": "the Area spell phrase",
+      "width": 390,
+      "finished": true,
+      "interactions": 22,
+      "detours": [],
+      "offScreen": [
+        "Using a Higher-Level Spell Slot",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "spell",
+          "id": "cinder-burst",
+          "stats": {
+            "level": 3,
+            "school": "evocation",
+            "classes": [
+              {
+                "ref": "class/wizard"
+              }
+            ],
+            "castingTime": {
+              "amount": 1,
+              "unit": "action"
+            },
+            "ritual": false,
+            "range": {
+              "kind": "distance",
+              "feet": 60,
+              "area": {
+                "shape": "sphere",
+                "size": 20
+              }
+            },
+            "components": {
+              "v": true,
+              "s": true
+            },
+            "duration": {
+              "kind": "instantaneous",
+              "concentration": false
+            },
+            "effect": "Each creature in a 20-foot-radius {ref:glossary/sphere} centered on a point you choose within range must make a Dexterity saving throw. On a failed save, a target takes 5d10 Fire damage, or half as much damage on a successful one.",
+            "higherLevels": "The damage increases by 1d10 for each spell slot level above 3."
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 5,
+      "goal": "A cantrip with an attack roll",
+      "type": "spell",
+      "route": "two phrases",
+      "width": 1440,
+      "finished": true,
+      "interactions": 21,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "spell",
+          "id": "spark-dart",
+          "stats": {
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+              {
+                "ref": "class/wizard"
+              }
+            ],
+            "castingTime": {
+              "amount": 1,
+              "unit": "action"
+            },
+            "ritual": false,
+            "range": {
+              "kind": "distance",
+              "feet": 60
+            },
+            "components": {
+              "v": true,
+              "s": true
+            },
+            "duration": {
+              "kind": "instantaneous",
+              "concentration": false
+            },
+            "effect": "Make a ranged spell attack against the target. On a hit, the target takes 1d8 Lightning damage.",
+            "cantripUpgrade": "The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 5,
+      "goal": "A cantrip with an attack roll",
+      "type": "spell",
+      "route": "two phrases",
+      "width": 390,
+      "finished": true,
+      "interactions": 21,
+      "detours": [],
+      "offScreen": [
+        "Cantrip Upgrade",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "spell",
+          "id": "spark-dart",
+          "stats": {
+            "level": 0,
+            "school": "evocation",
+            "classes": [
+              {
+                "ref": "class/wizard"
+              }
+            ],
+            "castingTime": {
+              "amount": 1,
+              "unit": "action"
+            },
+            "ritual": false,
+            "range": {
+              "kind": "distance",
+              "feet": 60
+            },
+            "components": {
+              "v": true,
+              "s": true
+            },
+            "duration": {
+              "kind": "instantaneous",
+              "concentration": false
+            },
+            "effect": "Make a ranged spell attack against the target. On a hit, the target takes 1d8 Lightning damage.",
+            "cantripUpgrade": "The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 6,
+      "goal": "A wand with charges that casts two library spells",
+      "type": "item",
+      "route": "Charges, Spells, Effect",
+      "width": 1440,
+      "finished": true,
+      "interactions": 23,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "item.recharge-half: regains 2 of its 3 charges on average",
+        "item.attunement-power: a level 3 spell without attunement"
+      ],
+      "entries": [
+        {
+          "type": "item",
+          "id": "wand-of-two-winds",
+          "stats": {
+            "category": "wand",
+            "rarity": "uncommon",
+            "attunement": {
+              "required": false
+            },
+            "effect": "While holding this wand, you can expend charges to cast one of its spells.",
+            "charges": {
+              "max": 3,
+              "recharge": "1d3 daily at dawn"
+            },
+            "spells": [
+              {
+                "spell": {
+                  "ref": "spell/gust-of-wind"
+                },
+                "chargeCost": 1,
+                "saveDc": 13
+              },
+              {
+                "spell": {
+                  "ref": "spell/wind-wall"
+                },
+                "chargeCost": 1,
+                "saveDc": 15
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 6,
+      "goal": "A wand with charges that casts two library spells",
+      "type": "item",
+      "route": "Charges, Spells, Effect",
+      "width": 390,
+      "finished": true,
+      "interactions": 23,
+      "detours": [],
+      "offScreen": [
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "item.recharge-half: regains 2 of its 3 charges on average",
+        "item.attunement-power: a level 3 spell without attunement"
+      ],
+      "entries": [
+        {
+          "type": "item",
+          "id": "wand-of-two-winds",
+          "stats": {
+            "category": "wand",
+            "rarity": "uncommon",
+            "attunement": {
+              "required": false
+            },
+            "effect": "While holding this wand, you can expend charges to cast one of its spells.",
+            "charges": {
+              "max": 3,
+              "recharge": "1d3 daily at dawn"
+            },
+            "spells": [
+              {
+                "spell": {
+                  "ref": "spell/gust-of-wind"
+                },
+                "chargeCost": 1,
+                "saveDc": 13
+              },
+              {
+                "spell": {
+                  "ref": "spell/wind-wall"
+                },
+                "chargeCost": 1,
+                "saveDc": 15
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 7,
+      "goal": "A +2 weapon that needs attunement",
+      "type": "item",
+      "route": "the type line, Effect, then Rules data",
+      "width": 1440,
+      "finished": true,
+      "interactions": 27,
+      "detours": [],
+      "offScreen": [
+        "+ Modifier",
+        "problem link: Summary"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "item.bonus-rarity: a +2 bonus at uncommon, usually rare"
+      ],
+      "entries": [
+        {
+          "type": "item",
+          "id": "frostbrand-edge",
+          "stats": {
+            "category": "weapon",
+            "rarity": "uncommon",
+            "attunement": {
+              "required": true
+            },
+            "effect": "You gain a +2 bonus to attack rolls and damage rolls made with this magic weapon.",
+            "baseItem": {
+              "oneOf": [
+                {
+                  "ref": "equipment/longsword"
+                }
+              ]
+            },
+            "modifiers": [
+              {
+                "kind": "attack-bonus",
+                "value": 2
+              },
+              {
+                "kind": "damage-bonus",
+                "value": 2
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 7,
+      "goal": "A +2 weapon that needs attunement",
+      "type": "item",
+      "route": "the type line, Effect, then Rules data",
+      "width": 390,
+      "finished": true,
+      "interactions": 27,
+      "detours": [],
+      "offScreen": [
+        "+ Modifier",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "item.bonus-rarity: a +2 bonus at uncommon, usually rare"
+      ],
+      "entries": [
+        {
+          "type": "item",
+          "id": "frostbrand-edge",
+          "stats": {
+            "category": "weapon",
+            "rarity": "uncommon",
+            "attunement": {
+              "required": true
+            },
+            "effect": "You gain a +2 bonus to attack rolls and damage rolls made with this magic weapon.",
+            "baseItem": {
+              "oneOf": [
+                {
+                  "ref": "equipment/longsword"
+                }
+              ]
+            },
+            "modifiers": [
+              {
+                "kind": "attack-bonus",
+                "value": 2
+              },
+              {
+                "kind": "damage-bonus",
+                "value": 2
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 8,
+      "goal": "A species with two traits, one of them a choice",
+      "type": "species",
+      "route": "two traits, the second with a grant",
+      "width": 1440,
+      "finished": true,
+      "interactions": 25,
+      "detours": [],
+      "offScreen": [
+        "Stealth"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "species",
+          "id": "mossling",
+          "stats": {
+            "creatureType": "humanoid",
+            "sizes": [
+              {
+                "size": "medium",
+                "height": "about 4–7 feet tall"
+              }
+            ],
+            "speed": 30,
+            "traits": [
+              {
+                "ref": "species-trait/mossling-damp-skin"
+              },
+              {
+                "ref": "species-trait/mossling-forest-knack"
+              }
+            ]
+          }
+        },
+        {
+          "type": "species-trait",
+          "id": "mossling-damp-skin",
+          "stats": {
+            "text": "You have {ref:glossary/resistance} to Cold damage."
+          }
+        },
+        {
+          "type": "species-trait",
+          "id": "mossling-forest-knack",
+          "stats": {
+            "text": "You gain proficiency in one of the following skills of your choice: Nature, Stealth, or Survival.",
+            "grants": [
+              {
+                "kind": "skills",
+                "count": 1,
+                "from": [
+                  "nature",
+                  "stealth",
+                  "survival"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 8,
+      "goal": "A species with two traits, one of them a choice",
+      "type": "species",
+      "route": "two traits, the second with a grant",
+      "width": 390,
+      "finished": true,
+      "interactions": 25,
+      "detours": [],
+      "offScreen": [
+        "problem link: Author",
+        "Height"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [],
+      "entries": [
+        {
+          "type": "species",
+          "id": "mossling",
+          "stats": {
+            "creatureType": "humanoid",
+            "sizes": [
+              {
+                "size": "medium",
+                "height": "about 4–7 feet tall"
+              }
+            ],
+            "speed": 30,
+            "traits": [
+              {
+                "ref": "species-trait/mossling-damp-skin"
+              },
+              {
+                "ref": "species-trait/mossling-forest-knack"
+              }
+            ]
+          }
+        },
+        {
+          "type": "species-trait",
+          "id": "mossling-damp-skin",
+          "stats": {
+            "text": "You have {ref:glossary/resistance} to Cold damage."
+          }
+        },
+        {
+          "type": "species-trait",
+          "id": "mossling-forest-knack",
+          "stats": {
+            "text": "You gain proficiency in one of the following skills of your choice: Nature, Stealth, or Survival.",
+            "grants": [
+              {
+                "kind": "skills",
+                "count": 1,
+                "from": [
+                  "nature",
+                  "stealth",
+                  "survival"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 9,
+      "goal": "A background with starting equipment",
+      "type": "background",
+      "route": "top to bottom",
+      "width": 1440,
+      "finished": true,
+      "interactions": 31,
+      "detours": [],
+      "offScreen": [],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "background.package-worth: its package is worth 62.5 GP"
+      ],
+      "entries": [
+        {
+          "type": "background",
+          "id": "lamplighter",
+          "stats": {
+            "abilities": [
+              "dex",
+              "con",
+              "wis"
+            ],
+            "feat": {
+              "ref": "feat/alert"
+            },
+            "skills": [
+              "perception",
+              "stealth"
+            ],
+            "tool": {
+              "ref": "equipment/tinkers-tools"
+            },
+            "equipment": [
+              {
+                "items": [
+                  {
+                    "ref": "equipment/dagger"
+                  },
+                  {
+                    "ref": "equipment/tinkers-tools"
+                  },
+                  {
+                    "ref": "equipment/lamp"
+                  }
+                ],
+                "gp": 10
+              },
+              {
+                "gp": 50
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 9,
+      "goal": "A background with starting equipment",
+      "type": "background",
+      "route": "top to bottom",
+      "width": 390,
+      "finished": true,
+      "interactions": 31,
+      "detours": [],
+      "offScreen": [
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "problems": [],
+      "ruleBreaks": [
+        "background.package-worth: its package is worth 62.5 GP"
+      ],
+      "entries": [
+        {
+          "type": "background",
+          "id": "lamplighter",
+          "stats": {
+            "abilities": [
+              "dex",
+              "con",
+              "wis"
+            ],
+            "feat": {
+              "ref": "feat/alert"
+            },
+            "skills": [
+              "perception",
+              "stealth"
+            ],
+            "tool": {
+              "ref": "equipment/tinkers-tools"
+            },
+            "equipment": [
+              {
+                "items": [
+                  {
+                    "ref": "equipment/dagger"
+                  },
+                  {
+                    "ref": "equipment/tinkers-tools"
+                  },
+                  {
+                    "ref": "equipment/lamp"
+                  }
+                ],
+                "gp": 10
+              },
+              {
+                "gp": 50
+              }
+            ]
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "task": 10,
+      "goal": "A class through level 5, with one subclass",
+      "type": "class",
+      "route": "the class, then a subclass of it",
+      "width": 1440,
+      "finished": true,
+      "interactions": 62,
+      "detours": [],
+      "offScreen": [
+        "+ Feature",
+        "Equipment (A)",
+        "Multiclassing",
+        "problem link: Summary"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "classInteractions": 46,
+      "problems": [
+        "Saving throws: a class saves with one of DEX, CON, or WIS and one of STR, INT, or CHA: change one",
+        "Features: add a feature at level 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20",
+        "Class: publish Warden before this subclass: it is only in your library"
+      ],
+      "ruleBreaks": [
+        "class.asi-levels: no Ability Score Improvement at 4, 8, 12, 16",
+        "class.epic-boon: no Epic Boon at 19",
+        "class.save-pair: saves with con and wis"
+      ],
+      "entries": [
+        {
+          "type": "class",
+          "id": "warden",
+          "stats": {
+            "primaryAbility": {
+              "abilities": [
+                "wis"
+              ]
+            },
+            "hitDie": "d8",
+            "savingThrows": [
+              "con",
+              "wis"
+            ],
+            "skills": {
+              "choose": 2,
+              "from": [
+                "athletics",
+                "nature",
+                "perception",
+                "survival"
+              ]
+            },
+            "weapons": "Simple weapons",
+            "armor": "None",
+            "equipment": [
+              {
+                "items": [
+                  {
+                    "ref": "equipment/mace"
+                  }
+                ]
+              },
+              {
+                "gp": 50
+              }
+            ],
+            "multiclass": "You gain Simple weapon training and the level 1 features.",
+            "features": [
+              {
+                "ref": "class-feature/warden-stone-oath"
+              },
+              {
+                "ref": "class-feature/warden-shieldwall"
+              },
+              {
+                "ref": "class-feature/warden-warden-subclass"
+              },
+              {
+                "ref": "class-feature/warden-ability-score-improvement"
+              },
+              {
+                "ref": "class-feature/warden-extra-attack"
+              }
+            ],
+            "subclassLevels": [
+              3
+            ],
+            "training": {
+              "start": {
+                "weapons": [
+                  {
+                    "group": "simple-weapons"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-stone-oath",
+          "stats": {
+            "levels": [
+              1
+            ],
+            "text": "You gain the benefit of Stone Oath."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-shieldwall",
+          "stats": {
+            "levels": [
+              2
+            ],
+            "text": "You gain the benefit of Shieldwall."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-warden-subclass",
+          "stats": {
+            "levels": [
+              3
+            ],
+            "text": "You gain a Warden subclass of your choice. A subclass is a specialization that grants you features at certain Warden levels. For the rest of your career, you gain each of your subclass's features that are of your Warden level or lower."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-ability-score-improvement",
+          "stats": {
+            "levels": [
+              4
+            ],
+            "text": "You gain the benefit of Ability Score Improvement."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-extra-attack",
+          "stats": {
+            "levels": [
+              5
+            ],
+            "text": "You gain the benefit of Extra Attack."
+          }
+        },
+        {
+          "type": "subclass",
+          "id": "path-of-granite",
+          "stats": {
+            "class": {
+              "ref": "class/warden"
+            },
+            "tagline": "Stand Like the Mountain",
+            "text": "Wardens of granite do not yield.",
+            "features": [
+              {
+                "ref": "class-feature/path-of-granite-unmoved"
+              }
+            ]
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "path-of-granite-unmoved",
+          "stats": {
+            "levels": [
+              3
+            ],
+            "text": "You have Advantage on saving throws against being moved."
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": [
+          "class/warden.json: stats.savingThrows: a class saves with one of DEX, CON, or WIS and one of STR, INT, or CHA: change one",
+          "class/warden.json: stats.features: no feature or subclass level at level 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20"
+        ]
+      }
+    },
+    {
+      "task": 10,
+      "goal": "A class through level 5, with one subclass",
+      "type": "class",
+      "route": "the class, then a subclass of it",
+      "width": 390,
+      "finished": true,
+      "interactions": 62,
+      "detours": [],
+      "offScreen": [
+        "Skills",
+        "+ Feature",
+        "Equipment (A)",
+        "problem link: Summary",
+        "problem link: Author"
+      ],
+      "cursorLost": [],
+      "rawSyntax": [],
+      "classInteractions": 46,
+      "problems": [
+        "Saving throws: a class saves with one of DEX, CON, or WIS and one of STR, INT, or CHA: change one",
+        "Features: add a feature at level 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20",
+        "Class: publish Warden before this subclass: it is only in your library"
+      ],
+      "ruleBreaks": [
+        "class.asi-levels: no Ability Score Improvement at 4, 8, 12, 16",
+        "class.epic-boon: no Epic Boon at 19",
+        "class.save-pair: saves with con and wis"
+      ],
+      "entries": [
+        {
+          "type": "class",
+          "id": "warden",
+          "stats": {
+            "primaryAbility": {
+              "abilities": [
+                "wis"
+              ]
+            },
+            "hitDie": "d8",
+            "savingThrows": [
+              "con",
+              "wis"
+            ],
+            "skills": {
+              "choose": 2,
+              "from": [
+                "athletics",
+                "nature",
+                "perception",
+                "survival"
+              ]
+            },
+            "weapons": "Simple weapons",
+            "armor": "None",
+            "equipment": [
+              {
+                "items": [
+                  {
+                    "ref": "equipment/mace"
+                  }
+                ]
+              },
+              {
+                "gp": 50
+              }
+            ],
+            "multiclass": "You gain Simple weapon training and the level 1 features.",
+            "features": [
+              {
+                "ref": "class-feature/warden-stone-oath"
+              },
+              {
+                "ref": "class-feature/warden-shieldwall"
+              },
+              {
+                "ref": "class-feature/warden-warden-subclass"
+              },
+              {
+                "ref": "class-feature/warden-ability-score-improvement"
+              },
+              {
+                "ref": "class-feature/warden-extra-attack"
+              }
+            ],
+            "subclassLevels": [
+              3
+            ],
+            "training": {
+              "start": {
+                "weapons": [
+                  {
+                    "group": "simple-weapons"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-stone-oath",
+          "stats": {
+            "levels": [
+              1
+            ],
+            "text": "You gain the benefit of Stone Oath."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-shieldwall",
+          "stats": {
+            "levels": [
+              2
+            ],
+            "text": "You gain the benefit of Shieldwall."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-warden-subclass",
+          "stats": {
+            "levels": [
+              3
+            ],
+            "text": "You gain a Warden subclass of your choice. A subclass is a specialization that grants you features at certain Warden levels. For the rest of your career, you gain each of your subclass's features that are of your Warden level or lower."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-ability-score-improvement",
+          "stats": {
+            "levels": [
+              4
+            ],
+            "text": "You gain the benefit of Ability Score Improvement."
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "warden-extra-attack",
+          "stats": {
+            "levels": [
+              5
+            ],
+            "text": "You gain the benefit of Extra Attack."
+          }
+        },
+        {
+          "type": "subclass",
+          "id": "path-of-granite",
+          "stats": {
+            "class": {
+              "ref": "class/warden"
+            },
+            "tagline": "Stand Like the Mountain",
+            "text": "Wardens of granite do not yield.",
+            "features": [
+              {
+                "ref": "class-feature/path-of-granite-unmoved"
+              }
+            ]
+          }
+        },
+        {
+          "type": "class-feature",
+          "id": "path-of-granite-unmoved",
+          "stats": {
+            "levels": [
+              3
+            ],
+            "text": "You have Advantage on saving throws against being moved."
+          }
+        }
+      ],
+      "pageErrors": [],
+      "validator": {
+        "errors": [],
+        "warnings": [
+          "class/warden.json: stats.savingThrows: a class saves with one of DEX, CON, or WIS and one of STR, INT, or CHA: change one",
+          "class/warden.json: stats.features: no feature or subclass level at level 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20"
+        ]
+      }
+    }
+  ],
+  "keyboard": {
+    "task 1, damage from /": {
+      "finished": true,
+      "keysBesidesTyping": 58,
+      "steps": [
+        {
+          "step": "Skip to content",
+          "tabs": 1,
+          "focusWas": "the page",
+          "lost": false
+        },
+        {
+          "step": "Name",
+          "tabs": 7,
+          "focusWas": "Library/Creatures/Create creatureCreateN",
+          "lost": false
+        },
+        {
+          "step": "+ Trait",
+          "tabs": 39,
+          "focusWas": "Name",
+          "lost": false
+        },
+        {
+          "step": "Text",
+          "tabs": 4,
+          "focusWas": "Name",
+          "lost": false
+        },
+        {
+          "step": "open the value’s box: opened",
+          "tabs": 0,
+          "focusWas": "Dice: number of dice",
+          "lost": false
+        }
+      ],
+      "problems": [
+        "Author: fill this in",
+        "Summary: write at least 10 characters",
+        "Trait 1: add a name"
+      ],
+      "stats": {
+        "traits": [
+          {
+            "kind": "other",
+            "text": "A creature that hits it takes {dmg:2d6:fire}"
+          }
+        ]
+      }
+    },
+    "task 1, damage typed": {
+      "finished": true,
+      "keysBesidesTyping": 70,
+      "steps": [
+        {
+          "step": "Skip to content",
+          "tabs": 1,
+          "focusWas": "the page",
+          "lost": false
+        },
+        {
+          "step": "Name",
+          "tabs": 7,
+          "focusWas": "Library/Creatures/Create creatureCreateN",
+          "lost": false
+        },
+        {
+          "step": "+ Trait",
+          "tabs": 39,
+          "focusWas": "Name",
+          "lost": false
+        },
+        {
+          "step": "trait name",
+          "tabs": 0,
+          "focusWas": "Name",
+          "lost": false
+        },
+        {
+          "step": "Uses per day",
+          "tabs": 2,
+          "focusWas": "Name",
+          "lost": false
+        },
+        {
+          "step": "Text",
+          "tabs": 3,
+          "focusWas": "Uses per day",
+          "lost": false
+        },
+        {
+          "step": "Done",
+          "tabs": 3,
+          "focusWas": "Text",
+          "lost": false
+        },
+        {
+          "step": "Summary box",
+          "tabs": 9,
+          "focusWas": "",
+          "lost": false
+        },
+        {
+          "step": "Author box",
+          "tabs": 1,
+          "focusWas": "Summary",
+          "lost": false
+        }
+      ],
+      "problems": [],
+      "stats": {
+        "traits": [
+          {
+            "name": "Burning Hide",
+            "kind": "other",
+            "text": "A creature that hits it with a melee attack takes 1d6 Fire damage.",
+            "uses": "1/day"
+          }
+        ]
+      }
+    },
+    "task 4": {
+      "finished": true,
+      "keysBesidesTyping": 44,
+      "steps": [
+        {
+          "step": "Skip to content",
+          "tabs": 1,
+          "focusWas": "the page",
+          "lost": false
+        },
+        {
+          "step": "Name",
+          "tabs": 7,
+          "focusWas": "Library/Spells/Create spellCreateNew Spe",
+          "lost": false
+        },
+        {
+          "step": "Level",
+          "tabs": 1,
+          "focusWas": "Name",
+          "lost": false
+        },
+        {
+          "step": "+ Area",
+          "tabs": 8,
+          "focusWas": "Level",
+          "lost": false
+        },
+        {
+          "step": "Effect",
+          "tabs": 8,
+          "focusWas": "Area size (feet)",
+          "lost": false
+        },
+        {
+          "step": "Using a Higher-Level Spell Slot",
+          "tabs": 1,
+          "focusWas": "Effect",
+          "lost": false
+        },
+        {
+          "step": "Summary box",
+          "tabs": 3,
+          "focusWas": "Using a Higher-Level Spell Slot",
+          "lost": false
+        },
+        {
+          "step": "Author box",
+          "tabs": 1,
+          "focusWas": "Summary",
+          "lost": false
+        }
+      ],
+      "problems": [],
+      "stats": {
+        "effect": "Each creature in a 20-foot-radius {ref:glossary/sphere} centered on a point you choose within range must make a Dexterity saving throw. On a failed save, a target takes 5d10 Fire damage, or half as much damage on a successful one.",
+        "higherLevels": "The damage increases by 1d10 for each spell slot level above 3."
+      }
+    }
+  },
+  "reach": {
+    "390": {
+      "lines": 392,
+      "opened": 392,
+      "inView": 392,
+      "missed": [],
+      "linkFirst": [
+        "creature/swarm-of-rats: immunities",
+        "creature/goblin-cutthroat: gear",
+        "creature/goblin-warren-king: gear",
+        "creature/blossom-regent: immunities",
+        "creature/elder-nightlord: immunities"
+      ]
+    },
+    "1440": {
+      "lines": 392,
+      "opened": 392,
+      "inView": 392,
+      "missed": [],
+      "linkFirst": [
+        "creature/swarm-of-rats: immunities",
+        "creature/goblin-cutthroat: gear",
+        "creature/goblin-warren-king: gear",
+        "creature/blossom-regent: immunities",
+        "creature/elder-nightlord: immunities"
+      ]
+    }
+  },
+  "probes": [
+    {
+      "id": "E-6",
+      "what": "Damage roll: change it in its form, then press Enter",
+      "holds": true,
+      "saw": "It takes {dmg:2d6:cold}"
+    },
+    {
+      "id": "E-6",
+      "what": "Save DC: change it in its form, then press Enter",
+      "holds": true,
+      "saw": "It takes {dc:str}"
+    },
+    {
+      "id": "E-6",
+      "what": "Damage roll: change it in its form, then Tab out of it",
+      "holds": true,
+      "saw": "It takes {dmg:2d6:cold}"
+    },
+    {
+      "id": "E-6",
+      "what": "Damage roll: change it in its form, then press elsewhere in the card",
+      "holds": true,
+      "saw": "It takes {dmg:2d6:cold}"
+    },
+    {
+      "id": "E-6",
+      "what": "Damage roll: change it in its form, then press Done",
+      "holds": true,
+      "saw": "It takes {dmg:2d6:cold}"
+    },
+    {
+      "id": "E-2",
+      "what": "The / menu: point at a row that isn’t the one Enter takes",
+      "holds": true,
+      "saw": {
+        "rowsHighlighted": 1,
+        "sameColor": true
+      }
+    },
+    {
+      "id": "E-3, E-9",
+      "what": "What / finds in a creature",
+      "holds": false,
+      "saw": {
+        "damage": [
+          "Damage type · A word",
+          "Damage roll · Dice and type",
+          "Saving throw effect · Phrase"
+        ],
+        "fire": [
+          "Damage type · A word",
+          "Damage roll · Dice and type"
+        ],
+        "save": [
+          "Save or condition · Phrase",
+          "Save DC · From an ability, or fixed",
+          "Ability · Save or check",
+          "Saving throw effect · Phrase"
+        ],
+        "poison": [
+          "Damage type · A word",
+          "Damage roll · Dice and type"
+        ],
+        "half": [
+          "Saving throw effect · Phrase"
+        ]
+      }
+    },
+    {
+      "id": "E-9",
+      "what": "What / finds in a spell",
+      "holds": true,
+      "saw": {
+        "sav": [
+          "Saving throw effect · Phrase",
+          "Save or condition · Phrase",
+          "Ability · Save or check",
+          "Area spell · Phrase"
+        ],
+        "save": [
+          "Save or condition · Phrase",
+          "Ability · Save or check",
+          "Saving throw effect · Phrase",
+          "Area spell · Phrase"
+        ],
+        "fire": [
+          "Damage · Dice and type",
+          "Damage type · A word"
+        ],
+        "half": [
+          "Saving throw effect · Phrase",
+          "Area spell · Phrase"
+        ],
+        "dex": [
+          "Ability · Save or check"
+        ],
+        "damage": [
+          "Damage · Dice and type",
+          "Damage type · A word",
+          "Saving throw effect · Phrase",
+          "Area spell · Phrase"
+        ]
+      }
+    },
+    {
+      "id": "E-4",
+      "what": "A trait’s name: is there a bold italic face for it?",
+      "holds": true,
+      "saw": [
+        "400 normal",
+        "400 italic",
+        "500 normal",
+        "700 normal",
+        "700 italic"
+      ]
+    },
+    {
+      "id": "E-5",
+      "what": "The skills card at 1440px: names on more than one line",
+      "holds": true,
+      "saw": []
+    },
+    {
+      "id": "E-7",
+      "what": "Press + Traits, then type “Burning Hide”",
+      "holds": true,
+      "saw": {
+        "nameTyped": true,
+        "pageScrolledBy": 0
+      }
+    },
+    {
+      "id": "E-8",
+      "what": "A wand: + Spells, then add one spell from From Library",
+      "holds": true,
+      "saw": {
+        "sheet": "Gust of Wind",
+        "spellsSaved": 1
+      }
+    },
+    {
+      "id": "E-10",
+      "what": "A blank species, named, with a summary, author, and trait: what’s asked for, and how Height looks",
+      "holds": true,
+      "saw": {
+        "before": [
+          "Summary: write at least 10 characters",
+          "Size: add a height",
+          "Traits: add at least one"
+        ],
+        "after": [
+          "Size: add a height"
+        ],
+        "control": "Choose a height…"
+      }
+    },
+    {
+      "id": "E-15",
+      "what": "Set an attack bonus by hand, and look for a way to “confirm the deviation”",
+      "holds": true,
+      "saw": {
+        "problems": [
+          "Rend: attack bonus is 2 above the rules' +7. Leave it if you mean it."
+        ],
+        "buttons": [
+          "Damage 1: die: 6d6",
+          "Remove Damage 1",
+          "+ Damage",
+          "+ Attack note",
+          "+ On a hit",
+          "Earlier: action 2",
+          "Later: action 2",
+          "Lock action 2",
+          "Remove",
+          "Done"
+        ]
+      }
+    },
+    {
+      "id": "E-16",
+      "what": "A warning and an error in the Problems panel: do they look different?",
+      "holds": true,
+      "saw": {
+        "error": [
+          "rgb(31, 28, 24) 500 color(srgb 0.541176 0.109804 0.109804 / 0.6)"
+        ],
+        "warning": []
+      }
+    },
+    {
+      "id": "E-17",
+      "what": "Type “3 (1d6) Fire damage” in a trait: does it become a value, or a note in a player’s words?",
+      "holds": true,
+      "saw": {
+        "text": "It takes {dmg:1d6:fire}.",
+        "note": []
+      }
+    },
+    {
+      "id": "E-19",
+      "what": "A creature in plate armor and a shield: what its chips say about AC",
+      "holds": true,
+      "saw": [
+        "Plate armor and shield give 20"
+      ]
+    },
+    {
+      "id": "E-21",
+      "what": "An empty text box: does it say / and @ before it’s pressed?",
+      "holds": true,
+      "saw": {
+        "before": "\"Type / for blocks and values, @ to link\"",
+        "after": "\"Type / for blocks and values, @ to link\""
+      }
+    },
+    {
+      "id": "E-24",
+      "what": "The first Tab stops of the page: is there a way past the menu?",
+      "holds": true,
+      "saw": [
+        "Skip to content",
+        "",
+        "Library home"
+      ]
+    },
+    {
+      "id": "E-25",
+      "what": "Compare on a copy of the Troll: does it print a link by its name?",
+      "holds": true,
+      "saw": {}
+    },
+    {
+      "id": "E-26",
+      "what": "A class’s level track at 390px: is there a sign that there are more levels than show?",
+      "holds": true,
+      "saw": {
+        "hidden": 315,
+        "faded": true,
+        "after": "3rem"
+      }
+    }
+  ]
+}
