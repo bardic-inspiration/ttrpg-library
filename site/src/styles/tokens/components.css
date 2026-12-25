@@ -1178,6 +1178,8 @@
     --create-label-width: 7rem;
     --create-label-align: start;
     --create-gap: var(--space-m);
+    --create-bar-block-size: 3.25rem;
+    --create-invalid-shadow: 0 var(--border-width-strong) 0 var(--color-accent);
     --create-json-height: 20rem;
     --create-problems-height: 12rem;
     --create-dialog-width: 40rem;

@@ -290,7 +290,7 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
     case 'expertise':
       return <ToggleChip label="Expertise" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
     case 'with-tools':
-      return <ToggleChip label="Tool picks count too" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
+      return <ToggleChip label="Same total" title="Tool picks count toward the skill picks" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
     case 'proficiency':
       return <span>Half the proficiency bonus</span>;
     case 'weapon':

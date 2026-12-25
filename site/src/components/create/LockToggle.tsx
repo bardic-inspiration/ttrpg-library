@@ -9,7 +9,7 @@ export default function LockToggle({ path, label }: { path: string; label: strin
   if (!env) return null;
   const on = env.has(path);
   return (
-    <Button variant="ghost" class="create-lock" label={`${on ? 'Unlock' : 'Lock'} ${label}`} title={on ? `Unlock ${label}` : `Lock ${label}: no tool changes it`} aria-pressed={on} onClick={() => env.toggle(path)}>
+    <Button variant="ghost" class="create-lock" label={`${on ? 'Unlock' : 'Lock'} ${label}`} title={on ? `Unlock ${label}` : `Lock ${label}: Rescale, Start from, and Parts keep it`} aria-pressed={on} onClick={() => env.toggle(path)}>
       <LockIcon open={!on} />
     </Button>
   );

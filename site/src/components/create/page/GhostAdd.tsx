@@ -15,14 +15,16 @@ export interface GhostAddProps {
   openPath?: string;
   /** Control path of what it adds, so a problem that it's missing leads here. */
   path?: string;
+  /** The entry needs what it adds, so it reads as a prompt for it (“Choose a height…”) in place of a faint add. */
+  required?: boolean;
 }
 
-export default function GhostAdd({ label, name, onAdd, openPath, path }: GhostAddProps) {
+export default function GhostAdd({ label, name, onAdd, openPath, path, required }: GhostAddProps) {
   const { setOpen } = useContext(PageFormContext);
   return (
     <Button
       variant="ghost"
-      class="page-ghost-add"
+      class={required ? 'page-ghost-add page-ghost-add--required' : 'page-ghost-add'}
       data-control-path={path}
       aria-label={name}
       onClick={() => {
@@ -31,7 +33,7 @@ export default function GhostAdd({ label, name, onAdd, openPath, path }: GhostAd
         if (openPath) setOpen(openPath);
       }}
     >
-      + {label}
+      {required ? `Choose a ${label.toLowerCase()}…` : `+ ${label}`}
     </Button>
   );
 }

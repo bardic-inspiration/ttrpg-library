@@ -604,6 +604,21 @@
     color: var(--create-accent);
   }
 
+  /* One the entry needs isn't faint: it's the prompt for its value. */
+  .button.page-ghost-add--required {
+    color: var(--create-accent);
+  }
+
+  /*
+   * A control with a problem, underlined where it is, which changes no size. A line's button lies under its text, so
+   * its mark goes under what the line prints.
+   */
+  .page-form [data-invalid]:not(.page-line__trigger),
+  .page-form .page-line__trigger[data-invalid] ~ .page-line__content,
+  .page-form .page-line__trigger[data-invalid] > .page-line__content {
+    box-shadow: var(--create-invalid-shadow);
+  }
+
   /* Adds that sit together on one line. */
   .page-adds {
     display: flex;

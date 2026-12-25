@@ -36,7 +36,7 @@ import { isLocked, keepLocked, partsOf, remapLocks, takePart, takes, toggleLock,
 import { rescale, type Rescaled } from '#site/lib/create/rescale.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
 import PartsBin from './PartsBin.tsx';
-import { whyNotText } from './part-reasons.ts';
+import { partsPurpose, whyNotText } from './part-reasons.ts';
 import RescaleDialog from './RescaleDialog.tsx';
 import { LockContext, type LockEnv } from './lock-env.ts';
 import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, groupForks, isSavedDraft, listDrafts, loadDraft, restoreDraft, saveDraft } from '#site/lib/create/drafts.ts';
@@ -281,6 +281,8 @@ export default function CreatePage(props: CreatePageProps) {
   const [phone, setPhone] = useState(isPhone);
   const [history, setHistory] = useState<History<Draft>>(emptyHistory);
   const [dialog, setDialog] = useState(false);
+  /** The problem picked in the dialog, opened once the dialog has closed. */
+  const chosen = useRef<Issue | undefined>(undefined);
   /** Opens the control a problem names, which the page form fills in. */
   const goToProblem = useRef<((issue: Issue) => void) | undefined>(undefined);
   const [menu, setMenu] = useState(false);
@@ -508,6 +510,13 @@ export default function CreatePage(props: CreatePageProps) {
     spellLevel: (ref) => loaded?.calibration.spell?.find((row) => `spell/${row.id}` === ref)?.level as number | undefined,
     dismiss: (id) => setDismissed((now) => new Set(now).add(id)),
   }), [suggestions, dismissed, loaded?.armor, loaded?.weapons, loaded?.calibration]);
+
+  useEffect(() => {
+    const issue = chosen.current;
+    if (dialog || !issue) return;
+    chosen.current = undefined;
+    goToProblem.current?.(issue);
+  }, [dialog]);
 
   // Undo and redo by keyboard, except inside a field, whose own history it keeps.
   const steps = useRef<{ back: () => void; forward: () => void } | undefined>(undefined);
@@ -803,6 +812,8 @@ export default function CreatePage(props: CreatePageProps) {
   };
 
   const showParts = Boolean(form.takesParts);
+  // A blank creature says where to start, until its first edit.
+  const offerStart = canStart && edits === 0 && !open.key;
   const moreItems: MenuItem[] = [
     { label: 'Download', onSelect: download },
     { label: 'Copy JSON', onSelect: () => void copy() },
@@ -835,6 +846,44 @@ export default function CreatePage(props: CreatePageProps) {
       />
     ) : undefined;
 
+  const actions = (
+    <div class="page-hero__buttons">
+      <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
+      <Button variant="icon" label="Undo" onClick={stepBack} disabled={history.past.length === 0}><UndoIcon /></Button>
+      <Button variant="icon" label="Redo" onClick={stepForward} disabled={history.future.length === 0}><RedoIcon /></Button>
+      <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
+      <Menu id="create-more" label="More" items={moreItems} />
+    </div>
+  );
+  const count = (
+    <Button class="create-header__problems" onClick={() => setDialog(true)} count={errors.length}>
+      {errors.length === 0 ? 'No problems' : 'Problems'}
+    </Button>
+  );
+  const firstLinks = (
+    <ul aria-label="First problems">
+      {firstProblems(errors).map(({ label: field, issue }) => (
+        <li key={field}>
+          <Button variant="link" onClick={() => goToProblem.current?.(issue)}>{field}</Button>
+        </li>
+      ))}
+    </ul>
+  );
+  // The dialog closes first, so focus lands on the control instead of going back to the count.
+  const leadTo = (issue: Issue) => {
+    chosen.current = issue;
+    setDialog(false);
+  };
+  const problemList = (issues: typeof errors) => (
+    <ul class="create-problems">
+      {issues.map((issue, i) => (
+        <li key={i} data-level={issue.level}>
+          <Button variant="link" onClick={() => leadTo(issue)}>{issue.text}</Button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div class="create-page" data-type={type}>
       <PageHero
@@ -842,30 +891,30 @@ export default function CreatePage(props: CreatePageProps) {
         class="create-header"
         eyebrow={open.draft.name ? `Create · ${open.draft.name}` : 'Create'}
         name={`New ${label}`}
-        corner={
-          <div class="page-hero__buttons">
-            <span class="create-header__autosaved" role="status">{autosavedAt > 0 ? 'Autosaved' : ''}</span>
-            <Button variant="icon" label="Undo" onClick={stepBack} disabled={history.past.length === 0}><UndoIcon /></Button>
-            <Button variant="icon" label="Redo" onClick={stepForward} disabled={history.future.length === 0}><RedoIcon /></Button>
-            <Button variant="primary" class="create-header__save" onClick={save}>Save</Button>
-            <Menu id="create-more" label="More" items={moreItems} />
-          </div>
-        }
-        footer={
-          <div class="page-hero__links">
-            <Button class="create-header__problems" onClick={() => setDialog(true)} count={errors.length}>
-              {errors.length === 0 ? 'No problems' : 'Problems'}
-            </Button>
-            <ul aria-label="First problems">
-              {firstProblems(errors).map(({ label: field, issue }) => (
-                <li key={field}>
-                  <Button variant="link" onClick={() => goToProblem.current?.(issue)}>{field}</Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        }
+        {...(!phone && { corner: actions })}
+        {...((!phone || errors.length > 0) && {
+          footer: (
+            <div class="page-hero__links">
+              {!phone && count}
+              {firstLinks}
+            </div>
+          ),
+        })}
       />
+      {/* On a phone the buttons and the count leave the header, to stay at the top as the page scrolls. */}
+      {phone && (
+        <div class="create-bar">
+          {actions}
+          {count}
+        </div>
+      )}
+      {offerStart && (
+        <p class="create-start">
+          <Button variant="link" onClick={() => setStarting(true)}>
+            Start from a type, role, and challenge rating
+          </Button>
+        </p>
+      )}
       {conflict && (
         <div class="create-conflict" role="alert">
           <Callout>
@@ -895,6 +944,7 @@ export default function CreatePage(props: CreatePageProps) {
               user={user}
               onAuthorChange={setAuthorText}
               problems={problems}
+              marks={edits > 0}
               goToProblem={goToProblem}
               phone={phone}
               onOpenChange={setOpenCard}
@@ -908,6 +958,7 @@ export default function CreatePage(props: CreatePageProps) {
         onClose={() => setBin(false)}
         phone={phone}
         records={loaded.records.filter((r) => r.ruleset === ruleset)}
+        purpose={partsPurpose(type)}
         typeLabel={(t) => (registryJson as unknown as Registry)[ruleset]?.types[t]?.label ?? t}
         load={async (t, id) => {
           const response = await fetchFresh(`${base}data/${ruleset}/${t}/${id}.json`);
@@ -962,23 +1013,13 @@ export default function CreatePage(props: CreatePageProps) {
       </Dialog>
       <Dialog id="create-problems" class="create-dialog" label="Problems" open={dialog} onClose={() => setDialog(false)}>
         <h2>Problems</h2>
-        {errors.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : (
-          <ul class="create-problems">
-            {errors.map((issue, i) => (
-              <li key={i} data-level={issue.level}>{issue.text}</li>
-            ))}
-          </ul>
-        )}
+        {errors.length === 0 ? <p>None. The entry is valid and the form loses nothing from it.</p> : problemList(errors)}
         {notes.length > 0 && (
           <>
             <h3>
               Notes <Count value={notes.length} variant="plain" />
             </h3>
-            <ul class="create-problems">
-              {notes.map((issue, i) => (
-                <li key={i} data-level={issue.level}>{issue.text}</li>
-              ))}
-            </ul>
+            {problemList(notes)}
           </>
         )}
         <pre class="create-json">{entryJson(entry)}</pre>

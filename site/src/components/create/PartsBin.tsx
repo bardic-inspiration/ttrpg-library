@@ -24,6 +24,8 @@ export interface PartsBinProps extends Omit<PartsListProps, 'entry'> {
   phone: boolean;
   /** Every entry of the ruleset's library. */
   records: BinRecord[];
+  /** What the dialog is for, in one line. */
+  purpose: string;
   /** The label of each type, for the result list. */
   typeLabel: (type: string) => string;
   /** Fetches an entry's full file. */
@@ -34,7 +36,7 @@ export interface PartsBinProps extends Omit<PartsListProps, 'entry'> {
 
 const MAX_RESULTS = 20;
 
-export default function PartsBin({ open, onClose, phone, records, typeLabel, load, render, whyNot, reasonText, takes, take }: PartsBinProps) {
+export default function PartsBin({ open, onClose, phone, records, purpose, typeLabel, load, render, whyNot, reasonText, takes, take }: PartsBinProps) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Entry>();
   const folded = fold(query.trim());
@@ -56,9 +58,10 @@ export default function PartsBin({ open, onClose, phone, records, typeLabel, loa
       head={<Button onClick={onClose}>Done</Button>}
     >
       <div class="parts-bin">
+        <p class="parts-bin__purpose">{purpose}</p>
         <label class="create-field">
           <span class="create-field__label">Search the library</span>
-          <input type="text" value={query} onInput={(event) => setQuery(event.currentTarget.value)} />
+          <input type="text" autofocus value={query} onInput={(event) => setQuery(event.currentTarget.value)} />
         </label>
         {folded && results.length === 0 && <p class="parts-bin__empty">Nothing in the library has that name.</p>}
         {results.length > 0 && (

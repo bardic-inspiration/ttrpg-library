@@ -170,10 +170,7 @@ export const TASKS: readonly Task[] = [
     for (const skill of ['Nature', 'Stealth', 'Survival']) await w.tap(w.button(skill, w.card()), skill);
     await w.done();
     await w.finish('Small folk of the wet woods.');
-    // Height is a faint add like any optional value, and shows as required only once the summary and author are written.
-    await w.detour('Height looks optional; the problem that asks for it appears last', 'E-10', async () => {
-      await w.add(w.button('+ Height'), '+ Height');
-    });
+    await w.add(w.button('Choose a height…'), 'Height');
   } },
   { n: 9, type: 'background', goal: 'A background with starting equipment', route: 'top to bottom', run: async (w) => {
     await name(w, 'Lamplighter');
