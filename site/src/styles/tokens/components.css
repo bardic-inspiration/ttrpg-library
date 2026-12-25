@@ -530,6 +530,7 @@
     --review-bar-count-width: 2rem;
     --review-bar-height: 0.5rem;
     --review-bar-radius: 0.25rem;
+    --review-bar-track: var(--color-sheet-inset);
     --review-summary-width: 24rem;
 
     /* A display hero (docs/site/components.md#component-reference "PageHero"), and a source page's cards, four to a row where they fit. */

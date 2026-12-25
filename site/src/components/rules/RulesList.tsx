@@ -46,6 +46,8 @@ export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string
 }
 
 const scroller = (): HTMLElement => (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+/** How far, in pixels, a press on the rail travels before it is a drag instead of a click or tap. */
+const GLIDE_SLOP = 4;
 const matches = (item: RulesListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
 
 export default function RulesList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, accordion = false, ready: initialReady = false }: RulesListProps) {
@@ -73,7 +75,9 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
   const rowButtons = useRef(new Map<string, HTMLElement>());
   const rowsRef = useRef<HTMLUListElement>(null);
+  const pressed = useRef<{ x: number; y: number } | undefined>(undefined);
   const gliding = useRef(false);
+  const glided = useRef(false);
 
   const foldedQuery = fold(query.trim());
   const filtered = useMemo(() => (foldedQuery === '' ? items : items.filter((c) => matches(c, foldedQuery))), [items, foldedQuery]);
@@ -223,19 +227,26 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   };
 
   // Gliding on the rail scrolls the page like a scroll bar: the pointer's height in the window is how
-  // far down the page it goes, wherever the pointer is sideways. Leaving the window cancels it.
+  // far down the page it goes, wherever the pointer is sideways. Leaving the window cancels it. A
+  // press that stays put is a click, which belongs to the medal under it.
   const glideTo = (event: PointerEvent) => {
     const page = scroller();
     page.scrollTop = Math.min(1, Math.max(0, event.clientY / window.innerHeight)) * (page.scrollHeight - window.innerHeight);
     setGlide({ x: event.clientX, y: event.clientY });
   };
   const onRailDown = (event: PointerEvent) => {
-    gliding.current = true;
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    glideTo(event);
+    pressed.current = { x: event.clientX, y: event.clientY };
+    glided.current = false;
   };
   const onRailMove = (event: PointerEvent) => {
-    if (!gliding.current) return;
+    const from = pressed.current;
+    if (!from) return;
+    if (!gliding.current) {
+      if (Math.hypot(event.clientX - from.x, event.clientY - from.y) < GLIDE_SLOP) return;
+      gliding.current = true;
+      glided.current = true;
+      (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    }
     if (event.clientX < 0 || event.clientY < 0 || event.clientX > window.innerWidth || event.clientY > window.innerHeight) {
       stopGlide(event);
       return;
@@ -243,9 +254,16 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
     glideTo(event);
   };
   const stopGlide = (event?: PointerEvent) => {
+    pressed.current = undefined;
     gliding.current = false;
     if (event) (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
     setGlide(undefined);
+  };
+  // The click that ends a drag is not a medal's: the page stays where the glide left it.
+  const onRailClick = (event: MouseEvent) => {
+    if (!glided.current || event.detail === 0) return;
+    glided.current = false;
+    event.stopPropagation();
   };
 
   const previewOpen = modal ? drawerOpen : paneOpen;
@@ -305,6 +323,10 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                 onPointerMove={onRailMove}
                 onPointerUp={() => stopGlide()}
                 onPointerCancel={() => stopGlide()}
+                onPointerLeave={() => {
+                  if (!gliding.current) pressed.current = undefined;
+                }}
+                onClickCapture={onRailClick}
               >
                 {[...letters.keys()].map((l) =>
                   tops[l] === undefined ? null : (

@@ -101,6 +101,20 @@ describe('reader states', () => {
   });
 });
 
+describe('summary', () => {
+  it('says an entry has no reviews yet, then shows its rating', async () => {
+    await signIn('pip');
+    await mount();
+    const tally = () => root.querySelector('.rating-tally')!;
+    expect(tally().textContent).toContain('No reviews yet');
+    expect(tally().querySelector('.rating')).toBeNull();
+
+    await post(4, text);
+    expect(tally().textContent).not.toContain('No reviews yet');
+    expect(tally().textContent).toContain('4.0 out of 5, 1 review');
+  });
+});
+
 describe('posting', () => {
   it('needs a rating and 20 characters, then updates the summary, histogram, and hero link', async () => {
     await signIn('pip');

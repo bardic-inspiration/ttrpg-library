@@ -1,5 +1,6 @@
-// A reviewed entry's summary (docs/site/reviews.md#on-the-detail-page): the large rating, the count, and a
-// five-row histogram of pressed buttons that narrow the list to one rating.
+// An entry's review summary (docs/site/reviews.md#on-the-detail-page): the large rating and the count, or a
+// line saying there are no reviews yet, and a five-row histogram of pressed buttons that narrow the list to
+// one rating.
 import { STAR_RATINGS, type StarRating } from '#site/lib/reviews/types.ts';
 import type { ReviewSummary } from '#site/lib/reviews/summary.ts';
 import Button from '../shared/Button.tsx';
@@ -16,9 +17,13 @@ export interface RatingSummaryProps {
 export default function RatingSummary({ summary, only, onOnly }: RatingSummaryProps) {
   return (
     <div class="rating-tally">
-      <div class="rating-tally__total">
-        <Rating mean={summary.count ? summary.mean : null} count={summary.count} size="large" label />
-      </div>
+      {summary.count ? (
+        <div class="rating-tally__total">
+          <Rating mean={summary.mean} count={summary.count} size="large" label />
+        </div>
+      ) : (
+        <p class="reviews__note">No reviews yet</p>
+      )}
       <div class="rating-tally__bars" role="group" aria-label="Filter reviews by rating">
         {[...STAR_RATINGS].reverse().map((n) => {
           const count = summary.histogram[n - 1]!;

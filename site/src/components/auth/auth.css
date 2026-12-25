@@ -111,7 +111,6 @@
 
   /* Authentication modal dialog. */
   .auth-dialog {
-    margin: auto;
     inline-size: var(--auth-dialog-width);
     max-inline-size: var(--auth-dialog-max-width);
     max-block-size: var(--auth-dialog-max-height);
