@@ -22,6 +22,26 @@
     }
   }
 
+  /*
+   * A link button: the base styles give a `button` element its border, ground, and hover, which
+   * never reach an anchor, so a link takes the same ones here. Without specificity, as an element
+   * rule has none to speak of, so a variant or a place's own class still decides. The Link variant
+   * stays a link.
+   */
+  :where(a.button:not(.button--link)) {
+    background: var(--control-bg);
+    color: var(--control-text);
+    border: var(--control-border);
+    text-decoration-line: none;
+    transition:
+      background-color var(--duration-quick),
+      color var(--duration-quick);
+  }
+
+  :where(a.button:not(.button--link):hover) {
+    background: var(--color-bg);
+  }
+
   .button--primary {
     background: var(--button-primary-bg);
     color: var(--button-primary-text);

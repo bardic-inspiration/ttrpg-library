@@ -412,6 +412,31 @@ describe('the A–Z rail', () => {
     // happy-dom lays out nothing, so no medal has a position yet; the letters are what the list holds.
     expect(rows().map((r) => r.getAttribute('data-letter'))).toEqual(['A', 'A', 'B', 'C']);
   });
+
+  it('leaves the page where it is on a press, and glides it once the pointer drags', async () => {
+    await mountRail();
+    const rail = root.querySelector<HTMLElement>('nav.rules-list__rail')!;
+    const page = (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+    Object.defineProperty(page, 'scrollHeight', { configurable: true, value: window.innerHeight * 11 });
+    const point = (type: string, clientY: number) => act(() => void rail.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: 20, clientY })));
+    try {
+      page.scrollTop = 300;
+      await point('pointerdown', window.innerHeight / 2);
+      await point('pointermove', window.innerHeight / 2 + 1);
+      await point('pointerup', window.innerHeight / 2 + 1);
+      expect(page.scrollTop).toBe(300);
+
+      await point('pointerdown', window.innerHeight / 2);
+      await point('pointermove', window.innerHeight * 0.8);
+      expect(page.scrollTop).toBeCloseTo(window.innerHeight * 8);
+      await point('pointerup', window.innerHeight * 0.8);
+      await point('pointermove', window.innerHeight * 0.2);
+      expect(page.scrollTop).toBeCloseTo(window.innerHeight * 8);
+    } finally {
+      delete (page as { scrollHeight?: number }).scrollHeight;
+      page.scrollTop = 0;
+    }
+  });
 });
 
 describe('RulesList heading and a flat related group', () => {
