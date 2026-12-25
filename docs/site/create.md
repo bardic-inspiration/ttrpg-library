@@ -17,7 +17,9 @@ Both links render only for a type whose registry entry has a `form`, and `create
 `site/src/pages/[ruleset]/create/[type].astro` builds one page per such type and mounts
 `components/create/CreatePage.tsx`, which is a hero over a [page form](#page-forms):
 
-- **Hero** (a `tool` [PageHero](components.md#component-reference)): "Create", with the draft's name once it has one; "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a new creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems) and, on one line that scrolls, a link to the control of each of the first five fields with one.
+- **Hero** (a `tool` [PageHero](components.md#component-reference)): "Create", with the draft's name once it has one; "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a new creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems, each a button that closes it and leads to the problem's control) and, on one line that scrolls, a link to the control of each of the first five fields with one.
+- **On a phone** the buttons and the count leave the hero for a row of their own, which stays under the top bar as the page scrolls; what the page scrolls to clears it.
+- **Where to start**: under a blank creature's hero, until the first edit, a line opens [Start from](#archetype-starts).
 - **Sheet and margin**: the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest). On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
 
 Ctrl/Cmd+Z and Shift+Z step through the last 50 states of the draft, as the header's Undo and Redo do
@@ -55,7 +57,7 @@ read from the page form's `data-type`, and marks the sheet's rule, the chips, an
 
 **Where a value is edited.** A value that takes one or two controls is edited where it prints: a material, an area, a weapon's
 damage. A list, or a part with several fields, prints as a line that opens a card, and the card is a popover, so opening one
-never moves the page. A value an entry may leave out is a faint add where it would print, and has an × once it's there; a dash stands for none only in Speed, Senses, and daily uses. A list whose order prints has ↑ and ↓.
+never moves the page. A value an entry may leave out is a faint add where it would print, and has an × once it's there; one it must have, such as a size's height, is a prompt in the type's color while it's missing ("Choose a height…"); a dash stands for none only in Speed, Senses, and daily uses. A list whose order prints has ↑ and ↓.
 
 **The ruleset's lists and words.** A picker's choices are read from the ruleset: the phrase book's vocabularies (`valuesOf` and
 `optionsOf` in `lib/wording.ts`), the CR table, and the weapon rules' entries; a form keeps a list of its own only where the words
@@ -335,7 +337,7 @@ from the margin's Stat blocks panel, one card per stat block.
   A chip's panel takes focus as it opens and closes when focus leaves it, its chip is deleted, or a press lands elsewhere; what was changed
   in its form is kept unless Escape closed it. A letter typed against a value or a blank starts a new word; against a link it joins it.
   A chip goes in with the bold and italic in force.
-- **An empty line** shows a faint hint of `/` and `@`.
+- **An empty line** with the caret, and an empty box before it has the caret, shows a faint hint of `/` and `@`.
 - **On a phone**, a menu is placed against the visual viewport, so the on-screen keyboard is never under it; it flips above the caret when there is more room there. Menu items are at least 24px tall, a wide table scrolls inside its field, and the caret's line scrolls back into view when the keyboard opens.
 - **Shift+Enter** breaks a line, except in a table cell, which is one line.
 - **A paste** keeps bold and italic however its source writes them; a table cell's paragraphs, and lines that stop mid-sentence (as a PDF's do), are joined.
@@ -477,7 +479,7 @@ stays at its place when the item is edited (`remapLocks`).
 
 ### The parts bin
 
-**Parts** opens a dialog (a drawer on a desktop, a bottom sheet on a phone) with a search over every entry of the library by name. An entry picked shows
+**Parts** opens a dialog (a drawer on a desktop, a bottom sheet on a phone) that says in a line what it takes, with the cursor in a search over every entry of the library by name. An entry picked shows
 its stat block and the parts of it the draft can hold, each with a **Take** button: a creature's traits, actions, bonus actions, reactions, legendary actions, and
 spellcasting; an item's spells; and the stat blocks of a spell or an item. Taking leaves the list open and says what was taken. A creature draft takes the creature kinds, a spell draft stat blocks, and an item draft stat
 blocks and spells. Take copies the part into the end of the draft's list (`takePart`). In a part taken from a
@@ -564,6 +566,10 @@ stats adds nothing.
 An error is a **problem**: the header counts them and links to the first ones. A warning is a **note**, listed under its own heading in
 the margin and the Problems dialog with a neutral count. "No problems" means no errors. A note about a value set by hand says how far it
 is from the rules' number.
+
+Once the author has edited the entry, the control each problem leads to, and the line of the card that holds it, has an
+error underline and `aria-invalid`, and is described by the problem (`components/create/page/useMarks.ts`). A value that is
+only missing isn't marked (`missing.ts`): the form already prompts for it.
 
 The page words each message by its field, as the sheet names it, and by what to do about it (`components/create/problem-text.ts`); the
 validator keeps its own words. A path's list numbers count the blank items a save leaves out, so a problem's link opens the item it names.

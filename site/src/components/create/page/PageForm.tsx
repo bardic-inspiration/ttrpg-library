@@ -8,8 +8,10 @@ import type { Draft, OwnRecord, PageFormModule, PageProps } from '#site/rulesets
 import { PageFormContext, type PageFormContextValue } from './context.ts';
 import SheetFrame from '#site/components/shared/Sheet.tsx';
 import type { AuthorFieldProps } from '../AuthorField.tsx';
-import { locate } from '../problem-text.ts';
+import { locate, problemText } from '../problem-text.ts';
 import Margin from './Margin.tsx';
+import { controlIn, useMarks, type Mark } from './useMarks.ts';
+import { isMissing } from './missing.ts';
 import './page.css';
 
 export interface PageFormProps {
@@ -36,6 +38,8 @@ export interface PageFormProps {
   user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
   problems: readonly (Issue & { text?: string })[];
+  /** Whether controls with a problem are marked, which starts at the author's first edit. */
+  marks?: boolean;
   /** Filled with what opens a problem's control, for links to problems outside the form. */
   goToProblem?: { current: ((issue: Issue) => void) | undefined };
   phone: boolean;
@@ -52,16 +56,10 @@ function focusControl(root: HTMLElement | null, path: string): boolean {
   const escaped = escapePath(path);
   const el = root.querySelector<HTMLElement>(`[data-control-path="${escaped}"]`);
   if (!el) return false;
-  if (el.matches('input, select, textarea, button, [tabindex], [contenteditable="true"]')) {
-    el.focus();
-    return true;
-  }
-  const inner = el.querySelector<HTMLElement>('input, select, textarea, button, [tabindex], [contenteditable="true"]');
-  if (inner) {
-    inner.focus();
-    return true;
-  }
-  el.focus();
+  const target = controlIn(el);
+  target.focus();
+  // Clear of the bars that stay at the top, which focusing alone can leave it under.
+  target.scrollIntoView?.({ block: 'nearest' });
   return true;
 }
 
@@ -87,6 +85,7 @@ export default function PageForm({
   user,
   onAuthorChange,
   problems,
+  marks = false,
   goToProblem,
   phone,
   neighbours,
@@ -172,6 +171,15 @@ export default function PageForm({
     }
   }, [open]);
 
+  const marked: Mark[] = marks
+    ? problems.flatMap((issue) => {
+        if (issue.level !== 'error' || isMissing(issue.message, draft)) return [];
+        const path = form.controlOf?.(locate(issue.message));
+        return path ? [{ path, text: issue.text ?? problemText(issue.message) }] : [];
+      })
+    : [];
+  const describedBy = useMarks(rootRef, marked, findOwningCard);
+
   const own = form.own?.(draft);
   const contextValue = useMemo<PageFormContextValue>(
     () => ({ open, setOpen, focus, phone, registerCard, records: library ?? [], ...(own && { own }) }),
@@ -222,6 +230,12 @@ export default function PageForm({
           {...(form.descriptionOnSheet && { descriptionOnSheet: true })}
           {...(neighbours && { neighbours })}
         />
+        {/* What describes each marked control. */}
+        <div hidden>
+          {marked.map((mark, i) => (
+            <p key={i} id={describedBy(i)}>{mark.text}</p>
+          ))}
+        </div>
       </div>
     </PageFormContext.Provider>
   );

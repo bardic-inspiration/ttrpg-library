@@ -61,6 +61,9 @@ import { SENSE_ORDER, SPEED_ORDER } from '#site/rulesets/dnd-5e-2024/lib/creatur
 
 type ListKey = 'traits' | 'actions' | 'bonusActions' | 'reactions';
 
+/** What a proficiency chip does, which “from DEX” alone doesn't say. */
+const PROFICIENCY_TITLE = 'Proficiency bonus: none, proficient, or expertise';
+
 /** What a line prints, or nothing while the draft can't be read: a half-typed value never takes the sheet down. */
 function safe<T>(print: () => T): T | undefined {
   try {
@@ -370,6 +373,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               {d && ` (${d.initiative.score}) `}
               <CycleChip<Proficiency | ''>
                 label="Initiative proficiency"
+                title={PROFICIENCY_TITLE}
                 path="initiative"
                 value={stats.initiative?.proficiency ?? ''}
                 options={[{ value: '', label: 'from DEX' }, { value: 'proficient', label: 'Proficient' }, { value: 'expertise', label: 'Expertise' }]}
@@ -428,7 +432,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                       <Chip
                         tone="type"
                         pressed={proficient}
-                        title={`Proficient in ${row.ability} saves`}
+                        title={`Proficiency in ${row.ability} saving throws`}
                         onChange={(on) => {
                           const next = ABILITY_IDS.filter((a) => (a === ability ? on : stats.saveProficiencies?.includes(a)));
                           update({ saveProficiencies: next.length ? next : undefined });
@@ -470,6 +474,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                         <Adjusted label={`${label} bonus`} derived={mod + (d?.pb ?? 0) * proficiencyMultiplier(proficiency)} adjust={adjust} onChange={(next) => set(proficiency, next)} />
                         <CycleChip<Proficiency | ''>
                           label={label}
+                          title={PROFICIENCY_TITLE}
                           value={proficiency ?? ''}
                           options={[{ value: '', label: `from ${tables.skills[skill]!.toUpperCase()}` }, { value: 'proficient', label: 'Proficient' }, { value: 'expertise', label: 'Expertise' }]}
                           onChange={(next) => set(next || undefined, adjust)}
@@ -633,9 +638,10 @@ export function CreatureEntryFields({ draft, onChange }: PageProps) {
   const stats = draft.stats as CreatureStats;
   return (
     <div class="page-margin__field">
-      <span class="page-margin__label">Prose calls it the</span>
+      <span class="page-margin__label" aria-hidden="true">Text calls it the</span>
       <EditText
         label="Short name"
+        title="The short name rules text calls it by"
         path="shortName"
         value={stats.shortName}
         placeholder={shortName({ ...stats, shortName: undefined }, draft.name)}

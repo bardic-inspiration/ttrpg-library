@@ -46,10 +46,12 @@ export interface CycleChipProps<T = string> {
   options: readonly (T | CycleOption<T>)[];
   onChange: (next: T) => void;
   path?: string;
+  /** What the chip is for, where its value doesn't say; the label and value without one. */
+  title?: string;
 }
 
 /** A chip that cycles through a small list of values on click and announces its new value. */
-export function CycleChip<T = string>({ label, value, options, onChange, path }: CycleChipProps<T>) {
+export function CycleChip<T = string>({ label, value, options, onChange, path, title }: CycleChipProps<T>) {
   const [announcement, setAnnouncement] = useState('');
   const normalized: CycleOption<T>[] = options.map((opt) =>
     typeof opt === 'object' && opt !== null && 'value' in opt ? (opt as CycleOption<T>) : { value: opt as T, label: String(opt) },
@@ -70,7 +72,7 @@ export function CycleChip<T = string>({ label, value, options, onChange, path }:
         as="toggle"
         tone="type"
         onPress={cycle}
-        title={`${label}: ${current?.label ?? ''}`}
+        title={title ?? `${label}: ${current?.label ?? ''}`}
         data-control-path={path}
       >
         <span class="visually-hidden">{label}: </span>

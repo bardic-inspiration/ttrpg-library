@@ -27,10 +27,12 @@ export interface EditTextProps {
   links?: boolean;
   /** An entry's own name, which says under it when it's an SRD name or on the blocklist. */
   name?: boolean;
+  /** What a plain box's value is for, where its label doesn't say. */
+  title?: string;
   class?: string;
 }
 
-export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, links, name, class: extra }: EditTextProps) {
+export default function EditText({ label, value, onChange, path, placeholder, prose, hint, hideLabel, wrap, links, name, title, class: extra }: EditTextProps) {
   const env = useContext(EditorEnvContext);
   const notesId = useId();
   if (prose) {
@@ -76,6 +78,7 @@ export default function EditText({ label, value, onChange, path, placeholder, pr
       value={value ?? ''}
       placeholder={placeholder}
       data-control-path={path}
+      {...(title && { title })}
       onInput={(event) => {
         const next = event.currentTarget.value;
         onChange(next === '' ? undefined : next);
@@ -87,7 +90,7 @@ export default function EditText({ label, value, onChange, path, placeholder, pr
     <>
       {box}
       {notes.length > 0 && (
-        <span class="page-edit-text__notes" id={notesId}>
+        <span class="page-edit-text__notes" id={notesId} aria-hidden="true">
           {notes.map((note) => (
             <span key={note}>{problemText(note).replace(/^Name: /, '')}</span>
           ))}

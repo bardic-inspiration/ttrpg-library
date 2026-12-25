@@ -60,23 +60,6 @@ A value is an object when something depends on it, it changes with the entry, or
 |---|---|---|---|---|
 | Ability, skill, damage type, size, duration, distance, count | Any text | A word, once picked | Words, as today | – |
 
-## Keep help and Save in view
-
-Built by #961.
-
-- **Start from (E-20).** On a blank creature, one line under the header: “Start from a type, role, and challenge rating”. It goes at the first edit, and stays in More. Parts opens on its search with a line that says what it's for.
-- **Required values (E-10).** A required value that's missing reads as a prompt in the type's color (“Choose a height…”), not as a faint add.
-- **Empty texts (E-21).** An empty box shows “Type / for blocks and values, @ to link” before it's pressed, not only after.
-- **What a control does (E-18).** A title and an accessible description, in a few words, on the ones lens E lists: “from DEX”, a save's chip, “Prose calls it”, the locks, “Tools count too”. Where a word can be plainer, change it instead. No help icons, and no paragraph.
-- **On a phone (E-23, B-22).** The header's row of buttons with the problem count stays at the top as the page scrolls. The count opens the list, and a problem leads to its control.
-- **Marked controls (B-22).** A control with a problem has an error underline and `aria-invalid`, once the author has edited the entry. A value that is only missing isn't marked: it's already a prompt.
-
-**Order:**
-
-1. The phone's header, then marks, then the rest.
-
-**Makes false:** `docs/site/create.md` “The create page” and “Page forms”; `docs/site/components.md` if `PageHero` gains a layout.
-
 ## Tell links from values, and tidy the type
 
 Built by #962.

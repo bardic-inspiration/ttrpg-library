@@ -40,7 +40,7 @@ const HEIGHTS: Record<Size, string> = {
 
 /** A size's height: a range in feet, or as typed when it's worded some other way. */
 function HeightField({ label, path, value, size, onChange }: { label: string; path: string; value: string; size: Size; onChange: (height: string) => void }) {
-  if (value === '') return <GhostAdd label={label} path={path} onAdd={() => onChange(HEIGHTS[size])} />;
+  if (value === '') return <GhostAdd required label={label} path={path} onAdd={() => onChange(HEIGHTS[size])} />;
   const read = HEIGHT.exec(value);
   if (!read) return <EditText label={label} wrap path={path} value={value} onChange={(height) => onChange(height ?? '')} />;
   return (

@@ -269,7 +269,7 @@ const builders: Record<string, Builder> = {
       const suffix = sizes.length > 1 && i > 0 ? ` ${i + 1}` : '';
       const label = (word: string) => (i === 0 ? word : `${word}${suffix}`);
       await r.form.control(label('Size'), r.sheet).selectOption(size.size);
-      const add = r.sheet.getByRole('button', { name: `+ ${label('Height')}` });
+      const add = r.sheet.getByRole('button', { name: `Choose a ${label('Height').toLowerCase()}…` });
       if (await add.count()) await add.click();
       const read = /^about (\d+)–(\d+) feet tall$/.exec(size.height);
       if (read) {

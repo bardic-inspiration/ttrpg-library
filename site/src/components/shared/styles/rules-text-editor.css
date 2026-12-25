@@ -55,7 +55,7 @@
     pointer-events: none;
   }
 
-  /* A faint hint on the empty line the caret is on. */
+  /* A faint hint on the empty line the caret is on, and in an empty box before it has the caret. */
   .rte__content .rte-empty::before {
     content: attr(data-hint);
     float: inline-start;
@@ -63,7 +63,7 @@
     color: var(--color-text-muted);
     pointer-events: none;
   }
-  .rte__content:not(:focus) .rte-empty::before {
+  .rte__content:not(:focus) .rte-empty:not(:only-child)::before {
     content: none;
   }
 
