@@ -99,7 +99,7 @@ export default function RulesField({ label, hint, value, onChange, kind = 'rules
           {literals.map((literal) => (
             <li key={literal.match} data-level="error">
               {problemText(literal.message).replace(/^./, (c) => c.toUpperCase())}
-              {literal.token && <Button onClick={(event: Event) => (keepFocus((event.currentTarget as Element).closest('li')), onChange(convertLiteral(text, literal)))}>Convert to token</Button>}
+              {literal.token && <Button onClick={(event: Event) => (keepFocus((event.currentTarget as Element).closest('li')), onChange(convertLiteral(text, literal)))}>Make it a value</Button>}
             </li>
           ))}
         </ul>

@@ -49,7 +49,7 @@ const KIND_LABELS = {
   'check-bonus': 'Ability check bonus',
   'ability-set': 'Sets an ability score',
   'attack-bonus': 'Attack roll bonus',
-  'damage-bonus': 'Damage roll bonus',
+  'damage-bonus': 'Damage bonus',
 } as const;
 const KINDS = Object.keys(KIND_LABELS) as (keyof typeof KIND_LABELS)[];
 const BASE_MODES = ['oneOf', 'any'] as const;
@@ -250,9 +250,9 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
         )}
       </Field>
       {(modifier.kind === 'attack-bonus' || modifier.kind === 'damage-bonus') && (
-        <Field label="Applies to">
+        <Field label="Weapons">
           <ListPick
-            label="Applies to"
+            label="Weapons"
             path={`${path}.weapon`}
             value={modifier.weapon ?? ''}
             placeholder="This weapon"
@@ -287,9 +287,9 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
         </Field>
       )}
       {modifier.kind !== 'ability-set' && (
-        <Field label="Only while">
+        <Field label="While">
           <ChipSet
-            label="Only while"
+            label="While"
             path={`${path}.while`}
             options={WHILES.map((value) => ({ value, label: valueWords(value) }))}
             value={modifier.while}
@@ -510,7 +510,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
                     <Field label="Charges">
                       <DiceField label="Charges" path="charges.max" value={charges.max} dice={CHARGE_DICE} flat bonus onChange={(max) => update({ charges: { ...charges, max } })} />
                     </Field>
-                    <Field label="Regains">
+                    <Field label="Recharge">
                       <Optional
                         label="Recharge"
                         present={charges.recharge !== undefined}

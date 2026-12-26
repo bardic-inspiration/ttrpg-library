@@ -1,5 +1,6 @@
 // Faint "+ Part" button for page forms (docs/site/create.md#page-forms): sits where an optional
 // part would print, adds the part, and optionally opens its editor card.
+import { article } from '#lib/wording/grammar.ts';
 import { focusAdded } from '#site/components/shared/focus.ts';
 import { useContext } from 'preact/hooks';
 import Button from '#site/components/shared/Button.tsx';
@@ -15,9 +16,11 @@ export interface GhostAddProps {
   path?: string;
   /** The entry needs what it adds, so it reads as a prompt for it (“Choose a height…”) in place of a faint add. */
   required?: boolean;
+  /** What the prompt asks for when the entry needs it: `add` for an item of a list, where there is nothing to choose from. */
+  prompt?: 'choose' | 'add';
 }
 
-export default function GhostAdd({ label, onAdd, openPath, path, required }: GhostAddProps) {
+export default function GhostAdd({ label, onAdd, openPath, path, required, prompt = 'choose' }: GhostAddProps) {
   const { setOpen } = useContext(PageFormContext);
   return (
     <Button
@@ -30,7 +33,7 @@ export default function GhostAdd({ label, onAdd, openPath, path, required }: Gho
         if (openPath) setOpen(openPath);
       }}
     >
-      {required ? `Choose a ${label.toLowerCase()}…` : `+ ${label}`}
+      {required ? `${prompt === 'add' ? 'Add' : 'Choose'} ${article(label)} ${label.toLowerCase()}…` : `+ ${label}`}
     </Button>
   );
 }

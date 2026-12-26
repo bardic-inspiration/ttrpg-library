@@ -356,19 +356,18 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   onChange={(text) => updateMaterial({ text: text ?? '' })}
                 />
                 <span class="page-inline-group">
-                  <ToggleChip label="Costs GP" path="components.m.costs" value={components.m.costGp !== undefined} onChange={(on) => updateMaterial({ costGp: on ? (keptCost ?? 50) : undefined })} />
-                  {components.m.costGp !== undefined && (
+                  <Optional label="Cost" path="components.m.costGp" present={components.m.costGp !== undefined} onAdd={() => updateMaterial({ costGp: keptCost ?? 50 })} onRemove={() => updateMaterial({ costGp: undefined })}>
                     <Scrub
                       label="Cost in GP"
                       path="components.m.costGp"
-                      value={components.m.costGp}
+                      value={components.m.costGp ?? 50}
                       min={0.01}
                       max={999999}
                       decimal
                       format={(n) => `${n} GP`}
                       onChange={(costGp) => updateMaterial({ costGp })}
                     />
-                  )}
+                  </Optional>
                   <ToggleChip label="Consumed" path="components.m.consumed" value={components.m.consumed === true} onChange={(on) => updateMaterial({ consumed: on ? true : undefined })} />
                 </span>
               </>

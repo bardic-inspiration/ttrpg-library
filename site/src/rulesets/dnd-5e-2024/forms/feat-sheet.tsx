@@ -196,7 +196,7 @@ export default function FeatSheet({ draft, onChange }: PageProps) {
         ) : (
           <>
             <EditText
-              label="Benefit"
+              label="Text"
               path="text"
               prose="rules"
               value={stats.text ?? ''}

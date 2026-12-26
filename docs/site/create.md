@@ -226,7 +226,7 @@ The draft's `stats` copy each property of `spell.schema.json` by name (`SPELL_FI
 and the round-trip test over every library spell says so. The sheet edits the name, the type line (level scrub from Cantrip to Level 9,
 school `ListPick`, and classes in an editor card), Casting Time (amount for minutes and hours, unit, trigger for a Reaction, note,
 and the `or Ritual` chip), Range (distance, in steps of 5 feet or 1 mile, and unit list, plus a faint add for an area, its size and shape beside it, and for a Line a faint add for its width or for a Cylinder its height), Components (V, S, and M chips; M adds
-the material's text, its GP cost, and the consumed toggle on the line), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
+the material's text, a faint add for its GP cost, and the consumed toggle on the line), Duration (Concentration, Up to, amount, and unit/kind list), Effect (the
 rules-text editor), and the higher-level slot box or cantrip upgrade box following the level. A box the level doesn't use stays while it holds text, says so, and can move its text to the other box or remove it. Changing the range or duration kind drops the
 fields the new kind forbids and starts the ones it requires. The margin's **Stat blocks** panel lists each embedded stat block by name and
 opens `StatBlockEditor` in a card, and More › Parts still takes stat blocks.
@@ -452,7 +452,7 @@ create page builds one environment (`components/create/editor-env.ts`) from the 
   of [References](../content-model.md#references): a name that starts a sentence or sits inside a longer capitalized name stays plain, and a glossary term
   links at its first mention.
 - **Literal numbers:** in creature prose, text the ruleset's `LITERALS` check rejects ("DC 15") shows the validator's message under the field, with
-  **Convert to token** when a token reads the same.
+  **Make it a value** when a token reads the same.
 - **Originality:** the blocklist's message shows under any field that matches, and the SRD-name rule's under the name.
 - **Skeletons:** `rulesets/<ruleset>/skeletons.json` ([Rulesets](../rulesets.md#the-ruleset-module)) lists phrases with `{slot:<kind>:<label>}`s; `/` inserts
   one and opens its first [slot](#slots).

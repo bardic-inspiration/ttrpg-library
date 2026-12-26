@@ -300,7 +300,7 @@ export const PROBES: Probe[] = [
   {
     name: 'the first press under a table’s editor', type: 'species', expect: 'it does what it says',
     run: async (form) => {
-      await form.press('+ Trait', form.sheet());
+      await form.press('Add a trait…', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await item('table')(form);

@@ -211,7 +211,7 @@ const builders: Record<string, Builder> = {
     }
     if (r.stats.prerequisite) await r.form.fill('Prerequisite text', String(r.stats.prerequisite), card);
     await r.form.done();
-    await r.prose('Benefit', r.stats.text);
+    await r.prose('Text', r.stats.text);
     for (const [i, benefit] of s<{ name: string; text: string }[]>(r.stats.benefits ?? []).entries()) {
       await r.form.press(i === 0 ? '+ Named benefit' : '+ Benefit', r.sheet);
       const at = await r.form.openCard(`benefits.${i}`);
@@ -242,7 +242,7 @@ const builders: Record<string, Builder> = {
     const groups: Record<string, string> = { 'martial-melee-weapons': 'Martial Melee Weapons', 'adventuring-gear': 'Adventuring Gear' };
     const list = r.form.control('Group', r.sheet);
     await list.selectOption(String(r.stats.group)).catch(() => list.selectOption({ label: groups[String(r.stats.group)]! }));
-    await r.prose('Rules text', r.stats.text);
+    await r.prose('Text', r.stats.text);
     const cost = s<{ amount: number; unit: string }>(r.stats.cost);
     await r.form.number('Cost', cost.amount, r.sheet);
     await r.form.control('Cost unit', r.sheet).selectOption(cost.unit);
@@ -280,7 +280,8 @@ const builders: Record<string, Builder> = {
     }
     await r.form.number('Speed', r.stats.speed as number, r.sheet);
     for (const [i, part] of r.parts.entries()) {
-      await r.form.press('+ Trait', r.sheet);
+      // A species needs a trait, so its first add asks for one.
+      await r.form.press(i === 0 ? 'Add a trait…' : '+ Trait', r.sheet);
       const card = await r.form.openCard(`traits.${i}`);
       await r.form.fill('Trait name', part.name, card);
       await r.prose('Text', part.stats.text, card);
@@ -399,7 +400,7 @@ const builders: Record<string, Builder> = {
     if (m) {
       await r.form.fill('Material component', m.text, r.sheet);
       if (m.costGp) {
-        await r.form.chip('Costs GP', true, r.sheet);
+        await r.form.press('+ Cost', r.sheet);
         await r.form.number('Cost in GP', m.costGp, r.sheet);
       }
     }

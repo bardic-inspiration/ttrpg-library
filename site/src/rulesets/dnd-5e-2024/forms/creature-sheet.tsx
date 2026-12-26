@@ -340,7 +340,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               </Fields>
             }
           >
-            <span class="page-inline-note">Second size, swarm…</span>
+            <span class="page-line__add">+ Second size or swarm</span>
           </EditableLine>
         </div>
       </header>
@@ -413,7 +413,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                   </Fields>
                 }
               >
-                {otherSpeeds || <span class="page-inline-note">+ other speeds</span>}
+                {otherSpeeds || <span class="page-line__add">+ Other speeds</span>}
               </EditableLine>
             </dd>
           </Facts>
@@ -536,7 +536,13 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 <Field label="Understands only">
                   <EditList label="Languages understood" path="languages.understood" value={languages.understood} placeholder="Comma-separated" onChange={(understood) => update({ languages: { ...languages, understood: understood.length ? understood : undefined } })} />
                 </Field>
-                <Feet label="Telepathy" path="languages.telepathy" value={languages.telepathy} onChange={(telepathy) => update({ languages: { ...languages, telepathy } })} />
+                <Field label="Telepathy">
+                  <Optional label="Telepathy" path="languages.telepathy" present={languages.telepathy !== undefined} onAdd={() => update({ languages: { ...languages, telepathy: 60 } })} onRemove={() => update({ languages: { ...languages, telepathy: undefined } })}>
+                    <span>
+                      <Scrub label="Telepathy (ft)" path="languages.telepathy" value={languages.telepathy ?? 60} min={5} max={1000} step={5} onChange={(telepathy) => update({ languages: { ...languages, telepathy } })} /> ft.
+                    </span>
+                  </Optional>
+                </Field>
                 <Field label="Note">
                   <EditText label="Languages note" path="languages.note" value={languages.note} placeholder="none" onChange={(note) => update({ languages: { ...languages, note } })} />
                 </Field>

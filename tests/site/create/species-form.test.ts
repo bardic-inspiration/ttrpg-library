@@ -160,6 +160,19 @@ describe('species form model and component sync', () => {
 });
 
 describe('species sheet UI', () => {
+  it('asks for a trait while it has none, and offers another as any optional part once it has one', async () => {
+    function Harness() {
+      const [draft, setDraft] = useState(speciesForm.blank!());
+      return h(PageForm, { form: speciesForm, type: 'species', draft, onChange: setDraft, author: 'homebrew', onAuthorChange: () => {}, problems: [], phone: false });
+    }
+    const el = mount(h(Harness, null));
+    const adds = () => [...el.querySelector('[role="group"][aria-label="Special traits"]')!.querySelectorAll<HTMLElement>(':scope > .page-ghost-add')];
+    expect(adds().map((add) => add.classList.contains('page-ghost-add--required'))).toEqual([true]);
+    adds()[0]!.click();
+    await flush();
+    expect(adds().map((add) => add.classList.contains('page-ghost-add--required'))).toEqual([false]);
+  });
+
   it('adds and removes a second size (two at most) and opens a trait card from a trait problem', async () => {
     const initial: Draft = {
       name: 'Mossfolk',

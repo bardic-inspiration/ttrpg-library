@@ -138,7 +138,7 @@ export const TASKS: readonly Task[] = [
     await w.tap(w.button('Requires attunement', w.sheet()), 'Requires attunement');
     await w.tap(w.editor('Effect'), 'Effect');
     await w.type('You gain a +2 bonus to attack rolls and damage rolls made with this magic weapon.');
-    for (const effect of ['Attack roll bonus', 'Damage roll bonus']) {
+    for (const effect of ['Attack roll bonus', 'Damage bonus']) {
       await w.add(w.button('+ Modifier'), '+ Modifier');
       if (effect !== 'Attack roll bonus') await w.choose(w.labeled('Effect', w.card()), effect, 'Effect');
       await w.number(w.labeled('Value', w.card()), 2, 'Value');

@@ -12,10 +12,10 @@ const FIELDS: Record<string, { label: string; open?: (form: Form) => Promise<unk
   creature: { label: 'Text', open: async (f) => { await f.press('+ Trait', f.sheet()); await f.openCard('traits.0'); }, text: (s) => s.traits?.[0]?.text },
   spell: { label: 'Effect', text: (s) => s.effect },
   item: { label: 'Effect', text: (s) => s.effect },
-  equipment: { label: 'Rules text', text: (s) => s.text },
+  equipment: { label: 'Text', text: (s) => s.text },
   condition: { label: 'Text', open: (f) => f.openCard('effects.0'), text: (s) => s.effects?.[0]?.text },
-  feat: { label: 'Benefit', text: (s) => s.text },
-  species: { label: 'Text', open: async (f) => { await f.press('+ Trait', f.sheet()); await f.openCard('traits.0'); }, text: () => undefined },
+  feat: { label: 'Text', text: (s) => s.text },
+  species: { label: 'Text', open: async (f) => { await f.press('Add a trait…', f.sheet()); await f.openCard('traits.0'); }, text: () => undefined },
   subclass: { label: 'Intro', text: (s) => s.text },
   class: { label: 'Text', open: async (f) => { await f.press('+ Feature', f.sheet()); await f.openCard('features.0'); }, text: () => undefined },
 };
