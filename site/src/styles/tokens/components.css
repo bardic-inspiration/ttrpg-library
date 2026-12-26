@@ -1189,6 +1189,7 @@
     --create-label-align: start;
     --create-gap: var(--space-m);
     --create-bar-block-size: 3.25rem;
+    --create-bar-rows: 1;
     --create-invalid-shadow: 0 var(--border-width-strong) 0 var(--color-accent);
     --create-json-height: 20rem;
     --create-problems-height: 12rem;
@@ -1257,6 +1258,15 @@
       --create-hero-corner-gap: var(--space-xs);
       --create-autosaved-order: 1;
       --create-autosaved-flex: 1 1 0;
+    }
+  }
+}
+
+/* On the narrowest phones the create page's count takes a second row under its buttons. */
+@layer tokens {
+  @media (width < 22.5rem) {
+    :root {
+      --create-bar-rows: 2;
     }
   }
 }

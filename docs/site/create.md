@@ -18,7 +18,7 @@ Both links render only for a type whose registry entry has a `form`, and `create
 `components/create/CreatePage.tsx`, which is a hero over a [page form](#page-forms):
 
 - **Hero** (a `tool` [PageHero](components.md#component-reference)): "Create", with the draft's name once it has one; "New" and the type's name; in its corner Undo, Redo, Save, and a More [menu](components.md#component-reference) holding Download, Copy JSON, Parts (when the module takes parts), Rescale on a creature ([Tools](#tools)), Fork and Compare ([Fork and compare](#fork-and-compare)), Start from on a new creature ([Archetype starts](#archetype-starts)), and Drafts, which opens a dialog listing the saved drafts; and across its foot the problems count (opens a dialog with the entry's JSON and its problems, each a button that closes it and leads to the problem's control) and, on one line that scrolls, a link to the control of each of the first five fields with one.
-- **On a phone** the buttons and the count leave the hero for a row of their own, which stays under the top bar as the page scrolls; what the page scrolls to clears it.
+- **On a phone** the buttons and the count leave the hero for a row of their own, which stays under the top bar as the page scrolls; what the page scrolls to clears it. Where the row is too narrow for both, the count takes a second row.
 - **Where to start**: under a blank creature's hero, until the first edit, a line opens [Start from](#archetype-starts).
 - **Sheet and margin**: the **sheet** (the entry's page, edited in place) beside the **margin** (Problems, Entry, Rules data, Nearest). On a phone (820px and below), the margin follows the sheet and an open editor card rises as a bottom [Dialog](components.md#component-reference).
 
@@ -323,8 +323,8 @@ place, so the later levels keep theirs. `links` names no entries, so the ruleset
 order, a feature at the first subclass level, and the warnings for an empty level. `controlOf` routes each problem to its control (a table cell, a
 column's heading card, a feature's card, an option list's heading, intro, or option, an option's card, the track, the spell list), and
 `componentAt` returns the open feature or option for Copy JSON. Option refs follow the parent id, as feature refs do. A part added in the form has an id of its own until a save
-(`newPartId`), so text can link it at once; `assignIds` gives it the id its name makes and rewrites the links, here and in the
-subclass and species forms.
+(`newPartId`), one no name makes and no other visit repeats, so text can link it at once; `assignIds` gives it the id its name makes and rewrites the links, here and in the
+subclass and species forms. A link left to a part that was removed is a problem on the text that holds it.
 
 Make a copy of a class (`copy`) starts the copy's `spells` with every spell whose `classes` names the original, beside any the original lists,
 so the copy's list prints as the original's does: the copy has a new id, which no spell names. An official class's list holds only official

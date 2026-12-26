@@ -440,6 +440,12 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           dispatch?.(state.tr.replaceSelectionWith(q('hard_break').create({ soft: false })).scrollIntoView());
           return true;
         },
+        // A browser moves no caret from a selected chip to the start of the text.
+        'Mod-Home': (state, dispatch) => {
+          if (!(state.selection instanceof NodeSelection)) return false;
+          dispatch?.(change(state, { chip: null }).setSelection(TextSelection.atStart(state.doc)).scrollIntoView());
+          return true;
+        },
         'Mod-b': toggleMark(schema.marks.strong!),
         'Mod-i': toggleMark(schema.marks.em!),
         'Mod-z': undo,
@@ -895,7 +901,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         style={caret ? { top: `${caret.top}px`, left: `${caret.left}px`, width: `${Math.max(1, caret.width)}px`, height: `${caret.height}px` } : { display: 'none' }}
       />
       {caret && menu && chip === null && (
-        <Floating key={menu.key} anchor={anchor} open label={menu.title} trigger="click" placement="auto" focus={false} class="rte-menu" onClose={() => (triggerOpen && editor?.dispatch(change(editor.state, { dismiss: triggerOpen.from })), setLinking(null))}>
+        <Floating key={menu.key} anchor={anchor} open label={menu.title} trigger="click" placement="auto" focus={false} class="rte-menu" onClose={(reason) => (reason === 'escape' && triggerOpen && editor?.dispatch(change(editor.state, { dismiss: triggerOpen.from })), setLinking(null))}>
           <p class="rte-menu__title">{menu.title}</p>
           <OptionList
             id={`${id}-menu`}

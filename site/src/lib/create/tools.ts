@@ -171,10 +171,13 @@ function recalled(value: unknown, from: string, to: string | undefined): unknown
     .map((piece, i) =>
       i % 2
         ? piece
-        : piece.replace(new RegExp(`(\\b(?:the|a|an|this|that|each|another) )?(?<![\\w-])${word}(?![\\w-])`, 'gi'), (_match, article: string | undefined, at: number) => {
+        : piece.replace(new RegExp(`(\\b(?:the|a|an|this|that|each|another) )?(?<![\\w-])(${word})(?![\\w-])`, 'gi'), (match, article: string | undefined, said: string, at: number) => {
+            const starts = /(?:^|[.!?]\s+)$/.test(piece.slice(0, at));
+            // In other letters than the creature is called by, inside a sentence and after no article, it names something else: "two Ram attacks".
+            if (!article && !starts && said !== from) return match;
             if (to !== undefined) return `${article ?? ''}${to}`;
             if (article) return `${article}creature`;
-            return /(?:^|[.!?]\s+)$/.test(piece.slice(0, at)) ? 'The creature' : 'the creature';
+            return starts ? 'The creature' : 'the creature';
           }),
     )
     .join('');

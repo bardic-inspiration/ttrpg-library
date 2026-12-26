@@ -150,6 +150,7 @@ const RULES: readonly [RegExp, Words][] = [
   // Text.
   [/^the "(.*)" slot is still to fill$/, 'fill in the $1 blank'],
   [/^a \{ref:…\} token works only in text fields.*$/, 'links work only in rules text: remove this one'],
+  [/^links removed part$/, 'a link leads to a part you removed: take the link out'],
   [/^"(.*)" writes a derived number; use the token (\S+) instead$/, (m, label) => `${label}: "${m[1]}" is typed by hand: insert a ${TOKEN_KIND[m[2]!] ?? 'value'} with / so it follows the creature`],
   [/^bad token .*$/, 'a value in this text can\'t be worked out: remove it and insert it again with /'],
   // Names.

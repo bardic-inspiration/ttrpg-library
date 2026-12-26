@@ -14,7 +14,7 @@ import PageForm from '#site/components/create/page/PageForm.tsx';
 import { SuggestContext, type SuggestEnv } from '#site/components/create/suggest-env.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import { controlOf } from '#site/rulesets/dnd-5e-2024/forms/spell.ts';
-import { withDurationKind, withRangeKind } from '#site/rulesets/dnd-5e-2024/forms/spell-sheet.tsx';
+import { withDurationKind, withRangeKind, withRangeUnit } from '#site/rulesets/dnd-5e-2024/forms/spell-sheet.tsx';
 import type { PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle, fixtures } from './helpers.ts';
 
@@ -86,6 +86,13 @@ describe('the spell form', () => {
     expect(timed).toEqual({ kind: 'timed', concentration: true, amount: 1, unit: 'minute' });
     const instant = withDurationKind({ kind: 'timed', concentration: false, amount: 1, unit: 'hour', upTo: true }, 'instantaneous');
     expect(instant).toEqual({ kind: 'instantaneous', concentration: false });
+  });
+
+  it('starts the distance again when feet become miles, and keeps the area', () => {
+    const feet = { kind: 'distance' as const, feet: 60, area: { shape: 'cone' as const, size: 15 } };
+    expect(withRangeUnit(feet, 'miles')).toEqual({ kind: 'distance', miles: 1, area: { shape: 'cone', size: 15 } });
+    expect(withRangeUnit({ kind: 'distance', miles: 500 }, 'feet')).toEqual({ kind: 'distance', feet: 60 });
+    expect(withRangeUnit(feet, 'feet')).toEqual(feet);
   });
 
   it('renders the level suggestion chip beside level and the percentile strip under effect', () => {

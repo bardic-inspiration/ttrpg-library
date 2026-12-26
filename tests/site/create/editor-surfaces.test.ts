@@ -199,6 +199,18 @@ describe('a chip’s panel', () => {
     expect(panel()).toBeNull();
   });
 
+  it('lets Ctrl+Home take the caret from a selected blank to the start', async () => {
+    const { view } = await mount('Before. ');
+    await toEnd(view);
+    await type(view, '/cant');
+    await pick('Cantrip upgrade');
+    expect(view.state.selection.empty).toBe(false);
+    await press(view.dom, 'Home', { ctrlKey: true });
+    expect(view.state.selection.empty).toBe(true);
+    expect(view.state.selection.from).toBe(1);
+    expect(panel()).toBeNull();
+  });
+
   it('closes when focus leaves it, so the menus still open (A-14)', async () => {
     const { view } = await mount();
     await type(view, '/cant');
@@ -246,6 +258,18 @@ describe('where a menu opens', () => {
     const at = view.state.selection.from;
     await act(() => view.dispatch(view.state.tr.delete(at - 2, at)));
     await type(view, ' /');
+    expect(menu()).toBeTruthy();
+  });
+
+  it('opens again at a trigger that a press elsewhere left behind', async () => {
+    const { view } = await mount('Text');
+    await toEnd(view);
+    await type(view, ' /');
+    await act(() => void outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await focusOn(outside);
+    expect(menu()).toBeNull();
+    await focusOn(view.dom);
+    await type(view, 'dam');
     expect(menu()).toBeTruthy();
   });
 });
