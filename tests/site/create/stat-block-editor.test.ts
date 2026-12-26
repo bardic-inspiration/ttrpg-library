@@ -41,7 +41,7 @@ describe('the stat block editor', () => {
   it('shows a control for each list and the scores of Summon Dragon’s stat block', () => {
     const block = (form.toDraft(dragon).stats as SpellStats).statBlocks![0]!;
     const html = renderToString(h(StatBlockEditor, { id: 't', block, onChange: () => {} }));
-    for (const label of ['Name', 'Type line', 'AC', 'HP', 'Speed', 'Senses', 'CR', 'Traits', 'Actions', 'Bonus actions', 'Reactions', 'Ability scores']) expect(html, label).toContain(label);
+    for (const label of ['Name', 'Type line', 'AC', 'HP', 'Speed', 'Senses', 'CR', 'Traits', 'Actions', 'Bonus Actions', 'Reactions', 'Ability scores']) expect(html, label).toContain(label);
     expect(html).toContain('Draconic Spirit');
   });
 

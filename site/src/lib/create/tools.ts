@@ -1,7 +1,8 @@
 // The create page's tools that act on a draft (docs/site/create.md#tools): locks, which keep a field or a repeat item away from
 // every tool, and parts, which take a trait, action, spell list, or stat block from any library entry into the draft. Pure
 // functions of drafts and entries; the page supplies the library.
-import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { escapeRegExp } from '#lib/text.ts';
+import { ACTION_LISTS, type CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { shortName } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Draft } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
@@ -93,13 +94,8 @@ export interface Part {
   calls?: string;
 }
 
-/** The list of a creature's stats each kind comes from. */
-const CREATURE_LISTS = [
-  ['traits', 'trait'],
-  ['actions', 'action'],
-  ['bonusActions', 'bonus action'],
-  ['reactions', 'reaction'],
-] as const;
+/** What a part from each of a creature's lists is. */
+const LIST_KIND = { traits: 'trait', actions: 'action', bonusActions: 'bonus action', reactions: 'reaction' } as const satisfies Record<(typeof ACTION_LISTS)[number], string>;
 
 const named = (value: unknown, fallback: string): string => {
   if (typeof value === 'string') return value || fallback;
@@ -112,7 +108,8 @@ export function partsOf(entry: Pick<Entry, 'type' | 'stats' | 'name'>): Part[] {
   const stats = (entry.stats ?? {}) as Obj;
   const parts: Part[] = [];
   if (entry.type === 'creature') {
-    for (const [key, kind] of CREATURE_LISTS) {
+    for (const key of ACTION_LISTS) {
+      const kind = LIST_KIND[key];
       ((stats[key] as unknown[] | undefined) ?? []).forEach((value, i) => parts.push({ key: `${key}.${i}`, kind, name: named(value, kind), value }));
     }
     const legendary = stats.legendaryActions as { items?: unknown[] } | undefined;
@@ -164,7 +161,7 @@ function recalled(value: unknown, from: string, to: string | undefined): unknown
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'name' || key === 'ref' || key === 'spell' ? item : recalled(item, from, to)]));
   }
   if (typeof value !== 'string') return value;
-  const word = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const word = escapeRegExp(from);
   // An odd piece is a `{…}` token.
   return value
     .split(/(\{[^{}]*\})/)

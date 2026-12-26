@@ -10,9 +10,10 @@ import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/Le
 import ListPick, { type ListPickGroup, type ListPickOption } from '#site/components/create/page/ListPick.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
+import { firstLevel } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { subclassTrackData } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
-import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
+import { blankFeature, featureLabel, levelNumber, withFeatures, type ClassFeatureDraft } from './class-feature.ts';
 import { blankSubclass } from './subclass.ts';
 import type { PageProps } from './types.ts';
 
@@ -56,12 +57,7 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
   const parentSlug = slug(draft.name) || 'untitled';
 
   const patch = (next: Partial<SubclassStats>) => onChange({ ...draft, stats: { ...stats, ...next } });
-  const setFeatures = (next: ClassFeatureDraft[]) =>
-    onChange({
-      ...draft,
-      stats: { ...stats, features: featureRefs(next, parentSlug) },
-      components: { ...draft.components, 'class-feature': next },
-    });
+  const setFeatures = (next: ClassFeatureDraft[]) => onChange(withFeatures(draft, stats, next, parentSlug));
 
   const byName = (a: ListPickOption, b: ListPickOption) => a.label.localeCompare(b.label);
   const classes: ListPickOption[] = library
@@ -87,7 +83,7 @@ export default function SubclassSheet({ draft, onChange, library = [], mine = []
   const emptyLevel = track?.subclassLevels.find((level) => !taken.has(level));
   /** A new feature's level: the empty one, else the last feature's. */
   const nextLevel = (): number => {
-    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 3) : (track?.subclassLevels[0] ?? 3));
+    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!.stats) ?? 3) : (track?.subclassLevels[0] ?? 3));
   };
 
   return (

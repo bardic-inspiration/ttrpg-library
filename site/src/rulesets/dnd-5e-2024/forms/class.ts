@@ -14,6 +14,7 @@ import ClassSheet, { ClassMargin } from './class-sheet.tsx';
 import { prune } from './creature.ts';
 import { sayText, toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { MAX_LEVEL } from '#site/rulesets/dnd-5e-2024/lib/party.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
 import { each, pick } from '#site/lib/create/pick.ts';
 import { draftEntry, entryDraft, envelopeControl, partAt } from './envelope.ts';
@@ -57,11 +58,8 @@ export const REF_FIELDS = ['ref'] as const;
 /** The stats properties the schema requires: kept while empty, so the schema names what's missing. */
 const REQUIRED = new Set<string>(['primaryAbility', 'hitDie', 'savingThrows', 'skills', 'weapons', 'armor', 'equipment', 'multiclass', 'features', 'subclassLevels', 'training']);
 
-/** The levels of a class's table. */
-export const LEVELS = 20;
-
 /** A new table column: its name and a dash at every level. */
-export const blankColumn = (name = ''): NonNullable<ClassStats['columns']>[number] => ({ name, values: Array.from({ length: LEVELS }, () => '—') });
+export const blankColumn = (name = ''): NonNullable<ClassStats['columns']>[number] => ({ name, values: Array.from({ length: MAX_LEVEL }, () => '—') });
 
 /** The last level of the run a value starts: the levels after `at` that hold the same. */
 export function runEnd(values: readonly unknown[], at: number): number {

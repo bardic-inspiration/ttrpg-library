@@ -3,6 +3,7 @@
 // The subclass form edits its features with it, and the class form reuses it.
 import type { FeatureLevel } from '#rulesets/dnd-5e-2024/types.ts';
 import { featureLabel, levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
+import { MAX_LEVEL } from '#site/rulesets/dnd-5e-2024/lib/party.ts';
 import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
@@ -18,7 +19,6 @@ export interface FeatureCardProps {
   onChange: (next: ClassFeatureDraft) => void;
 }
 
-const MAX_LEVEL = 20;
 const LEVELS = Array.from({ length: MAX_LEVEL }, (_, i) => i + 1);
 
 /** A level with its note, or the bare number when the note is empty. */

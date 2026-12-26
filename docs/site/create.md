@@ -334,7 +334,7 @@ spells, so its copy takes only those.
 
 `components/create/StatBlockEditor.tsx` edits the `StatBlock` shape of `common.schema.json`, as printed: the name and type line, each
 printed line (AC, Initiative, HP, Speed, Skills, the damage lines, Gear, Senses, Languages, CR) as an `EditText`, the six ability scores
-as `Scrub`s, and Traits, Actions, Bonus actions, and Reactions as `inline` `EntryList`s whose line is the item's own rendering. It edits
+as `Scrub`s, and Traits, Actions, Bonus Actions, and Reactions as `inline` `EntryList`s whose line is the item's own rendering. It edits
 a printed stat block, not a whole creature. `forms/stat-block.ts` copies each property by name (`STAT_BLOCK_FIELDS`). The spell and item forms open it in an editor card
 from the margin's Stat blocks panel, one card per stat block.
 

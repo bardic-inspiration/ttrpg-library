@@ -5,7 +5,7 @@ import { SLOT_VALUES } from './slots.ts';
 import { blocklistMessage } from '#lib/check/text.ts';
 import { SRD_NAME_MESSAGE, takesSrdName } from '#lib/check/names.ts';
 import type { TermMatcher } from '#lib/text.ts';
-import { fold } from '#lib/text.ts';
+import { escapeRegExp, fold } from '#lib/text.ts';
 import { titleCase } from '#lib/wording/grammar.ts';
 import { LITERALS, literalMessage } from '#rulesets/dnd-5e-2024/checks.ts';
 import { attackBonus, deriveDamage, saveDc } from '#rulesets/dnd-5e-2024/derive.ts';
@@ -127,7 +127,6 @@ export function mentionTerms(rules: LookupEntry[]): MentionTerm[] {
     .map((r) => ({ name: r.name, body: `ref:${r.key}`, once: r.key.startsWith('glossary/') }));
 }
 
-const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A finder of the mentions in one block of text. `linked` holds the bodies already linked in the field, which a first-mention term
@@ -136,7 +135,7 @@ const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'
 export function mentionFinder(terms: MentionTerm[]): (text: string, seen: Set<string>) => Mention[] {
   const byName = new Map(terms.map((t) => [t.name, t]));
   const pattern = terms.length
-    ? new RegExp(`(?<![A-Za-z0-9'’-])(${[...byName.keys()].sort((a, b) => b.length - a.length).map(escapeRegex).join('|')})(?![A-Za-z0-9'’-])`, 'g')
+    ? new RegExp(`(?<![A-Za-z0-9'’-])(${[...byName.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp).join('|')})(?![A-Za-z0-9'’-])`, 'g')
     : null;
   return (text, seen) => {
     if (!pattern) return [];

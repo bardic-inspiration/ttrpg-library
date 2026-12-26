@@ -1,6 +1,7 @@
 // The ruleset's balance targets (docs/rulesets.md#the-ruleset-module): this library's own numbers for
 // creatures, spells, and magic items, read from balance.json.
 
+import { escapeRegExp } from '#lib/text.ts';
 import balanceJson from './balance.json' with { type: 'json' };
 import { deriveCreature, diceAverage } from './derive.ts';
 import type { Action, CreatureStats, DerivedAction, ItemStats, Tables } from './types.ts';
@@ -63,7 +64,6 @@ const NUMBER_WORDS: Record<string, number> = {
 const COUNT = `(\\d+|${Object.keys(NUMBER_WORDS).join('|')})`;
 const countOf = (word: string): number => NUMBER_WORDS[word.toLowerCase()] ?? Number(word);
 
-const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** A damaging action's average damage when it lands or the save fails, without conditional riders. */
 const actionDamage = (derived: DerivedAction, action: Action): number =>
@@ -84,13 +84,13 @@ function multiattackCounts(text: string, attacks: Attack[]): { attack: Attack; c
   // "three attacks, using Bite or Claw in any combination": the count applies to the best of the named.
   const any = new RegExp(`\\b${COUNT}\\b (?:\\w+ )?attacks?,? using\\b`, 'i').exec(text);
   if (any) {
-    const names = attacks.filter((a) => new RegExp(`\\b${escapeRegex(a.action.name)}\\b`, 'i').test(text));
+    const names = attacks.filter((a) => new RegExp(`\\b${escapeRegExp(a.action.name)}\\b`, 'i').test(text));
     const pick = names.reduce<Attack | undefined>((a, b) => (a && a.damage >= b.damage ? a : b), undefined) ?? best;
     return pick ? [{ attack: pick, count: countOf(any[1]!) }] : [];
   }
   const named = attacks
     .map((attack) => {
-      const name = escapeRegex(attack.action.name.toLowerCase());
+      const name = escapeRegExp(attack.action.name.toLowerCase());
       const match = new RegExp(`\\b${COUNT}\\b(?:(?!\\b${COUNT}\\b)[^.;])*?\\b${name}\\b`, 'i').exec(text);
       if (match) return { attack, count: countOf(match[1]!) };
       return new RegExp(`\\b${name}\\b`, 'i').test(text) ? { attack, count: 1 } : undefined;

@@ -2,9 +2,9 @@
 // the spell and item forms' cards. The block is authored as printed, so its lines are text; only the scores are numbers. It
 // is made of the page form's own controls.
 import { useContext } from 'preact/hooks';
-import type { Ability, StatBlock, StatBlockItem } from '#rulesets/dnd-5e-2024/types.ts';
+import { ACTION_LISTS, type Ability, type StatBlock, type StatBlockItem } from '#rulesets/dnd-5e-2024/types.ts';
 import RulesTextBody from '#site/components/templates/parts/RulesTextBody.tsx';
-import { STAT_BLOCK_LINES, STAT_BLOCK_LISTS } from '#site/rulesets/dnd-5e-2024/forms/stat-block.ts';
+import { CORE_LINES, DETAIL_LINES, LIST_TITLES } from '#site/rulesets/dnd-5e-2024/lib/stat-block.ts';
 import { valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { EditorEnvContext } from './editor-env.ts';
 import EditText from './page/EditText.tsx';
@@ -13,23 +13,6 @@ import { Field, Fields } from './page/Field.tsx';
 import Scrub from './page/Scrub.tsx';
 
 const ABILITIES = valuesOf<Ability>('ability');
-
-const LINE_LABELS: Record<(typeof STAT_BLOCK_LINES)[number], string> = {
-  ac: 'AC',
-  initiative: 'Initiative',
-  hp: 'HP',
-  speed: 'Speed',
-  skills: 'Skills',
-  vulnerabilities: 'Vulnerabilities',
-  resistances: 'Resistances',
-  immunities: 'Immunities',
-  gear: 'Gear',
-  senses: 'Senses',
-  languages: 'Languages',
-  cr: 'CR',
-};
-
-const LIST_LABELS: Record<(typeof STAT_BLOCK_LISTS)[number], string> = { traits: 'Traits', actions: 'Actions', bonusActions: 'Bonus actions', reactions: 'Reactions' };
 
 interface EditorProps {
   /** Where its lists' control paths start. */
@@ -50,9 +33,9 @@ export function StatBlockEditor({ id, block, onChange }: EditorProps) {
       <Field label="Type line">
         <EditText label="Type line" placeholder="Large Dragon, Neutral" value={block.typeLine} onChange={(typeLine) => set({ typeLine: typeLine ?? '' })} />
       </Field>
-      {STAT_BLOCK_LINES.map((line) => (
-        <Field key={line} label={LINE_LABELS[line]}>
-          <EditText label={LINE_LABELS[line]} value={block[line]} onChange={(value) => set({ [line]: value })} />
+      {[...CORE_LINES, ...DETAIL_LINES].map(([line, label]) => (
+        <Field key={line} label={label}>
+          <EditText label={label} value={block[line]} onChange={(value) => set({ [line]: value })} />
         </Field>
       ))}
       <Field label="Ability scores" stacked>
@@ -65,13 +48,13 @@ export function StatBlockEditor({ id, block, onChange }: EditorProps) {
           ))}
         </div>
       </Field>
-      {STAT_BLOCK_LISTS.map((list) => (
-        <Field key={list} label={LIST_LABELS[list]} stacked>
+      {ACTION_LISTS.map((list) => (
+        <Field key={list} label={LIST_TITLES[list]} stacked>
           <EntryList<StatBlockItem>
             layout="inline"
             path={`${id}.${list}`}
-            label={LIST_LABELS[list]}
-            noun={LIST_LABELS[list].toLowerCase().replace(/s$/, '')}
+            label={LIST_TITLES[list]}
+            noun={LIST_TITLES[list].toLowerCase().replace(/s$/, '')}
             items={block[list] ?? []}
             create={() => ({ name: '', text: '' })}
             onChange={(items) => set({ [list]: items.length ? items : undefined })}
