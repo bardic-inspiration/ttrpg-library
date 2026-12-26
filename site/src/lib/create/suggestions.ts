@@ -28,7 +28,7 @@ export interface SuggestionChip {
   /** The form field the chip sits beside. */
   field: string;
   /** What the chip is about; `components/create/suggestion-text.ts` words it. */
-  kind: 'column' | 'level' | 'rarity' | 'armor';
+  kind: 'column' | 'level' | 'rarity' | 'armor' | 'attunement';
   /** The numbers behind it: the target, the draft's own, and what they read as. */
   facts: {
     column?: CreatureColumn;
@@ -41,8 +41,8 @@ export interface SuggestionChip {
     /** For armor: each piece and what it adds, such as "chain shirt 13". */
     pieces?: { name: string; ac: number }[];
     dex?: number;
-    /** For rarity: its bonus or spells are strong enough that the guideline has it attuned, and it isn't. */
-    attunement?: true;
+    /** For attunement: what makes the item strong enough that the guideline has it attuned, a flat bonus or a spell's level. */
+    strong?: { bonus: number } | { spellLevel: number };
     /** For level: its damage repeats, which the guideline has take Concentration, and it takes none. */
     concentration?: true;
   };
@@ -153,17 +153,23 @@ export function rarityChips(stats: ItemStats, hints: ItemHints, balance: Balance
   if (chosen < 0) return [];
   const { rarity, fallback } = estimateRarity(stats, hints, balance, spellLevel);
   if (fallback || Math.abs(order.indexOf(rarity) - chosen) <= 1) return [];
+  return [{ id: 'item:rarity', field: 'rarity', kind: 'rarity', facts: { target: rarity, actual: stats.rarity, estimate: rarity, chosen: stats.rarity } }];
+}
+
+/** The flat bonus, and the spell level, from which the guideline has an item require attunement. */
+const ATTUNED_FROM = { bonus: 2, spellLevel: 3 };
+
+/**
+ * A chip beside attunement when the item's bonus or spells are strong enough that the guideline has it attuned, and it isn't.
+ * It doesn't wait for the rarity chip, which is silent at one step off. A potion or a scroll is used up, so it never attunes.
+ */
+export function attunementChips(stats: ItemStats, hints: ItemHints, spellLevel: (ref: string) => number | undefined): SuggestionChip[] {
+  if (stats.attunement?.required || ['potion', 'scroll'].includes(stats.category)) return [];
+  const bonus = flatBonus(stats, hints) ?? 0;
   const strongest = Math.max(0, ...(stats.spells ?? []).map((s) => (typeof s.spell === 'string' ? 0 : (spellLevel(s.spell.ref) ?? 0))));
-  const attuned = stats.attunement?.required || ['potion', 'scroll'].includes(stats.category);
-  const powerful = (flatBonus(stats, hints) ?? 0) >= 2 || strongest >= 3;
-  return [
-    {
-      id: 'item:rarity',
-      field: 'rarity',
-      kind: 'rarity',
-      facts: { target: rarity, actual: stats.rarity, estimate: rarity, chosen: stats.rarity, ...(powerful && !attuned && { attunement: true as const }) },
-    },
-  ];
+  const strong = bonus >= ATTUNED_FROM.bonus ? { bonus } : strongest >= ATTUNED_FROM.spellLevel ? { spellLevel: strongest } : undefined;
+  if (!strong) return [];
+  return [{ id: 'item:attunement', field: 'attunement', kind: 'attunement', facts: { target: 'required', actual: 'not required', estimate: 'required', chosen: 'not required', strong } }];
 }
 
 export interface Percentile {
@@ -366,6 +372,7 @@ export function suggestionsFor(type: string, stats: unknown, ctx: SuggestionCont
     const own = rows.item ?? [];
     const levels = new Map((rows.spell ?? []).map((row) => [`spell/${row.id}`, row.level as number]));
     add('rarity', rarityChips(item, itemHints(item), balance, (ref) => levels.get(ref)));
+    add('attunement', attunementChips(item, itemHints(item), (ref) => levels.get(ref)));
     if (typeof item.charges?.max === 'number') {
       const result = percentileOf(own, (row) => row.rarity === item.rarity, 'charges', item.charges.max, exclude);
       if (result) add('rarity', [], { text: percentileText('Charges', item.charges.max, result, `at ${item.rarity.replace('-', ' ')}`), value: item.charges.max, result });

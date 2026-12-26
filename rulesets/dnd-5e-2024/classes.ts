@@ -16,6 +16,14 @@ export const dieSize = (die: ClassStats['hitDie']): number => Number(die.slice(1
 /** The fixed Hit Points per level after the first: half the die, plus 1 (SRD 5.2 "Character Creation"). */
 export const fixedHp = (die: number): number => die / 2 + 1;
 
+/** The slots a caster of `progression` has at each level 1–20: the Multiclass Spellcaster table's, or Pact Magic's. */
+function slotsByLevel(progression: NonNullable<ClassStats['spellcasting']>['progression'] | undefined, tables: Tables): Pick<DerivedClass, 'spellSlots' | 'pactSlots'> {
+  if (progression === 'full') return { spellSlots: LEVELS.map((level) => [...tables.multiclassSpellSlots[level - 1]!]) };
+  if (progression === 'half') return { spellSlots: LEVELS.map((level) => [...tables.multiclassSpellSlots[Math.ceil(level / 2) - 1]!]) };
+  if (progression === 'pact') return { pactSlots: tables.pactMagic.map((row) => ({ ...row })) };
+  return {};
+}
+
 /**
  * The proficiency bonus, hit points, and per-level progression (levels 1–20) from `stats` and
  * `tables`: a full caster reads the Multiclass Spellcaster table at its level, a half caster at
@@ -23,13 +31,7 @@ export const fixedHp = (die: number): number => die / 2 + 1;
  */
 export function deriveClass(stats: ClassStats, tables: Tables): DerivedClass {
   const progression = stats.spellcasting?.progression;
-  const spellSlots =
-    progression === 'full'
-      ? LEVELS.map((level) => [...tables.multiclassSpellSlots[level - 1]!])
-      : progression === 'half'
-        ? LEVELS.map((level) => [...tables.multiclassSpellSlots[Math.ceil(level / 2) - 1]!])
-        : undefined;
-  const pactSlots = progression === 'pact' ? tables.pactMagic.map((row) => ({ ...row })) : undefined;
+  const { spellSlots, pactSlots } = slotsByLevel(progression, tables);
   const die = dieSize(stats.hitDie);
   const levels: ClassLevel[] = LEVELS.map((level, i) => ({
     level,
@@ -261,10 +263,22 @@ const levelOrder = (features: ReturnType<typeof featureLevels>): Issue[] =>
   });
 
 /**
- * A class's features are in level order, its first subclass level is a feature's level, and
- * (warnings) it has a level 1 feature and no empty level.
+ * The levels at which the class's table shows something new: more or higher spell slots, another cantrip, or a column's new
+ * value. The SRD's own classes give some levels nothing else.
  */
-export function checkClassLinks(stats: ClassStats, target: LinkTarget): Issue[] {
+function tableGains(stats: ClassStats, tables: Tables): Set<number> {
+  const { spellSlots, pactSlots } = slotsByLevel(stats.spellcasting?.progression, tables);
+  const cantrips = stats.spellcasting?.cantrips;
+  const row = (i: number) => JSON.stringify([spellSlots?.[i], pactSlots?.[i], cantrips?.[i]]);
+  const column = (i: number) => (stats.columns ?? []).some(({ values }) => !!values?.[i]?.trim() && values[i] !== values[i - 1]);
+  return new Set(LEVELS.filter((_, i) => i > 0 && (row(i) !== row(i - 1) || column(i))));
+}
+
+/**
+ * A class's features are in level order, its first subclass level is a feature's level, and
+ * (warnings) it has a level 1 feature and no level that gains nothing: no feature, no subclass level, and nothing new in its table.
+ */
+export function checkClassLinks(stats: ClassStats, target: LinkTarget, tables: Tables): Issue[] {
   // A class with no features has that one mistake, which its schema names.
   if (stats.features.length === 0) return [];
   const features = featureLevels(stats.features, target);
@@ -273,7 +287,7 @@ export function checkClassLinks(stats: ClassStats, target: LinkTarget): Issue[] 
   if (!features.some((f) => f.levels[0] === first)) {
     issues.push({ level: 'error', path: 'stats.subclassLevels[0]', message: `no feature is described at level ${first}, the first subclass level; it is the level of the class's subclass feature` });
   }
-  const filled = new Set([...features.flatMap((f) => f.levels), ...stats.subclassLevels]);
+  const filled = new Set([...features.flatMap((f) => f.levels), ...stats.subclassLevels, ...tableGains(stats, tables)]);
   if (!features.some((f) => f.levels.includes(1))) issues.push({ level: 'warning', path: 'stats.features', message: 'no feature at level 1' });
   const empty = LEVELS.filter((level) => level > 1 && !filled.has(level));
   if (empty.length > 0) issues.push({ level: 'warning', path: 'stats.features', message: `no feature or subclass level at level ${empty.join(', ')}` });

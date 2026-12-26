@@ -149,10 +149,20 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
   });
 
   it('warns a custom class about a missing level 1 feature and an empty level', async () => {
-    const { warns } = await validateMinimal((entries) => {
+    const custom = (entries: Record<string, any>[]) => {
       for (const e of entries.filter((e) => ['class', 'class-feature', 'class-option', 'subclass'].includes(e.type))) e.author = 'bardic-inspiration';
+    };
+    // Levels 9, 11, 13, and 15 give a Sorcerer only what its table shows: a higher spell slot and a Sorcery Point.
+    const { warns: asPrinted } = await validateMinimal(custom);
+    expect(asPrinted.filter((w) => w.includes('no feature or subclass level'))).toEqual([]);
+    const { warns } = await validateMinimal((entries) => {
+      custom(entries);
+      const sorcerer = byId(entries, 'class', 'sorcerer').stats;
+      delete sorcerer.columns;
+      byId(entries, 'class-feature', 'sorcerer-ability-score-improvement').stats.levels = [4, 8, 16];
     });
-    expect(warns).toContain('content/dnd-5e-2024/class/sorcerer.json: stats.features: no feature or subclass level at level 9, 11, 13, 15');
+    // Level 12 has no new slot either; the others still do.
+    expect(warns).toContain('content/dnd-5e-2024/class/sorcerer.json: stats.features: no feature or subclass level at level 12');
     const { warns: noFirst } = await validateMinimal((entries) => {
       const sorcerer = byId(entries, 'class', 'sorcerer');
       sorcerer.author = 'bardic-inspiration';
@@ -186,6 +196,18 @@ describe('validation', { timeout: VALIDATION_TIMEOUT }, () => {
       byId(entries, 'subclass', 'draconic-sorcery').stats.class = { ref: 'class/artificer' };
     });
     expect(messages).toContain('content/dnd-5e-2024/subclass/draconic-sorcery.json: stats.class: ref "class/artificer" does not resolve: no class has id "artificer"');
+  });
+});
+
+describe('the note about a level that gains nothing', () => {
+  it('stays off every class of the SRD, whose casters gain only spell slots at some levels', async () => {
+    const features = new Map((await dir(join(CONTENT, 'class-feature'))).map((e) => [`class-feature/${e.id}`, e]));
+    const classes = (await dir(join(CONTENT, 'class'))).filter((e) => e.author === 'publisher');
+    expect(classes.length).toBeGreaterThanOrEqual(12);
+    for (const one of classes) {
+      const issues = ruleset.checkLinks!('class', one.stats, (key) => features.get(key), () => undefined, `class/${one.id}`);
+      expect(issues.filter((i) => i.level === 'warning'), one.id).toEqual([]);
+    }
   });
 });
 

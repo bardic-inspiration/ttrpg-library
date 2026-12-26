@@ -56,6 +56,24 @@ A later round doesn't report these again.
 | Offers read from text: a material's cost, an item's charges and cast spells, bonuses for Rules data, a subclass's spell table; and hints for a weapon's dice and a background's tool | A chip each, on sheets that already have several |
 | Reordering for every list | Only where order changes what's printed |
 
+#### Approved controls
+
+Each differs from its kind's standard control on purpose. A later round counts
+them as approved exceptions, not as places that fail to follow the standard
+(`scripts/evaluate-create/census.ts` marks them).
+
+| Control | Why it stays |
+|---|---|
+| A class table column's values by level | A column holds any words: a count, "1d6", or "+2" |
+| The subclass levels | A set of levels out of 20, on the track the class page prints |
+| A class's hit die | One die, never a count |
+| A creature's hit dice | The size sets the die and Constitution the bonus, so only the count is the author's |
+| A species' height | A least and a most in whole feet, stored as the words they print |
+| A spell's Duration and Casting Time lines | Stored as an amount and a unit, which filters and checks read |
+| The charges a casting costs | A least and a most, never dice |
+| A weapon's mastery | Eight rules primitives, chosen by eye |
+| A creature's Initiative proficiency | Reads as the skills' proficiency does |
+
 ### Fixtures and measurements
 
 - Fixtures are library entries, half SRD and half homebrew, from the simplest to

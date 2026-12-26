@@ -550,8 +550,11 @@ export default function CreatePage(props: CreatePageProps) {
   const seen = useRef<string | undefined>(undefined);
   const [conflict, setConflict] = useState(false);
   const conflicted = useRef(false);
+  /** Whether this page holds an edit it didn't write, because another tab had changed the draft. */
+  const unwritten = useRef(false);
   const settle = () => {
     conflicted.current = false;
+    unwritten.current = false;
     setConflict(false);
   };
   /** Whether another tab has changed the draft since this page last did, from when this page writes nothing. */
@@ -577,7 +580,11 @@ export default function CreatePage(props: CreatePageProps) {
   const autosave = () => {
     pending.current = undefined;
     const { open: now, entry: current, components: parts } = latest.current;
-    if (!now || !current || owner.current?.active() === false || changedElsewhere(now.key)) return;
+    if (!now || !current || owner.current?.active() === false) return;
+    if (changedElsewhere(now.key)) {
+      unwritten.current = true;
+      return;
+    }
     const kept = now.key ? { entry: current, components: parts } : assignIds({ ...current, id: freeId(current) }, parts);
     const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, now.key ?? draftKey(kept.entry));
     wrote(key);
@@ -596,9 +603,27 @@ export default function CreatePage(props: CreatePageProps) {
     clearTimeout(pending.current);
     autosave();
   };
+  /** Writes this page's version as a fork of its draft, which keeps the other tab's, and goes on in the fork. */
+  const forkMine = () => {
+    const { open: now, entry: current, components: parts } = latest.current;
+    if (!now || !current) return;
+    const forked = now.key ? forkDraft(now.key) : undefined;
+    settle();
+    const kept = assignIds({ ...current, id: forked?.split('/').pop() ?? current.id }, parts);
+    clearTimeout(pending.current);
+    pending.current = undefined;
+    const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, forked ?? now.key ?? draftKey(kept.entry));
+    wrote(key);
+    setOpen((o) => o && { ...o, key, saved: { id: kept.entry.id, createdAt: kept.entry.meta.createdAt } });
+  };
+  // A page that stopped writing because another tab changed the draft keeps what it changed since as a fork.
+  const leave = () => {
+    flush();
+    if (unwritten.current && owner.current?.active() !== false) forkMine();
+  };
   useEffect(() => {
-    window.addEventListener('pagehide', flush);
-    return () => window.removeEventListener('pagehide', flush);
+    window.addEventListener('pagehide', leave);
+    return () => window.removeEventListener('pagehide', leave);
   }, []);
   // A first save, or signing in with a guest draft, can move it to a new key; the page and its address follow.
   useEffect(() => {
@@ -705,17 +730,6 @@ export default function CreatePage(props: CreatePageProps) {
     seen.current = theirs.updatedAt;
     setHistory((now) => record({ ...now, at: 0 }, open.draft, Date.now()));
     setOpen({ ...open, draft: attachComponentDrafts(form, form.toDraft(theirs.entry), theirs.components), saved: { id: theirs.entry.id, createdAt: theirs.entry.meta.createdAt } });
-  };
-  // This tab's version as a fork of the draft, which keeps the other tab's.
-  const keepBoth = () => {
-    const forked = open.key ? forkDraft(open.key) : undefined;
-    settle();
-    const kept = assignIds({ ...entry, id: forked?.split('/').pop() ?? entry.id }, components);
-    clearTimeout(pending.current);
-    pending.current = undefined;
-    const key = autosaveDraft(kept.entry, new Date(), undefined, kept.components, forked ?? open.key ?? draftKey(kept.entry));
-    wrote(key);
-    setOpen({ ...open, key, saved: { id: kept.entry.id, createdAt: kept.entry.meta.createdAt } });
   };
   const remove = (key: string) => {
     const own = key === open.key;
@@ -922,7 +936,7 @@ export default function CreatePage(props: CreatePageProps) {
           <Callout>
             <p>This draft was changed in another tab.</p>
             <Button onClick={loadTheirs}>Load that version</Button>
-            <Button onClick={keepBoth}>Keep both</Button>
+            <Button onClick={forkMine}>Keep both</Button>
           </Callout>
         </div>
       )}

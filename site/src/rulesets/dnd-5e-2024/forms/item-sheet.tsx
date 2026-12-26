@@ -443,6 +443,7 @@ export default function ItemSheet({ draft, onChange, library = [] }: PageProps) 
               update({ attunement: required ? (keptAttunement ?? { required }) : { required } })
             }
           />
+          <Suggest field="attunement" only="chips" />
           {attunement.required && (
             <>
               {' '}
