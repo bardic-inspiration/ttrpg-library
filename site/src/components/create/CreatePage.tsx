@@ -534,8 +534,9 @@ export default function CreatePage(props: CreatePageProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Every edit autosaves AUTOSAVE_MS after the last one, into the active profile's user library. The first autosave takes
-  // a free id and fixes it, as a first save does; an unnamed draft is `untitled` until its first save.
+  // Every edit autosaves AUTOSAVE_MS after the last one, into the active profile's user library. The first edit is written
+  // at once, so the address names the draft before a reload could open the page it started from. That write takes a free
+  // id and fixes it, as a first save does; an unnamed draft is `untitled` until its first save.
   const latest = useRef<{ open?: Open; entry?: Entry; components: Entry[] }>({ components: [] });
   latest.current = { open, entry, components };
   /** The pending autosave, which Save cancels: it would write the same copy again, newer than the save. */
@@ -593,7 +594,7 @@ export default function CreatePage(props: CreatePageProps) {
   };
   useEffect(() => {
     if (edits === 0) return;
-    const timer = setTimeout(autosave, AUTOSAVE_MS);
+    const timer = setTimeout(autosave, latest.current.open?.key ? AUTOSAVE_MS : 0);
     pending.current = timer;
     return () => clearTimeout(timer);
   }, [edits]);

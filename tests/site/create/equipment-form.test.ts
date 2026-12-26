@@ -64,6 +64,13 @@ describe('equipment page form model', () => {
     expect(bow.weapon?.damage).toEqual({ dice: '1d10', type: 'piercing' });
   });
 
+  it('starts armor again when the group moves to or from Shields, and keeps its AC between kinds of armor', () => {
+    const plate: EquipmentStats = { ...changeGroup(blankEquipment(), 'heavy-armor'), armor: { ac: 18, strength: 15, stealthDisadvantage: true } };
+    expect(changeGroup(plate, 'shields').armor).toEqual({ ac: 2 });
+    expect(changeGroup(changeGroup(plate, 'shields'), 'heavy-armor').armor).toEqual({ ac: 14 });
+    expect(changeGroup(plate, 'medium-armor').armor).toEqual({ ac: 18, strength: 15, stealthDisadvantage: true, dex: true, dexMax: 2 });
+  });
+
   it('starts the appropriate block for every group kind', () => {
     expect(changeGroup(blankEquipment(), 'shields').armor).toEqual({ ac: 2 });
     expect(changeGroup(blankEquipment(), 'artisans-tools').tool).toBeDefined();

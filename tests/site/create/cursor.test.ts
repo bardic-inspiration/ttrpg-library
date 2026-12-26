@@ -72,6 +72,18 @@ it('leaves the cursor where it already is in something new, when another box dra
   expect(document.activeElement).toBe(add);
 });
 
+it('goes to what was added in the sheet, not to a button the edit enables elsewhere on the page', async () => {
+  root = document.body.appendChild(document.createElement('div'));
+  root.innerHTML = '<button disabled>Undo</button><div class="page-form__sheet"><button>+ Feature</button></div>';
+  const [undo, add] = [...root.querySelectorAll('button')] as [HTMLButtonElement, HTMLButtonElement];
+  add.focus();
+  focusAdded(add);
+  undo.disabled = false;
+  add.insertAdjacentHTML('beforebegin', '<button>New feature</button>');
+  await act(() => new Promise<void>((done) => setTimeout(done, 700)));
+  expect(document.activeElement?.textContent).toBe('New feature');
+});
+
 /** A form that is only the list under test. */
 function only(Sheet: PageFormModule['Sheet'], stats: Draft['stats']): [PageFormModule, Draft] {
   const form = { layout: 'page', toDraft: () => ({}) as Draft, toEntry: () => ({}), Sheet } as unknown as PageFormModule;

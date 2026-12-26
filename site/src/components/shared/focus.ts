@@ -10,15 +10,20 @@ const later = (run: () => void) => setTimeout(() => typeof document !== 'undefin
 const controlIn = (el: Element | undefined): HTMLElement | null =>
   !el ? null : el.matches(CONTROL) ? (el as HTMLElement) : el.querySelector<HTMLElement>(CONTROL);
 
+/** The part of a page form an add stands in. */
+const PART = '.page-form__sheet, .page-margin__panel';
+
 /**
  * Puts the cursor in the first box of what's about to be added: the card's that opens for it, else the first new one. Its words are
- * selected, so typing replaces a placeholder name.
+ * selected, so typing replaces a placeholder name. Given the `add` that was pressed, only its card and its part of the form are
+ * looked in: a control the edit enables elsewhere, such as Undo, isn't what it added.
  */
-export function focusAdded(): void {
+export function focusAdded(add?: Element | null): void {
   const before = new Set(document.querySelectorAll(CONTROL));
+  const part = add?.closest(PART);
   let tries = 10;
   const look = () => {
-    const fresh = [...document.querySelectorAll<HTMLElement>(CONTROL)].filter((el) => !before.has(el));
+    const fresh = [...document.querySelectorAll<HTMLElement>(CONTROL)].filter((el) => !before.has(el) && (!part || part.contains(el) || el.closest('[data-card-body]')));
     const inCard = fresh.filter((el) => el.closest('[data-card-body]'));
     // With no card open, focus already on something new is in what was added, or back where its card closed: a box that draws late
     // elsewhere isn't it.

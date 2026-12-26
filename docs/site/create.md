@@ -69,6 +69,8 @@ Links, values, and plain text are told apart on every sheet. A link looks as it 
 - **`PageForm`** (`PageForm.tsx`): renders the sheet (the shared `Sheet`, with its rule in the type's accent) and the `Margin`, owns the single open editor card, and routes `focus(path)` (including margin problem links via `controlOf`, falling back to the sheet's top when no control matches). When a card closes, focus goes back to the line it opened from, on a phone too, also when a ghost add, a move, or a problem link opened it; a card closed by a press outside it leaves focus where the press put it.
 - **Focus after an add or a remove** (`shared/focus.ts`): an add puts the cursor in the first box of what it added, its card's where it
   opens one, with a text box's words selected; so does pressing a line that prints only what's missing (`empty`, such as "Choose a tool").
+  It looks only in the add's card and its part of the form (the sheet, or its margin panel), so an add that draws no box leaves
+  focus on what it added, never on a control the edit enabled elsewhere, such as Undo.
   A remove moves focus to the item that took its place, else the one before, else the list's add or whatever stands around the list.
 - **`Field`, `Fields`, `Row`, `RemoveButton`, `Optional`** (`Field.tsx`): what every card is laid out with. `Fields` lines up labels beside their controls, with a `stacked` field (prose, a list) across both; a label is printed for the eye alone, and the control inside carries the name; `Row` is one item of a list, its controls and × lined up with the rows around it (`.page-rows`); `RemoveButton` is the one × that takes out a row, a part, or a value; `Optional` is a value an entry may leave out, `stacked` for prose; `MoveButtons` is ↑ and ↓.
 - **`useKept`** (`useKept.ts`): what a part held before it was turned off (a class's cantrips, a spell's material and its cost, who may attune), given back when it's turned on again. Held while the sheet is open.
@@ -163,7 +165,7 @@ copy each property of `equipment.schema.json` by name (`EQUIPMENT_FIELDS` and th
 `tool`, `mount`, and `vehicle`), so a property the model doesn't list is lost and the round-trip test over every library equipment entry says
 so. A blank draft starts as Adventuring Gear with a 1 GP cost. The type line's `ListPick` chooses from the leaf groups of
 `rules/equipment-groups.json`; changing the group calls `blockForGroup` from `rulesets/dnd-5e-2024/equipment.ts` to drop any category block
-the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). Armor's `dex` and `dexMax` follow the group (all of the modifier for light, at most 2 for medium, none for heavy), a Ranged weapon group starts Ammunition unless the weapon has Thrown, and a Melee one drops it. Versatile damage starts one die up from the weapon's damage, and follows it while it is still that step. A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variant" starts a
+the new group can't hold and start the one it needs (`weapon`, `armor`, `tool`, `mount`, or `vehicle`). A move to or from Shields starts `armor` again, since a shield's AC is a bonus and armor's is a base. Armor's `dex` and `dexMax` follow the group (all of the modifier for light, at most 2 for medium, none for heavy), a Ranged weapon group starts Ammunition unless the weapon has Thrown, and a Melee one drops it. Versatile damage starts one die up from the weapon's damage, and follows it while it is still that step. A weapon's damage is a `DiceField`, flat or rolled. `GhostAdd` "+ Variant" starts a
 two-row variants table: the cost and weight move into the first variant, and the second starts at the same cost. Taking the variants out gives the first one's back to the entry, with the weight note, which a variant doesn't hold. `controlOf` routes each schema problem to its control.
 
 ## The creature form
@@ -402,7 +404,7 @@ A form pairs `text(values)` with `read(text)`, its inverse, so what it wrote ope
 ### Areas
 
 The area form asks for a size and a shape, then a Line's width or a Cylinder's height, and writes "a 20-foot-radius Sphere" with the shape linked. In
-any text the editor underlines an area it can read, and pressing it opens the form, which keeps the article and whether the shape was linked. The
+any text the editor underlines an area it can read, and pressing it, or Enter with the caret inside it, opens the form, which keeps the article and whether the shape was linked. The
 shape's own link opens the search, as any link does. A creature's save targets offer the form beside their box (**+ Area**, then **Area**), and stay plain words.
 
 ### Damage
@@ -419,7 +421,7 @@ a small form in text and a row in a card, and each place says what it allows:
 
 Under the fields it says the damage both ways, "7 (2d6) Fire damage: 2d6, 7 on average".
 In a text with no tokens, the editor underlines the rolls `findRolls` (the ruleset's `hints.ts`, which the [suggestions](#suggestions) read too) finds:
-damage of one type opens the damage form, and other dice the dice form. Update replaces the words, and the text stays plain words.
+damage of one type opens the damage form, and other dice the dice form, on a press or on Enter with the caret inside the roll. Update replaces the words, and the text stays plain words.
 
 ## The editor in the forms
 
@@ -557,8 +559,9 @@ parent's refs follow it, and so do the `{ref:…}` tokens in the text that name 
 ## Saving
 
 Every edit autosaves into the record's working copy two seconds after the last one, and the header says "Autosaved" for a moment.
+A page's first edit is written at once.
 **Save** autosaves and then moves the working copy into the saved slot, and its toast links Your library. The first autosave or save
-sets the address to `?draft=<key>` in place of `?from=`, so a reload opens the draft; reopening shows the working copy, else the saved
+sets the address to `?draft=<key>` in place of `?from=`, so a reload opens the draft, however soon after the first edit; reopening shows the working copy, else the saved
 one. The envelope comes from `lib/create/meta.ts`: the `id` is fixed at the first **Save**, which moves the draft to the free id of its
 name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it; a draft whose name is
 still too short for an id is `untitled`, then `untitled-2`. A page with no edit, or only an author, writes nothing. A page writes only into the profile it was opened under (a guest who signs in is

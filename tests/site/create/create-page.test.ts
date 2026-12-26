@@ -41,6 +41,11 @@ afterEach(() => {
   }
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  // A first edit writes its draft and names it in the address, which the next page would otherwise open.
+  window.history.replaceState(null, '', '/');
+  window.localStorage.clear();
+  resetUserLibraryProvider();
+  resetAuthProvider();
 });
 
 async function openBlankSpell(): Promise<HTMLDivElement> {
@@ -87,8 +92,6 @@ describe('a blank spell on the create page', () => {
 });
 
 describe('a copy whose parts can’t load', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'));
-
   it('says so instead of opening without them', async () => {
     window.history.replaceState(null, '', '/?from=warlock');
     const files: Record<string, unknown> = { 'check.json': checkBundle(), 'library.json': [], 'lookups.json': [], 'warlock.json': read('content', RULESET, 'class', 'warlock.json') };
@@ -107,13 +110,6 @@ describe('a copy whose parts can’t load', () => {
 });
 
 describe('a class copy’s autosave', () => {
-  afterEach(() => {
-    window.history.replaceState(null, '', '/');
-    window.localStorage.clear();
-    resetUserLibraryProvider();
-    resetAuthProvider();
-  });
-
   const original = read('content', RULESET, 'class', 'warlock.json') as Entry;
   async function openCopy() {
     window.history.replaceState(null, '', '/?from=warlock');

@@ -113,13 +113,15 @@ export function starterBlock(block: EquipmentBlock, group: string): Partial<Equi
 
 /**
  * Change an equipment's group: drops any category block the new group can't hold and starts
- * the one it needs (keeping an existing block when the new group holds the same kind).
+ * the one it needs (keeping an existing block when the new group holds the same kind; armor and a shield are two kinds).
  */
 export function changeGroup(stats: EquipmentStats, nextGroup: string): EquipmentStats {
   const expected = equipmentBlockForGroup(nextGroup);
   const next: EquipmentStats = { ...stats, group: nextGroup };
+  // A shield's AC is a bonus and armor's is a base, so neither carries over to the other.
+  const acChanges = (stats.group === 'shields') !== (nextGroup === 'shields');
   for (const key of BLOCK_KEYS) {
-    if (key !== expected) delete next[key];
+    if (key !== expected || (key === 'armor' && acChanges)) delete next[key];
   }
   if (expected && next[expected] === undefined) {
     Object.assign(next, starterBlock(expected, nextGroup));
