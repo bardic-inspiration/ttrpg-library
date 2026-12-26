@@ -51,6 +51,8 @@
     inset-block-start: var(--top-bar-block-size);
     z-index: 3;
     display: flex;
+    /* Where the buttons and the count don't fit one row, the count takes the next, so neither covers the other. */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs);
     /* Narrower buttons, so the buttons and the count share one row on a narrow phone. */
@@ -60,10 +62,20 @@
     backdrop-filter: blur(var(--header-blur));
     border-block-end: var(--border-width) solid var(--header-border-color);
 
+    /* The buttons, the status, and the count are one row of items: the status takes what room is left, and asks for none. */
     & > .page-hero__buttons {
-      flex: 1;
-      flex-wrap: nowrap;
-      min-inline-size: 0;
+      display: contents;
+    }
+
+    & > .create-header__problems {
+      order: 2;
+      margin-inline-start: auto;
+    }
+
+    /* The status takes no gap either, so showing it moves the count to no other row. */
+    & .create-header__autosaved {
+      margin-inline-start: calc(-1 * var(--space-2xs));
+      text-indent: var(--space-2xs);
     }
 
     & .button {
@@ -73,7 +85,7 @@
 
   /* What a page scrolls to clears the bar too. */
   html:has(.create-bar) {
-    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--create-bar-block-size) + var(--space-s));
+    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--create-bar-rows) * var(--create-bar-block-size) + var(--space-s));
   }
 
   .create-start {

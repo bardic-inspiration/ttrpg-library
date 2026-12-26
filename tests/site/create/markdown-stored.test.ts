@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { markdownViolations } from '#lib/check/text.ts';
 import { parse, serialize, settle, type DocNode } from '#site/lib/create/markdown-subset.ts';
 import { schema } from '#site/lib/create/rules-text-schema.ts';
 import { renderMarkdown } from '#site/lib/entries/markdown.ts';
@@ -78,15 +79,20 @@ describe('what is typed', () => {
     ['a slot in angle quotes', [p(t('‹x›'))], '&#8249;x›'],
     ['two tildes', [p(t('~~no~~'))], '\\~\\~no\\~\\~'],
     ['a break before what would head a table', [p(t('A'), br, t('-:'))], 'A\\\n\\-:'],
-    ['an address', [p(t('See https://x.com/my_page*'))], 'See https://x.com/my\\_page\\*'],
-    ['bold beside an address', [p(t('Note', 'strong'), t(' see https://x.com/my_page'))], '**Note** see https://x.com/my\\_page'],
-    ['a typed link', [p(t('[a_b](c_d)'))], '[a\\_b](c\\_d)'],
+    ['an address', [p(t('See https://x.com/my_page*'))], 'See https\\://x.com/my\\_page\\*'],
+    ['bold beside an address', [p(t('Note', 'strong'), t(' see https://x.com/my_page'))], '**Note** see https\\://x.com/my\\_page'],
+    ['an address before a break', [p(t('See http://a.co'), br, t('on'))], 'See http\\://a.co\\\non'],
+    ['an address with no scheme, and one for mail', [p(t('www.a.co or me@a.co'))], 'www\\.a.co or me\\@a.co'],
+    ['a typed link', [p(t('[a_b](c_d)'))], '[a\\_b]\\(c\\_d)'],
+    ['a typed image', [p(t('![a](b)'))], '![a]\\(b)'],
+    ['typed HTML', [p(t('a <b>x</b>'))], 'a \\<b>x\\</b>'],
     ['two paragraphs in a list item', [ul([p(t('One')), p(t('More'))])], '- One\n\n  More'],
     ['blank paragraphs', [p(), p(t('One')), p(t('  '))], 'One'],
     ['two lists side by side', [ul([p(t('One'))]), p(), ul([p(t('Two'))])], '- One\n- Two'],
   ])('stores %s', (_name, content, text) => {
     expect(stored(...content)).toBe(text);
     expect(parse(text)).toEqual(settle({ type: 'doc', content }));
+    expect(markdownViolations(text)).toEqual([]);
   });
 });
 

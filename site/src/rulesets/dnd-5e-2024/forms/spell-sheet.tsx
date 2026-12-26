@@ -62,10 +62,18 @@ export function withShape(area: Area, shape: AreaShape): Area {
 }
 
 /** A range with its distance fields following its kind: only a distance range has feet or miles. */
+/** The distance a range starts at in each unit. */
+const RANGE_START = { feet: 60, miles: 1 } as const;
+
+/** A distance range in `unit`. A number of feet isn't that many miles, so a change of unit starts the distance again. */
+export function withRangeUnit(range: Range, unit: 'feet' | 'miles'): Range {
+  return { kind: 'distance', [unit]: range[unit] ?? RANGE_START[unit], ...(range.area && { area: range.area }) };
+}
+
 export function withRangeKind(range: Range, kind: Range['kind']): Range {
   return {
     kind,
-    ...(kind === 'distance' && { feet: range.feet ?? range.miles ?? 60 }),
+    ...(kind === 'distance' && { feet: range.feet ?? RANGE_START.feet }),
     ...(range.area && { area: range.area }),
   };
 }
@@ -108,13 +116,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
 
   const onRangeSelect = (next: string) => {
     if (next === 'feet' || next === 'miles') {
-      update({
-        range: {
-          kind: 'distance',
-          [next]: range.feet ?? range.miles ?? 60,
-          ...(range.area && { area: range.area }),
-        },
-      });
+      update({ range: withRangeUnit(range, next) });
     } else {
       update({ range: withRangeKind(range, next as Range['kind']) });
     }
@@ -248,7 +250,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               <Scrub
                 label="Range distance"
                 path="range.distance"
-                value={range.miles ?? range.feet ?? 60}
+                value={range.miles ?? range.feet ?? RANGE_START.feet}
                 min={distanceUnit === 'feet' ? 5 : 1}
                 max={9999}
                 step={distanceUnit === 'feet' ? 5 : 1}

@@ -16,12 +16,18 @@ export function componentId(parentId: string, name: string, level?: number): str
 }
 
 let added = 0;
+/** When the page loaded, so an id made now is never one an earlier visit made. */
+const loadedAt = Date.now().toString(36);
 
 /**
  * The id a part added in the form holds until a save, so a link can name it at once. `assignIds` gives it its own id from its
- * name and rewrites those links, however often it's renamed.
+ * name and rewrites those links, however often it's renamed. No name's id has two hyphens together, so it is no entry's id, and
+ * no two visits make the same one: a link left behind by a part that was removed is never taken over by a later part.
  */
-export const newPartId = (): string => `new-${++added}`;
+export const newPartId = (): string => `new--${loadedAt}-${++added}`;
+
+/** A `{ref:…}` token in `text` that still names such an id, which only a removed part leaves. */
+export const namesRemovedPart = (text: string): boolean => /\{ref:[a-z-]+\/new--[a-z0-9-]+/.test(text);
 
 /** What a problem and the form call a part with no name yet, by its place among its type's: "Feature 2", "Trait 1". */
 export const partLabel = (type: string, index: number): string => `${capitalize(type.split('-').pop()!)} ${index + 1}`;

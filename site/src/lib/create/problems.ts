@@ -5,7 +5,8 @@ import { isReported, runChecks, type CheckContext, type CheckOptions, type Issue
 import { checkComponents, type ComponentListing } from '#lib/check/components.ts';
 import { objectRefs } from '#lib/refs.ts';
 import type { Issue as LinkIssue, LinkTarget, NameLookup } from '#rulesets/module.ts';
-import { partLabels } from '#site/lib/create/components.ts';
+import { stringsIn } from '#lib/check/text.ts';
+import { namesRemovedPart, partLabels } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { DraftMeta, FormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 
@@ -135,6 +136,12 @@ function linkProblems(
   );
 }
 
+/** A link in `entry`'s text to a part that was added in the form and then removed, which names nothing. */
+const removedPartLinks = (entry: Entry): Issue[] =>
+  [...(typeof entry.description === 'string' ? [{ path: 'description', text: entry.description }] : []), ...stringsIn(entry.stats, 'stats')]
+    .filter(({ text }) => namesRemovedPart(text))
+    .map(({ path }) => ({ level: 'error', message: `${path}: links removed part` }));
+
 export interface DraftCheckOptions extends CheckOptions {
   /** The library's `<type>/<id>` by name, for the checks that read one. */
   named?: NameLookup;
@@ -154,7 +161,7 @@ export function draftProblems(
 ): Issue[] {
   const own = runChecks(entry, context, options);
   const parts = components.map((c) => runChecks(c, context, options));
-  const issues: Issue[] = [...own.issues];
+  const issues: Issue[] = [...own.issues, ...removedPartLinks(entry)];
   if (linked !== undefined) issues.push(...linkProblems(entry, context, components, linked, [own, ...parts].map((c) => c.reported), named));
   if (components.length > 0) {
     const defs = context.module.definition.components ?? [];
@@ -175,7 +182,7 @@ export function draftProblems(
     const labels = partLabels(components);
     for (const [i, c] of components.entries()) {
       const label = labels[i]!;
-      for (const issue of parts[i]!.issues) {
+      for (const issue of [...parts[i]!.issues, ...removedPartLinks(c)]) {
         if (c.author === entry.author && inherited.has(issue.message)) continue;
         issues.push({ ...issue, message: `${label}: ${issue.message}` });
       }

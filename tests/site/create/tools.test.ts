@@ -38,6 +38,13 @@ describe('the parts bin', () => {
     expect(stats(draft).traits).toBeUndefined();
   });
 
+  it('renames the creature in a part’s text, and not an attack that shares its name', () => {
+    const part = partsOf(read('creature', 'avalanche-ram')).find((p) => p.name === 'Multiattack')!;
+    const named = takePart({ ...forms.creature!.blank!(), name: 'Mossfire Goat' }, 'creature', part);
+    expect(stats(named).actions![0]).toMatchObject({ text: 'The goat makes two Ram attacks.' });
+    expect(stats(takePart(forms.creature!.blank!(), 'creature', part)).actions![0]).toMatchObject({ text: 'The creature makes two Ram attacks.' });
+  });
+
   it('lists the parts of every kind in a creature, and the stat blocks and spells of spells and items', () => {
     const kinds = new Set(creatures.flatMap((c) => partsOf(c.entry).map((p) => p.kind)));
     for (const kind of ['trait', 'action', 'bonus action', 'reaction', 'legendary action', 'spellcasting']) expect(kinds.has(kind as never)).toBe(true);

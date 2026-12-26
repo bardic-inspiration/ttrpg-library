@@ -11,16 +11,21 @@ import type { ClassStats, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { blankRow, changeKind, GRANT_TABLE, MODIFIER_TABLE } from '#site/components/create/page/rules-fields.ts';
 import { costText } from '#site/components/create/page/OptionCostField.tsx';
 import PageForm from '#site/components/create/page/PageForm.tsx';
+import { problemText } from '#site/components/create/problem-text.ts';
+import { contextFromBundle } from '#lib/check/bundle.ts';
+import type { Registry } from '#lib/registry.ts';
+import registryJson from '@library/config/types.json' with { type: 'json' };
 import { assignIds } from '#site/lib/create/components.ts';
+import { draftProblems } from '#site/lib/create/problems.ts';
 import { partsOf, takePart } from '#site/lib/create/tools.ts';
-import type { Entry } from '#site/lib/data/library.ts';
+import { rulesetModule, type Entry } from '#site/lib/data/library.ts';
 import { blankFeature, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import { blankOption, type ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
 import classForm, { blankClass } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
 import { pluralOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Draft, DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
-import { RULESET } from './helpers.ts';
+import { checkBundle, RULESET } from './helpers.ts';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 const load = (type: string, id: string) => JSON.parse(readFileSync(join(process.cwd(), 'content', RULESET, type, `${id}.json`), 'utf8')) as Entry;
@@ -112,6 +117,19 @@ describe('linking a new part', () => {
       expect(built.components.map((c) => c.id)).toContain(id);
       expect((built.components[1]!.stats as { text: string }).text).toBe(`After {ref:class-option/${id}}.`);
     }
+  });
+
+  it('reports a link to a part that was removed, which no later part takes over', () => {
+    const removed = blankOption();
+    const linked = { ...blankOption(), name: 'Glow', stats: { text: `After {ref:class-option/${removed.id}}.` } };
+    const later = { ...blankOption(), name: 'Bind' };
+    const built = build({ ...weaver(), components: { 'class-feature': [], 'class-option': [linked, later] } });
+    expect((built.components[0]!.stats as { text: string }).text).toBe(`After {ref:class-option/${removed.id}}.`);
+    const context = contextFromBundle(checkBundle(), rulesetModule(RULESET), registryJson as unknown as Registry, new Set());
+    const found = draftProblems(built.entry, context, [], built.components, [], { full: true }).filter((issue) => /links removed part/.test(issue.message));
+    expect(found.map((issue) => [issue.level, issue.message])).toEqual([['error', 'Glow: stats.text: links removed part']]);
+    expect(problemText(found[0]!.message)).not.toContain('links removed part');
+    expect(removed.id).not.toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 });
 

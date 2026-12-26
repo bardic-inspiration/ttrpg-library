@@ -421,8 +421,14 @@ const BACKSLASH = String.fromCharCode(92);
 const SPECIAL = /&(?=#?[A-Za-z0-9]+;)|[\\*_\x60~{}‹]/g;
 const AS_ENTITY: Record<string, string> = { '{': '&#123;', '}': '&#125;', '‹': '&#8249;' };
 
+/**
+ * Where typed words would read as a link, an image, a web address, or HTML, none of which text holds: the character to
+ * escape so that they stay the words they are.
+ */
+const LINKLIKE = /(?<=\])\((?!\s)|<(?=[A-Za-z!?/])|(?<=\b(?:https?|ftp)):(?=\/\/)|(?<=\bwww)\.(?=\S)|(?<=[A-Za-z0-9._+-])@(?=[A-Za-z0-9_-]+\.[A-Za-z0-9])/gi;
+
 function escapeText(value: string, inCell: boolean): string {
-  const out = value.replace(SPECIAL, (c) => AS_ENTITY[c] ?? BACKSLASH + c);
+  const out = value.replace(SPECIAL, (c) => AS_ENTITY[c] ?? BACKSLASH + c).replace(LINKLIKE, (c) => BACKSLASH + c);
   return inCell ? out.replace(/\|/g, (c) => BACKSLASH + c) : out;
 }
 
