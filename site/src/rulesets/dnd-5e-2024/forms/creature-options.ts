@@ -23,6 +23,8 @@ export const ARMOR = {
 export const ALIGNMENT_OPTIONS = ALIGNMENTS.map((value) => ({ value, label: titleCase(value) }));
 export const ARMOR_OPTIONS = Object.entries(ARMOR).map(([group, options]) => ({ group, options }));
 export const SIZE_OPTIONS = SIZES.map((value) => ({ value, label: word('size', value) }));
+/** The sizes as a creature's first size is picked, each with the hit die it sets. */
+export const HIT_DIE_SIZE_OPTIONS = SIZE_OPTIONS.map(({ value, label }) => ({ value, label: `${label} (d${tables.sizes[value].hitDie})` }));
 export const TYPE_OPTIONS = CREATURE_TYPES.map((value) => ({ value, label: word('creatureType', value) }));
 export const DAMAGE_OPTIONS = DAMAGE_TYPES.map((value) => ({ value, label: word('damageType', value) }));
 export const ABILITY_OPTIONS = ABILITY_IDS.map((value) => ({ value, label: word('ability', value) }));
