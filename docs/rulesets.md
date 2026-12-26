@@ -291,6 +291,7 @@ laid out as the repo is, so it has a site of its own, built and served apart
 ```
 tests/fixtures/originals/
   config/types.json          the fixtures' registry
+  config/                    the other config files the site imports
   rulesets/<ruleset>/        ruleset.json, tables.json, phrases.json, types.ts, index.ts, schemas/, rules/
   content/<ruleset>/<type>/  entries
 ```
