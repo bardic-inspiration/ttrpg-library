@@ -65,11 +65,15 @@ export function keepFocus(item: Element | null | undefined): void {
   };
   later(() => {
     let target = land();
-    // What it landed on may be about to go too, such as a chip that follows a value a beat later.
+    // What it landed on may be about to go too, such as a chip that follows a value a beat later. A press in
+    // the meantime puts focus where the reader wants it.
     let tries = 10;
+    const pressed = () => (tries = 0);
+    document.addEventListener('pointerdown', pressed, { capture: true, once: true });
     const hold = () => {
-      if (target && !target.isConnected && document.activeElement === document.body) target = land();
+      if (tries > 0 && target && !target.isConnected && document.activeElement === document.body) target = land();
       if (tries-- > 0) later(hold);
+      else document.removeEventListener('pointerdown', pressed, { capture: true });
     };
     later(hold);
   });

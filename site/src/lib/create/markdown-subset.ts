@@ -272,7 +272,14 @@ function fitMarks(units: Unit[]): void {
   }
 }
 
-const readsBack = (nodes: DocNode[]): boolean => JSON.stringify(inline(Lexer.lexInline(writeInline(nodes, false)))) === JSON.stringify(nodes);
+/** Nodes as text to compare, without the backslashes a link's source keeps. */
+const bare = (nodes: DocNode[]): string => JSON.stringify(nodes).replaceAll('\\\\', '');
+
+/** Whether the editor reads the nodes back as they are, and the site, which reads links, finds the same marks. */
+function readsBack(nodes: DocNode[]): boolean {
+  const written = writeInline(nodes, false);
+  return JSON.stringify(inline(Lexer.lexInline(written, reader()))) === JSON.stringify(nodes) && bare(inline(Lexer.lexInline(written))) === bare(nodes);
+}
 
 /** A text block's units with their marks where Markdown can write them. Those it still can't, such as two that cross, are dropped. */
 function writable(units: Unit[]): DocNode[] {

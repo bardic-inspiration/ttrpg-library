@@ -145,6 +145,20 @@ describe('removing', () => {
     expect(document.activeElement).toBe(el.querySelector('input'));
   });
 
+  it('stays where the reader presses, though what it landed on goes', async () => {
+    const el = document.body.appendChild(document.createElement('div'));
+    root = el;
+    el.innerHTML = '<input /><span><button>Chip</button></span>';
+    const chip = el.querySelector('span')!;
+    keepFocus(chip);
+    await settle();
+    el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    chip.remove();
+    await settle();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('goes to the text a spell’s unused box moved to', async () => {
     const blank = forms.spell!.blank!();
     const el = await mount(forms.spell as PageFormModule, { ...blank, stats: { ...(blank.stats as object), level: 0, higherLevels: 'More.' } as Draft['stats'] });

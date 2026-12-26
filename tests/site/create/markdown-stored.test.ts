@@ -79,6 +79,7 @@ describe('what is typed', () => {
     ['two tildes', [p(t('~~no~~'))], '\\~\\~no\\~\\~'],
     ['a break before what would head a table', [p(t('A'), br, t('-:'))], 'A\\\n\\-:'],
     ['an address', [p(t('See https://x.com/my_page*'))], 'See https://x.com/my\\_page\\*'],
+    ['bold beside an address', [p(t('Note', 'strong'), t(' see https://x.com/my_page'))], '**Note** see https://x.com/my\\_page'],
     ['a typed link', [p(t('[a_b](c_d)'))], '[a\\_b](c\\_d)'],
     ['two paragraphs in a list item', [ul([p(t('One')), p(t('More'))])], '- One\n\n  More'],
     ['blank paragraphs', [p(), p(t('One')), p(t('  '))], 'One'],

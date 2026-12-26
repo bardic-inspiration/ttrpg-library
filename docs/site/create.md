@@ -100,8 +100,9 @@ Links, values, and plain text are told apart on every sheet. A link looks as it 
 ### What a value is stored as
 
 A value is an object, with a control that opens it again, when something depends on it, it changes with the entry, or the author will want
-its control back. A roll, a DC, an attack bonus, a modifier, an area, and a condition are objects; in text they are tokens in a creature's
-prose, and elsewhere words the same form reads back. An ability, a skill, a damage type, a size, a duration, a distance, or a count in text
+its control back: a roll, a DC, an attack bonus, a modifier, an area, a condition. In a creature's prose the first four are tokens.
+Elsewhere they are words, and only a roll opens its form again. An area is words with its shape linked, which open their form in any
+prose, and a condition is a link. An ability, a skill, a damage type, a size, a duration, a distance, or a count in text
 is a word once it's picked. A whole attack, a breath, and an item's charges are never written as text: each has its own fields.
 
 ### Controls kept apart
@@ -113,7 +114,7 @@ Some controls look alike and do different jobs, so each stays its own:
 | A creature's recharge and an item's | One is a d6 range or a rest, the other an amount and a time. They share a label and the order they read in |
 | The two cost fields, `CostField` and `OptionCostField` | One is a price in coins, the other a count of what a class spends |
 | An item's modifiers and the Rules data editor | Two shapes in the schema |
-| `RefSearch` and the shared `Combobox` | `RefSearch` also offers a short set before anything is typed, and takes plain text |
+| `RefSearch` and the shared `Combobox` | One adds an entry to a list, the other holds a field's one value |
 
 In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
 own box with its first column kept in view. No form module under `site/src/rulesets/*/forms/` imports `RepeatList`
