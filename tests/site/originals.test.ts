@@ -2,7 +2,9 @@
 // validation, the index build, the gallery's filters and sorts, and the site's loading and rendering
 // take two rulesets that share nothing with dnd-5e-2024 through the same paths.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -294,5 +296,14 @@ describe('the site', () => {
         expect(textOf(withoutContents(html))).toContain(primitive.name);
       }
     }
+  });
+});
+
+describe('the library root', () => {
+  it('has every config file the site imports, so its site builds', () => {
+    const source = readdirSync('site/src', { recursive: true, encoding: 'utf8' }).filter((file) => /\.(ts|tsx|astro)$/.test(file));
+    const imported = new Set(source.flatMap((file) => [...readFileSync(join('site/src', file), 'utf8').matchAll(/from '@library\/(config\/[^']+)'/g)].map((match) => match[1]!)));
+    expect(imported.size).toBeGreaterThan(0);
+    expect([...imported].filter((file) => !existsSync(join('tests/fixtures/originals', file)))).toEqual([]);
   });
 });
