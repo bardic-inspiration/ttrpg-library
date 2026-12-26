@@ -93,7 +93,6 @@ export interface MarginPanel {
 }
 
 export interface PageFormModule extends FormModuleBase {
-  layout: 'page';
   /** The paths of the stat block's lines for `entry`, by which Compare marks the ones that differ; without it, it names them. */
   target?(entry: Entry): PreviewTarget;
   /** The module's own fields in the margin's Entry panel. */

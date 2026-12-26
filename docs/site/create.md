@@ -37,7 +37,7 @@ copy's `source` is compared with. `?draft=<key>` opens a saved draft. With neith
 
 ## Form modules
 
-A form module is the default export of `site/src/rulesets/<ruleset>/forms/<name>.ts`, where `<name>` is the registry's `form` key; the create page loads that file alone, and the folder's `index.ts` collects every module by key for the tests and scripts. It holds two pure functions, `toDraft(entry)` and `toEntry(draft, meta)`, and the page form: `layout: 'page'`; `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`); optional `marginPanels` (the form's own titled panels in the margin, such as an item's Rules data and Stat blocks); optional `entryFields` (the module's own fields in the Entry panel) and `descriptionOnSheet` (the sheet edits the description, so the margin doesn't); optional `controlOf(message)` (returning the control path a problem's message concerns); optional `target(entry)` (the paths of the stat block's lines, which [Compare](#fork-and-compare) marks); optional `own(draft)` (the names the draft gives its own parts, which a rules-data field offers: a class's option lists and columns); optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`); optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name); optional `copy(draft, original, data)` (the draft a copy opens as); and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
+A form module is the default export of `site/src/rulesets/<ruleset>/forms/<name>.ts`, where `<name>` is the registry's `form` key; the create page loads that file alone, and the folder's `index.ts` collects every module by key for the tests and scripts. It holds two pure functions, `toDraft(entry)` and `toEntry(draft, meta)`, and the page form: `Sheet` (taking `PageProps`: `FormProps` plus `focus(path)`, the currently `open` card path, and `linked`); optional `marginPanels` (the form's own titled panels in the margin, such as an item's Rules data and Stat blocks); optional `entryFields` (the module's own fields in the Entry panel) and `descriptionOnSheet` (the sheet edits the description, so the margin doesn't); optional `controlOf(message)` (returning the control path a problem's message concerns); optional `target(entry)` (the paths of the stat block's lines, which [Compare](#fork-and-compare) marks); optional `own(draft)` (the names the draft gives its own parts, which a rules-data field offers: a class's option lists and columns); optional `links(draft)` (the `<type>/<id>` keys of library entries the draft reads, such as a subclass's class: the page loads each from its raw data file, with its `<id>.components.json` when its type owns components (`lib/create/linked.ts`), and hands them to the sheet as `linked`); optional `data` (file names of build outputs under `data/<ruleset>/` the page loads for this form alone, handed to the sheet as `PageProps.data` by file name); optional `copy(draft, original, data)` (the draft a copy opens as); and optional `takesParts`. `PageProps` also carries `id`, the id a save writes. A parent module's `componentAt(open, components, entry)` returns the component whose card is open, for Copy JSON.
 
 A module may give `blank()`, a new entry's draft when it is more than empty stats, and a parent type gives `components`, one spec
 per component type it owns (`toDraft` and `toEntries` for that type's drafts in `draft.components`).
@@ -124,7 +124,7 @@ own box with its first column kept in view. No form module under `site/src/rules
 
 ## The condition form
 
-`forms/condition.ts` holds the model and `forms/condition-sheet.tsx` the sheet, in the page layout (`layout: 'page'`). As with the other models,
+`forms/condition.ts` holds the model and `forms/condition-sheet.tsx` the sheet, in the page layout. As with the other models,
 the draft's `stats` copy each property of `condition.schema.json` by name (`CONDITION_FIELDS`, `CONDITION_EFFECT_FIELDS`), so a property the model
 doesn't list is lost and the round-trip test over every library condition says so. A blank draft starts with one empty effect. The sheet renders
 the condition detail template's parts in editing mode: the heading as `EditText`, the opening sentence from `conditionIntro`, and `effects` as an
@@ -133,7 +133,7 @@ panel, and `controlOf` routes each schema problem to its control.
 
 ## The feat form
 
-`forms/feat.ts` holds the model and `forms/feat-sheet.tsx` the sheet and margin panel, in the page layout (`layout: 'page'`). The draft's `stats`
+`forms/feat.ts` holds the model and `forms/feat-sheet.tsx` the sheet and margin panel, in the page layout. The draft's `stats`
 copy each property of `feat.schema.json` by name (`FEAT_FIELDS`, `FEAT_BENEFIT_FIELDS`, `FEAT_REQUIRES_FIELDS`), so a property the model doesn't
 list is lost and the round-trip test over every library feat says so. A blank draft starts as a general feat with empty body text. The sheet edits
 `category` as a `ListPick` on the type line beside the prerequisite, which prints as the page prints it (`level`, then the `prerequisite` text) and
@@ -147,7 +147,7 @@ the key; an added one keeps its empty text, so the schema flags it until written
 
 ## The background form
 
-`forms/background.ts` holds the model and `forms/background-sheet.tsx` the sheet, in the page layout (`layout: 'page'`). The draft's `stats`
+`forms/background.ts` holds the model and `forms/background-sheet.tsx` the sheet, in the page layout. The draft's `stats`
 copy each property of `background.schema.json` by name (`BACKGROUND_FIELDS`, `BACKGROUND_FEAT_FIELDS`, `BACKGROUND_TOOL_FIELDS`,
 `STARTING_OPTION_FIELDS`, `STARTING_ITEM_FIELDS`), so a property the model doesn't list is lost and the round-trip test over every library
 background says so. A blank draft starts with empty picks and two starting-equipment options. The sheet edits `abilities` with `AbilityChips`
@@ -160,7 +160,7 @@ each schema problem to its control.
 
 ## The equipment form
 
-`forms/equipment.ts` holds the model and `forms/equipment-sheet.tsx` the sheet, in the page layout (`layout: 'page'`). The draft's `stats`
+`forms/equipment.ts` holds the model and `forms/equipment-sheet.tsx` the sheet, in the page layout. The draft's `stats`
 copy each property of `equipment.schema.json` by name (`EQUIPMENT_FIELDS` and the field lists for `cost`, `variants`, `weapon`, `armor`,
 `tool`, `mount`, and `vehicle`), so a property the model doesn't list is lost and the round-trip test over every library equipment entry says
 so. A blank draft starts as Adventuring Gear with a 1 GP cost. The type line's `ListPick` chooses from the leaf groups of

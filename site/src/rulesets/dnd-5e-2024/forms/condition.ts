@@ -41,7 +41,6 @@ export function controlOf(message: string): string | undefined {
 }
 
 const module: PageFormModule = {
-  layout: 'page',
   blank: () => ({ name: '', summary: '', stats: blankCondition(), rest: {} }),
   toDraft,
   toEntry,

@@ -86,7 +86,7 @@ it('goes to what was added in the sheet, not to a button the edit enables elsewh
 
 /** A form that is only the list under test. */
 function only(Sheet: PageFormModule['Sheet'], stats: Draft['stats']): [PageFormModule, Draft] {
-  const form = { layout: 'page', toDraft: () => ({}) as Draft, toEntry: () => ({}), Sheet } as unknown as PageFormModule;
+  const form = { toDraft: () => ({}) as Draft, toEntry: () => ({}), Sheet } as unknown as PageFormModule;
   return [form, { name: '', summary: '', stats, rest: {} }];
 }
 const content = () => document.activeElement?.closest('[data-card-path]')?.querySelector('.page-line__content')?.textContent;
