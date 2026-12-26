@@ -160,6 +160,24 @@ function storedBlock(node: PMNode, start: number): { text: string; at: (number |
   return { text, at };
 }
 
+/** The values in words of the block that starts at `start`, as positions in the document. */
+function valuesIn(node: PMNode, start: number, find: TextValues['find']): { from: number; to: number; kind: SlotKind }[] {
+  const { text, at } = storedBlock(node, start);
+  return find(text).flatMap((found) => {
+    const from = at[found.from];
+    const to = at[found.to];
+    return from === undefined || to === undefined ? [] : [{ from, to, kind: found.kind }];
+  });
+}
+
+/** The value in words the caret is inside. A table's header names its die, which the table's own buttons pick. */
+function valueAtCaret(state: EditorState, find: TextValues['find'] | undefined): { from: number; to: number; kind: SlotKind } | undefined {
+  const { $from, empty } = state.selection;
+  if (!find || !empty || !$from.parent.isTextblock) return undefined;
+  for (let depth = $from.depth; depth >= 0; depth--) if ($from.node(depth).type.name === 'table_header') return undefined;
+  return valuesIn($from.parent, $from.start(), find).find((value) => value.from < $from.pos && $from.pos < value.to);
+}
+
 /** `content` in `marks`, on top of its own. */
 const marked = (content: Fragment, marks: readonly Mark[]): Fragment => {
   const nodes: PMNode[] = [];
@@ -359,6 +377,11 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
       const marks = marksAt(state, from, end);
       return state.tr.replaceWith(from, end, [q('token').create({ body }, undefined, marks), schema.text(match[3]!, marks)]);
     });
+    /** Opens the control on a value in words. */
+    const openValue = (state: EditorState, { from, to, kind }: { from: number; to: number; kind: SlotKind }) => {
+      draft.current = undefined;
+      setValued((valuedRef.current = { from, to, kind, words: storedBetween(state.doc, from, to) }));
+    };
     const plugins: Plugin[] = [
       surfacesPlugin(),
       // A letter or a digit typed against a value would read as part of it. A link's own "s" is its plural.
@@ -392,6 +415,12 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
           // Enter on a chip the arrow keys reached opens it.
           if (!(state.selection instanceof NodeSelection) || !ATOMS.has(state.selection.node.type.name)) return false;
           if (dispatch) openSlot.current(state.selection.from);
+          return true;
+        }, (state, dispatch) => {
+          // Enter inside a value in words opens it too; at either end it starts a paragraph, as after any word.
+          const value = valueAtCaret(state, latest.current.values?.find);
+          if (!value) return false;
+          if (dispatch) openValue(state, value);
           return true;
         }, splitListItem(q('list_item'))),
         Tab: chainCommands(
@@ -452,14 +481,8 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
                 // A table's header names its die, which the table's own buttons pick.
                 if (node.type.name === 'table_header') return false;
                 if (!node.isTextblock) return true;
-                const { text, at } = storedBlock(node, pos + 1);
-                for (const found of values.find(text)) {
-                  const from = at[found.from];
-                  const to = at[found.to];
-                  if (from === undefined || to === undefined) continue;
-                  decorations.push(
-                    Decoration.inline(from, to, { class: 'rte-value', title: 'Change this value', 'data-value': found.kind, 'data-from': String(from), 'data-to': String(to) }),
-                  );
+                for (const { from, to, kind } of valuesIn(node, pos + 1, values.find)) {
+                  decorations.push(Decoration.inline(from, to, { class: 'rte-value', title: 'Change this value', 'data-value': kind, 'data-from': String(from), 'data-to': String(to) }));
                 }
                 return false;
               });
@@ -522,10 +545,7 @@ export default function RulesTextEditor({ label, value, onChange, tokenText, ref
         click: (v, event) => {
           const value = (event.target as HTMLElement | null)?.closest<HTMLElement>('.rte-value');
           if (value && v.state.selection.empty) {
-            const from = Number(value.dataset.from);
-            const to = Number(value.dataset.to);
-            draft.current = undefined;
-            setValued((valuedRef.current = { from, to, kind: value.dataset.value as SlotKind, words: storedBetween(v.state.doc, from, to) }));
+            openValue(v.state, { from: Number(value.dataset.from), to: Number(value.dataset.to), kind: value.dataset.value as SlotKind });
             return true;
           }
           const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('.rte-mention');

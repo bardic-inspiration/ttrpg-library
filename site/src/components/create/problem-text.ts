@@ -86,8 +86,13 @@ function pathParts(path: string, stats: unknown): string[] {
 /** `stats.castingTime.trigger` as "Casting time trigger", `stats.actions[0].text` as "Rend". */
 export const pathWords = (path: string, stats?: unknown): string => capital(pathParts(path, stats).join(' '));
 
+/** A blank value the sheet asks for in its own words, where the path's are only a property's name. */
+const BLANKS: readonly [RegExp, string][] = [[/^stats\.training\.start$/, 'Armor and weapons: choose at least one']];
+
 /** "Name: fill this in", and for a value of a list's item, or a key its object lacks, "Size: add a height". */
 function blank(path: string, stats: unknown, missing: boolean): string {
+  const own = BLANKS.find(([pattern]) => pattern.test(path));
+  if (own) return own[1];
   const parts = pathParts(path, stats);
   const last = path.split('.').pop()!.replace(/\[\d+\]$/, '');
   if (parts.length < 2 || STORED_AS.has(last) || !(missing || /\]\./.test(path))) return `${capital(parts.join(' '))}: fill this in`;

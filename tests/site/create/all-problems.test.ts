@@ -15,6 +15,7 @@ import { problemText } from '#site/components/create/problem-text.ts';
 import { draftPath, draftProblems } from '#site/lib/create/problems.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import { prune } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
+import { changeGroup, withProperty } from '#site/rulesets/dnd-5e-2024/forms/equipment.ts';
 import { rulesetModule, type Entry } from '#site/lib/data/library.ts';
 import { checkBundle, read, RULESET } from './helpers.ts';
 
@@ -89,6 +90,15 @@ describe('every check at once', () => {
     expect(blankProblems('feat').filter((i) => i.message.startsWith('stats'))).toHaveLength(1);
   });
 
+  it('says a Ranged weapon has neither Ammunition nor Thrown before the rest of the entry is filled in', () => {
+    const form = forms.equipment!;
+    const draft = form.blank!();
+    const ranged = changeGroup(draft.stats as never, 'martial-ranged-weapons');
+    const stats = { ...ranged, weapon: withProperty(ranged.weapon!, 'ammunition', false) };
+    const found = draftProblems(form.toEntry({ ...draft, stats }, META('equipment')), context(), [], [], [], { full: true });
+    expect(found.filter((i) => i.level === 'warning').map((i) => i.message)).toEqual([expect.stringContaining('a Ranged weapon needs Ammunition or Thrown')]);
+  });
+
   it('finds a creature’s spell typed as text that the library holds', () => {
     const troll = withStats(copyOf('creature/troll'), { spellcasting: { ability: 'int', atWill: ['Fireball'] } });
     const named = (type: string, name: string) => (type === 'spell' && name === 'Fireball' ? 'spell/fireball' : undefined);
@@ -111,6 +121,7 @@ describe('a player’s words', () => {
   it.each([
     ['stats.sizes[0]: missing required key "height"', 'Size: add a height'],
     ['name: must NOT have fewer than 1 characters', 'Name: fill this in'],
+    ['stats.training.start: must NOT have fewer than 1 properties', 'Armor and weapons: choose at least one'],
     ['stats.actions[1].adjust: Rend adjusted by 2; confirm the deviation', 'Rend: attack bonus is 2 above the rules\' +7. Leave it if you mean it.'],
     ['stats.actions[1].text: token {dc=15} is an authored DC; confirm it isn\'t derived (a save DC from an ability uses {dc:<ability>})', 'Rend: DC 15 is fixed, not worked out from an ability. Leave it if you mean it.'],
     ['stats.ritual: a cantrip is marked ritual; confirm it', 'Ritual: a cantrip is marked as a ritual. Leave it if you mean it.'],

@@ -156,6 +156,29 @@ describe('a value changed in its panel', () => {
   });
 });
 
+describe('a value in words', () => {
+  const TEXT = 'It takes 8d6 Fire damage at once.';
+  const from = TEXT.indexOf('8d6') + 1;
+  const to = from + '8d6 Fire damage'.length;
+  const values = { find: (text: string) => [{ from: text.indexOf('8d6'), to: text.indexOf('8d6') + '8d6 Fire damage'.length, kind: 'damage' as const }].filter((v) => v.from >= 0), editor: (words: string) => h('input', { 'aria-label': 'Words', value: words }) };
+
+  it('opens its control on Enter with the caret inside it', async () => {
+    const { view, stored } = await mount(TEXT, { values });
+    await caret(view, from + 4);
+    await press(view.dom, 'Enter');
+    expect(panel()?.querySelector<HTMLInputElement>('input[aria-label="Words"]')?.value).toBe('8d6 Fire damage');
+    expect(stored()).toBe(TEXT);
+  });
+
+  it.each([from, to])('starts a paragraph on Enter at either end of it, as after any word: %i', async (pos) => {
+    const { view, stored } = await mount(TEXT, { values });
+    await caret(view, pos);
+    await press(view.dom, 'Enter');
+    expect(panel()).toBeNull();
+    expect(stored().split('\n\n').map((part) => part.trim())).toEqual([TEXT.slice(0, pos - 1).trim(), TEXT.slice(pos - 1).trim()]);
+  });
+});
+
 describe('a chip’s panel', () => {
   it('takes focus even with no box, so Escape reaches it and the menus still open (A-13)', async () => {
     const { view } = await mount();
