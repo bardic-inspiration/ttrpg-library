@@ -67,7 +67,6 @@ export function controlOf(message: string): string | undefined {
 export const componentAt = partAt('features', 'class-feature');
 
 const module: PageFormModule = {
-  layout: 'page',
   blank: () => ({
     name: '',
     summary: '',

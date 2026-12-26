@@ -117,7 +117,6 @@ export function controlOf(message: string): string | undefined {
 export const componentAt = partAt('traits', 'species-trait');
 
 const module: PageFormModule = {
-  layout: 'page',
   blank: () => ({
     name: '',
     summary: '',

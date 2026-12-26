@@ -333,7 +333,6 @@ export function componentAt(open: string, components: readonly Entry[], entry?: 
 }
 
 const module: PageFormModule = {
-  layout: 'page',
   blank: () => ({
     name: '',
     summary: '',

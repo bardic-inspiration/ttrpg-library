@@ -40,8 +40,7 @@ function renderPage(draft = form.toDraft(fire), suggestEnv?: SuggestEnv) {
 }
 
 describe('the spell form', () => {
-  it('uses the page layout and takes parts', () => {
-    expect(form.layout).toBe('page');
+  it('takes parts, with a Stat blocks panel in its margin', () => {
     expect(form.takesParts).toBe(true);
     expect(form.marginPanels?.map((panel) => panel.title)).toEqual(['Stat blocks']);
   });

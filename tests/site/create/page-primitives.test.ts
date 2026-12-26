@@ -289,7 +289,6 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
   }
 
   const testModule: PageFormModule = {
-    layout: 'page',
     Sheet: TestSheet,
     marginPanels: [
       {

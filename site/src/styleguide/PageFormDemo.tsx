@@ -187,7 +187,6 @@ function SampleMargin({ draft, onChange }: PageProps) {
 }
 
 const sampleModule: PageFormModule = {
-  layout: 'page',
   Sheet: SampleSheet,
   marginPanels: [{ id: 'rules', title: 'Rules data', Panel: SampleMargin }],
   controlOf: (message) => (message.includes('Name') ? 'name' : message.includes('Note') ? 'note.text' : undefined),
