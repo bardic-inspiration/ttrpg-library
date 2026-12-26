@@ -28,6 +28,7 @@ import type {
   VariantRuleStats,
 } from './types.ts';
 import equipmentGroups from './rules/equipment-groups.json' with { type: 'json' };
+import phrases from './phrases.json' with { type: 'json' };
 import { replaceRefTokens } from '#lib/refs.ts';
 import { ACTION_LISTS } from './types.ts';
 import type { Issue, LinkedEntry, LinkTarget, NameLookup } from '../module.ts';
@@ -59,6 +60,10 @@ export const LITERALS: { pattern: RegExp; token: string }[] = [
   { pattern: /\+\s*\d+\s+to\s+hit\b/i, token: '{atk:<ability>}' },
   { pattern: /\b\d+\s*\(\s*\d+\s*d\s*\d+(\s*[-+−–]\s*\d+)?\s*\)/i, token: '{dmg:<dice>}' },
 ];
+
+/** A DC followed by these words is a saving throw's, with its ability named: " Dexterity saving throw". */
+const SAVE_AFTER = `\\s+(?:${Object.values(phrases.vocabulary.ability).join('|')})\\s+saving throw`;
+const SAVE_FOLLOWS = new RegExp(`^${SAVE_AFTER}`);
 
 /** What the check says of a literal number and the token that replaces it. */
 export const literalMessage = (written: string, token: string): string => `"${written}" writes a derived number; use the token ${token} instead`;
@@ -127,7 +132,13 @@ export function checkCreature(stats: CreatureStats, tables: Tables): Issue[] {
         continue;
       }
       const { token } = match;
-      if (token.kind === 'authored-dc') {
+      // A DC the rules leave to the author is fixed by design: an escape, an ability check, a save
+      // no ability sets. Only a save DC equal to one an ability gives looks derived.
+      if (
+        token.kind === 'authored-dc' &&
+        SAVE_FOLLOWS.test(text.slice(match.index + match.raw.length)) &&
+        tables.abilities.some((ability) => saveDc(derived.pb, derived.abilityMods[ability], 0) === token.value)
+      ) {
         warning(path, `token ${match.raw} is an authored DC; confirm it isn't derived (a save DC from an ability uses {dc:<ability>})`);
       }
       if ((token.kind === 'atk' || token.kind === 'dc') && token.adjust !== 0) {
@@ -282,9 +293,10 @@ export function checkItem(stats: ItemStats): Issue[] {
         error(`${path}.maxChargeCost`, `maxChargeCost must be above chargeCost (${spell.chargeCost}); omit it for a fixed cost`);
       }
     }
-    // The template renders these from the structured fields (docs/rulesets.md#text-tokens).
+    // The template renders these from the structured fields (docs/rulesets.md#text-tokens). A DC
+    // with its save's ability named is the item's own effect's, not the spell's.
     if (spell.saveDc !== undefined) {
-      const literal = new RegExp(`\\bDC\\s*${spell.saveDc}(?!\\d)`, 'i').exec(stats.effect);
+      const literal = new RegExp(`\\bDC\\s*${spell.saveDc}(?!\\d)(?!${SAVE_AFTER})`, 'i').exec(stats.effect);
       if (literal) issues.push({ level: 'warning', path: 'stats.effect', message: `"${literal[0]}" restates ${path}.saveDc; the template renders it` });
     }
     if (spell.attackBonus !== undefined) {
