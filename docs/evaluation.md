@@ -52,7 +52,7 @@ A later round doesn't report these again.
 | E-27: five lines open a link when pressed on a link | Documented: a line's links are links |
 | M-15: one table for every form's problem links | The forms differ. Only the part all ten share is merged |
 | M-16, M-18 | [Controls kept apart](site/create.md#controls-kept-apart) |
-| 12 of lens B's 33 warnings | Each is rare, plain to see on the sheet, or prevented by a better start |
+| 12 of lens B's 33 warnings | Each is rare, plain to see on the sheet, or prevented by a better start. They are `ac-gear`, `attack-in-prose`, `recharge-name`, `swarm-size`, `components`, `consumable`, `attune-text`, `reach`, `columns-fall`, `multiclass-training`, `spell-levels`, and `feat-note` |
 | Offers read from text: a material's cost, an item's charges and cast spells, bonuses for Rules data, a subclass's spell table; and hints for a weapon's dice and a background's tool | A chip each, on sheets that already have several |
 | Reordering for every list | Only where order changes what's printed |
 

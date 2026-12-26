@@ -3,7 +3,7 @@
 // library's own text takes, so `serialize(parse(text))` is `text`. `parse(serialize(doc))` is `settle(doc)`,
 // the form of a document that Markdown can hold, so nothing typed comes back changed. The document is ProseMirror's JSON
 // shape (`RulesTextEditor`'s schema), so the editor loads it with `Node.fromJSON`. Pure and Node-free.
-import { Lexer, type Token, type Tokens } from 'marked';
+import { Lexer, Tokenizer, type Token, type Tokens } from 'marked';
 
 export interface DocMark {
   type: 'strong' | 'em';
@@ -16,6 +16,16 @@ export interface DocNode {
   text?: string;
   marks?: DocMark[];
 }
+
+/** Links and HTML are outside the subset, so they read as the words they are, with their escapes undone like any others'. */
+class SubsetTokenizer extends Tokenizer {
+  override link = () => undefined;
+  override reflink = () => undefined;
+  override autolink = () => undefined;
+  override url = () => undefined;
+  override tag = () => undefined;
+}
+const reader = () => ({ gfm: true, tokenizer: new SubsetTokenizer() });
 
 const TOKEN = /\{([^{}]*)\}/g;
 
@@ -152,13 +162,13 @@ function block(tokens: Token[]): DocNode[] {
 
 /** The editor document for a text field. An empty text is one empty paragraph. */
 export function parse(source: string): DocNode {
-  const content = block(new Lexer().lex(source));
+  const content = block(new Lexer(reader()).lex(source));
   return { type: 'doc', content: content.length > 0 ? content : [paragraph([])] };
 }
 
 /** The document for a one-line text: one paragraph, so what would start a block reads as words. */
 export function parseLine(source: string): DocNode {
-  return { type: 'doc', content: [paragraph(inline(Lexer.lexInline(source.replace(/\s*\n\s*/g, ' '))))] };
+  return { type: 'doc', content: [paragraph(inline(Lexer.lexInline(source.replace(/\s*\n\s*/g, ' '), reader())))] };
 }
 
 // --- Settling ------------------------------------------------------------------------------------
@@ -262,7 +272,14 @@ function fitMarks(units: Unit[]): void {
   }
 }
 
-const readsBack = (nodes: DocNode[]): boolean => JSON.stringify(inline(Lexer.lexInline(writeInline(nodes, false)))) === JSON.stringify(nodes);
+/** Nodes as text to compare, without the backslashes a link's source keeps. */
+const bare = (nodes: DocNode[]): string => JSON.stringify(nodes).replaceAll('\\\\', '');
+
+/** Whether the editor reads the nodes back as they are, and the site, which reads links, finds the same marks. */
+function readsBack(nodes: DocNode[]): boolean {
+  const written = writeInline(nodes, false);
+  return JSON.stringify(inline(Lexer.lexInline(written, reader()))) === JSON.stringify(nodes) && bare(inline(Lexer.lexInline(written))) === bare(nodes);
+}
 
 /** A text block's units with their marks where Markdown can write them. Those it still can't, such as two that cross, are dropped. */
 function writable(units: Unit[]): DocNode[] {
@@ -447,7 +464,7 @@ const LINE_MARKERS = [
   /^#(?=#{0,5}(?:\s|$))/,
   /^>/,
   /^[-=](?=[-=]*\s*$)/,
-  /^[|:-](?=[|:\s-]*$)(?=.*-)/,
+  /^(?=.*-)[|:-](?=[|:\s-]*$)/,
   /^\|/,
   /^<(?=[A-Za-z!?/])/,
   /^\[(?=[^\]]*\]:|[ xX]\](?:\s|$))/,

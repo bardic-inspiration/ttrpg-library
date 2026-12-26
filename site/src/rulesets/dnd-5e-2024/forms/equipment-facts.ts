@@ -3,7 +3,7 @@
 import { costInGp } from '#rulesets/dnd-5e-2024/equipment.ts';
 import type { EquipmentStats, StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import { refName } from '#site/lib/create/ref-name.ts';
-import { list, sayText, toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { list, markdown, say, toMarkdown, withArticle, type PhraseLike } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { isGroup, type EquipmentRecord } from './equipment-groups.ts';
 import type { PageProps } from './types.ts';
 
@@ -32,7 +32,7 @@ const SHEETS = /^(\d+) sheets$/;
 
 /**
  * A starting-equipment option's worth, its coins included: "62.5 GP", then each item that has no price by name,
- * "44 GP and a Prayer Book". Nothing for an option of coins alone, or one with no price to add up.
+ * "44 GP and a Prayer Book", as markdown, since an item may be a text line. Nothing for an option of coins alone, or one with no price to add up.
  */
 export function packageWorth(option: StartingOption, sources: Sources): string | undefined {
   const items: readonly StartingItem[] = option.items ?? [];
@@ -40,7 +40,7 @@ export function packageWorth(option: StartingOption, sources: Sources): string |
   const names = new Map(sources.records.map((record) => [`equipment/${record.id}`, record.name]));
   let total = option.gp ?? 0;
   let priced = option.gp !== undefined;
-  const unpriced: string[] = [];
+  const unpriced: PhraseLike[] = [];
   for (const item of items) {
     const link = typeof item === 'string' ? LINK_LINE.exec(item) : null;
     const ref = typeof item === 'string' ? link?.[1] : item.ref;
@@ -51,10 +51,10 @@ export function packageWorth(option: StartingOption, sources: Sources): string |
       priced = true;
     } else if (ref !== undefined) {
       const called = link?.[2] ?? refName(ref, names);
-      unpriced.push(count > 1 ? `${count} ${called}` : toPlain(withArticle(called)));
-    } else unpriced.push(item as string);
+      unpriced.push(count > 1 ? `${count} ${called}` : withArticle(called));
+    } else unpriced.push(markdown(item as string));
   }
   if (!priced) return undefined;
-  const coins = sayText('coins.gp', { amount: String(Math.round(total * 100) / 100) });
-  return toPlain(list([coins, ...unpriced], 'and'));
+  const coins = say('coins.gp', { amount: String(Math.round(total * 100) / 100) });
+  return toMarkdown(list([coins, ...unpriced], 'and'));
 }

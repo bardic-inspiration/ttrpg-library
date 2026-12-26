@@ -20,6 +20,10 @@ export function focusAdded(): void {
   const look = () => {
     const fresh = [...document.querySelectorAll<HTMLElement>(CONTROL)].filter((el) => !before.has(el));
     const inCard = fresh.filter((el) => el.closest('[data-card-body]'));
+    // With no card open, focus already on something new is in what was added, or back where its card closed: a box that draws late
+    // elsewhere isn't it.
+    const active = document.activeElement;
+    if (inCard.length === 0 && active?.matches(CONTROL) && !before.has(active)) return;
     const found = inCard.length ? inCard : fresh;
     const target = found.find((el) => el.matches(BOX)) ?? (tries === 0 ? found[0] : undefined);
     if (!target) {
@@ -42,7 +46,7 @@ export function keepFocus(item: Element | null | undefined): void {
   for (let el = item; el?.parentElement; el = el.parentElement) {
     chain.push({ parent: el.parentElement, index: [...el.parentElement.children].indexOf(el), tag: el.tagName, kind: el.classList[0] ?? '' });
   }
-  later(() => {
+  const land = (): HTMLElement | undefined => {
     for (const { parent, index, tag, kind } of chain) {
       if (!parent.isConnected) continue;
       const kids = [...parent.children];
@@ -54,14 +58,26 @@ export function keepFocus(item: Element | null | undefined): void {
         const target = controlIn(el);
         if (!target) continue;
         target.focus();
-        return;
+        return target;
       }
     }
+    return undefined;
+  };
+  later(() => {
+    let target = land();
+    // What it landed on may be about to go too, such as a chip that follows a value a beat later. A press in
+    // the meantime puts focus where the reader wants it.
+    let tries = 10;
+    const pressed = () => (tries = 0);
+    document.addEventListener('pointerdown', pressed, { capture: true, once: true });
+    const hold = () => {
+      if (tries > 0 && target && !target.isConnected && document.activeElement === document.body) target = land();
+      if (tries-- > 0) later(hold);
+      else document.removeEventListener('pointerdown', pressed, { capture: true });
+    };
+    later(hold);
   });
 }
 
 /** The item a × or a Remove beside it takes out: its row, a table's whole row. */
 export const itemOf = (button: Element): Element | null => button.closest('tr') ?? button.parentElement;
-
-/** `keepFocus` for a printed line removed from its own card. */
-export const keepFocusAtLine = (path: string) => keepFocus(document.querySelector(`[data-card-path="${path}"]`));

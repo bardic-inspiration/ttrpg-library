@@ -37,6 +37,15 @@ describe('any document', () => {
     }
     expect(failed).toEqual([]);
   }, 30_000);
+
+  it('with links and HTML in it reads back as it settles', () => {
+    const failed: number[] = [];
+    for (let seed = 1; seed <= 2000 && failed.length < 8; seed++) {
+      const doc = randomDoc(seed, { links: true });
+      if (JSON.stringify(parse(serialize(doc))) !== JSON.stringify(settle(doc))) failed.push(seed);
+    }
+    expect(failed).toEqual([]);
+  }, 30_000);
 });
 
 const t = (text: string, ...marks: ('em' | 'strong')[]): DocNode => ({ type: 'text', text, ...(marks.length > 0 ? { marks: marks.map((type) => ({ type })) } : {}) });
@@ -68,6 +77,10 @@ describe('what is typed', () => {
     ['braces', [p(t('a {set}'))], 'a &#123;set&#125;'],
     ['a slot in angle quotes', [p(t('‹x›'))], '&#8249;x›'],
     ['two tildes', [p(t('~~no~~'))], '\\~\\~no\\~\\~'],
+    ['a break before what would head a table', [p(t('A'), br, t('-:'))], 'A\\\n\\-:'],
+    ['an address', [p(t('See https://x.com/my_page*'))], 'See https://x.com/my\\_page\\*'],
+    ['bold beside an address', [p(t('Note', 'strong'), t(' see https://x.com/my_page'))], '**Note** see https://x.com/my\\_page'],
+    ['a typed link', [p(t('[a_b](c_d)'))], '[a\\_b](c\\_d)'],
     ['two paragraphs in a list item', [ul([p(t('One')), p(t('More'))])], '- One\n\n  More'],
     ['blank paragraphs', [p(), p(t('One')), p(t('  '))], 'One'],
     ['two lists side by side', [ul([p(t('One'))]), p(), ul([p(t('Two'))])], '- One\n- Two'],

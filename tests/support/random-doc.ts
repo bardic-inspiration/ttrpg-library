@@ -7,14 +7,18 @@ const WORDS = [
   'a', 'Heading', 'the target', 'takes', '1', '2.', '12)', '.', ',', ':', '!', '(', ')', '"', '-', '+', '*', '**', '_', '\\', '|', '`', '#', '##', '>', '=', '---',
   '{', '}', '‹', '›', '‹x›', '~', '~~', '&', '&amp;', '&#123;', '[', ']', '[x]', '[a]:', '<', '<b>', '<!--', '😀', ' ', ' ', ' ', ' ', ' ', '    ', '\u00a0', ':::',
 ];
+/** What Markdown reads as a link or as HTML, which the subset leaves out. */
+const LINKS = ['https://x.com/my_page*', 'www.x.com/a_b', 'me_too@x.com', '[a_b](c_d)', '![a_b](c)', '<https://x.com/a_b>', '<b title="a_b">'];
 const ATOMS: DocNode[] = [
   { type: 'token', attrs: { body: 'dmg:1d6' } },
   { type: 'ref', attrs: { body: 'ref:condition/prone' } },
   { type: 'slot', attrs: { body: 'slot:text:Ability' } },
 ];
 
-export function randomDoc(seed: number): DocNode {
+/** `links` adds links and HTML to the words, which the validator refuses but a draft may hold. */
+export function randomDoc(seed: number, { links = false } = {}): DocNode {
   const next = rng(seed);
+  const words = links ? [...WORDS, ...LINKS, ...LINKS] : WORDS;
   const pick = <T>(all: readonly T[]): T => all[Math.floor(next() * all.length)]!;
   const some = <T>(most: number, make: () => T, least = 0): T[] => Array.from({ length: least + Math.floor(next() * (most - least + 1)) }, make);
   const inline = (): DocNode[] => {
@@ -25,7 +29,7 @@ export function randomDoc(seed: number): DocNode {
       const roll = next();
       if (roll < 0.08) return { type: 'hard_break', attrs: { soft: next() < 0.3 }, ...marked };
       if (roll < 0.18) return { ...pick(ATOMS), ...marked };
-      return { type: 'text', text: pick(WORDS), ...marked };
+      return { type: 'text', text: pick(words), ...marked };
     });
   };
   const paragraph = (): DocNode => {

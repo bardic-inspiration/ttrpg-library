@@ -2,6 +2,8 @@
 // background and class page forms. Edits one lettered option's `items` and `gp` in the
 // `StartingOption` shape without mutating untouched entries.
 import { useContext } from 'preact/hooks';
+import { textRefs } from '#lib/refs.ts';
+import { EditorEnvContext } from '../editor-env.ts';
 import { PageFormContext } from './context.ts';
 import type { StartingItem, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
@@ -28,7 +30,7 @@ export interface StartingEquipmentCardProps {
   canRemove?: boolean;
   /** How many options there are, and how to take this one to another place, which is its letter. */
   order?: { count: number; onMove: (to: number) => void };
-  /** What the option is worth, printed faintly beside it. */
+  /** What the option is worth, as markdown, printed faintly beside it. */
   worth?: string;
 }
 
@@ -54,7 +56,8 @@ export default function StartingEquipmentCard({
   const equipment = library
     .filter((r) => r.type === 'equipment')
     .sort((a, b) => a.name.localeCompare(b.name));
-  const names = new Map(equipment.map((r) => [`equipment/${r.id}`, r.name]));
+  // The box's search offers the whole library, so a link in a text line may be to anything in it.
+  const names = useContext(EditorEnvContext)?.textRefs.names ?? new Map(library.map((r) => [`${r.type}/${r.id}`, r.name]));
   const items = option.items ?? [];
 
   const controls = [
@@ -82,9 +85,9 @@ export default function StartingEquipmentCard({
 
   const hasContent = items.length > 0 || option.gp !== undefined;
   // A ref the library doesn't hold reads as its id's words.
-  const known = new Map([...items.flatMap((item) => (typeof item === 'string' ? [] : [[item.ref, refName(item.ref)] as const])), ...names]);
+  const known = new Map(items.flatMap((item) => (typeof item === 'string' ? textRefs(item, path).refs.map(({ ref }) => ref) : [item.ref])).map((ref) => [ref, refName(ref, names)]));
   // The page's own markdown, so a line written in the text editor reads as typed; its links read as names.
-  const printed = renderInlineMarkdown(toMarkdown(startingOption(option, letter, known)), { names: known, ruleset: RULESET, plain: true });
+  const print = (line: string) => <span dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(line, { names: known, ruleset: RULESET, plain: true }) }} />;
 
   return (
     <EditableLine
@@ -92,7 +95,7 @@ export default function StartingEquipmentCard({
       empty={!hasContent}
       label={`Equipment option ${letter}`}
       controls={controls}
-      {...(worth && { aside: worth })}
+      {...(worth && { aside: print(worth) })}
       actions={
         <>
           {order && (
@@ -134,7 +137,7 @@ export default function StartingEquipmentCard({
         </Fields>
       }
     >
-      {hasContent ? <span dangerouslySetInnerHTML={{ __html: printed }} /> : <span class="page-placeholder">({letter}) Empty option</span>}
+      {hasContent ? print(toMarkdown(startingOption(option, letter, known))) : <span class="page-placeholder">({letter}) Empty option</span>}
     </EditableLine>
   );
 }
