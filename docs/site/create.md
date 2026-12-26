@@ -77,7 +77,7 @@ Links, values, and plain text are told apart on every sheet. A link looks as it 
 - **`Scrub`** (`Scrub.tsx`): scrubbable number or stepped list (`steps`) printed in the sheet's text. It drags up and down as the [Number field](components.md#component-reference) does, by the same gesture (`shared/use-scrub.ts`), steps with ArrowUp/ArrowDown (Shift for 10), on the number or in its open box, and takes a typed value once pressed, held to its limits and rounded to its step unless it is marked `decimal`, for a value that takes a fraction. Escape closes only the box, and it, or leaving the box empty, gives back the number it had. A slot form's numbers are `Scrub`s too.
 - **`DiceField`** (`DiceField.tsx`): a roll as how many dice, which die (`DiePick`, the dice drawn to choose from), and (with `bonus`) what's added; a whole roll can be typed into its first box. Its boxes answer the same keys as `Scrub`, and hold at most 99 dice and 999 as a flat number or an addition; Escape in an unchanged box is for the card around it. With `flat`, a plain number is one of its dice, for a value that may be either (an item's charges, a weapon's damage).
 - **`RangeField`** (`RangeField.tsx`): a least and a most as one control, "1 to 3". The most is stored only when it's above the least.
-- **`ToggleChip`, `CycleChip`, `ChipSet`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on (`AbilityJoin` prints two or more picks as "Strength or Wisdom", its "or" a choice of "or" and "and"); `ToggleChip` uses `aria-pressed`, `CycleChip` switches between two values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `ChipSet` is a toggle per option, its picks kept in the options' order, with an optional `max` and a box for a value they don't list. Every set of on-and-off chips is one; `AbilityChips` is the six abilities as one, each cut short on its chip, with an optional `join` label.
+- **`ToggleChip`, `CycleChip`, `ChipSet`** (`Chips.tsx`): built on the shared `Chip`, filled in the type's accent while on (`AbilityJoin` prints two or more picks as "Strength or Wisdom", its "or" a choice of "or" and "and"); `ToggleChip` uses `aria-pressed`, `CycleChip` steps through two or three values (a longer list is a `ListPick`) and announces its new value in a polite status region, and `ChipSet` is a toggle per option, its picks kept in the options' order, with an optional `max` and a box for a value they don't list. Every set of on-and-off chips is one; `AbilityChips` is the six abilities as one, each cut short on its chip, with an optional `join` label.
 - **`ListPick`** (`ListPick.tsx`): printed vocabulary selector, as wide as the choice in force, optionally under headings; a value the list doesn't hold stays a choice under its own text.
 - **`RefPick`** (`RefPick.tsx`): a library ref (`<type>/<id>`) picked by typing its name in a [Combobox](components.md#component-reference), optionally under headings (a background's origin feats first, a tool pick's tools); a ref the library doesn't hold stays the choice under its own text, and `onText` takes a name the library doesn't hold where an entry may give one. The sheets' records are the library's entries and the rules data's primitives and groups it has no entry for, such as the SRD's equipment (`pickRecords`).
 - **`RefSearch`** (`RefSearch.tsx`): the **From Library** search that adds an entry to a list by name (a leading `@` is ignored). It can offer a short set to choose from before anything is typed, such as the tools or a spell level's spells. Where the list takes plain text, what was typed can be added as text when the library has nothing by that name.
@@ -97,6 +97,13 @@ Links, values, and plain text are told apart on every sheet. A link looks as it 
 - **`OptionCard`** (`OptionCard.tsx`): the editor card's fields for one class option: its name, `prerequisite`, `cost` (`OptionCostField`: a number of what one of the class table's columns counts, or of anything typed), `text`, and `repeatable`, an `Optional`.
 - **`LevelTrack`** (`LevelTrack.tsx`): a class's 20-level track in the level-badge cells' tints; a cell holding a feature opens that feature's card, and a cell marked `stray` holds a feature at a level the track doesn't give one. A cell with `pressed` is a toggle (`aria-pressed`), and one with `marked` carries a dot. Where the track is wider than its box, it fades at each edge with more levels past it, and it opens with `openAt`, the next level without a feature, in view.
 
+### What a value is stored as
+
+A value is an object, with a control that opens it again, when something depends on it, it changes with the entry, or the author will want
+its control back. A roll, a DC, an attack bonus, a modifier, an area, and a condition are objects; in text they are tokens in a creature's
+prose, and elsewhere words the same form reads back. An ability, a skill, a damage type, a size, a duration, a distance, or a count in text
+is a word once it's picked. A whole attack, a breath, and an item's charges are never written as text: each has its own fields.
+
 ### Controls kept apart
 
 Some controls look alike and do different jobs, so each stays its own:
@@ -106,6 +113,7 @@ Some controls look alike and do different jobs, so each stays its own:
 | A creature's recharge and an item's | One is a d6 range or a rest, the other an amount and a time. They share a label and the order they read in |
 | The two cost fields, `CostField` and `OptionCostField` | One is a price in coins, the other a count of what a class spends |
 | An item's modifiers and the Rules data editor | Two shapes in the schema |
+| `RefSearch` and the shared `Combobox` | `RefSearch` also offers a short set before anything is typed, and takes plain text |
 
 In the sheet's tables (a class's table, its spell list), a value typed into a cell is narrow and centred, and a wide table scrolls in its
 own box with its first column kept in view. No form module under `site/src/rulesets/*/forms/` imports `RepeatList`
@@ -335,7 +343,7 @@ from the margin's Stat blocks panel, one card per stat block.
 - **On a selection:** Bold, Italic, Run-in heading (bold and italic together, the house style for a sub-section), and Link, which swaps the
   selection for a library ref.
 - **At `/`, after anything but a digit:** blocks (bulleted and numbered lists, a table, a run-in heading), and what the caller offers: phrases, slots,
-  and tokens, each token with its current value. A search ranks an item by where it matches: the start of its name, the start of a word of it, its
+  and tokens, each token with a hint, which for the proficiency bonus is its current value. A search ranks an item by where it matches: the start of its name, the start of a word of it, its
   hint, its keywords, then inside a word of the name. With nothing found the menu says so until a space is typed. One row is lit, the one Enter
   takes, and the pointer moves it, as in every list. **At `@`:** a search over the library, inserting a `{ref:…}`. Right after a
   letter, either menu stays open only while nothing is typed or it starts a word of an item's name, so "and/or" is text. Escape closes a
@@ -386,7 +394,7 @@ corner ("2 to fill"). Clicking one, or Tab, opens the control its kind takes; En
 What a slot writes follows the prose it is in: a creature's `damage`, `dice`, `attack-bonus`, `save-dc`, and `modifier` are tokens its sheet
 derives, and any other type's are plain text. A creature's DC, attack bonus, and modifier forms list each ability with the number it gives now;
 the DC and attack bonus take an adjustment, typed over the number, and the DC also has **Fixed**, for `{dc=…}`. A spell's `damage` starts at
-its level's one-target dice from `balance.json`, and elsewhere outside creature prose at 8d6.
+its level's dice from `balance.json`, the `area` ones when the spell has an area and else the one-target ones, and elsewhere outside creature prose at 8d6.
 
 A form pairs `text(values)` with `read(text)`, its inverse, so what it wrote opens it again, with **Update** in place of **Insert**.
 
@@ -551,7 +559,7 @@ Every edit autosaves into the record's working copy two seconds after the last o
 sets the address to `?draft=<key>` in place of `?from=`, so a reload opens the draft; reopening shows the working copy, else the saved
 one. The envelope comes from `lib/create/meta.ts`: the `id` is fixed at the first **Save**, which moves the draft to the free id of its
 name then ([User library](user-library.md#the-record)). Until then it keeps the key its first autosave gave it; a draft whose name is
-still too short for an id is `untitled`, then `untitled-2`. A page with no edit writes nothing. A page writes only into the profile it was opened under (a guest who signs in is
+still too short for an id is `untitled`, then `untitled-2`. A page with no edit, or only an author, writes nothing. A page writes only into the profile it was opened under (a guest who signs in is
 followed), and an edit still waiting when the page is left is written then.
 
 A draft open in two tabs is never overwritten by the older one. A page remembers when its record last changed, and checks that before

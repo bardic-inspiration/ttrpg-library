@@ -611,10 +611,10 @@ caller styles it.
   for the create forms ([Page forms](create.md#page-forms)):
   `PageForm` (the sheet in a `Sheet` beside the `Margin`, a single open editor
   card, focus back to the line a card closes from, problem-link focus),
-  `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (sideways drag,
+  `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (drag up or down,
   ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
   `CycleChip`, `AbilityChips`, `AbilityJoin`, `ChipSet`, `ListPick`, `RefList`, `RefPick` (a library ref by name),
-  `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
+  `EditableLine` + `EditorCard` (a popover on desktop, bottom `Dialog` on phone;
   `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
   and the cards and track the component types share: `StartingEquipmentCard`,
   `FeatureList`, `FeatureCard`, `ArmorField`, `WeaponFields`, `OptionCard`, and `LevelTrack`. They take their colours,

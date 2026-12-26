@@ -206,10 +206,6 @@
     font-size: var(--meta-size);
     color: var(--color-text-muted);
   }
-  .rte-menu__hint {
-    color: var(--color-text-muted);
-    font-size: var(--meta-size);
-  }
   /* The table's tools sit in the flow under the box, so they never cover the cell being edited. */
   .rte-tools {
     display: flex;

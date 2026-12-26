@@ -196,6 +196,11 @@ describe('a background’s starts', () => {
     expect(line(2)).toBeUndefined();
   });
 
+  it('prints a text item in an option’s worth as typed', () => {
+    const page = draft({ equipment: [{ items: ['a map\\_x of &#123;home&#125;', '*old map*'], gp: 5 }, { gp: 50 }] });
+    expect(page.el.querySelector('[data-card-path="equipment.0"] .page-inline-note')?.textContent).toBe('5 GP, a map_x of {home}, and old map');
+  });
+
   it('counts the sheets an item’s note names, as the SRD writes Parchment', () => {
     const page = draft({ equipment: [{ items: [{ ref: 'equipment/parchment', note: '10 sheets' }, { ref: 'equipment/book', note: 'prayers' }], gp: 8 }, { gp: 50 }] });
     expect(page.el.querySelector('[data-card-path="equipment.0"] .page-inline-note')?.textContent).toBe('34 GP');

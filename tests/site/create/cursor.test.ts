@@ -8,6 +8,7 @@ import { useState } from 'preact/hooks';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Draft, PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import PageForm from '#site/components/create/page/PageForm.tsx';
+import { focusAdded, keepFocus } from '#site/components/shared/focus.ts';
 import EntryList from '#site/components/create/page/EntryList.tsx';
 import { Optional, Row } from '#site/components/create/page/Field.tsx';
 import { OptionalText } from '#site/components/create/page/EditText.tsx';
@@ -59,6 +60,16 @@ describe('each add in the ten forms', () => {
       root = undefined;
     });
   }
+});
+
+it('leaves the cursor where it already is in something new, when another box draws late', async () => {
+  root = document.body.appendChild(document.createElement('div'));
+  focusAdded();
+  root.innerHTML = '<textarea></textarea><button>Add</button>';
+  const add = root.querySelector('button')!;
+  add.focus();
+  await settle();
+  expect(document.activeElement).toBe(add);
 });
 
 /** A form that is only the list under test. */
@@ -118,6 +129,28 @@ describe('removing', () => {
     await press(el.querySelector<HTMLElement>('[aria-label="Remove 1"]')!);
     await settle();
     expect((document.activeElement as HTMLInputElement).value).toBe('Two');
+  });
+
+  it('moves on when what it landed on goes a beat later, as a chip that follows a value does', async () => {
+    const el = document.body.appendChild(document.createElement('div'));
+    root = el;
+    el.innerHTML = '<input /><span><button>Chip</button></span>';
+    const chip = el.querySelector('span')!;
+    keepFocus(chip);
+    await settle();
+    expect(document.activeElement).toBe(chip.firstElementChild);
+    chip.remove();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    await settle();
+    expect(document.activeElement).toBe(el.querySelector('input'));
+  });
+
+  it('goes to the text a spell’s unused box moved to', async () => {
+    const blank = forms.spell!.blank!();
+    const el = await mount(forms.spell as PageFormModule, { ...blank, stats: { ...(blank.stats as object), level: 0, higherLevels: 'More.' } as Draft['stats'] });
+    await press([...el.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent!.startsWith('Move to'))!);
+    await settle();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Cantrip Upgrade');
   });
 
   it('goes to the add that stands where a removed value was', async () => {

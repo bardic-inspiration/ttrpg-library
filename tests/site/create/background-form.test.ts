@@ -197,6 +197,16 @@ describe('background page form', () => {
     expect(line.querySelector('em')?.textContent).toBe('old map');
   });
 
+  it('names a link in a typed equipment line, whatever its type', async () => {
+    const draft = backgroundForm.blank!();
+    (draft.stats as BackgroundStats).equipment = [{ items: ['a note on {ref:feat/magic-initiate}', 'a {ref:spell/lost-song}'], gp: 5 }];
+    const el = mount(h(backgroundForm.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: LIBRARY }));
+    await flush();
+    const row = el.querySelector('[data-card-path="equipment.0"]')!;
+    expect(row.querySelector('.page-line__content')?.textContent).toContain('a note on Magic Initiate, a Lost Song, and 5 GP');
+    expect(row.querySelector('.page-inline-note')?.textContent).toBe('5 GP, a note on Magic Initiate, and a Lost Song');
+  });
+
   it('saves a completed blank background with zero schema problems', () => {
     const registry = read('config/types.json') as Registry;
     const context = contextFromBundle(checkBundle(), ruleset, registry, new Set());

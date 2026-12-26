@@ -13,6 +13,7 @@ import Scrub from '#site/components/create/page/Scrub.tsx';
 import useKept from '#site/components/create/page/useKept.ts';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
+import { keepFocus } from '#site/components/shared/focus.ts';
 import { cantripUpgradeLabel, higherLevelsLabel } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import type { PageProps } from './types.ts';
 import { optionsOf, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
@@ -431,7 +432,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               {!used && (
                 <div class="page-adds">
                   <span class="page-inline-note">{stats.level === 0 ? 'Not used by a cantrip' : 'Not used by a leveled spell'}</span>
-                  <Button variant="ghost" onClick={() => update({ [key]: undefined, [other.key]: [stats[other.key], text].filter(Boolean).join('\n\n') })}>
+                  <Button variant="ghost" onClick={(event: Event) => (keepFocus((event.currentTarget as Element).closest('section')), update({ [key]: undefined, [other.key]: [stats[other.key], text].filter(Boolean).join('\n\n') }))}>
                     Move to {other.label}
                   </Button>
                   <RemoveButton label={`Remove ${label}`} onClick={() => update({ [key]: undefined })} />

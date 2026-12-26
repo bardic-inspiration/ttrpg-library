@@ -993,6 +993,8 @@ export default function CreatePage(props: CreatePageProps) {
         <ArchetypeDialog
           open={starting}
           onClose={() => setStarting(false)}
+          // The blank page's own line goes with the first edit, so a start from it leads to the name.
+          returnFocus={() => (document.activeElement === document.body ? document.querySelector<HTMLElement>('.page-form__sheet [data-control-path="name"]') : undefined)}
           choices={startChoices((loaded.calibration.creature ?? []) as unknown as CreatureRow[], loaded.profiles, balance as Balance)}
           crs={balance.creature.map((row) => row.cr)}
           crLabel={formatCr}

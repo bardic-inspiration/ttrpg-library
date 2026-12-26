@@ -10,6 +10,8 @@ import type { Role } from '#site/lib/create/archetype.ts';
 export interface ArchetypeDialogProps {
   open: boolean;
   onClose: () => void;
+  /** What takes focus once it closes, when the control that opened it is gone. */
+  returnFocus?: () => HTMLElement | null | undefined;
   /** The creature types that have a profile, with the roles the library has in each. */
   choices: { type: string; roles: Role[] }[];
   /** The challenge ratings the balance targets have. */
@@ -23,7 +25,7 @@ export interface ArchetypeDialogProps {
 
 const word = (value: string): string => capitalize(value).replace(/-/g, ' ');
 
-export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, replaces, start }: ArchetypeDialogProps) {
+export default function ArchetypeDialog({ open, onClose, returnFocus, choices, crs, crLabel, replaces, start }: ArchetypeDialogProps) {
   const [type, setType] = useState<string>();
   const [role, setRole] = useState<Role>();
   const [cr, setCr] = useState<number>(crs.includes(1) ? 1 : crs[0]!);
@@ -32,7 +34,7 @@ export default function ArchetypeDialog({ open, onClose, choices, crs, crLabel, 
   const roles = choices.find((c) => c.type === chosenType)?.roles ?? [];
   const chosenRole = role && roles.includes(role) ? role : roles[0];
   return (
-    <Dialog id="create-archetype" class="create-dialog" label="Start from" open={open} onClose={onClose}>
+    <Dialog id="create-archetype" class="create-dialog" label="Start from" open={open} onClose={onClose} {...(returnFocus && { returnFocus })}>
       <div class="archetype">
         <h2>Start from a creature type</h2>
         <p>Fills the abilities, senses, immunities, and actions from the library's creatures of that type and role, with numbers placed in the challenge rating's row. Locked fields stay as they are, and everything stays editable.</p>
