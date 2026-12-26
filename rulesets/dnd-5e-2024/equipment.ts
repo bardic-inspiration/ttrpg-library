@@ -108,7 +108,8 @@ export function checkEquipment(stats: EquipmentStats, rules: RulesData | undefin
     if (has(stats, 'loading') && !has(stats, 'ammunition')) warning(properties, 'Loading is for a weapon with Ammunition: add Ammunition, or remove Loading');
     if (weapon.mastery?.ref === 'mastery-property/nick' && !has(stats, 'light')) warning('stats.weapon.mastery', 'Nick is for a Light weapon: make it Light, or choose another mastery');
     if (groupsUp(tree, stats.group).some((g) => g.includes('ranged')) && !has(stats, 'ammunition') && !has(stats, 'thrown')) {
-      warning(properties, 'a Ranged weapon needs Ammunition or Thrown: add one, or choose a Melee group');
+      // At the group, which is never blank: the properties may all be missing, and that is the point.
+      warning('stats.group', 'a Ranged weapon needs Ammunition or Thrown: add one, or choose a Melee group');
     }
   }
   return issues;

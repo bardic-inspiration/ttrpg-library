@@ -27,8 +27,8 @@ export default function GhostAdd({ label, name, onAdd, openPath, path, required 
       class={required ? 'page-ghost-add page-ghost-add--required' : 'page-ghost-add'}
       data-control-path={path}
       aria-label={name}
-      onClick={() => {
-        focusAdded();
+      onClick={(event: Event) => {
+        focusAdded(event.currentTarget as Element);
         onAdd();
         if (openPath) setOpen(openPath);
       }}

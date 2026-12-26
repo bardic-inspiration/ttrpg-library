@@ -135,7 +135,7 @@ export default function EditableLine({ path, label, controls, children, editor, 
   const toggle = () => {
     if (isOpen) setOpen(undefined);
     else {
-      if (empty) focusAdded();
+      if (empty) focusAdded(getTriggerButton());
       setOpen(path, getTriggerButton());
     }
   };

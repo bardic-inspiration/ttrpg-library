@@ -106,11 +106,11 @@ describe('a draft with no name', () => {
 });
 
 describe('the address', () => {
-  it('names the draft from its first autosave, so a reload opens it', async () => {
+  it('names the draft from its first edit, so a reload at once opens it', async () => {
     const el = await openPage();
     await set(el, 'name', 'Mossfire');
-    await leave();
     expect(draftParam()).toBe(`${RULESET}/spell/mossfire`);
+    expect(loadDraft(draftParam()!)!.entry.name).toBe('Mossfire');
   });
 
   it('keeps ?from= until a copy is edited, and then names the copy', async () => {
@@ -118,7 +118,6 @@ describe('the address', () => {
     await leave();
     expect(window.location.search).toBe('?from=fireball');
     await set(el, 'name', 'My Fireball');
-    await leave();
     expect(window.location.search).toBe(`?draft=${encodeURIComponent(records()[0]!.id)}`);
   });
 });
