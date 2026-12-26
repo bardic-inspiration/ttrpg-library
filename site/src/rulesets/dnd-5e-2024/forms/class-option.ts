@@ -2,9 +2,9 @@
 // property of `class-option.schema.json` by name. The class's `optionLists` hold each list's heading and intro and its options'
 // refs; the drafts ride in `components['class-option']` as one list, in the order the option lists name them.
 import type { ClassOptionStats, ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { componentId } from '#site/lib/create/components.ts';
-import type { Entry } from '#site/lib/data/library.ts';
-import type { ComponentSpec, DraftMeta } from './types.ts';
+import { componentId, newPartId } from '#site/lib/create/components.ts';
+import type { ComponentSpec, PartDraft } from './types.ts';
+import { partDrafts, partEntries } from './envelope.ts';
 
 /** Every property of one class option's stats, as `class-option.schema.json` lists them, in its order. */
 export const CLASS_OPTION_FIELDS = ['prerequisite', 'cost', 'text', 'repeatable'] as const;
@@ -12,17 +12,8 @@ export const CLASS_OPTION_FIELDS = ['prerequisite', 'cost', 'text', 'repeatable'
 /** Every property of one option list, as `class.schema.json` lists them. */
 export const OPTION_LIST_FIELDS = ['name', 'text', 'options'] as const;
 
-/** The entry-level fields a class-option component edits through its own draft fields. */
-const OPTION_OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'stats']);
-
 /** One class-option component as edited inside a class draft. */
-export interface ClassOptionDraft {
-  /** Existing id when opened from a library entry or saved draft; `assignIds` recomputes it from the parent. */
-  id?: string;
-  name: string;
-  stats: ClassOptionStats;
-  rest: Record<string, unknown>;
-}
+export type ClassOptionDraft = PartDraft<ClassOptionStats>;
 
 /** An option list as the sheet edits it: its heading, its intro, and its options' drafts. */
 export interface OptionListDraft {
@@ -32,20 +23,7 @@ export interface OptionListDraft {
 }
 
 /** A new blank class-option draft. */
-export const blankOption = (): ClassOptionDraft => ({ name: '', stats: { text: '' }, rest: {} });
-
-function optionToDraft(entry: Entry): ClassOptionDraft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    CLASS_OPTION_FIELDS.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-  ) as unknown as ClassOptionStats;
-  return {
-    id: entry.id,
-    name: entry.name,
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OPTION_OWN.has(key))),
-  };
-}
+export const blankOption = (): ClassOptionDraft => ({ id: newPartId(), name: '', stats: { text: '' }, rest: {} });
 
 /**
  * One option's stats as saved, in the schema's order. `text` stays while empty, as the schema requires it, and so does a
@@ -60,24 +38,11 @@ function saveStats(raw: Partial<ClassOptionStats>): ClassOptionStats {
   };
 }
 
-function optionToEntry(option: ClassOptionDraft, meta: DraftMeta): Entry {
-  return {
-    ...option.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: 'class-option',
-    id: option.id || componentId(meta.id, option.name),
-    name: option.name,
-    stats: saveStats(option.stats ?? { text: '' }),
-    meta: meta.meta,
-  } as Entry;
-}
-
 /** The class-option components a class owns. */
 export const classOptionComponent: ComponentSpec<ClassOptionDraft> = {
   type: 'class-option',
-  toDraft: (entries) => entries.map(optionToDraft),
-  toEntries: (drafts, meta) => drafts.map((d) => optionToEntry(d, meta)),
+  toDraft: (entries) => partDrafts<ClassOptionStats>(entries, CLASS_OPTION_FIELDS),
+  toEntries: (drafts, meta) => partEntries('class-option', drafts, meta, (option) => saveStats(option.stats ?? { text: '' })),
 };
 
 /** The parent's `{ ref }` list for its option drafts, before `assignIds` settles the ids. */

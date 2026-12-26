@@ -3,7 +3,7 @@
 // text, so it is escaped before it joins the markdown. `refs` turns `{ref:…}` tokens into links
 // (docs/content-model.md#references). Directive segments are RulesText.astro's; it hands its plain
 // segments here, and the create page renders drafts through the same body.
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import { renderMarkdown, runIn, type TextRefs } from '#site/lib/entries/markdown.ts';
 import './parts.css';
 
 interface Props {
@@ -14,6 +14,6 @@ interface Props {
 }
 
 export default function RulesTextBody({ text, label, class: className, refs }: Props) {
-  const source = label ? `***${escapeMarkdown(label)}.*** ${text}` : text;
+  const source = label ? runIn(label, text) : text;
   return <div class={className ? `rules-text ${className}` : 'rules-text'} dangerouslySetInnerHTML={{ __html: renderMarkdown(source, refs) }} />;
 }

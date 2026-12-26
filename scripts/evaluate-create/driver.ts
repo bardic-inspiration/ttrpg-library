@@ -33,7 +33,7 @@ export async function openLab(): Promise<Lab> {
     browser,
     form: async (type, id, { width = 1440, phone = false, author = 'evaluator' } = {}) => {
       const context = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 1000 }, permissions: ['clipboard-read', 'clipboard-write'], ...(phone && { hasTouch: true, isMobile: true }) });
-      // A guest's name, typed once and remembered. Without one the checks stop at the envelope, and no other problem shows.
+      // A guest's name, typed once and remembered.
       if (author) await context.addInitScript(`localStorage.getItem(${JSON.stringify(AUTHOR_KEY)}) ?? localStorage.setItem(${JSON.stringify(AUTHOR_KEY)}, ${JSON.stringify(author)})`);
       const page = await context.newPage();
       const form = new Form(page, context, type);
@@ -151,7 +151,10 @@ export class Form {
   }
   async press(label: string | RegExp, within: Locator = this.scope()): Promise<void> {
     await within.getByRole('button', { name: label, ...(typeof label === 'string' && { exact: true }) }).locator('visible=true').first().click();
+    await this.settle();
   }
+  /** An add takes the cursor to its new box a moment after the press; typing sooner than a person could loses the first key. */
+  settle = () => this.page.waitForTimeout(120);
   /** Types a name into a combobox and takes the match with that name. */
   async pick(label: string, name: string, within?: Locator): Promise<void> {
     const box = this.control(label, within);
@@ -165,6 +168,27 @@ export class Form {
       if (text.toLowerCase() === name.toLowerCase()) return o.click();
     }
     await option.first().click();
+  }
+
+  /** Fills the form a value from `/` opens, and inserts it. A damage roll goes in as the form starts, with a note. */
+  async fillValue(body: string, notes: string[]): Promise<void> {
+    const form = this.page.locator('.rte-menu--chip .slot-editor');
+    const [kind, ability, adjust] = body.split(':');
+    if (body.startsWith('dc=')) {
+      await this.select('Ability', 'fixed', form);
+      await this.number('DC', body.slice(3), form);
+    } else if (kind === 'dmg') {
+      notes.push(`the damage form isn't filled: {${body}}`);
+    } else {
+      await this.select('Ability', ability!, form);
+      if (adjust) {
+        const total = this.control(kind === 'dc' ? 'DC' : 'Bonus', form);
+        const now = Number((await total.textContent())!.replace('−', '-').replace(/[^\d-]/g, ''));
+        await this.number(kind === 'dc' ? 'DC' : 'Bonus', now + Number(adjust), form);
+      }
+    }
+    // A number's Enter may already have put the value in.
+    if (await form.count()) await form.locator('.slot-editor__foot button').click();
   }
 
   editor = (label: string, within: Locator = this.scope()): Locator => within.locator(`.rte__content[aria-label="${label}"]`).locator('visible=true').first();
@@ -188,7 +212,7 @@ export class Form {
       const link = part.startsWith('{ref:');
       const body = part.slice(1, -1);
       const [key, display] = link ? [body.slice(4).split(' ')[0]!, body.includes(' ') ? body.slice(body.indexOf(' ') + 1) : undefined] : [body, undefined];
-      const item = body.startsWith('atk') ? 'Attack bonus' : body.startsWith('dc=') ? 'Fixed DC' : body.startsWith('dc') ? 'Save DC' : body.startsWith('dmg') ? 'Damage roll' : body.startsWith('mod') ? 'Ability modifier' : 'Proficiency bonus';
+      const item = body.startsWith('atk') ? 'Attack bonus' : body.startsWith('dc') ? 'Save DC' : body.startsWith('dmg') ? 'Damage roll' : body.startsWith('mod') ? 'Ability modifier' : 'Proficiency bonus';
       const trigger = link ? '@' : '/';
       // The menu opens after a space, a chip, or a line's start; elsewhere the author makes room and takes it out again.
       await keys.type(trigger);
@@ -212,13 +236,8 @@ export class Form {
       if (!taken) {
         notes.push(`the ${trigger} menu doesn't offer ${part}`);
         await keys.press('Escape');
-      } else if (!link) {
-        const chip = field.locator('.rte-chip').last();
-        if ((await chip.locator('.rte-chip__words').getAttribute('title')) !== part) {
-          await chip.locator('.rte-chip__words').click();
-          await this.page.getByLabel('Value', { exact: true }).fill(body);
-          await keys.press('Enter');
-        }
+      } else if (!link && body !== 'pb') {
+        await this.fillValue(body, notes);
         await keys.press('End');
       }
       if (made && taken) {
@@ -243,19 +262,7 @@ export class Form {
             if (part.length !== 2) await keys.press('Control+i');
             if (part.length !== 1) await keys.press('Control+b');
           };
-          // A link taken while italic is on comes out plain and turns italic off, so it's put in first and marked after.
-          if (parts[i + 1]?.startsWith('{') && parts[i + 2] === part) {
-            await atom(parts[i + 1]!, source);
-            await keys.press('Shift+ArrowLeft');
-            await this.page.waitForTimeout(40);
-            await toggle();
-            await this.page.waitForTimeout(40);
-            await keys.press('ArrowRight');
-            await this.page.waitForTimeout(40);
-            // What's typed after a marked link is marked too, until the mark is turned off.
-            await toggle();
-            i += 2;
-          } else await toggle();
+          await toggle();
         } else if (part === '\\\n' || part === '\n') await keys.press('Shift+Enter');
         else if (part.startsWith('{')) await atom(part, source);
         else await words(part);

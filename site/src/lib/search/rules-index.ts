@@ -23,7 +23,7 @@ import { conditionIntro } from '#site/rulesets/dnd-5e-2024/lib/condition.ts';
 import { equipmentLines, variantsTable } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
 import { equipmentPreviewCard, type EquipmentPreviewCard } from '#site/rulesets/dnd-5e-2024/lib/equipment-preview.ts';
 import { genericLines } from '../entries/generic.ts';
-import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, type TextRefs } from '../entries/markdown.ts';
+import { escapeMarkdown, renderInlineMarkdown, renderMarkdown, runIn, type TextRefs } from '../entries/markdown.ts';
 import type { PropertyLine } from '../entries/template.ts';
 import type { Registry } from '#lib/registry.ts';
 
@@ -63,7 +63,7 @@ function renderPropertyList(lines: PropertyLine[], refs: TextRefs): string {
 }
 
 function renderRulesText(text: string, refs: TextRefs, label?: string): string {
-  const html = renderMarkdown(label ? `***${escapeMarkdown(label)}.*** ${text}` : text, refs);
+  const html = renderMarkdown(label ? runIn(label, text) : text, refs);
   return `<div class="rules-text">${html}</div>`;
 }
 

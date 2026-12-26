@@ -18,11 +18,19 @@ some fail. Build first with `npm run build`. Browser scripts serve `site/dist` a
 | `reach.ts` | Every line in ten blank forms and set 1: does one press open its card? |
 | `ux-probes.ts` | One check per UI/UX finding a count can show. |
 | `walk.ts` | The walker those use: one interaction at a time, each counted. |
-| `ux-round.ts` | Puts the UI/UX outputs into one results file. |
-| `bugs-round.ts` | Puts the outputs into one results file. |
-| `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. |
+| `ux-round.ts` | Puts the UI/UX outputs into `ux-round-<n>.json`; `ROUND` names the round and `COMMIT` the site it ran on. |
+| `bugs-round.ts` | Puts lens A's outputs into `bugs-round-<n>.json`; `ROUND` names the round and `COMMIT` the site it ran on. |
+| `capture.ts`, `measure-items.ts` | Captures, page heights, and reach. `capture.ts` takes about ten minutes. |
+| `rule-coverage.ts` | Lens B: changes one value at a time, tests each rule of `rules.ts`, works the controls, and counts what the library breaks. |
+| `start-passes.ts` | The values a control starts with or offers, each by working the control; `rule-coverage.ts` runs them too. |
+| `census.ts`, `standards.ts` | Lens C: each kind of value, its standard control, and every place it shows; a kept place counts as approved only when its row says where. `RESULTS` names the round. |
+| `duplicates.ts`, `leftovers.ts`, `verdicts.ts`, `twins.ts` | Lens D: copies, typed lists, and unused code, read from the source, a verdict for each pair, and what a reader sees of them. `RESULTS` names the round; `ONLY` runs one probe of `twins.ts`. |
+| `census-checks.ts`, `behaviour.ts` | Lens C: census rows worked in the built forms, and each number box, menu, and card given the same keys. |
+| `srd-notes.ts` | Opens every SRD entry of each form and counts those with a chip or a Note; `DIST` reads an earlier build, to compare. |
 
-The other scripts here are the rule-coverage and standardization rounds' own; each says how to run it in its first lines.
+A press of the driver waits a moment, since an add takes the cursor to its new box just after it, and typing sooner loses a key.
+
+The other scripts here are the rule-coverage rounds' own; each says how to run it in its first lines.
 
 The random edits in the editor itself run under vitest. Four at once cover 2,000 sequences in about two minutes; keep each to 250, since
 a run holds on to memory:

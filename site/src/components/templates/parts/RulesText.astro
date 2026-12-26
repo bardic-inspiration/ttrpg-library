@@ -11,7 +11,7 @@
 // `:::rules-list` is its table: a list there would open its own preview inside the one it sits in.
 import { Lexer, type Tokens } from 'marked';
 import { listTimelines, splitDirectives, type Segment } from '#lib/directives/parse.ts';
-import { escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
+import { escapeMarkdown, renderMarkdown, runIn, type TextRefs } from '#site/lib/entries/markdown.ts';
 import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
 import { url } from '#site/lib/url.ts';
 import RulesList from '#site/components/rules/RulesList.tsx';
@@ -37,7 +37,7 @@ interface Props {
 }
 
 const { text, label, class: className, refs, directives = false, lists = false, tableDice = false, embedded = false } = Astro.props;
-const source = label ? `***${escapeMarkdown(label)}.*** ${text}` : text;
+const source = label ? runIn(label, text) : text;
 const plain = refs?.plain === true;
 
 type View =

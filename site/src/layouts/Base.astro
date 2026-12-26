@@ -11,6 +11,7 @@ import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
 import '@fontsource/alegreya/500.css';
 import '@fontsource/alegreya/700.css';
+import '@fontsource/alegreya/700-italic.css';
 import '@fontsource/alegreya-sc/400.css';
 import '@fontsource/alegreya-sc/500.css';
 import '@fontsource/alegreya-sc/700.css';
@@ -132,6 +133,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
     )}
   </head>
   <body>
+    <a class="skip-link visually-hidden" href="#main">Skip to content</a>
     {next && <NextNotice />}
     <div class="shell" data-detail={detail ? '' : undefined} data-entry-key={detailKey}>
       <Sidebar registry={registry} ruleset={ruleset} path={path} />
@@ -144,7 +146,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
           </div>
         </header>
         <main class="site-main">
-          <div class="site-main__inner">
+          <div class="site-main__inner" id="main" tabindex="-1">
             {trail && (hasPager ? (
               <div class="detail-nav">
                 <Breadcrumb trail={trail} />

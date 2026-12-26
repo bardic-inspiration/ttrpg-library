@@ -41,6 +41,56 @@
     }
   }
 
+  .create-header .page-hero__eyebrow {
+    overflow-wrap: anywhere;
+  }
+
+  /* A phone's buttons and count, which stay under the top bar as the page scrolls. */
+  .create-bar {
+    position: sticky;
+    inset-block-start: var(--top-bar-block-size);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    /* Narrower buttons, so the buttons and the count share one row on a narrow phone. */
+    --button-padding-inline: var(--space-2xs);
+    min-block-size: var(--create-bar-block-size);
+    background: var(--header-bg);
+    backdrop-filter: blur(var(--header-blur));
+    border-block-end: var(--border-width) solid var(--header-border-color);
+
+    & > .page-hero__buttons {
+      flex: 1;
+      flex-wrap: nowrap;
+      min-inline-size: 0;
+    }
+
+    & .button {
+      flex: none;
+    }
+  }
+
+  /* What a page scrolls to clears the bar too. */
+  html:has(.create-bar) {
+    --header-scroll-padding: calc(var(--top-bar-block-size) + var(--create-bar-block-size) + var(--space-s));
+  }
+
+  .create-start {
+    margin: 0;
+  }
+
+  .create-conflict {
+    margin-block-end: var(--space-s);
+  }
+
+  .create-conflict .callout__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
   /* On the buttons' free side, in whatever room is left, so showing it moves none of them. */
   .create-header__autosaved {
     order: var(--create-autosaved-order);
@@ -61,11 +111,6 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .create-fields {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
   }
   .create-field {
     display: grid;
@@ -93,8 +138,7 @@
   }
   .create-field--prose > .create-field__label,
   .page-field__label,
-  .page-margin__label,
-  .page-card-label {
+  .page-margin__label {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-style: normal;
@@ -209,9 +253,6 @@
     display: inline-flex;
     align-items: baseline;
     gap: var(--space-3xs);
-    & > input {
-      inline-size: var(--slot-number-width);
-    }
   }
   .slot-editor__foot {
     display: flex;
@@ -316,19 +357,9 @@
     color: var(--accent);
     font-weight: var(--font-weight-strong);
   }
-  .neighbours__compare {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--neighbour-width), 1fr));
-    gap: var(--space-m);
-  }
-  .neighbours__borrow {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
 }
 
-/* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and Rescale's dialog. */
+/* Tools (docs/site/create.md#tools): the lock toggles, the parts bin, and the Rescale and Start from dialogs. */
 @layer components {
   .create-compare [data-field] {
     border-radius: var(--radius-1);
@@ -346,7 +377,8 @@
     color: var(--accent);
   }
   .parts-bin,
-  .rescale {
+  .rescale,
+  .archetype {
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -371,14 +403,16 @@
   }
   .parts-bin__type,
   .parts-bin__why,
-  .parts-bin__empty,
-  .neighbours__why {
+  .parts-bin__empty {
     font-size: var(--text-small);
     color: var(--color-text-secondary);
   }
   .parts-bin__status {
     margin: 0;
     min-block-size: var(--space-m);
+  }
+  .archetype p {
+    margin: 0;
   }
   .rescale__changes {
     margin: 0;

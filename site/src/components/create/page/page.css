@@ -23,18 +23,35 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  /* Inline editable text and vocabulary pickers: printed value with a dotted underline. */
+  /* Inline editable text and vocabulary pickers: printed value with the value underline, dotted in the accent. */
   .page-edit-text {
     font: inherit;
     color: inherit;
     background: transparent;
     border: none;
-    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     border-radius: 0;
     padding: 0 var(--space-3xs);
     min-inline-size: var(--space-l);
     max-inline-size: 100%;
     field-sizing: content;
+  }
+
+  /* What a name's rules say, under it in the sheet's heading, in the text's own face and size. */
+  .page-edit-text__notes {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-style: normal;
+    font-weight: var(--font-weight-strong);
+    font-variant: normal;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+    border-inline-start: var(--space-3xs) solid var(--color-accent);
+    padding-inline-start: var(--space-xs);
   }
 
   .page-edit-text:not(.page-edit-text--prose):hover,
@@ -70,6 +87,16 @@
     border-bottom-color: var(--create-accent);
   }
 
+  /* A one-line text with links, and a value the editor marks in text, take the same underline. */
+  .page-form .rte--line .rte__box {
+    border-block-end: var(--create-value-underline) var(--create-accent);
+  }
+
+  .page-form .rte__content .rte-value {
+    text-decoration-style: var(--create-value-style);
+    text-decoration-color: var(--create-accent);
+  }
+
   .page-edit-text--prose {
     border-bottom: none;
     padding: 0;
@@ -82,7 +109,7 @@
     color: inherit;
     background-color: transparent;
     border: none;
-    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     border-radius: 0;
     padding: 0 var(--combobox-mark-room) 0 var(--space-3xs);
     max-inline-size: 100%;
@@ -115,7 +142,7 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     color: inherit;
-    border-bottom: var(--border-width) dotted var(--color-control-border);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     cursor: ns-resize;
     user-select: none;
   }
@@ -140,7 +167,7 @@
   .page-scrub--editing {
     background: transparent;
     border: none;
-    border-bottom: var(--border-width) dotted var(--create-accent);
+    border-bottom: var(--create-value-underline) var(--create-accent);
     border-radius: 0;
     cursor: text;
     user-select: text;
@@ -234,6 +261,26 @@
     }
   }
 
+  /* Beside the line while there's room for both, and under it when there isn't. */
+  .page-line:has(> .page-line__aside) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-4);
+
+    & > .page-line__content {
+      flex: 1 1 60%;
+    }
+  }
+
+  /* Over the line's button, so a press on it opens the card. */
+  .page-line > .page-line__aside {
+    position: relative;
+    margin-inline-start: auto;
+    pointer-events: none;
+    text-align: end;
+  }
+
   /* In running text the line has no box of its own: its button sits in the text. */
   .page-line--inline {
     display: contents;
@@ -249,8 +296,13 @@
     text-align: start;
     white-space: normal;
     margin-inline: calc(-1 * var(--create-line-pad));
-    text-decoration: underline dotted var(--color-control-border);
+    text-decoration: underline var(--create-value-style) var(--create-accent);
     text-underline-offset: var(--space-3xs);
+  }
+
+  /* The edge of a line that opens a card, shown at rest where nothing can hover over it. */
+  .page-line > .page-line__trigger {
+    outline: var(--create-line-rest-edge);
   }
 
   .page-line > .page-line__trigger:hover:not(:disabled) {
@@ -365,10 +417,14 @@
     }
   }
 
-  .page-fields > .page-edit-text--prose,
-  .page-fields > .page-rules-data {
+  /* What isn't a labeled field, such as prose, a set of chips, or an add, takes the card's width. */
+  .page-fields > :not(.page-field) {
     grid-column: 1 / -1;
     min-inline-size: 0;
+  }
+
+  .page-fields > .page-ghost-add {
+    justify-self: start;
   }
 
   .page-field__control {
@@ -432,6 +488,14 @@
     }
   }
 
+  /* An optional text and its ×. */
+  .page-optional-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-xs);
+  }
+
   /* An item of more than one row. */
   .page-row-block {
     display: flex;
@@ -473,32 +537,12 @@
   }
 
   /* Fields inside a card, and the rows and notes the sheets set inline. */
-  .page-card-fields {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-xs);
-  }
-
   .page-inline-row,
   .page-inline-group {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-2xs) var(--space-xs);
-  }
-
-  /* A card's labeled rows line up their controls in one column. */
-  .page-card-row {
-    display: grid;
-    grid-template-columns: var(--create-card-label-width) minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: var(--space-xs);
-  }
-
-  .page-card-row > .page-inline-row {
-    display: flex;
-    min-inline-size: 0;
   }
 
   .page-inline-note {
@@ -550,6 +594,16 @@
     gap: var(--space-xs);
   }
 
+  /* A list inside a card: the open item's fields sit under its line, set off by a rule. */
+  .page-entry-list__editor:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-xs);
+    padding-inline-start: var(--space-xs);
+    border-inline-start: var(--space-3xs) solid var(--create-accent);
+  }
+
   /* A faint add: its words sit where the part would print, whatever room its button takes around them. */
   .button.page-ghost-add {
     align-self: baseline;
@@ -563,6 +617,21 @@
 
   .button.page-ghost-add:hover:not(:disabled) {
     color: var(--create-accent);
+  }
+
+  /* One the entry needs isn't faint: it's the prompt for its value. */
+  .button.page-ghost-add--required {
+    color: var(--create-accent);
+  }
+
+  /*
+   * A control with a problem, underlined where it is, which changes no size. A line's button lies under its text, so
+   * its mark goes under what the line prints.
+   */
+  .page-form [data-invalid]:not(.page-line__trigger),
+  .page-form .page-line__trigger[data-invalid] ~ .page-line__content,
+  .page-form .page-line__trigger[data-invalid] > .page-line__content {
+    box-shadow: var(--create-invalid-shadow);
   }
 
   /* Adds that sit together on one line. */
@@ -636,11 +705,6 @@
     gap: var(--space-xs);
   }
 
-  /* A card whose rows and lists take its width. */
-  .page-card-fields--stretch {
-    align-items: stretch;
-  }
-
   .page-ref-rows {
     flex: 1;
     display: flex;
@@ -649,41 +713,9 @@
     min-inline-size: 0;
   }
 
-  .page-ref-rows__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-3xs) var(--space-xs);
-  }
-
-  /* Items line up in columns: the name, its count or budget, its note, and Remove. */
-  .page-ref-rows--items {
-    display: grid;
-    grid-template-columns: fit-content(60%) auto minmax(0, 1fr) auto;
-    column-gap: var(--space-xs);
-
-    & > * {
-      grid-column: 1 / -1;
-    }
-
-    & > .page-ref-rows__row {
-      display: grid;
-      grid-template-columns: subgrid;
-    }
-
-    & .page-ref-rows__extra {
-      grid-column: 2;
-      white-space: nowrap;
-    }
-
-    & .page-ref-rows__note {
-      grid-column: 3;
-      justify-self: start;
-    }
-
-    & .page-remove {
-      grid-column: 4;
-    }
+  .page-row-actions {
+    display: inline-flex;
+    align-items: center;
   }
 
   /* A damage roll wraps beside its Remove. */
@@ -695,11 +727,6 @@
     & > .page-inline-row {
       min-inline-size: 0;
     }
-  }
-
-  .page-ref-rows__note {
-    font-style: italic;
-    color: var(--color-text-secondary);
   }
 
   /* The library search and its matches. */
@@ -741,6 +768,10 @@
       background: color-mix(in srgb, var(--create-accent) var(--create-line-open-tint), transparent);
       outline: var(--border-width) solid var(--create-accent);
     }
+  }
+
+  .floating.page-editor-card:has(.creature-sheet__skills) {
+    --create-card-width: var(--create-skill-card-width);
   }
 
   .creature-sheet__skills {
@@ -821,11 +852,6 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .creature-sheet .page-ref-rows__row > * {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
   .creature-sheet__lore {
     border-block-start: var(--border-width) solid var(--color-rule);
     padding-block-start: var(--space-s);
@@ -885,6 +911,10 @@
     gap: var(--space-2xs);
   }
 
+  .page-margin__problems-box .page-margin__heading {
+    margin-block: var(--space-s) var(--space-2xs);
+  }
+
   /* A problem's link wraps in the narrow margin: the list outweighs the shared button's fixed height and nowrap. */
   .page-margin__problems .page-margin__problem {
     text-align: start;
@@ -934,8 +964,21 @@
   }
 
   .page-level-track__scroll {
+    --fade-before: 0%;
+    --fade-after: 0%;
+    position: relative;
     max-inline-size: 100%;
     overflow-x: auto;
+    /* A fade at each edge that has more levels past it. */
+    mask-image: linear-gradient(to right, transparent, currentcolor var(--fade-before), currentcolor calc(100% - var(--fade-after)), transparent);
+
+    &[data-more-before] {
+      --fade-before: var(--create-track-fade);
+    }
+
+    &[data-more-after] {
+      --fade-after: var(--create-track-fade);
+    }
   }
 
   .page-level-track__cells,

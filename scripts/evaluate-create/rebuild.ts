@@ -32,7 +32,6 @@ const title = (id: string): string => id.replace(/-/g, ' ').replace(/\b[a-z]/g, 
 /** Everything one rebuild needs to say about itself. */
 class Rebuild {
   readonly notes: string[] = [];
-  private carried: Locator | undefined;
   constructor(readonly form: Form, readonly entry: EntryFile, readonly parts: EntryFile[], readonly url: string) {}
   get stats(): Json { return this.entry.stats; }
   get sheet(): Locator { return this.form.sheet(); }
@@ -57,13 +56,6 @@ class Rebuild {
     this.notes.push(`${label}: no option for ${item.ref}`);
     await options.first().click();
   }
-  async reopen(): Promise<void> {
-    await this.form.press('Save');
-    await this.form.page.waitForTimeout(200);
-    const { id } = await this.form.entry();
-    await this.form.page.goto(`${this.url}dnd-5e-2024/create/${this.form.type}/?draft=${encodeURIComponent(`dnd-5e-2024/${this.form.type}/${id}`)}`);
-    await this.form.ready();
-  }
   /** Sets the toggles of a named group to exactly `on`. */
   async chips(group: string, on: readonly string[], within: Locator): Promise<void> {
     const chips = within.getByRole('group', { name: group, exact: true }).locator('visible=true').first().locator('button[aria-pressed]');
@@ -84,10 +76,6 @@ class Rebuild {
     for (const [i, row] of (rows ?? []).entries()) {
       const label = `${noun} ${i + 1}`;
       await this.form.press(`+ ${noun}`, within);
-      if (!lines && (await within.getByLabel(`${label} kind`, { exact: true }).count()) === 0) {
-        this.notes.push(`the first press of + ${noun} did nothing`);
-        await this.form.press(`+ ${noun}`, within);
-      }
       const at = lines ? this.form.card(`${lines}.${i}`) : within;
       if (lines) await at.waitFor();
       const kinds: Record<string, string> = {
@@ -113,14 +101,6 @@ class Rebuild {
         await this.form.fill(`${label} option list`, String(row.list), at);
         if (row.column) await this.form.fill(`${label} count from column`, String(row.column), at);
       }
-      // Going from Skill picks to Spells carries its "1" along, as a spell pick nobody asked for.
-      if (kind === 'spells' && row.count === undefined) {
-        const carried = at.getByRole('button', { name: `Remove ${label} cantrip or slot-level picks`, exact: true });
-        if (await carried.count()) {
-          this.notes.push(`${label}: changing the kind brought a "Cantrip or slot-level picks 1" along`);
-          if (row.byLevel === undefined) this.carried = carried;
-        }
-      }
       if (kind === 'spells' && row.byLevel) {
         await this.form.select(`${label} form`, 'Always prepared', at);
         const group = `${label} spells by level`;
@@ -141,8 +121,6 @@ class Rebuild {
           await this.form.number(`${group} row ${n + 1} level`, level, at);
           await this.form.number(`${group} row ${n + 1} spell level`, pick, at);
         }
-        if (this.carried) await this.carried.click();
-        this.carried = undefined;
         const cantrips = at.getByRole('button', { name: `Remove ${label} cantrip picks`, exact: true });
         if (await cantrips.count()) await cantrips.click();
       }
@@ -167,7 +145,7 @@ class Rebuild {
       }
       if (option.gp !== undefined) {
         const add = card.getByRole('button', { name: '+ Gold' });
-        if (await add.count()) await add.click();
+        if (await add.count()) { await add.click(); await this.form.settle(); }
         await this.form.number(`Option ${letter} gold (GP)`, option.gp as number, card);
       }
       await this.form.done();
@@ -178,7 +156,9 @@ class Rebuild {
     const parts = this.parts.filter((p) => p.type === 'class-feature');
     for (const [i, part] of parts.entries()) {
       await this.form.press('+ Feature', this.sheet);
-      const card = await this.form.openCard(`${prefix}.${i}`);
+      // A feature moves to its place by level and its card goes with it, so it's read as the one that's open.
+      await this.form.card(`${prefix}.${i}`).or(this.form.page.locator(`[data-card-body^="${prefix}."]`)).first().waitFor();
+      const card = this.form.page.locator(`[data-card-body^="${prefix}."]`);
       await this.form.fill('Feature name', part.name, card);
       const levels = part.stats.levels as (number | { level: number; note?: string })[];
       for (const [n, item] of levels.entries()) {
@@ -219,7 +199,8 @@ const builders: Record<string, Builder> = {
     await r.form.select('Category', { 'fighting-style': 'Fighting Style Feat', general: 'General Feat' }[String(r.stats.category)]!, r.sheet);
     const card = await r.form.openCard('prerequisites');
     if (r.stats.level) {
-      await r.form.press('+ Level', card);
+      // A General feat may start with its level.
+      if (await card.getByRole('button', { name: '+ Level', exact: true }).count()) await r.form.press('+ Level', card);
       await r.form.number('Minimum level', r.stats.level as number, card);
     }
     const requires = s<{ abilities: string[]; min: number } | undefined>(r.stats.requires);
@@ -232,7 +213,7 @@ const builders: Record<string, Builder> = {
     await r.form.done();
     await r.prose('Benefit', r.stats.text);
     for (const [i, benefit] of s<{ name: string; text: string }[]>(r.stats.benefits ?? []).entries()) {
-      await r.form.press(i === 0 ? '+ Named benefits' : '+ Benefit', r.sheet);
+      await r.form.press(i === 0 ? '+ Named benefit' : '+ Benefit', r.sheet);
       const at = await r.form.openCard(`benefits.${i}`);
       await r.form.fill(`Benefit ${i + 1} name`, benefit.name, at);
       await r.prose('Text', benefit.text, at);
@@ -289,8 +270,8 @@ const builders: Record<string, Builder> = {
       const suffix = sizes.length > 1 && i > 0 ? ` ${i + 1}` : '';
       const label = (word: string) => (i === 0 ? word : `${word}${suffix}`);
       await r.form.control(label('Size'), r.sheet).selectOption(size.size);
-      const add = r.sheet.getByRole('button', { name: `+ ${label('Height')}` });
-      if (await add.count()) await add.click();
+      const add = r.sheet.getByRole('button', { name: `Choose a ${label('Height').toLowerCase()}…` });
+      if (await add.count()) { await add.click(); await r.form.settle(); }
       const read = /^about (\d+)–(\d+) feet tall$/.exec(size.height);
       if (read) {
         await r.form.number(`${label('Height')}: most`, read[2]!, r.sheet);
@@ -377,11 +358,6 @@ const builders: Record<string, Builder> = {
         await r.form.done();
       }
       at -= list.options.length;
-      if (list.options.length > 1) {
-        // A new option is offered by `@` only once the draft has been saved and opened again.
-        await r.reopen();
-        r.notes.push('saved and opened the draft again so its options could link each other');
-      }
       // Named first, so one option can link another further down the list.
       for (let j = 0; j < list.options.length; j++, at++) {
         const part = options[at]!;
@@ -390,7 +366,7 @@ const builders: Record<string, Builder> = {
         await r.prose('Prerequisite', pre, c);
         await r.prose('Text', part.stats.text, c);
         if (part.stats.repeatable !== undefined) {
-          await c.locator(`[data-control-path="optionLists.${i}.options.${j}.repeatable-toggle"]`).click();
+          await c.getByRole('button', { name: '+ Repeatable', exact: true }).click();
           await r.prose('Repeatable', part.stats.repeatable, c);
         }
         await r.form.done();
@@ -399,11 +375,8 @@ const builders: Record<string, Builder> = {
     // The margin's rules data: the multiclass training, and any grants.
     if (training.multiclass) {
       card = await r.form.openCard('training.multiclass');
-      if (training.multiclass.armor) await r.chips('Armor', armor(training.multiclass.armor), card);
-      for (const [i, weapon] of (training.multiclass.weapons ?? []).entries()) {
-        await r.form.press('+ Weapon group', card);
-        await r.form.control(`Weapon group ${i + 1}`, card).selectOption(weapon.group);
-      }
+      if (training.multiclass.armor) await r.chips('Armor training', armor(training.multiclass.armor), card);
+      if (training.multiclass.weapons) await r.chips('Weapon proficiencies', training.multiclass.weapons.map((w) => title(w.group).replace(' Weapons', ' weapons')), card);
       await r.form.done();
     }
   },
@@ -415,7 +388,7 @@ const builders: Record<string, Builder> = {
     await r.chips('Classes', s<Ref[]>(r.stats.classes).map((c) => nameOf(c.ref)), card);
     await r.form.done();
     await r.form.control('Casting time unit', r.sheet).selectOption(String(castingTime!.unit));
-    if (castingTime!.trigger) await r.form.fill('Trigger', String(castingTime!.trigger), r.sheet);
+    if (castingTime!.trigger) await r.prose('Trigger', castingTime!.trigger);
     await r.form.chip('or Ritual', r.stats.ritual === true, r.sheet);
     await r.form.control('Range', r.sheet).selectOption(range!.kind === 'distance' ? 'feet' : String(range!.kind));
     if (range!.feet) await r.form.number('Range distance', range!.feet as number, r.sheet);
@@ -441,19 +414,14 @@ const builders: Record<string, Builder> = {
       const at = r.form.card(`statBlocks.${i}`);
       await at.waitFor();
       const lines: Record<string, string> = { typeLine: 'Type line', ac: 'AC', hp: 'HP', speed: 'Speed', resistances: 'Resistances', immunities: 'Immunities', senses: 'Senses', languages: 'Languages', cr: 'CR' };
-      // These fields' labels hold a hint too, so they're found by how the label starts.
-      const field = async (label: string, value: unknown) => {
-        const box = at.locator('label.create-field').filter({ has: r.form.page.locator('.create-field__label', { hasText: new RegExp(`^${label}$`) }) }).first().locator('input');
-        await box.fill(String(value));
-        await box.blur();
-      };
-      await field('Name', block.name);
-      for (const [key, label] of Object.entries(lines)) if (block[key] !== undefined) await field(label, block[key]);
-      for (const [ability, score] of Object.entries(s<Record<string, number>>(block.abilities))) await r.form.fill(ability.toUpperCase(), String(score), at);
-      for (const [key, noun] of [['traits', 'trait'], ['actions', 'action']] as const) {
+      await r.form.fill('Name', String(block.name), at);
+      for (const [key, label] of Object.entries(lines)) if (block[key] !== undefined) await r.form.fill(label, String(block[key]), at);
+      for (const [ability, score] of Object.entries(s<Record<string, number>>(block.abilities))) await r.form.number(ability.toUpperCase(), score, at);
+      for (const [key, noun, section] of [['traits', 'trait', 'Traits'], ['actions', 'action', 'Actions']] as const) {
         for (const [j, item] of s<{ name: string; text: string }[]>(block[key] ?? []).entries()) {
-          await r.form.press(`Add ${noun}`, at);
-          const li = at.getByRole('group', { name: key === 'traits' ? 'Traits' : 'Actions', exact: true }).locator('.repeat-list__item').nth(j);
+          const list = at.getByRole('group', { name: section, exact: true });
+          await r.form.press(`+ ${title(noun)}`, list);
+          const li = list.getByRole('group', { name: `${noun} ${j + 1}`, exact: true });
           await r.form.fill('Name', item.name, li);
           await r.prose('Text', item.text, li);
         }
@@ -482,8 +450,9 @@ const builders: Record<string, Builder> = {
     for (const [i, spell] of spells.entries()) {
       if (i === 0) await r.form.press('+ Spells', r.sheet);
       const card = await r.form.openCard('spells');
-      if (i > 0) await r.search('Add a spell from the library', spell.spell, card);
-      else await r.form.pick('Spell 1', nameOf(spell.spell.ref), card.locator('.page-row').first());
+      const first = card.getByLabel('Spell 1', { exact: true });
+      if (i > 0 || (await first.count()) === 0) await r.search('Add a spell from the library', spell.spell, card);
+      else await r.form.pick('Spell 1', nameOf(spell.spell.ref), card);
       const row = card.getByRole('group', { name: `Spell ${i + 1}`, exact: true });
       if (spell.chargeCost) {
         await r.form.press('+ Charges', row);
@@ -520,7 +489,7 @@ const builders: Record<string, Builder> = {
       for (const [mode, feet] of other) await form.number(`${title(mode)} (ft)`, feet as number, card);
     }
     await form.done();
-    for (const ability of s<string[]>(r.stats.saveProficiencies ?? [])) await sheet.getByTitle(`Proficient in ${ability.toUpperCase()} saves`).click();
+    for (const ability of s<string[]>(r.stats.saveProficiencies ?? [])) await sheet.getByRole('row', { name: new RegExp(`^${ability.toUpperCase()} `) }).getByRole('button', { name: /^Save / }).click();
     if (r.stats.skills) {
       await form.press('+ Skills', sheet);
       const card = await form.openCard('skills');
@@ -567,12 +536,9 @@ const builders: Record<string, Builder> = {
       }
       for (const [i, d] of damage.entries()) {
         const name = `Damage ${i + 1}`;
-        if ((await at.getByRole('group', { name, exact: true }).count()) === 0) await form.press(i === 0 ? '+ Damage' : '+ More damage', at);
+        if ((await at.getByRole('group', { name, exact: true }).count()) === 0) await form.press('+ Damage', at);
         const row = at.getByRole('group', { name, exact: true });
-        const [count, die] = d.dice.split('d');
-        await form.number(`${name} dice`, count!, row);
-        await row.locator('.page-die-pick__trigger').click();
-        await form.page.locator(`.menu__item[aria-label="d${die}"]:visible`).click();
+        await form.fill(`${name}: number of dice`, d.dice, row);
         await form.control(`${name} ability`, row).selectOption(d.ability ?? '');
         await form.control(`${name} type`, row).selectOption(d.type);
         if (d.condition) await form.fill(`${name} condition`, d.condition, row);
@@ -586,6 +552,9 @@ const builders: Record<string, Builder> = {
         await form.control('Recharge', at).selectOption('roll');
         await form.number('Recharges on this roll or higher', String(a.recharge)[0]!, at);
       }
+      // A new save starts with "Half damage.", which not every one has.
+      const half = at.getByRole('button', { name: 'Remove on a success', exact: true });
+      if (!a.onSuccess && (await half.count())) await half.click();
       for (const [field, label] of [['onHit', 'On a hit'], ['onFailure', 'On a failure'], ['onSuccess', 'On a success']] as const) {
         if (!a[field]) continue;
         const add = at.getByRole('button', { name: `+ ${label}`, exact: true });
@@ -595,9 +564,9 @@ const builders: Record<string, Builder> = {
       await r.prose('Text', a.text, at);
       await form.done();
     };
-    for (const [list, section, noun] of [['traits', 'Traits', 'trait'], ['actions', 'Actions', 'action']] as const) {
+    for (const [list, noun] of [['traits', 'Trait'], ['actions', 'Action']] as const) {
       for (const [i, a] of s<Json[]>(r.stats[list] ?? []).entries()) {
-        if ((await sheet.locator(`[data-card-path="${list}.${i}"]`).count()) === 0) await form.press(i === 0 ? `+ ${section}` : `Add ${noun}`, sheet);
+        if ((await sheet.locator(`[data-card-path="${list}.${i}"]`).count()) === 0) await form.press(`+ ${noun}`, sheet);
         await action(`${list}.${i}`, a);
       }
     }
@@ -618,9 +587,9 @@ const builders: Record<string, Builder> = {
     }
     const legendary = c.legendaryActions;
     if (legendary) {
-      await form.press('+ Legendary actions', sheet);
+      await form.press('+ Legendary action', sheet);
       for (const [i, a] of s<Json[]>(legendary.items).entries()) {
-        if (i > 0) await form.press('Add legendary action', sheet);
+        if (i > 0) await form.press('+ Legendary action', sheet);
         await action(`legendary.${i}`, a);
       }
       const at = await form.openCard('legendary-intro');

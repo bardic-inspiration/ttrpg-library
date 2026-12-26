@@ -64,8 +64,8 @@
     --header-search-max-width: none;
     /* Rows of controls in a bar with search, each of which gets its own shelf of books. */
     --header-search-rows: 1;
-    /* The top bar's least height: one row of controls, which a type list's sticky toolbar sits under. */
-    --top-bar-block-size: var(--size-top-bar);
+    /* The top bar's height: one row of controls, its padding, and its rule, which what sticks under it starts below. */
+    --top-bar-block-size: calc(var(--header-search-height) + 2 * var(--space-xs) + var(--border-width));
     /* Anchor scroll offset below the sticky top bar: one row at every width. */
     --header-scroll-padding: calc(var(--top-bar-block-size) + var(--space-s));
     /* The preview notice above the header (docs/workflow.md#deploy). */
@@ -1187,24 +1187,32 @@
     --create-neighbours-flow: row;
     --create-label-width: 7rem;
     --create-label-align: start;
-    --slot-number-width: 5rem;
     --create-gap: var(--space-m);
+    --create-bar-block-size: 3.25rem;
+    --create-invalid-shadow: 0 var(--border-width-strong) 0 var(--color-accent);
     --create-json-height: 20rem;
     --create-problems-height: 12rem;
     --create-dialog-width: 40rem;
     /* The page forms (docs/site/create.md#page-forms): a printed line's hover and open
-       states, an open card's width and its labels', a die to choose, a lock, and a value typed into a table cell. */
+       states, an open card's width, a die to choose, a lock, and a value typed into a table cell. */
     --create-line-radius: var(--radius-tag);
     --create-line-pad: var(--space-3xs);
     --create-line-open-tint: 7%;
+    /* A value to edit: a dotted underline, in --create-accent. A link keeps the page's own, and a problem's is solid. */
+    --create-value-style: dotted;
+    --create-value-underline: var(--border-width) var(--create-value-style);
+    /* The edge of a line that opens a card, at rest. Where the pointer can hover, it shows on hover and focus alone. */
+    --create-line-rest-edge: var(--border-width) solid transparent;
     --create-card-width: 32rem;
-    --create-card-label-width: 4.5rem;
-    --create-skill-width: 13rem;
+    /* A skill's column: its longest name, its bonus, and its chip on one line. Its card is wide enough for two. */
+    --create-skill-width: 15.5rem;
+    --create-skill-card-width: 36rem;
     --create-die-size: 1.5rem;
     --create-lock-size: 0.875rem;
     --create-card-sheet-max: 90dvb;
     --create-chip-pad: 0.1rem;
     --create-remove-size: 0.8rem;
+    --create-track-fade: var(--space-xl);
     /* The most controls a list's row lines up, its × included. */
     --create-row-columns: 5;
     /* A card's labels sit beside their controls and its rows line up; on a phone, labels go over them and rows wrap. */
@@ -1218,6 +1226,12 @@
     --suggest-dot-size: 0.25rem;
     --suggest-you-size: 0.5rem;
     --neighbour-width: 14rem;
+  }
+
+  @media (hover: none) {
+    :root {
+      --create-line-rest-edge: var(--border-width) solid var(--color-rule);
+    }
   }
 
   @media (width <= 51.25rem) {

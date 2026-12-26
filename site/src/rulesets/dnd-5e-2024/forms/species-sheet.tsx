@@ -1,15 +1,15 @@
 // The species create form's sheet (docs/site/create.md#the-species-form):
 // Creature Type, Size (1 or 2 with heights), Speed, intro line, and special traits edited as species-trait components.
 import { slug } from '#lib/check/names.ts';
-import type { Grant, Modifier, Size, SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Size, SpeciesStats } from '#rulesets/dnd-5e-2024/types.ts';
 import Facts from '#site/components/shared/Facts.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
-import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, Optional } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import RangeField from '#site/components/create/page/RangeField.tsx';
-import RulesDataEditor, { type GrantRow, type ModifierRow } from '#site/components/create/page/RulesDataEditor.tsx';
+import { PartRules } from '#site/components/create/page/FeatureCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -18,32 +18,11 @@ import { componentId, partLabel } from '#site/lib/create/components.ts';
 import { speciesIntro } from '#site/rulesets/dnd-5e-2024/lib/species.ts';
 import { blankSpecies, blankTrait, type SpeciesTraitDraft } from './species.ts';
 import type { PageProps } from './types.ts';
+import { optionsOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
-const CREATURE_TYPES: { value: string; label: string }[] = [
-  { value: 'aberration', label: 'Aberration' },
-  { value: 'beast', label: 'Beast' },
-  { value: 'celestial', label: 'Celestial' },
-  { value: 'construct', label: 'Construct' },
-  { value: 'dragon', label: 'Dragon' },
-  { value: 'elemental', label: 'Elemental' },
-  { value: 'fey', label: 'Fey' },
-  { value: 'fiend', label: 'Fiend' },
-  { value: 'giant', label: 'Giant' },
-  { value: 'humanoid', label: 'Humanoid' },
-  { value: 'monstrosity', label: 'Monstrosity' },
-  { value: 'ooze', label: 'Ooze' },
-  { value: 'plant', label: 'Plant' },
-  { value: 'undead', label: 'Undead' },
-];
+const CREATURE_TYPES = optionsOf('creatureType');
 
-const SIZES: { value: Size; label: string }[] = [
-  { value: 'tiny', label: 'Tiny' },
-  { value: 'small', label: 'Small' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'large', label: 'Large' },
-  { value: 'huge', label: 'Huge' },
-  { value: 'gargantuan', label: 'Gargantuan' },
-];
+const SIZES = optionsOf<Size>('size');
 
 /** A height as the SRD prints it, read into its least and most. */
 const HEIGHT = /^about (\d+)(?:–(\d+))? feet tall$/;
@@ -61,7 +40,7 @@ const HEIGHTS: Record<Size, string> = {
 
 /** A size's height: a range in feet, or as typed when it's worded some other way. */
 function HeightField({ label, path, value, size, onChange }: { label: string; path: string; value: string; size: Size; onChange: (height: string) => void }) {
-  if (value === '') return <GhostAdd label={label} path={path} onAdd={() => onChange(HEIGHTS[size])} />;
+  if (value === '') return <GhostAdd required label={label} path={path} onAdd={() => onChange(HEIGHTS[size])} />;
   const read = HEIGHT.exec(value);
   if (!read) return <EditText label={label} wrap path={path} value={value} onChange={(height) => onChange(height ?? '')} />;
   return (
@@ -85,6 +64,9 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
   const updateSize = (index: number, part: Partial<SpeciesStats['sizes'][number]>) => {
     setSizes(sizes.map((s, i) => (i === index ? { ...s, ...part } : s)));
   };
+  /** A new size, with its usual height in place of another size's usual one; a height of the author's own stays. */
+  const setSize = (index: number, size: Size) =>
+    updateSize(index, { size, ...(Object.values(HEIGHTS).includes(sizes[index]!.height) && { height: HEIGHTS[size] }) });
 
   const addSecondSize = () => {
     if (sizes.length >= 2) return;
@@ -92,10 +74,20 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
     setSizes([...sizes, { size: second, height: HEIGHTS[second] }]);
   };
 
-  const removeSize = (index: number) => {
-    if (sizes.length <= 1) return;
-    setSizes(sizes.filter((_, i) => i !== index));
-  };
+
+  const sizeRow = (entry: SpeciesStats['sizes'][number], index: number) => (
+    <span class="page-inline-row" data-control-path={`sizes.${index}`}>
+      {index > 0 && <span>or</span>}
+      <ListPick label={sizes.length > 1 ? `Size ${index + 1}` : 'Size'} path={`sizes.${index}.size`} value={entry.size} options={SIZES.filter((option) => !sizes.some((other, i) => i !== index && other.size === option.value))} onChange={(size) => setSize(index, size as Size)} />
+      <HeightField
+        label={sizes.length > 1 ? `Height ${index + 1}` : 'Height'}
+        path={`sizes.${index}.height`}
+        value={entry.height}
+        size={entry.size}
+        onChange={(height) => updateSize(index, { height })}
+      />
+    </span>
+  );
 
   const setTraits = (next: SpeciesTraitDraft[]) => {
     const parentSlug = slug(draft.name) || 'untitled';
@@ -116,6 +108,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
       <header class="statblock-header">
         <h2 class="statblock-header__name">
           <EditText
+            name
             label="Name"
             path="name"
             value={draft.name}
@@ -137,21 +130,10 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
           <dt>Size</dt>
           <dd data-control-path="sizes">
             <div class="page-rows">
-              {sizes.map((entry, index) => (
-                <div key={index} class="page-inline-row" data-control-path={`sizes.${index}`}>
-                  {index > 0 && <span>or</span>}
-                  <ListPick label={sizes.length > 1 ? `Size ${index + 1}` : 'Size'} path={`sizes.${index}.size`} value={entry.size} options={SIZES} onChange={(size) => updateSize(index, { size: size as Size })} />
-                  <HeightField
-                    label={sizes.length > 1 ? `Height ${index + 1}` : 'Height'}
-                    path={`sizes.${index}.height`}
-                    value={entry.height}
-                    size={entry.size}
-                    onChange={(height) => updateSize(index, { height })}
-                  />
-                  {sizes.length > 1 && <RemoveButton label={`Remove size ${index + 1}`} onClick={() => removeSize(index)} />}
-                </div>
-              ))}
-              {sizes.length < 2 && <GhostAdd label="Second size" onAdd={addSecondSize} />}
+              {sizeRow(sizes[0]!, 0)}
+              <Optional label="Second size" present={sizes.length > 1} onAdd={addSecondSize} onRemove={() => setSizes(sizes.slice(0, 1))}>
+                {sizes[1] && sizeRow(sizes[1], 1)}
+              </Optional>
             </div>
           </dd>
         </>
@@ -237,43 +219,10 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
                 label="Text"
                 path={`traits.${index}.text`}
                 value={trait.stats.text}
-                prose
+                prose="rules"
                 onChange={(text) => update({ ...trait, stats: { ...trait.stats, text: text ?? '' } })}
               />
-              <Field label="Modifiers" stacked>
-                <RulesDataEditor
-                  kind="modifiers"
-                  label="Modifiers"
-                  path={`traits.${index}.modifiers`}
-                  value={trait.stats.modifiers as ModifierRow[] | undefined}
-                  onChange={(modifiers) => {
-                    const nextStats = { ...trait.stats };
-                    if (modifiers && modifiers.length > 0) {
-                      nextStats.modifiers = modifiers as unknown as Modifier[];
-                    } else {
-                      delete nextStats.modifiers;
-                    }
-                    update({ ...trait, stats: nextStats });
-                  }}
-                />
-              </Field>
-              <Field label="Grants" stacked>
-                <RulesDataEditor
-                  kind="grants"
-                  label="Grants"
-                  path={`traits.${index}.grants`}
-                  value={trait.stats.grants as GrantRow[] | undefined}
-                  onChange={(grants) => {
-                    const nextStats = { ...trait.stats };
-                    if (grants && grants.length > 0) {
-                      nextStats.grants = grants as unknown as Grant[];
-                    } else {
-                      delete nextStats.grants;
-                    }
-                    update({ ...trait, stats: nextStats });
-                  }}
-                />
-              </Field>
+              <PartRules path={`traits.${index}`} stats={trait.stats} onChange={(stats) => update({ ...trait, stats })} />
             </Fields>
           )}
         />

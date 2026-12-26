@@ -29,12 +29,14 @@ export interface OptionListProps {
   /** The option in force. */
   selected?: string;
   onPick: (option: ComboOption, index: number) => void;
+  /** Takes the option the pointer is over, which becomes the active one: one row is lit, the one Enter takes. */
+  onActive: (index: number) => void;
   /** Shown when there's no option. */
   empty?: ComponentChildren;
 }
 
 /** A listbox of options, the active one kept in view. A press leaves focus where it is, so the box being typed in keeps its caret. */
-export function OptionList({ id, label, options, active, selected, onPick, empty }: OptionListProps) {
+export function OptionList({ id, label, options, active, selected, onPick, onActive, empty }: OptionListProps) {
   const list = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     list.current?.querySelector('[data-active]')?.scrollIntoView?.({ block: 'nearest' });
@@ -43,7 +45,7 @@ export function OptionList({ id, label, options, active, selected, onPick, empty
   const shown = options.slice(0, MOST);
   return (
     <>
-      <ul class="option-list" role="listbox" id={id} aria-label={label} ref={list}>
+      <ul class="option-list" role="listbox" tabIndex={-1} id={id} aria-label={label} ref={list}>
         {shown.flatMap((option, i) => [
           ...(option.group && option.group !== shown[i - 1]?.group
             ? [<li key={`group-${option.group}`} class="option-list__group" role="presentation">{option.group}</li>]
@@ -56,6 +58,7 @@ export function OptionList({ id, label, options, active, selected, onPick, empty
             aria-selected={option.value === selected || (selected === undefined && i === active)}
             data-active={i === active ? 'true' : undefined}
             onMouseDown={(event) => event.preventDefault()}
+            onMouseMove={() => i !== active && onActive(i)}
             onClick={() => onPick(option, i)}
           >
             <span>{option.label}</span>
@@ -188,7 +191,7 @@ export default function Combobox({ label, value, options, onPick, onText, text, 
         onClick={show}
       />
       <Floating anchor={box} open={open} label={`${label} choices`} trigger="click" placement="auto" topLayer focus={false} class="combobox__list" onClose={() => setOpen(false)}>
-        <OptionList id={`${id}-list`} label={label} options={list} active={active} selected={value} onPick={pick} />
+        <OptionList id={`${id}-list`} label={label} options={list} active={active} selected={value} onPick={pick} onActive={setIndex} />
       </Floating>
     </span>
   );
@@ -246,7 +249,7 @@ export function PickList({ label, find, onPick, onText, placeholder, empty }: Pi
         }}
         attrs={{ autocomplete: 'off', spellcheck: 'false' }}
       />
-      <OptionList id={`${id}-list`} label={label} options={list} active={active} onPick={pick} {...(empty && { empty })} />
+      <OptionList id={`${id}-list`} label={label} options={list} active={active} onPick={pick} onActive={setIndex} {...(empty && { empty })} />
     </div>
   );
 }

@@ -1,14 +1,16 @@
 // The creature create form's sheet (docs/site/create.md#the-creature-form): the creature stat block, edited in place. Every
 // printed line is the detail page's own wording (lib/creature.ts), and every stored value is edited where it prints.
-import { useContext } from 'preact/hooks';
+import { parseSlot } from '#lib/slots.ts';
+import { useContext, useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Action, Ability, CreatureStats, DerivedCreature, Proficiency, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { formatCr } from '#lib/format.ts';
-import Button from '#site/components/shared/Button.tsx';
+import { capitalize } from '#lib/wording/grammar.ts';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import { Chip } from '#site/components/shared/Controls.tsx';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import { namedArmor } from '#rulesets/dnd-5e-2024/armor.ts';
 import { proficiencyMultiplier } from '#rulesets/dnd-5e-2024/derive.ts';
 import { parseToken } from '#rulesets/dnd-5e-2024/tokens.ts';
 import Heading from '#site/components/templates/parts/Heading.tsx';
@@ -21,13 +23,14 @@ import { EditorEnvContext } from '#site/components/create/editor-env.ts';
 import { SuggestContext } from '#site/components/create/suggest-env.ts';
 import { LockContext } from '#site/components/create/lock-env.ts';
 import { ChipSet, CycleChip, ToggleChip } from '#site/components/create/page/Chips.tsx';
-import EditText, { EditList } from '#site/components/create/page/EditText.tsx';
-import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditText, { EditList, OptionalText } from '#site/components/create/page/EditText.tsx';
+import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
+import { Field, Fields, Optional } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
-import RefRows, { type RefRow } from '#site/components/create/page/RefRows.tsx';
+import RefList, { type RefRow } from '#site/components/create/page/RefList.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import {
   abilityRows,
@@ -47,12 +50,18 @@ import { renderInlineMarkdown, type TextRefs } from '#site/lib/entries/markdown.
 import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
-import { Adjusted, ArmorPick, Feet, Field, Optional, SpellRows } from './creature-fields.tsx';
+import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
+import { ArmorPick, DashNumber, Feet, SpellRows, ConditionChips } from './creature-fields.tsx';
 import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
-import { blankAction } from './creature.ts';
+import { blankAction, spellRefs } from './creature.ts';
+import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
 import type { PageProps } from './types.ts';
+import { SENSE_ORDER, SPEED_ORDER } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 
 type ListKey = 'traits' | 'actions' | 'bonusActions' | 'reactions';
+
+/** What a proficiency chip does, which “from DEX” alone doesn't say. */
+const PROFICIENCY_TITLE = 'Proficiency bonus: none, proficient, or expertise';
 
 /** What a line prints, or nothing while the draft can't be read: a half-typed value never takes the sheet down. */
 function safe<T>(print: () => T): T | undefined {
@@ -63,9 +72,10 @@ function safe<T>(print: () => T): T | undefined {
   }
 }
 
-/** Prose as it can print now: a value token still being typed reads as its text, rather than stopping the entry from printing. */
+/** Prose as it can print now: a value token still being typed reads as its text, rather than stopping the entry from printing. A blank
+ * prints as its label. */
 const settled = (text: string | undefined): string | undefined =>
-  text?.replace(/\{([^{}]*)\}/g, (raw, body: string) => (body.startsWith('ref:') || parseToken(body, tables).token ? raw : body));
+  text?.replace(/\{([^{}]*)\}/g, (raw, body: string) => (body.startsWith('ref:') || parseSlot(body) || parseToken(body, tables).token ? raw : body));
 
 const PROSE = ['text', 'onHit', 'onFailure', 'onSuccess', 'onFailureOrSuccess'] as const;
 const settledAction = (action: Action): Action => ({ ...action, name: action.name || 'Unnamed', ...Object.fromEntries(PROSE.flatMap((field) => (action[field] === undefined ? [] : [[field, settled(action[field])]]))) });
@@ -73,7 +83,7 @@ const settledAction = (action: Action): Action => ({ ...action, name: action.nam
 const printed = (line: PropertyLine | undefined, refs: TextRefs | undefined): ComponentChildren =>
   line && (line.markdown ? <span dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(line.value, refs) }} /> : line.value);
 
-export default function CreatureSheet({ draft, onChange, derived, library = [], open }: PageProps) {
+export default function CreatureSheet({ draft, onChange, derived, library = [], open, linked, load }: PageProps) {
   const env = useContext(EditorEnvContext);
   const locks = useContext(LockContext);
   const refs = env?.textRefs;
@@ -91,13 +101,22 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   // The list's own spelling, however the entry was capitalized.
   const alignment = ALIGNMENT_OPTIONS.find((o) => o.value === stats.alignment?.toLowerCase())?.value ?? stats.alignment ?? '';
   const locked = (path: string) => locks?.has(path) === true;
+  const suggest = useContext(SuggestContext);
+
+  /** The AC line's note, and in Gear the armor or shield just picked for it, when it isn't there. */
+  const wear = (note: string | undefined, worn: string | undefined) => {
+    const key = worn ? namedArmor(worn, suggest?.armor ?? [])?.key : undefined;
+    const gear = stats.gear ?? [];
+    const add = key !== undefined && !gear.some((item) => typeof item !== 'string' && item.ref === key);
+    update({ ac: { value: stats.ac?.value ?? 10, note }, ...(add && { gear: [...gear, { ref: key }] }) });
+  };
 
   /** A labeled line whose editor card opens under it; an optional one with nothing to print shows only while open. */
   const line = (path: string, label: string, value: ComponentChildren, editor: ComponentChildren, controls?: readonly string[]) => (
     <>
       <dt>{label}</dt>
       <dd>
-        <EditableLine path={path} label={label} {...(controls && { controls })} editor={<div class="page-card-fields page-card-fields--stretch">{editor}</div>}>
+        <EditableLine path={path} label={label} {...(controls && { controls })} editor={<Fields>{editor}</Fields>}>
           {value || <span class="page-placeholder">none</span>}
         </EditableLine>
       </dd>
@@ -140,15 +159,31 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   };
 
   type SectionPath = ListKey | 'legendary';
-  const actionList = (path: SectionPath, noun: string, items: readonly Action[], setItems: (items: Action[]) => void, derivedList: DerivedCreature['actions'] | undefined, after?: ComponentChildren) => (
+  /** An attack taken as the weapon it's named for, with the weapon added to Gear in the same step. */
+  const arm = (items: readonly Action[], list: (next: Action[]) => Partial<CreatureStats>, at: number, action: Action, key: string) => {
+    const gear = stats.gear ?? [];
+    const carried = gear.some((item) => typeof item !== 'string' && item.ref === key);
+    update({ ...list(items.map((item, i) => (i === at ? action : item))), ...(!carried && { gear: [...gear, { ref: key }] }) });
+  };
+  const actionList = (path: SectionPath, noun: string, items: readonly Action[], listed: (items: Action[]) => Partial<CreatureStats>, derivedList: DerivedCreature['actions'] | undefined, after?: ComponentChildren) => (
     <EntryList<Action>
       path={path}
       label={noun}
       noun={noun}
       items={items}
-      onChange={setItems}
+      onChange={(next) => update(listed(next))}
       summary={(action, i) => actionItem(action, derivedList?.[i], `${path}.${i}`)}
-      render={(action, i, change) => <ActionFields key={`${path}.${i}`} path={`${path}.${i}`} list={path} action={action} derived={d} onChange={change} />}
+      render={(action, i, change) => (
+        <ActionFields
+          key={`${path}.${i}`}
+          path={`${path}.${i}`}
+          list={path}
+          action={action}
+          derived={d}
+          onChange={change}
+          weapons={{ gear: stats.gear, take: (next, key) => arm(items, listed, i, next, key) }}
+        />
+      )}
       actions={(i) => <LockToggle path={`${path}.${i}`} label={`${noun} ${i + 1}`} />}
       {...(after && { after })}
     />
@@ -169,20 +204,44 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     if (!items.length && !after) return null;
     return (
       <section class="action-list">
-        {sectionHeading(title, <GhostAdd label="Add" name={`Add ${noun}`} openPath={`${list}.${items.length}`} onAdd={() => addTo(list)} />)}
-        {actionList(list, noun, items, (next) => update({ [list]: next.length ? next : undefined }), d?.[list], after)}
+        {sectionHeading(title, <GhostAdd label={capitalize(noun)} openPath={`${list}.${items.length}`} onAdd={() => addTo(list)} />)}
+        {actionList(list, noun, items, (next) => ({ [list]: next.length ? next : undefined }), d?.[list], after)}
       </section>
     );
   };
 
   const setSpell = (patch: Partial<NonNullable<CreatureStats['spellcasting']>>) => update({ spellcasting: { ...spell!, ...patch } });
+  /** The "Shows" chips as the spells would set them, once every one of them has loaded. */
+  const shownBy = (casting: CreatureStats['spellcasting']) => {
+    const found = spellRefs(casting).map((ref) => linked?.get(ref)?.stats as SpellStats | undefined);
+    if (found.some((s) => s === undefined)) return undefined;
+    const { save, attack } = spellcastingShows(found as SpellStats[]);
+    return { noSaveDc: save ? undefined : true, includeAttack: attack ? true : undefined };
+  };
+  // The spellcasting before the author changed its spells, held until the old and new spells load: only a change asks for
+  // them. Each chip still reading what the old spells call for follows the new ones; one the author set stays.
+  const followed = useRef<CreatureStats['spellcasting']>(undefined);
+  const setSpells = (patch: Partial<NonNullable<CreatureStats['spellcasting']>>) => {
+    followed.current ??= spell;
+    load?.([...spellRefs(followed.current), ...spellRefs({ ...spell!, ...patch })]);
+    setSpell(patch);
+  };
+  useEffect(() => {
+    const before = followed.current && shownBy(followed.current);
+    const after = before && spell && shownBy(spell);
+    if (!after) return;
+    followed.current = undefined;
+    if (locked('spellcasting')) return;
+    const changed = (['noSaveDc', 'includeAttack'] as const).filter((key) => spell[key] === before[key] && after[key] !== before[key]);
+    if (changed.length) setSpell(Object.fromEntries(changed.map((key) => [key, after[key]])));
+  }, [spellRefs(spell).join(' '), linked]);
   const spellBlock = spell && d && safe(() => spellcastingBlock({ ...stats, spellcasting: { ...spell, note: settled(spell.note) } }, d, names, draft.name.trim() || 'creature', true));
   const spellcasting = spell && (
     <EditableLine
       path="spellcasting"
       label="Spellcasting"
       editor={
-        <div class="page-card-fields page-card-fields--stretch">
+        <Fields>
           <Field label="Ability">
             <ListPick label="Spellcasting ability" path="spellcasting.ability" value={spell.ability} options={ABILITY_OPTIONS} onChange={(ability) => setSpell({ ability: ability as Ability })} />
             <Adjusted
@@ -209,21 +268,15 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             />
           </Field>
           <Field label="Spells">
-            <SpellRows value={spell} records={records('spell')} onChange={setSpell} />
+            <SpellRows value={spell} records={records('spell')} onChange={setSpells} />
           </Field>
-          {spell.note === undefined ? (
-            <GhostAdd label="Note" onAdd={() => setSpell({ note: '' })} />
-          ) : (
-            <EditText label="Note" path="spellcasting.note" prose value={spell.note} onChange={(note) => setSpell({ note })} />
-          )}
-        </div>
+          <OptionalText label="Note" path="spellcasting.note" prose="note" value={spell.note} onChange={(note) => setSpell({ note })} />
+        </Fields>
       }
       actions={
         <>
           <LockToggle path="spellcasting" label="spellcasting" />
-          <Button variant="ghost" onClick={() => update({ spellcasting: undefined })}>
-            Remove
-          </Button>
+          <RemoveFromCard path="spellcasting" onRemove={() => update({ spellcasting: undefined })} />
         </>
       }
     >
@@ -233,10 +286,10 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
   );
   const missing = (
     [
-      ['Traits', 'traits'],
-      ['Actions', 'actions'],
-      ['Bonus actions', 'bonusActions'],
-      ['Reactions', 'reactions'],
+      ['Trait', 'traits'],
+      ['Action', 'actions'],
+      ['Bonus action', 'bonusActions'],
+      ['Reaction', 'reactions'],
     ] as const
   ).filter(([, list]) => !stats[list]?.length && !(list === 'actions' && spell));
 
@@ -250,7 +303,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
     <StatBlock name={`${draft.name || 'New creature'} stat block`} type="creature">
       <header class="statblock-header">
         <h2 class="statblock-header__name">
-          <EditText label="Name" path="name" value={draft.name} placeholder="Creature name" onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
+          <EditText name label="Name" path="name" value={draft.name} placeholder="Creature name" onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
         </h2>
         <div class="statblock-header__subtitle page-inline-row">
           <ListPick label="Size" path="size" value={sizes[0] ?? 'medium'} options={SIZE_OPTIONS} onChange={(size) => update({ size: [size, ...sizes.slice(1)] as CreatureStats['size'] })} />
@@ -269,14 +322,22 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             controls={['size.1', 'swarm']}
             inline
             editor={
-              <div class="page-card-fields">
+              <Fields>
                 <Field label="Or size">
-                  <ListPick label="Or size" path="size.1" value={sizes[1] ?? ''} placeholder="none" options={SIZE_OPTIONS.filter((o) => o.value !== sizes[0])} onChange={(size) => update({ size: (size ? [sizes[0]!, size] : [sizes[0]!]) as CreatureStats['size'] })} />
+                  <Optional
+                    label="Second size"
+                    path="size.1"
+                    present={sizes[1] !== undefined}
+                    onAdd={() => update({ size: [sizes[0] ?? 'medium', sizes[0] === 'small' ? 'medium' : 'small'] as CreatureStats['size'] })}
+                    onRemove={() => update({ size: [sizes[0]!] })}
+                  >
+                    <ListPick label="Or size" path="size.1" value={sizes[1] ?? ''} options={SIZE_OPTIONS.filter((o) => o.value !== sizes[0])} onChange={(size) => update({ size: [sizes[0]!, size] as CreatureStats['size'] })} />
+                  </Optional>
                 </Field>
                 <Field label="Swarm of">
                   <ListPick label="Swarm of" path="swarm" value={stats.swarm ?? ''} placeholder="not a swarm" options={SIZE_OPTIONS} onChange={(swarm) => update({ swarm: (swarm || undefined) as (typeof SIZES)[number] | undefined })} />
                 </Field>
-              </div>
+              </Fields>
             }
           >
             <span class="page-inline-note">Second size, swarm…</span>
@@ -291,8 +352,9 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
             <dd>
               <Scrub label="Armor Class" path="ac" value={stats.ac?.value ?? 10} min={1} max={30} onChange={(value) => update({ ac: { ...stats.ac, value } })} />
 {' '}
-              <ArmorPick note={stats.ac?.note} onChange={(note) => update({ ac: { value: stats.ac?.value ?? 10, note } })} />
+              <ArmorPick note={stats.ac?.note} onChange={wear} />
               <LockToggle path="ac" label="Armor Class" />
+              <Suggest field="armor" onApply={locked('ac') ? undefined : (value) => update({ ac: { ...stats.ac, value } })} />
             </dd>
             <dt>Initiative</dt>
             <dd>
@@ -310,6 +372,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               {d && ` (${d.initiative.score}) `}
               <CycleChip<Proficiency | ''>
                 label="Initiative proficiency"
+                title={PROFICIENCY_TITLE}
                 path="initiative"
                 value={stats.initiative?.proficiency ?? ''}
                 options={[{ value: '', label: 'from DEX' }, { value: 'proficient', label: 'Proficient' }, { value: 'expertise', label: 'Expertise' }]}
@@ -331,15 +394,23 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 label="Other speeds"
                 inline
                 editor={
-                  <div class="page-card-fields">
-                    {(['fly', 'swim', 'climb', 'burrow'] as const).map((mode) => (
-                      <Feet key={mode} label={word('speedMode', mode)} path={`speed.${mode}`} value={speed?.[mode]} onChange={(value) => update({ speed: { ...speed, [mode]: value } })} />
+                  <Fields>
+                    {(SPEED_ORDER).map((mode) => (
+                      <Feet
+                        key={mode}
+                        label={word('speedMode', mode)}
+                        path={`speed.${mode}`}
+                        value={speed?.[mode]}
+                        // Only a creature that flies hovers.
+                        onChange={(value) => update({ speed: { ...speed, [mode]: value, ...(mode === 'fly' && !value && { hover: undefined }) } })}
+                      />
                     ))}
-                    <ToggleChip label="Hover" value={speed?.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />
+                    {/* A stray Hover stays in reach, so it can be turned off. */}
+                    {(speed?.fly || speed?.hover) && <ToggleChip label="Hover" value={speed.hover === true} onChange={(on) => update({ speed: { ...speed, hover: on ? true : undefined } })} />}
                     <Field label="Note">
                       <EditText label="Speed note" value={speed?.note} placeholder="such as 40 ft. (wolf form only)" onChange={(note) => update({ speed: { ...speed, note } })} />
                     </Field>
-                  </div>
+                  </Fields>
                 }
               >
                 {otherSpeeds || <span class="page-inline-note">+ other speeds</span>}
@@ -361,7 +432,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                       <Chip
                         tone="type"
                         pressed={proficient}
-                        title={`Proficient in ${row.ability} saves`}
+                        title={`Proficiency in ${row.ability} saving throws`}
                         onChange={(on) => {
                           const next = ABILITY_IDS.filter((a) => (a === ability ? on : stats.saveProficiencies?.includes(a)));
                           update({ saveProficiencies: next.length ? next : undefined });
@@ -403,6 +474,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                         <Adjusted label={`${label} bonus`} derived={mod + (d?.pb ?? 0) * proficiencyMultiplier(proficiency)} adjust={adjust} onChange={(next) => set(proficiency, next)} />
                         <CycleChip<Proficiency | ''>
                           label={label}
+                          title={PROFICIENCY_TITLE}
                           value={proficiency ?? ''}
                           options={[{ value: '', label: `from ${tables.skills[skill]!.toUpperCase()}` }, { value: 'proficient', label: 'Proficient' }, { value: 'expertise', label: 'Expertise' }]}
                           onChange={(next) => set(next || undefined, adjust)}
@@ -420,16 +492,16 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 'Immunities',
                 defenseValue('Immunities'),
                 <>
-                  <span class="page-card-label">Damage</span>
-                  <ChipSet label="Damage immunities" path="immunities.damage" options={DAMAGE_OPTIONS} value={stats.immunities?.damage} other="Other damage immunity" onChange={(damage) => update({ immunities: { ...stats.immunities, damage: damage.length ? damage : undefined } })} />
-                  <span class="page-card-label">Conditions</span>
-                  <RefRows
-                    label="Conditions"
-                    path="immunities.conditions"
-                    items={stats.immunities?.conditions ?? []}
+                  <Field label="Damage" stacked>
+                    <ChipSet label="Damage immunities" path="immunities.damage" options={DAMAGE_OPTIONS} value={stats.immunities?.damage} other="Other damage immunity" onChange={(damage) => update({ immunities: { ...stats.immunities, damage: damage.length ? damage : undefined } })} />
+                  </Field>
+                  <Field label="Conditions" stacked>
+                    <ConditionChips
+                    value={stats.immunities?.conditions}
                     records={records('condition')}
-                    onChange={(next) => update({ immunities: { ...stats.immunities, conditions: next.length ? (next as { ref: string; note?: string }[]) : undefined } })}
+                    onChange={(conditions) => update({ immunities: { ...stats.immunities, conditions } })}
                   />
+                  </Field>
                 </>,
               )}
             {optional('gear', hasGear) &&
@@ -437,7 +509,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 'gear',
                 'Gear',
                 printed(safe(() => gearLine(stats, names)), refs),
-                <RefRows label="Gear" path="gear.items" items={(stats.gear ?? []) as RefRow[]} records={records('equipment', 'item')} text count onChange={(gear) => update({ gear: gear.length ? gear : undefined })} />,
+                <RefList label="Gear" path="gear.items" rows={(stats.gear ?? []) as RefRow[]} records={records('equipment', 'item')} noted count={999} text={{}} onChange={(gear) => update({ gear: gear.length ? gear : undefined })} />,
                 ['gear.items'],
               )}
             {line(
@@ -445,7 +517,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               'Senses',
               d && safe(() => sensesLine(stats, d)),
               <>
-                {(['darkvision', 'blindsight', 'tremorsense', 'truesight'] as const).map((sense) => (
+                {(SENSE_ORDER).map((sense) => (
                   <Feet key={sense} label={word('sense', sense)} path={`senses.${sense}`} value={senses[sense]} onChange={(value) => update({ senses: { ...senses, [sense]: value } })} />
                 ))}
                 <Field label="Note">
@@ -496,8 +568,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
               {sectionHeading(
                 'Legendary Actions',
                 <GhostAdd
-                  label="Add"
-                  name="Add legendary action"
+                  label="Legendary action"
                   openPath={`legendary.${legendary.items?.length ?? 0}`}
                   onAdd={() => update({ legendaryActions: { ...legendary, items: [...(legendary.items ?? []), blankAction()] } })}
                 />,
@@ -507,23 +578,23 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 label="Legendary action uses"
                 controls={['legendaryActions.uses', 'legendaryActions.usesInLair', 'legendaryActions.intro']}
                 editor={
-                  <div class="page-card-fields page-card-fields--stretch">
+                  <Fields>
                     <Field label="Uses">
                       <Scrub label="Uses" path="legendaryActions.uses" value={legendary.uses} min={1} max={9} onChange={(uses) => update({ legendaryActions: { ...legendary, uses } })} />, in lair{' '}
-                      <Optional label="Uses in lair" path="legendaryActions.usesInLair" value={legendary.usesInLair} max={9} onChange={(usesInLair) => update({ legendaryActions: { ...legendary, usesInLair } })} />
+                      <DashNumber label="Uses in lair" path="legendaryActions.usesInLair" value={legendary.usesInLair} max={9} onChange={(usesInLair) => update({ legendaryActions: { ...legendary, usesInLair } })} />
                     </Field>
-                    <EditText label="Intro" path="legendaryActions.intro" prose value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
-                  </div>
+                    <EditText label="Intro" path="legendaryActions.intro" prose="lore" value={legendary.intro} onChange={(intro) => update({ legendaryActions: { ...legendary, intro } })} />
+                  </Fields>
                 }
                 actions={
-                  <Button variant="ghost" onClick={() => update({ legendaryActions: undefined })}>
+                  <RemoveFromCard path="legendary.0" item={() => document.querySelector('[data-card-path="legendary.0"]')?.parentElement} onRemove={() => update({ legendaryActions: undefined })}>
                     Remove legendary actions
-                  </Button>
+                  </RemoveFromCard>
                 }
               >
                 <PrintedText text={(d && safe(() => legendaryIntro({ ...legendary, intro: settled(legendary.intro) }, d))) || 'Legendary Action Uses'} />
               </EditableLine>
-              {actionList('legendary', 'legendary action', legendary.items ?? [], (items) => update({ legendaryActions: { ...legendary, items } }), d?.legendaryActions?.items)}
+              {actionList('legendary', 'legendary action', legendary.items ?? [], (items) => ({ legendaryActions: { ...legendary, items } }), d?.legendaryActions?.items)}
             </section>
           ) : null}
           {(missing.length > 0 || !spell || !legendary) && (
@@ -532,14 +603,14 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
                 <GhostAdd key={list} label={label} openPath={`${list}.0`} onAdd={() => addTo(list)} />
               ))}
               {!spell && <GhostAdd label="Spellcasting" openPath="spellcasting" onAdd={() => update({ spellcasting: { ability: 'wis' } })} />}
-              {!legendary && <GhostAdd label="Legendary actions" openPath="legendary.0" onAdd={() => update({ legendaryActions: { uses: 3, items: [blankAction()] } })} />}
+              {!legendary && <GhostAdd label="Legendary action" openPath="legendary.0" onAdd={() => update({ legendaryActions: { uses: 3, items: [blankAction()] } })} />}
             </div>
           )}
         </div>
       </div>
 
       <div class="creature-sheet__lore">
-        <EditText label="Description" path="description" prose lore value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
+        <EditText label="Description" path="description" prose="lore" value={draft.description} onChange={(description) => onChange({ ...draft, description })} />
       </div>
     </StatBlock>
   );
@@ -550,7 +621,7 @@ export function CreatureBalance() {
   const env = useContext(SuggestContext);
   const fields = ['ac', 'hp', 'dpr', 'attackBonus', 'saveDc'].filter((field) => {
     const found = env?.field(field);
-    return found && (found.chips.length > 0 || found.percentile);
+    return found && (found.chips.length > 0 || found.percentile || found.uncounted);
   });
   if (fields.length === 0) return <p class="page-margin__empty">Nothing to compare yet.</p>;
   return (
@@ -567,9 +638,10 @@ export function CreatureEntryFields({ draft, onChange }: PageProps) {
   const stats = draft.stats as CreatureStats;
   return (
     <div class="page-margin__field">
-      <span class="page-margin__label">Prose calls it the</span>
+      <span class="page-margin__label" aria-hidden="true">Text calls it the</span>
       <EditText
         label="Short name"
+        title="The short name rules text calls it by"
         path="shortName"
         value={stats.shortName}
         placeholder={shortName({ ...stats, shortName: undefined }, draft.name)}

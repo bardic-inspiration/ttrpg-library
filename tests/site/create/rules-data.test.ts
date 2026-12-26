@@ -148,14 +148,21 @@ describe('every library value', () => {
         });
       }
 
-      const add = [...root.querySelectorAll<HTMLButtonElement>(':scope > .page-rules-data > .page-ghost-add')].at(-1)!;
-      add.click();
+      // Training takes each group once, so what is added beside it is a chip not yet pressed; a table takes a row.
+      const add =
+        kind === 'training'
+          ? root.querySelector<HTMLButtonElement>('button[aria-pressed="false"]')
+          : [...root.querySelectorAll<HTMLButtonElement>(':scope > .page-rules-data > .page-ghost-add')].at(-1);
+      // A class with every group has nothing left to add.
+      expect(add ?? kind === 'training', where).toBeTruthy();
+      add?.click();
       await flush();
       if (kind === 'training') {
         const before = value as TrainingData;
         const after = current as TrainingData;
-        expect(after.armor, where).toEqual(before.armor);
-        expect(after.weapons!.slice(0, -1), where).toEqual(before.weapons ?? []);
+        expect(changes, where).toBe(add ? 1 : 0);
+        expect(after.armor, where).toEqual(expect.arrayContaining(before.armor ?? []));
+        expect(after.weapons ?? [], where).toEqual(expect.arrayContaining(before.weapons ?? []));
       } else {
         expect((current as unknown[]).slice(0, -1), where).toEqual(value);
       }

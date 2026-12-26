@@ -1,7 +1,7 @@
 // The background create form's sheet (docs/site/create.md#the-background-form).
 import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability, BackgroundStats, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import { AbilityChips, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { AbilityChips, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import { Field, Fields } from '#site/components/create/page/Field.tsx';
@@ -10,10 +10,13 @@ import RefPick from '#site/components/create/page/RefPick.tsx';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import { EQUIPMENT_GROUPS } from '#site/components/create/page/RulesDataEditor.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
+import { move } from '#site/lib/move.ts';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { comesInKinds, packageWorth } from './equipment-facts.ts';
 import type { PageProps } from './types.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 /** The skills a background picks from, in the phrase book's order and wording. */
 const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
@@ -25,7 +28,7 @@ function isOriginFeat(record: LibraryRecord): boolean {
   return record.facets?.['stats.category'] === 'origin';
 }
 
-export default function BackgroundSheet({ draft, onChange, library = [] }: PageProps) {
+export default function BackgroundSheet({ draft, onChange, library = [], rules }: PageProps) {
   const stats = (draft.stats ?? {
     abilities: [],
     feat: { ref: '' },
@@ -44,7 +47,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
   const equipNames = new Map(equipment.map((r) => [`equipment/${r.id}`, r.name]));
 
   const feat = stats.feat ?? { ref: '' };
-  const featName = feat.ref ? (featNames.get(feat.ref) ?? feat.ref.replace(/^feat\//, '')) : '';
+  const featName = feat.ref ? refName(feat.ref, featNames) : '';
   const featSummary = featName
     ? `${featName}${feat.note ? ` (${feat.note})` : ''} (see “Feats”)`
     : undefined;
@@ -56,7 +59,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
       : undefined;
 
   const tool = stats.tool ?? { ref: '' };
-  const toolName = tool.ref ? (equipNames.get(tool.ref) ?? tool.ref.replace(/^equipment\//, '')) : '';
+  const toolName = tool.ref ? refName(tool.ref, equipNames) : '';
   const toolWithNote = toolName ? `${toolName}${tool.note ? ` (${tool.note})` : ''}` : '';
   const toolSummary = toolWithNote
     ? tool.choose
@@ -76,20 +79,12 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
     patch({ equipment: options.filter((_, i) => i !== index) });
   };
 
-  const toggleSkill = (id: string, pressed: boolean) => {
-    if (pressed) {
-      if (skills.includes(id) || skills.length >= 2) return;
-      patch({ skills: [...skills, id] });
-    } else {
-      patch({ skills: skills.filter((s) => s !== id) });
-    }
-  };
-
   return (
     <StatBlock name={`${draft.name || 'Background'} background`} type="background">
       <header class="statblock-header">
         <h2 class="statblock-header__name">
           <EditText
+            name
             label="Name"
             path="name"
             value={draft.name}
@@ -115,6 +110,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <dd>
           <EditableLine
             path="feat"
+            empty={!featSummary}
             label="Feat"
             controls={['feat.ref', 'feat.note']}
             editor={
@@ -158,13 +154,16 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <dd>
           <EditableLine
             path="skills"
+            empty={!skillsSummary}
             label="Skill Proficiencies"
             editor={
-              <div class="page-chip-group" role="group" aria-label="Skill Proficiencies">
-                {SKILLS.map((skill) => (
-                  <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skills.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
-                ))}
-              </div>
+              <ChipSet
+                label="Skill Proficiencies"
+                options={SKILLS.map((value) => ({ value, label: vocabularyName('skill', value) }))}
+                value={skills}
+                max={2}
+                onChange={(next) => patch({ skills: next })}
+              />
             }
           >
             {skillsSummary ?? <span class="page-placeholder">Choose two skills</span>}
@@ -175,6 +174,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <dd>
           <EditableLine
             path="tool"
+            empty={!toolSummary}
             label="Tool Proficiency"
             controls={['tool.ref', 'tool.note', 'tool.choose']}
             editor={
@@ -187,7 +187,13 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                   records={equipment}
                   placeholder="Choose a tool…"
                   groups={EQUIPMENT_GROUPS}
-                  onChange={(ref) => patch({ tool: { ...tool, ref } })}
+                  onChange={(ref) => {
+                    const next = { ...tool, ref };
+                    // A tool of several kinds is one kind of it; one picked in its place keeps no such choice.
+                    if (comesInKinds(ref, rules)) next.choose = true;
+                    else if (comesInKinds(tool.ref, rules)) delete next.choose;
+                    patch({ tool: next });
+                  }}
                 />
                 </Field>
                 <Field label="Note">
@@ -237,6 +243,8 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
                 canRemove={options.length > 1}
                 onChange={(nextOption) => updateOption(i, nextOption)}
                 onRemove={() => removeOption(i)}
+                order={{ count: options.length, onMove: (to) => patch({ equipment: move(options, i, to) }) }}
+                worth={packageWorth(option, { rules, records: equipment })}
               />
             ))}
             <GhostAdd
@@ -252,7 +260,7 @@ export default function BackgroundSheet({ draft, onChange, library = [] }: PageP
         <EditText
           label="Description"
           path="description"
-          prose
+          prose="lore"
           value={draft.description ?? ''}
           placeholder="Background description"
           onChange={(description) => onChange({ ...draft, description: description || undefined })}

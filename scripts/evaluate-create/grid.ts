@@ -26,14 +26,14 @@ interface Part {
 const PARTS: Record<string, Part> = {
   condition: { id: 'fading', add: '+ Effect', count: (s) => s.effects.length, card: (i) => `effects.${i}`, box: (i) => `Effect ${i + 1} name`, value: (s, i) => s.effects[i]?.name, remove: () => 'Remove' },
   feat: { id: 'grappler', add: '+ Benefit', count: (s) => s.benefits.length, card: (i) => `benefits.${i}`, box: (i) => `Benefit ${i + 1} name`, value: (s, i) => s.benefits[i]?.name, remove: () => 'Remove' },
-  background: { id: 'feychild', add: /^\+ Equipment option$/, count: (s) => s.equipment.length, card: (i) => `equipment.${i}`, box: (i) => `Add to option ${String.fromCharCode(65 + i)} from the library`, value: (s, i) => s.equipment[i]?.items?.[0], remove: () => 'Remove', unordered: 'its options are lettered and have no move' },
-  equipment: { id: 'hooked-glaive', add: /^\+ Variants?$/, count: (s) => s.variants?.length ?? 0, box: (i) => `Variant ${i + 1} name`, value: (s, i) => s.variants?.[i]?.name, remove: (i) => `Remove variant ${i + 1}`, unordered: 'its variants have no move' },
+  background: { id: 'feychild', add: /^\+ Equipment option$/, count: (s) => s.equipment.length, card: (i) => `equipment.${i}`, box: (i) => `Add to option ${String.fromCharCode(65 + i)} from the library`, value: (s, i) => s.equipment[i]?.items?.[0], remove: () => 'Remove' },
+  equipment: { id: 'hooked-glaive', add: /^\+ Variants?$/, count: (s) => s.variants?.length ?? 0, box: (i) => `Variant ${i + 1} name`, value: (s, i) => s.variants?.[i]?.name, remove: (i) => `Remove variant ${i + 1}` },
   species: { id: 'human', add: '+ Trait', count: (s) => s.traits.length, card: (i) => `traits.${i}`, box: () => 'Trait name', value: (s, i) => s.traits[i]?.ref, remove: () => 'Remove' },
   subclass: { id: 'champion', add: '+ Feature', count: (s) => s.features.length, card: (i) => `features.${i}`, box: () => 'Feature name', value: (s, i) => s.features[i]?.ref, remove: () => 'Remove' },
   class: { id: 'fighter', add: '+ Feature', count: (s) => s.features.length, card: (i) => `features.${i}`, box: () => 'Feature name', value: (s, i) => s.features[i]?.ref, remove: () => 'Remove' },
   spell: { id: 'summon-dragon', add: '+ Stat block', count: (s) => s.statBlocks?.length ?? 0, card: (i) => `statBlocks.${i}`, box: () => 'Name', value: (s, i) => s.statBlocks?.[i]?.name, remove: () => 'Remove', unordered: 'its stat blocks have no move' },
   item: { id: 'crown-of-the-blood-cathedral', add: '+ Modifier', count: (s) => s.modifiers?.length ?? 0, card: (i) => `modifiers.${i}`, box: () => 'Value', value: (s, i) => s.modifiers?.[i]?.value, remove: () => 'Remove', unordered: 'its modifiers and spells have no move' },
-  creature: { id: 'elder-nightlord', add: 'Add trait', count: (s) => s.traits.length, card: (i) => `traits.${i}`, box: () => 'Name', value: (s, i) => s.traits[i]?.name, remove: () => 'Remove' },
+  creature: { id: 'elder-nightlord', add: '+ Trait', count: (s) => s.traits.length, card: (i) => `traits.${i}`, box: () => 'Name', value: (s, i) => s.traits[i]?.name, remove: () => 'Remove' },
 };
 const CELLS = ['blank', 'copy', 'add', 'edit', 'clear', 'reorder', 'remove', 'undo and redo', 'save and reload', 'problem link', 'phone'] as const;
 type Cell = (typeof CELLS)[number];
@@ -68,7 +68,7 @@ async function cells(type: string): Promise<void> {
   };
   const boxOf = async (form: Form, i: number): Promise<{ box: Locator; within: Locator }> => {
     const within = part.card ? await form.openCard(part.card(i)) : form.sheet();
-    return { box: type === 'spell' ? within.locator('label.create-field input').first() : form.control(part.box(i), within), within };
+    return { box: form.control(part.box(i), within), within };
   };
   /** Gives item `i` a value its box can take, and returns what the entry should hold. */
   const write = async (form: Form, i: number, text: string): Promise<void> => {
@@ -176,7 +176,7 @@ async function cells(type: string): Promise<void> {
     if (type === 'item') { row.clear = 'n/a'; return 'n/a: a modifier always holds a number'; }
     if (type === 'background') {
       const { within } = await boxOf(form, n);
-      await form.press(`Remove option ${String.fromCharCode(65 + n)} item 1`, within);
+      await form.press(`Remove Option ${String.fromCharCode(65 + n)} item 1`, within);
     } else await write(form, n, '');
     await pause(form, 120);
     bad.push(...(await readable(form)));
@@ -189,7 +189,18 @@ async function cells(type: string): Promise<void> {
   await cell('reorder', async (bad) => {
     if (part.unordered) return `n/a: ${part.unordered}`;
     const before = await statsOf(form);
-    await form.openCard(part.card!(n));
+    if (!part.card) {
+      // A table's rows move in place.
+      await form.press(`Later: variant ${n + 1}`, form.sheet());
+      await pause(form, 120);
+      if (!holds(part.value(await statsOf(form), n + 1))) bad.push(`item ${n + 2} holds ${JSON.stringify(part.value(await statsOf(form), n + 1))}`);
+      await form.press(`Earlier: variant ${n + 2}`, form.sheet());
+      await pause(form, 120);
+      const moved = same(before, await statsOf(form));
+      if (moved.length) bad.push(`moved down and up again: ${moved.slice(0, 3).join(', ')}`);
+      return;
+    }
+    await form.openCard(part.card(n));
     await form.press(/^Earlier/, form.page.locator('.page-editor-card'));
     await pause(form, 120);
     const after = await statsOf(form);

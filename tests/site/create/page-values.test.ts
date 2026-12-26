@@ -111,6 +111,9 @@ describe('an item’s recharge', () => {
     const { el, state } = sheet('item', item('1d6 + 1 daily at dawn'));
     el.querySelector<HTMLButtonElement>('[data-control-path="charges"]')!.click();
     await flush();
+    // When comes first, then how much, as a creature's recharge reads.
+    const card = el.querySelector('[data-control-path="charges.recharge"]')!;
+    expect(el.querySelector('[aria-label="Recharge time"]')!.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await choose(el, 'Recharge time', 'daily at dusk');
     expect(recharge(state)).toBe('1d6 + 1 daily at dusk');
     await pickDie(el, 'Recharge: die', 'd4');
@@ -189,18 +192,18 @@ describe('a rule’s printed line', () => {
 
 describe('a problem’s words', () => {
   it('names the field and what it wants', () => {
-    expect(problemText('author: must NOT have fewer than 1 characters')).toBe('Author: still empty');
-    expect(problemText('summary: must NOT have fewer than 10 characters')).toBe('Summary: needs at least 10 characters');
-    expect(problemText('stats.feat.ref: must match pattern "^feat/[a-z0-9]+(-[a-z0-9]+)*$"')).toBe('Feat: needs a choice from the library');
-    expect(problemText('stats.level: a general feat has a prerequisite of level 4 or more')).toBe('Level: a general feat has a prerequisite of level 4 or more');
-    expect(problemText('Iron Will: stats.text: must NOT have fewer than 1 characters')).toBe('Iron Will, text: still empty');
+    expect(problemText('author: must NOT have fewer than 1 characters')).toBe('Author: fill this in');
+    expect(problemText('summary: must NOT have fewer than 10 characters')).toBe('Summary: write at least 10 characters');
+    expect(problemText('stats.feat.ref: must match pattern "^feat/[a-z0-9]+(-[a-z0-9]+)*$"')).toBe('Feat: choose one from the library');
+    expect(problemText('stats.level: a general feat has a prerequisite of level 4 or more')).toBe('Level: set it to 4 or more for a general feat');
+    expect(problemText('Iron Will: stats.text: must NOT have fewer than 1 characters')).toBe('Iron Will, text: fill this in');
   });
 
   it('names a missing field, not what holds it', () => {
-    expect(problemText('stats: missing required key "skills"')).toBe('Skills: still empty');
-    expect(problemText('Iron Will: stats: missing required key "levels"')).toBe('Iron Will, levels: still empty');
+    expect(problemText('stats: missing required key "skills"')).toBe('Skills: fill this in');
+    expect(problemText('Iron Will: stats: missing required key "levels"')).toBe('Iron Will, levels: fill this in');
     expect(forms.background!.controlOf!(locate('stats: missing required key "skills"'))).toBe('skills');
-    expect(problemText('stats.baseItem: a weapon needs a baseItem: { "oneOf": [] }')).toBe('Base item: a weapon needs the equipment it is made from');
+    expect(problemText('stats.baseItem: a weapon needs a baseItem: { "oneOf": [] }')).toBe('Base item: choose the equipment this weapon is made from');
   });
 
   it('leaves a message that names no field as it is', () => {

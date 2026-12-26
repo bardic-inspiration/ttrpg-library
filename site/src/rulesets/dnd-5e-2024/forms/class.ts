@@ -1,7 +1,7 @@
 // The class create form (docs/site/create.md#the-class-form). The draft's `stats` is the class's stored stats, every property of
 // `class.schema.json` copied by name. Its `components['class-feature']` holds each feature's draft (`forms/class-feature.ts`), and
 // `components['class-option']` each option's (`forms/class-option.ts`), in the order the option lists name them.
-import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
+import type { Ability, ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { featureControlOf } from '#site/components/create/page/FeatureCard.tsx';
 import { optionControlOf } from '#site/components/create/page/OptionCard.tsx';
 import { isOfficial } from '#rulesets/module.ts';
@@ -12,9 +12,11 @@ import { classOptionComponent, optionListDrafts, OPTION_LIST_FIELDS, storeOption
 import { NO_TRAINING } from './class-training.ts';
 import ClassSheet, { ClassMargin } from './class-sheet.tsx';
 import { prune } from './creature.ts';
-import { toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { sayText, toPlain, withArticle } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import type { SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
+import { draftEntry, entryDraft, envelopeControl, partAt } from './envelope.ts';
 
 /** Every property of the class's stats, as `class.schema.json` lists them, in its order. */
 export const CLASS_FIELDS = [
@@ -49,14 +51,11 @@ export const COLUMN_FIELDS = ['name', 'values'] as const;
 /** Every property of `stats.spellcasting`, as `class.schema.json` lists them. */
 export const SPELLCASTING_FIELDS = ['ability', 'progression', 'cantrips', 'prepared'] as const;
 
-/** Every property of a ref (`ClassFeatureRef`), as `common.schema.json` lists them. */
-const REF_FIELDS = ['ref'] as const;
+/** Every property of a ref (`ClassFeatureRef`, `ClassOptionRef`, `SpellRef`), as `common.schema.json` lists them. */
+export const REF_FIELDS = ['ref'] as const;
 
 /** The stats properties the schema requires: kept while empty, so the schema names what's missing. */
 const REQUIRED = new Set<string>(['primaryAbility', 'hitDie', 'savingThrows', 'skills', 'weapons', 'armor', 'equipment', 'multiclass', 'features', 'subclassLevels', 'training']);
-
-/** The entry-level fields the class form edits through the draft's own fields. */
-const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
 
 /** The levels of a class's table. */
 export const LEVELS = 20;
@@ -73,6 +72,13 @@ export function runEnd(values: readonly unknown[], at: number): number {
 
 /** `values` with `value` from `at` through `end`: what a level gains, it keeps until the next change. */
 export const setRun = <T>(values: readonly T[], at: number, end: number, value: T): T[] => values.map((now, i) => (i >= at && i <= end ? value : now));
+
+/**
+ * Level 1's cantrips set to `value` through `end`, with each later level that had fewer raised to it, so a count never
+ * falls because level 1 was filled in.
+ */
+export const setFirstCantrips = (values: readonly number[], end: number, value: number): number[] =>
+  setRun(values, 0, end, value).map((now) => Math.max(now, value));
 
 /** A new class's stats: the required properties, empty, at a d8 hit die, no armor training, and a level 3 subclass. */
 export const blankClass = (): ClassStats => ({
@@ -102,47 +108,58 @@ export const blankSubclassFeature = (className: string, level: number): ClassFea
   };
 };
 
-/** A new spellcasting: Intelligence, a full caster, preparing as many spells as a full caster's table starts at. */
-export const blankSpellcasting = (): NonNullable<ClassStats['spellcasting']> => ({
-  ability: 'int',
+/** The feat categories any level's feat choice takes. */
+const FEAT_CHOICE = ['origin', 'general'] as const;
+
+/** The feature every class gains at these levels, and what a character picks with it. */
+export const blankAsiFeature = (): ClassFeatureDraft => ({
+  ...blankFeature(4),
+  name: sayText('class.asiName'),
+  stats: {
+    levels: [4, 8, 12, 16],
+    text: sayText('class.asiText', { feat: '{ref:feat/ability-score-improvement}' }),
+    grants: [{ kind: 'feat', categories: [...FEAT_CHOICE] }],
+  },
+});
+
+/** The feature every class gains at level 19. */
+export const blankBoonFeature = (): ClassFeatureDraft => ({
+  ...blankFeature(19),
+  name: sayText('class.boonName'),
+  stats: {
+    levels: [19],
+    text: sayText('class.boonText', { feat: '{ref:feat/boon-of-combat-prowess}' }),
+    grants: [{ kind: 'feat', categories: ['epic-boon', ...FEAT_CHOICE] }],
+  },
+});
+
+/** Whether spells are cast with `ability`: a mental one. */
+const casts = (ability: Ability) => ability === 'int' || ability === 'wis' || ability === 'cha';
+
+/** A new spellcasting: the first of `primary` that casts, else Intelligence, a full caster, preparing as many spells as a full caster's table starts at. */
+export const blankSpellcasting = (primary: readonly Ability[] = []): NonNullable<ClassStats['spellcasting']> => ({
+  ability: primary.find(casts) ?? 'int',
   progression: 'full',
   prepared: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
 });
 
-const pick = <T>(value: unknown, fields: readonly string[]): T | undefined => {
-  if (!value || typeof value !== 'object') return undefined;
-  const source = value as Record<string, unknown>;
-  return Object.fromEntries(fields.filter((key) => key in source).map((key) => [key, structuredClone(source[key])])) as T;
-};
+function pickOptionLists(value: unknown): ClassStats['optionLists'] {
+  const lists = each<NonNullable<ClassStats['optionLists']>[number]>(value, OPTION_LIST_FIELDS);
+  if (Array.isArray(lists)) for (const list of lists) if ('options' in list) list.options = each(list.options, REF_FIELDS);
+  return lists;
+}
 
 export function toDraft(entry: Entry): Draft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    CLASS_FIELDS.filter((key) => key in source).map((key) => {
-      const value = source[key];
-      if (key === 'primaryAbility') return [key, pick(value, PRIMARY_ABILITY_FIELDS)];
-      if (key === 'skills') return [key, pick(value, SKILLS_FIELDS)];
-      if (key === 'equipment') return [key, pickEquipment(value)];
-      if (key === 'features') return [key, Array.isArray(value) ? value.map((ref) => pick(ref, REF_FIELDS)) : []];
-      if (key === 'columns') return [key, Array.isArray(value) ? value.map((column) => pick(column, COLUMN_FIELDS)) : value];
-      if (key === 'spellcasting') return [key, pick(value, SPELLCASTING_FIELDS)];
-      if (key === 'optionLists') {
-        return [key, Array.isArray(value) ? value.map((list) => {
-          const picked = pick<Record<string, unknown>>(list, OPTION_LIST_FIELDS) ?? {};
-          return Array.isArray(picked.options) ? { ...picked, options: picked.options.map((ref) => pick(ref, REF_FIELDS)) } : picked;
-        }) : value];
-      }
-      if (key === 'spells') return [key, Array.isArray(value) ? value.map((ref) => pick(ref, REF_FIELDS)) : value];
-      return [key, structuredClone(value)];
-    }),
-  ) as unknown as ClassStats;
-  return {
-    name: entry.name,
-    summary: entry.summary,
-    ...(entry.description !== undefined && { description: entry.description }),
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OWN.has(key))),
-  };
+  const stats = pick<ClassStats>(entry.stats, CLASS_FIELDS);
+  if ('primaryAbility' in stats) stats.primaryAbility = pick(stats.primaryAbility, PRIMARY_ABILITY_FIELDS);
+  if ('skills' in stats) stats.skills = pick(stats.skills, SKILLS_FIELDS);
+  if ('equipment' in stats) stats.equipment = pickEquipment(stats.equipment);
+  if ('features' in stats) stats.features = each(stats.features, REF_FIELDS);
+  if ('columns' in stats) stats.columns = each(stats.columns, COLUMN_FIELDS);
+  if ('spellcasting' in stats) stats.spellcasting = pick(stats.spellcasting, SPELLCASTING_FIELDS);
+  if ('optionLists' in stats) stats.optionLists = pickOptionLists(stats.optionLists);
+  if ('spells' in stats) stats.spells = each(stats.spells, REF_FIELDS);
+  return entryDraft(entry, stats);
 }
 
 /** A column as saved: its name and every cell, an emptied cell kept in place as "" so the next ones don't shift a level. */
@@ -217,18 +234,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
       return value === undefined ? [] : [[key, value]];
     }),
   );
-  return {
-    ...draft.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: meta.type,
-    id: meta.id,
-    name: draft.name,
-    summary: draft.summary,
-    ...(draft.description !== undefined && draft.description !== '' && { description: draft.description }),
-    stats,
-    meta: meta.meta,
-  };
+  return draftEntry(draft, meta, stats);
 }
 
 /** The build output the class form reads: every library spell as its spell list's row, for the spell list. */
@@ -305,22 +311,22 @@ export function controlOf(message: string): string | undefined {
   if (equip) return `equipment.${equip[1]}`;
   if (/^stats\.equipment\b/.test(message)) return 'equipment';
 
-  const rules = /^stats\.(grants|training)\.(start|multiclass)\b/.exec(message);
-  if (rules) return `${rules[1]}.${rules[2]}`;
-  const rulesAny = /^stats\.(grants|training)\b/.exec(message);
-  if (rulesAny) return `${rulesAny[1]}.start`;
+  const grants = /^stats\.grants(?:\.(start|multiclass))?\b/.exec(message);
+  if (grants) return `grants.${grants[1] ?? 'start'}`;
+  if (/^stats\.training\.multiclass\b/.test(message)) return 'training.multiclass';
+  // The starting class's training is the sheet's armor and weapons.
+  if (/^stats\.training\.start\.weapons\b/.test(message)) return 'weapons';
+  if (/^stats\.training\b/.test(message)) return 'armor';
 
   const statField = /^stats\.(hitDie|savingThrows|weapons|armor|tools|multiclass|subclassLevels)\b/.exec(message);
   if (statField) return statField[1];
-  const own = /^(name|summary|description|author)\b/.exec(message);
-  if (own) return own[1];
-  return optionControlOf(message) ?? featureControlOf(message);
+  return envelopeControl(message) ?? optionControlOf(message) ?? featureControlOf(message);
 }
 
 /** The feature or option component whose editor card is open, for Copy JSON; an option is found through the class's lists. */
 export function componentAt(open: string, components: readonly Entry[], entry?: Entry): Entry | undefined {
-  const feature = /^features\.(\d+)$/.exec(open);
-  if (feature) return components.filter((c) => c.type === 'class-feature')[Number(feature[1])];
+  const feature = partAt('features', 'class-feature')(open, components);
+  if (feature) return feature;
   const option = /^optionLists\.(\d+)\.options\.(\d+)$/.exec(open);
   if (!option) return undefined;
   const lists = ((entry?.stats ?? {}) as Partial<ClassStats>).optionLists ?? [];
@@ -350,7 +356,7 @@ const module: PageFormModule = {
     return { list: optionLists.map((list) => list.name).filter(Boolean), column: columns.map((column) => column.name).filter(Boolean) };
   },
   Sheet: ClassSheet,
-  margin: ClassMargin,
+  marginPanels: [{ id: 'rules', title: 'Rules data', Panel: ClassMargin }],
 };
 
 export default module;

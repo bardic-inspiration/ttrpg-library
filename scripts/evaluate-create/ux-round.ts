@@ -1,11 +1,12 @@
 // Puts the runs of lens E (issue #925) into one results file, the baseline a later round compares with.
-//   RUNS=snapshots/evaluate OUT=tests/fixtures/create/ux-round-1.json npx tsx scripts/evaluate-create/ux-round.ts
+//   ROUND=2 COMMIT=<sha> npx tsx scripts/evaluate-create/ux-round.ts
 // RUNS holds the scripts' own outputs (`tasks.json`, `keyboard.json`, `reach.json`, `ux-probes.json`) and `ux-judged.json`, the scores, the
 // verdict on each message, and whether each task's entry keeps the rules its goal calls for, all by hand.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RUNS = process.env.RUNS ?? 'snapshots/evaluate';
+const ROUND = Number(process.env.ROUND ?? 1);
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(RUNS, name), 'utf8')) as T;
 interface Row { task: number; width: number; finished: boolean; interactions: number; detours: { interactions: number }[]; offScreen: string[]; cursorLost: string[]; rawSyntax: unknown[]; validator: { errors: string[]; warnings: string[] } }
 const tasks = read<Row[]>('tasks.json');
@@ -29,7 +30,7 @@ const at = (width: number) => {
   };
 };
 const summary = { tasks: { 1440: at(1440), 390: at(390) }, reach: Object.fromEntries(Object.entries(reach).map(([w, r]) => [w, `${r.inView} of ${r.lines}`])), probes: `${probes.filter((p) => p.holds).length} of ${probes.length} hold` };
-const result = { lens: 'E (UI/UX)', round: 1, issue: 925, commit: process.env.COMMIT ?? '5e561d8', set: 'tests/fixtures/create/set-1.json', summary, ...judged, tasks, keyboard: read<object>('keyboard.json'), reach, probes };
-const out = process.env.OUT ?? 'tests/fixtures/create/ux-round-1.json';
+const result = { lens: 'E (UI/UX)', round: ROUND, issue: 925, commit: process.env.COMMIT ?? '5e561d8', set: 'tests/fixtures/create/set-1.json', summary, ...judged, tasks, keyboard: read<object>('keyboard.json'), reach, probes };
+const out = process.env.OUT ?? `tests/fixtures/create/ux-round-${ROUND}.json`;
 writeFileSync(out, JSON.stringify(result, null, 2) + '\n');
 console.log(out, JSON.stringify(summary, null, 1));

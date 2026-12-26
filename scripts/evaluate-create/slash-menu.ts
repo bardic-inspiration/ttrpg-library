@@ -9,7 +9,7 @@ import { openLab, type Form } from './driver.ts';
 
 /** A prose field of each form, opened from a blank page, and where the entry keeps it. */
 const FIELDS: Record<string, { label: string; open?: (form: Form) => Promise<unknown>; text: (stats: Record<string, any>) => string | undefined }> = {
-  creature: { label: 'Text', open: async (f) => { await f.press('+ Traits', f.sheet()); await f.openCard('traits.0'); }, text: (s) => s.traits?.[0]?.text },
+  creature: { label: 'Text', open: async (f) => { await f.press('+ Trait', f.sheet()); await f.openCard('traits.0'); }, text: (s) => s.traits?.[0]?.text },
   spell: { label: 'Effect', text: (s) => s.effect },
   item: { label: 'Effect', text: (s) => s.effect },
   equipment: { label: 'Rules text', text: (s) => s.text },
@@ -79,6 +79,8 @@ async function one(form: Form, type: string, item: string, place: Place, way: (t
     for (let n = await chips(); n > 0; n--) await field.locator('.rte-chip__remove').first().click();
     if (await chips()) bad.push('× left a chip');
   } else if (way === 'Backspace' || way === 'Delete') {
+    // Ctrl+Home and Ctrl+End don't leave a selected blank, so an arrow does first.
+    if (await field.locator('.ProseMirror-selectednode').count()) await keys.press('ArrowLeft');
     await caret(way === 'Backspace' ? 'Control+End' : 'Control+Home');
     // Until it's empty, or a dozen presses in a row change nothing.
     for (let i = 0, still = 0, was = ''; i < 260 && still < 12; i++) {

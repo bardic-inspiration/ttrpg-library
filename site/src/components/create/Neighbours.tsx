@@ -1,6 +1,6 @@
 // The neighbours strip (docs/site/create.md#suggestions): the three library entries nearest the draft, each with its numbers
-// beside the draft's, the ones that differ marked. Compare opens the draft and the neighbour side by side; Borrow takes one
-// of its parts into the draft.
+// beside the draft's, the ones that differ marked. Compare opens the page's Compare with the neighbour as its other side;
+// Take opens the neighbour's parts list.
 import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import Button from '#site/components/shared/Button.tsx';
@@ -8,34 +8,18 @@ import Dialog from '#site/components/shared/Dialog.tsx';
 import type { Neighbour } from '#site/lib/create/suggestions.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 
-export interface BorrowOption {
-  /** "Trait: Regeneration". */
-  label: string;
-  /** Why it can't be taken into the draft, when it can't. */
-  disabled?: string;
-  take: () => void;
-}
-
 export interface NeighboursProps {
   neighbours: Neighbour[];
   /** Fetches a neighbour's full entry. */
   load: (id: string) => Promise<Entry | undefined>;
-  /** The stat block of an entry, drawn as the preview draws it. */
-  render: (entry: Entry) => ComponentChildren;
-  /** The draft's own stat block, for the comparison. */
-  draft: ComponentChildren;
-  /** What of a neighbour's entry can be borrowed; none for a type that borrows nothing. */
-  borrowable?: (entry: Entry) => BorrowOption[];
+  onCompare: (id: string) => void;
+  /** The parts of a neighbour's entry that can be taken; none for a type that takes nothing. */
+  parts?: (entry: Entry) => ComponentChildren;
 }
 
-export default function Neighbours({ neighbours, load, render, draft, borrowable }: NeighboursProps) {
-  const [open, setOpen] = useState<{ entry: Entry; mode: 'compare' | 'borrow' }>();
+export default function Neighbours({ neighbours, load, onCompare, parts }: NeighboursProps) {
+  const [open, setOpen] = useState<Entry>();
   if (neighbours.length === 0) return null;
-  const pick = async (id: string, mode: 'compare' | 'borrow') => {
-    const entry = await load(id);
-    if (entry) setOpen({ entry, mode });
-  };
-  const options = open?.mode === 'borrow' && borrowable ? borrowable(open.entry) : [];
   return (
     <section class="neighbours" aria-label="Nearest library entries">
       <ul class="neighbours__list">
@@ -51,36 +35,23 @@ export default function Neighbours({ neighbours, load, render, draft, borrowable
               ))}
             </dl>
             <span class="neighbours__actions">
-              <Button onClick={() => pick(row.id, 'compare')}>Compare</Button>
-              {borrowable && <Button onClick={() => pick(row.id, 'borrow')}>Borrow</Button>}
+              <Button onClick={() => onCompare(row.id)}>Compare</Button>
+              {parts && <Button onClick={async () => setOpen(await load(row.id))}>Take</Button>}
             </span>
           </li>
         ))}
       </ul>
-      <Dialog id="create-neighbour" class="create-dialog" label={open?.mode === 'borrow' ? 'Borrow' : 'Compare'} open={open !== undefined} onClose={() => setOpen(undefined)}>
-        {open?.mode === 'compare' && (
-          <div class="neighbours__compare">
-            <div>{draft}</div>
-            <div>{render(open.entry)}</div>
-          </div>
-        )}
-        {open?.mode === 'borrow' && (
-          <>
-            <h2>Borrow from {open.entry.name}</h2>
-            {options.length === 0 ? <p>Nothing here to borrow.</p> : (
-              <ul class="neighbours__borrow">
-                {options.map((option) => (
-                  <li key={option.label}>
-                    <Button disabled={option.disabled !== undefined} onClick={() => { option.take(); setOpen(undefined); }}>{option.label}</Button>
-                    {option.disabled && <span class="neighbours__why"> {option.disabled}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
-        <Button onClick={() => setOpen(undefined)}>Close</Button>
-      </Dialog>
+      {parts && (
+        <Dialog id="create-neighbour" class="create-dialog" label="Take" open={open !== undefined} onClose={() => setOpen(undefined)}>
+          {open && (
+            <div class="parts-bin">
+              <h2>Take from {open.name}</h2>
+              {parts(open)}
+            </div>
+          )}
+          <Button onClick={() => setOpen(undefined)}>Close</Button>
+        </Dialog>
+      )}
     </section>
   );
 }

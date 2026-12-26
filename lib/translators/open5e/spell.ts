@@ -102,7 +102,7 @@ const vocabularyKey = (vocabulary: string, display: string): string | undefined 
 
 /** Reads range_text as rangeLine writes it (site/src/rulesets/dnd-5e-2024/lib/spell.ts). */
 function readRange(text: string): SpellStats['range'] | undefined {
-  const area = /^(.*) \((\d+)-foot (\w+)\)$/.exec(text);
+  const area = /^(.*) \((\d+)-foot (\w+)(?:, (\d+) (?:feet|foot) (wide|high))?\)$/.exec(text);
   const base = area ? (area[1] ?? '') : text;
   let range: SpellStats['range'] | undefined;
   const feet = /^(\d+) (?:feet|foot)$/.exec(base);
@@ -113,7 +113,7 @@ function readRange(text: string): SpellStats['range'] | undefined {
   else if (kind) range = { kind };
   if (!range) return undefined;
   const shape = area && vocabularyKey('areaShape', area[3] ?? '');
-  if (area && shape) range.area = { shape, size: Number(area[2]) };
+  if (area && shape) range.area = { shape, size: Number(area[2]), ...(area[4] && { [area[5] === 'wide' ? 'width' : 'height']: Number(area[4]) }) };
   return area && !shape ? undefined : range;
 }
 

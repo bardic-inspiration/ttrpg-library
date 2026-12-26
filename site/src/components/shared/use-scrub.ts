@@ -57,7 +57,8 @@ export function useScrub({ value, min, max, onChange, onPress, grab }: ScrubOpti
           if (Math.abs(event.clientY - p.y) < SCRUB_THRESHOLD) return;
           p.scrub = startScrub(min, max, value, event.clientY, event.timeStamp);
           (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-          if (event.pointerType !== 'touch') (document.activeElement as HTMLElement | null)?.blur();
+          // Takes focus from a box, but not from the dragged number itself: a panel closes once focus has left it.
+          if (event.pointerType !== 'touch' && document.activeElement !== event.currentTarget) (document.activeElement as HTMLElement | null)?.blur();
           document.getSelection()?.removeAllRanges();
           setScrubbing(true);
           return;

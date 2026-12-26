@@ -12,7 +12,7 @@ import type { Registry } from '#lib/registry.ts';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Entry } from '#site/lib/data/library.ts';
 import { rescale } from '#site/lib/create/rescale.ts';
-import { isLocked, keepLocked, locksOf, partsOf, remapLocks, takePart, takes, toggleLock, whyNot } from '#site/lib/create/tools.ts';
+import { isLocked, keepLocked, locksOf, partsOf, remapLocks, takePart, takes, toggleLock, whyNot, type Part } from '#site/lib/create/tools.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import { checkBundle, fixtures } from './helpers.ts';
 
@@ -22,14 +22,19 @@ const context = contextFromBundle(checkBundle(), ruleset, registryJson as unknow
 const errors = (entry: Entry) => checkEntry(entry, context).filter((issue) => issue.level === 'error');
 const stats = (draft: { stats: unknown }) => draft.stats as CreatureStats;
 
+/** A value as JSON, with what its text calls the source creature and the taking one read as one word. */
+const nameless = (value: unknown, part: Part, to: string): string =>
+  part.calls ? JSON.stringify(value).replace(new RegExp(`\\b(${part.calls}|${to})\\b`, 'gi'), '§') : JSON.stringify(value);
+
 describe('the parts bin', () => {
-  it("takes the Troll's Regeneration into a draft unchanged", () => {
+  it("takes the Troll's Regeneration into a draft, leaving the draft it was given alone", () => {
     const troll = read('creature', 'troll');
     const part = partsOf(troll).find((p) => p.name === 'Regeneration')!;
     expect(part.kind).toBe('trait');
     const draft = forms.creature!.blank!();
     const taken = takePart(draft, 'creature', part);
-    expect(stats(taken).traits).toEqual([troll.stats && (troll.stats as CreatureStats).traits!.find((t) => t.name === 'Regeneration')]);
+    const original = (troll.stats as CreatureStats).traits!.find((t) => t.name === 'Regeneration')!;
+    expect(stats(taken).traits).toEqual([{ ...original, text: (original as { text: string }).text.replace(/\btroll\b/g, 'creature') }]);
     expect(stats(draft).traits).toBeUndefined();
   });
 
@@ -57,7 +62,7 @@ describe('the parts bin', () => {
           const next = takePart(draft, type, part);
           expect(next).not.toBe(draft);
           const entry = form.toEntry(next, { ruleset: base.ruleset, type, id: base.id, author: base.author, meta: base.meta });
-          expect(JSON.stringify(entry.stats)).toContain(JSON.stringify(part.value));
+          expect(nameless(entry.stats, part, 'jackal')).toContain(nameless(part.value, part, 'jackal'));
           taken += 1;
         }
       }
@@ -80,7 +85,7 @@ describe('the parts bin', () => {
     const lord = read('creature', 'elder-nightlord');
     const part = partsOf(lord).find((p) => p.kind === 'legendary action')!;
     const taken = takePart(forms.creature!.blank!(), 'creature', part);
-    expect(stats(taken).legendaryActions).toEqual({ uses: 3, items: [part.value] });
+    expect(nameless(stats(taken).legendaryActions, part, 'creature')).toBe(nameless({ uses: 3, items: [part.value] }, part, 'creature'));
   });
 });
 
@@ -153,6 +158,18 @@ describe('rescale', () => {
     expect(troll).toEqual(copy);
     expect(result.changes.length).toBeGreaterThan(0);
     expect(result.changes[0]!.label).toBe('Challenge rating');
+  });
+
+  it('keeps an AC that comes from armor, and says so', () => {
+    const armor = [{ key: 'equipment/plate-armor', name: 'Plate Armor', ac: 18 }];
+    const troll = { ...(read('creature', 'troll').stats as CreatureStats), ac: { value: 18, note: 'plate armor' } };
+    const result = rescale(troll, 1, balance, tables, () => false, armor);
+    expect(result.stats.ac.value).toBe(18);
+    expect(result.changes.map((c) => c.label)).not.toContain('Armor Class');
+    expect(result.kept).toEqual({ ac: 18, gives: 18, armor: ['plate armor'] });
+    const off = rescale({ ...troll, ac: { value: 16, note: 'plate armor' } }, 1, balance, tables, () => false, armor);
+    expect(off.stats.ac.value).toBe(16);
+    expect(off.kept).toMatchObject({ ac: 16, gives: 18 });
   });
 
   it('changes nothing for a creature already inside the target row', () => {

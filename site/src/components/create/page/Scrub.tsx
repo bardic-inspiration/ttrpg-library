@@ -1,5 +1,6 @@
 // Scrubbable number or stepped value printed in a page form's text (docs/site/create.md#page-forms): drag up or down, as the site's
-// number field does (shared/use-scrub.ts), step with ArrowUp/ArrowDown (Shift for 10), or click/type a value directly.
+// number field does (shared/use-scrub.ts), step with ArrowUp/ArrowDown (Shift for 10), on the number or in its open box, or click/type a value directly.
+// Escape, and a box left empty, give back the number it had when the box opened.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useScrub } from '#site/components/shared/use-scrub.ts';
 
@@ -18,6 +19,8 @@ export interface ScrubProps<T extends string | number = number> {
   min?: number;
   max?: number;
   step?: number;
+  /** A fraction is a value too: what is typed is kept, not rounded to a step. */
+  decimal?: boolean;
   /** Fixed ordered values to scrub through by index (e.g. Cantrip, 1..9). */
   steps?: readonly (T | ScrubStep<T>)[];
   /** Formats the printed text when not editing. */
@@ -44,6 +47,7 @@ export default function Scrub<T extends string | number = number>({
   min,
   max,
   step = 1,
+  decimal,
   steps,
   format,
   class: extra,
@@ -56,14 +60,30 @@ export default function Scrub<T extends string | number = number>({
   const closed = useRef(false);
   /** Whether a key typed on the number opened it: what is typed next follows that key instead of replacing it. */
   const typed = useRef(false);
+  /** The value when the box opened. */
+  const had = useRef(value);
 
   const normalized = steps ? normalizeSteps(steps) : undefined;
   const currentIndex = normalized ? Math.max(0, normalized.findIndex((s) => s.value === value)) : 0;
-  const display = normalized
-    ? (normalized[currentIndex]?.label ?? String(value))
-    : format
-      ? format(value)
-      : String(value);
+  const print = (next: T) => (normalized ? (normalized.find((s) => s.value === next)?.label ?? String(next)) : String(next));
+  const display = normalized || !format ? print(value) : format(value);
+  const numberIn = (raw: string) => (raw.trim() === '' ? Number.NaN : Number(raw.trim().replace('−', '-')));
+  /** Where a value, or the text in the box, stands among the steps. */
+  const indexOf = (raw: string) => {
+    const lower = raw.trim().toLowerCase();
+    const found = normalized!.findIndex((s) => s.label.toLowerCase() === lower || String(s.value).toLowerCase() === lower);
+    if (found >= 0) return found;
+    // A number past either end of numbered steps is that end.
+    const n = numberIn(raw);
+    const first = normalized![0]!.value;
+    const last = normalized![normalized!.length - 1]!.value;
+    if (typeof first === 'number' && n < first) return 0;
+    if (typeof last === 'number' && n > last) return normalized!.length - 1;
+    return -1;
+  };
+  const change = (next: T) => {
+    if (next !== value) onChange(next);
+  };
 
   // Before the next key, which would otherwise land on the number and start over.
   useLayoutEffect(() => {
@@ -74,52 +94,50 @@ export default function Scrub<T extends string | number = number>({
     else input.select();
   }, [editing]);
 
-  const stepBy = (delta: number) => {
+  /** `delta` steps on from the value, or from what is typed in the open box. */
+  const stepBy = (delta: number, from = '') => {
     if (normalized) {
-      const nextIdx = clamp(currentIndex + delta, 0, normalized.length - 1);
-      const next = normalized[nextIdx];
-      if (next && next.value !== value) onChange(next.value);
-      return;
+      const at = indexOf(from);
+      const next = normalized[clamp((at < 0 ? currentIndex : at) + delta, 0, normalized.length - 1)]!.value;
+      change(next);
+      return next;
     }
-    const num = typeof value === 'number' ? value : Number(value);
-    if (Number.isNaN(num)) return;
-    const next = clamp(num + delta * step, min, max);
-    if (next !== value) onChange(next as T);
+    const num = Number.isNaN(numberIn(from)) ? Number(value) : Math.round(numberIn(from) / (decimal ? 1 : step)) * (decimal ? 1 : step);
+    if (Number.isNaN(num)) return value;
+    const next = clamp(num + delta * step, min, max) as T;
+    change(next);
+    return next;
   };
 
   const startEdit = (initial?: string) => {
     closed.current = false;
     typed.current = initial !== undefined;
+    had.current = value;
     setText(initial ?? display);
     setEditing(true);
   };
 
   const commit = (raw: string) => {
-    const trimmed = raw.trim();
     closed.current = true;
     setEditing(false);
-    if (trimmed === '') return;
+    if (raw.trim() === '') return change(had.current);
     if (normalized) {
-      const lower = trimmed.toLowerCase();
-      const found = normalized.find((s) => s.label.toLowerCase() === lower || String(s.value).toLowerCase() === lower);
-      if (found && found.value !== value) onChange(found.value);
+      const at = indexOf(raw);
+      if (at >= 0) change(normalized[at]!.value);
       return;
     }
-    const parsed = Number(trimmed);
-    if (!Number.isNaN(parsed)) {
-      const next = clamp(parsed, min, max);
-      if (next !== value) onChange(next as T);
-    }
+    const parsed = numberIn(raw);
+    if (!Number.isNaN(parsed)) change(clamp(decimal ? parsed : Math.round(parsed / step) * step, min, max) as T);
   };
 
   const cancel = () => {
     closed.current = true;
     setEditing(false);
+    change(had.current);
     queueMicrotask(() => spanRef.current?.focus());
   };
 
   // A drag moves by whole steps: an index into `steps`, or multiples of `step`.
-  const print = (next: T) => (normalized ? (normalized.find((s) => s.value === next)?.label ?? String(next)) : String(next));
   const { scrubbing, handlers } = useScrub({
     value: normalized ? currentIndex : Math.round((typeof value === 'number' ? value : 0) / step),
     min: normalized ? 0 : Math.ceil((min ?? -Infinity) / step),
@@ -164,6 +182,10 @@ export default function Scrub<T extends string | number = number>({
             event.preventDefault();
             event.stopPropagation();
             cancel();
+          } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            const delta = event.shiftKey ? 10 : 1;
+            setText(print(stepBy(event.key === 'ArrowUp' ? delta : -delta, event.currentTarget.value)));
           }
         }}
       />

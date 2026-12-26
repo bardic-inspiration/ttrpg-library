@@ -22,7 +22,8 @@ import { templateFor } from '#site/lib/entries/template.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import { ATTUNEMENT_FIELDS, CHARGES_FIELDS, ITEM_FIELDS, ITEM_SPELL_FIELDS, MODIFIER_FIELDS, VARIANT_FIELDS, controlOf, pickModifier } from '#site/rulesets/dnd-5e-2024/forms/item.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
-import ItemSheet, { ItemModifiersMargin, ItemStatBlocksMargin } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
+import ItemSheet, { ItemModifiersMargin } from '#site/rulesets/dnd-5e-2024/forms/item-sheet.tsx';
+import StatBlocksMargin from '#site/rulesets/dnd-5e-2024/forms/stat-blocks-margin.tsx';
 import type { PageFormModule } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle } from './helpers.ts';
 
@@ -199,7 +200,7 @@ describe('the base item line', () => {
   it('reads as the item’s page words it, with the rules data’s names', () => {
     const base = lookupsFrom(lookupEntries(loadRules().filter((r) => r.ruleset === 'dnd-5e-2024'))).base;
     const draft = form.toDraft(weapon);
-    const html = renderToString(h(EditorEnvContext.Provider, { value: { baseItem: base } as EditorEnv }, h(form.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: [] })));
+    const html = renderToString(h(EditorEnvContext.Provider, { value: { baseItem: base, snippets: () => [] } as unknown as EditorEnv }, h(form.Sheet, { draft, onChange: () => {}, focus: () => {}, open: undefined, library: [] })));
     const text = html.replace(/<[^>]*>/g, '');
     expect(text).toContain('Any Simple or Martial');
     expect(text).not.toMatch(/simple-weapons|martial-weapons/);

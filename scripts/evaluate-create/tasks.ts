@@ -20,67 +20,48 @@ const kind = (w: Walk) => w.labeled('Kind', w.card());
 export const TASKS: readonly Task[] = [
   { n: 1, type: 'creature', goal: 'A trait that deals 1d6 Fire damage to a melee attacker, once a day', route: 'the / menu', run: async (w) => {
     await name(w, 'Cinder Hound');
-    await w.add(w.button('+ Traits'), '+ Traits');
+    await w.add(w.button('+ Trait'), '+ Trait');
     await w.fill(w.labeled('Name', w.card()), 'Burning Hide', 'trait name');
     await w.number(w.labeled('Uses per day', w.card()), 1, 'Uses');
     await w.tap(w.editor('Text'), 'Text');
     await w.type('A creature that hits it with a melee attack takes ');
-    await w.detour('/damage puts in 2d6 Slashing with no choice; its box takes only code, and Enter there splits the paragraph', 'E-1, C-1, C-6, E-6', async () => {
-      await w.insert('/damage', 'Damage roll');
-      await w.tap(w.page.locator('.rte-chip__words').last(), 'the damage value');
-      const box = w.page.locator('.rte-menu--chip input');
-      await w.fill(box, '', 'its box');
-      await box.fill('1d6 fire');
-      await w.look();
-      await box.fill('dmg:1d6:fire');
-      await w.key('Enter');
-      await w.key('Control+z');
-      await w.key('Control+a');
-      await w.key('Backspace');
-    });
-    await w.type('A creature that hits it with a melee attack takes 1d6 Fire damage.');
+    await w.insert('/damage', 'Damage roll');
+    await w.number(w.labeled('Dice: number of dice'), 1, 'number of dice');
+    await w.tap(w.button('Insert'), 'Insert');
+    await w.type('.');
     await w.done();
     await w.finish('A hound with a burning hide.');
   } },
   { n: 1.5, type: 'creature', goal: 'The same trait, with its damage typed as the books print it, “3 (1d6)”', route: 'typing', run: async (w) => {
     await name(w, 'Cinder Hound');
-    await w.add(w.button('+ Traits'), '+ Traits');
+    await w.add(w.button('+ Trait'), '+ Trait');
     await w.fill(w.labeled('Name', w.card()), 'Burning Hide', 'trait name');
     await w.number(w.labeled('Uses per day', w.card()), 1, 'Uses');
     await w.tap(w.editor('Text'), 'Text');
     await w.type('A creature that hits it with a melee attack takes 3 (1d6) Fire damage.');
-    await w.page.waitForTimeout(400);
-    await w.tap(w.button('Convert to token'), 'Convert to token');
     await w.done();
     await w.finish('A hound with a burning hide.');
   } },
-  { n: 2, type: 'creature', goal: 'An armored knight with a shield, and the right AC', route: 'AC, then Gear', run: async (w) => {
+  { n: 2, type: 'creature', goal: 'An armored knight with a shield, and the right AC', route: 'AC, then its chip', run: async (w) => {
     await name(w, 'Iron Warden');
     await w.choose(w.labeled('Type', w.sheet()), 'Humanoid', 'Type');
     await w.choose(w.labeled('Armor', w.sheet()), 'plate armor', 'Armor');
     await w.tap(w.button('Shield', w.sheet()), 'Shield');
-    // Nothing moves AC, so a newcomer stops here with 12. One who knows the rule types 20.
-    await w.add(w.button('+ Gear'), '+ Gear');
-    const search = w.card().getByRole('combobox').first();
-    await w.find(search, 'plate', 'Plate Armor', 'gear search');
-    await w.find(search, 'shield', 'Shield', 'gear search');
-    await w.done();
+    await w.tap(w.button('Plate armor and shield give 20', w.sheet()), 'the armor chip');
+    await w.tap(w.button('Use 20'), 'Use 20');
     await w.finish('A knight in plate armor.');
   } },
   { n: 3, type: 'creature', goal: 'A breath weapon that recharges, and a Multiattack that uses it', route: 'three actions', run: async (w) => {
     await name(w, 'Ash Drake');
-    await w.add(w.button('+ Actions'), '+ Actions');
+    await w.add(w.button('+ Action'), '+ Action');
     await w.fill(w.labeled('Name', w.card()), 'Claw', 'action name');
     await w.done();
-    await w.add(w.button('Add action'), '+ Add');
+    await w.add(w.button('+ Action'), '+ Action');
     await w.fill(w.labeled('Name', w.card()), 'Ember Breath', 'action name');
     await w.choose(kind(w), 'Saving throw', 'Kind');
     await w.choose(w.labeled('Recharge', w.card()), 'on a d6 roll of', 'Recharge');
-    await w.add(w.button('+ On a success'), '+ On a success');
-    await w.tap(w.editor('On a success'), 'On a success');
-    await w.type('Half damage.');
     await w.done();
-    await w.add(w.button('Add action'), '+ Add');
+    await w.add(w.button('+ Action'), '+ Action');
     await w.fill(w.labeled('Name', w.card()), 'Multiattack', 'action name');
     await w.choose(kind(w), 'Description', 'Kind');
     await w.tap(w.editor('Text'), 'Text');
@@ -99,27 +80,20 @@ export const TASKS: readonly Task[] = [
   { n: 4, type: 'spell', goal: 'A leveled area spell that scales, with a save for half damage', route: 'the Area spell phrase', run: async (w) => {
     await name(w, 'Cinder Burst');
     await w.number(w.labeled('Level', w.sheet()), 3, 'Level');
-    await w.tap(w.button('Area', w.sheet()), 'Area');
+    await w.tap(w.button('+ Area', w.sheet()), '+ Area');
     await w.tap(w.editor('Effect'), 'Effect');
-    await w.detour('/sav, then Enter, takes Ability instead of the saving throw phrase', 'E-9', async () => {
-      await w.type('/sav');
-      await w.key('Enter');
-      await w.key('Escape');
-      await w.key('Control+a');
-      await w.key('Backspace');
-    });
     await w.insert('/area', 'Area spell');
-    await w.key('Enter');
+    await w.tap(w.button('Insert'), 'Insert');
     await w.type('dex');
     await w.key('Enter');
-    await w.type('8');
+    // The damage goes in at the dice the phrase starts with.
     await w.key('Enter');
     // The next box, and its phrase, with the dice and level it starts at.
     const higher = w.page.locator('.rte__content:visible').nth(1);
     await w.tap(higher, 'Using a Higher-Level Spell Slot');
     await w.insert('/high', 'Higher-level slot');
     await w.key('Enter');
-    await w.key('Enter');
+    await w.tap(w.button('Insert'), 'Insert');
     await w.finish('A burst of cinders around a point.');
   } },
   { n: 5, type: 'spell', goal: 'A cantrip with an attack roll', route: 'two phrases', run: async (w) => {
@@ -143,11 +117,8 @@ export const TASKS: readonly Task[] = [
     await w.done();
     await w.add(w.button('+ Spells'), '+ Spells');
     const search = w.labeled('Add a spell from the library');
-    await w.detour('From Library adds a second row and leaves the first as “Unnamed spell”, with no problem', 'E-8', async () => {
-      await w.find(search, 'gust', 'Gust of Wind', 'From Library');
-      await w.find(search, 'wind wall', 'Wind Wall', 'From Library');
-      await w.tap(w.button('Remove spell 1'), 'Remove spell 1');
-    });
+    await w.find(search, 'gust', 'Gust of Wind', 'From Library');
+    await w.find(search, 'wind wall', 'Wind Wall', 'From Library');
     for (const nth of [1, 2]) {
       const row = w.card().getByRole('group', { name: `Spell ${nth}`, exact: true });
       await w.add(row.getByRole('button', { name: '+ Charges' }), `+ Charges, spell ${nth}`);
@@ -192,10 +163,7 @@ export const TASKS: readonly Task[] = [
     for (const skill of ['Nature', 'Stealth', 'Survival']) await w.tap(w.button(skill, w.card()), skill);
     await w.done();
     await w.finish('Small folk of the wet woods.');
-    // Height is a faint add like any optional value, and shows as required only once the summary and author are written.
-    await w.detour('Height looks optional; the problem that asks for it appears last', 'E-10', async () => {
-      await w.add(w.button('+ Height'), '+ Height');
-    });
+    await w.add(w.button('Choose a height…'), 'Height');
   } },
   { n: 9, type: 'background', goal: 'A background with starting equipment', route: 'top to bottom', run: async (w) => {
     await name(w, 'Lamplighter');
@@ -248,11 +216,6 @@ export const TASKS: readonly Task[] = [
     await w.tap(w.editor('Multiclassing'), 'Multiclassing');
     await w.type('You gain Simple weapon training and the level 1 features.');
     await w.finish('A stone-sworn guardian.');
-    await w.detour('The subclass feature went in before level 2’s, and the list keeps that order', 'E-11', async () => {
-      await w.tap(w.page.locator('[data-card-path="features.2"] > .page-line__trigger'), 'Shieldwall');
-      await w.tap(w.button(/^Earlier/), 'Earlier');
-      await w.done();
-    });
   } },
 ];
 

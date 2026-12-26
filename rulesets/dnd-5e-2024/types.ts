@@ -111,7 +111,7 @@ export interface SpellStats {
     kind: 'self' | 'touch' | 'distance' | 'sight' | 'unlimited' | 'special';
     feet?: number;
     miles?: number;
-    area?: { shape: string; size: number };
+    area?: { shape: string; size: number; width?: number; height?: number };
   };
   components: { v: boolean; s: boolean; m?: { text: string; costGp?: number; consumed?: true } };
   duration: {

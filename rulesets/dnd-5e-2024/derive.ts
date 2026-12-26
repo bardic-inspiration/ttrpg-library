@@ -16,6 +16,7 @@ import type {
   Tables,
 } from './types.ts';
 import { ACTION_LISTS } from './types.ts';
+import { proseDamage } from './hints.ts';
 
 export const abilityMod = (score: number): number => Math.floor((score - 10) / 2);
 
@@ -30,6 +31,12 @@ export const proficiencyMultiplier = (proficiency: Proficiency | undefined): num
 
 /** U+2212, the minus sign SRD 5.2 prints (docs/rulesets/dnd-5e-2024.md#creature-display-forms). */
 export const MINUS = '\u2212';
+
+/** The save DC and attack bonus a spell cast from an item has by its level: the SRD's Spell Scroll table. */
+export function scrollNumbers(level: number): { saveDc: number; attackBonus: number } {
+  const saveDc = level <= 2 ? 13 : level <= 4 ? 15 : level <= 6 ? 17 : level <= 8 ? 18 : 19;
+  return { saveDc, attackBonus: saveDc - 8 };
+}
 
 /** `+2`, `+0`, `−1`, with U+2212 for negatives. Display only. */
 export const signed = (n: number): string => (n < 0 ? `${MINUS}${-n}` : `+${n}`);
@@ -51,9 +58,12 @@ export function crRow(cr: number, tables: Tables): { row: ChallengeRatingRow; ne
   return { row, next: tables.challengeRatings[index + 1] };
 }
 
+/** Plain dice such as `3d6`: the count, then the sides. */
+export const PLAIN_DICE = /^(\d+)d(\d+)$/;
+
 /** Floor of the average roll of dice such as `3d6`, before any modifier. */
 export function diceAverage(dice: string): number {
-  const match = /^(\d+)d(\d+)$/.exec(dice);
+  const match = PLAIN_DICE.exec(dice);
   if (!match) throw new Error(`Malformed dice "${dice}"`);
   const [count, sides] = [Number(match[1]), Number(match[2])];
   return Math.floor((count * (sides + 1)) / 2);
@@ -98,7 +108,7 @@ const allActions = (stats: CreatureStats): Action[] => [
  * traits or actions deals damage, else 0.
  */
 function xpFor(row: ChallengeRatingRow, stats: CreatureStats): number {
-  if (row.xpWithDamage !== undefined && allActions(stats).some((a) => (a.damage ?? []).length > 0)) {
+  if (row.xpWithDamage !== undefined && allActions(stats).some((a) => (a.damage ?? []).length > 0 || proseDamage(a).length > 0)) {
     return row.xpWithDamage;
   }
   return row.xp;

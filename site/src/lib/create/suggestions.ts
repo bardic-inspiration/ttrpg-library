@@ -7,14 +7,17 @@ import {
   estimateCr,
   estimateRarity,
   estimateSpellLevel,
+  flatBonus,
   type Balance,
   type CreatureColumn,
   type ItemHints,
   type SpellHints,
 } from '#rulesets/dnd-5e-2024/balance.ts';
+import { armorAc, type ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
 import { deriveCreature, diceAverage } from '#rulesets/dnd-5e-2024/derive.ts';
-import { itemHints, spellHints } from '#rulesets/dnd-5e-2024/hints.ts';
-import type { CreatureStats, ItemStats, SpellStats, Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import { itemHints, proseDamage, spellHints } from '#rulesets/dnd-5e-2024/hints.ts';
+import { ACTION_LISTS, type CreatureStats, type ItemStats, type SpellStats, type Tables } from '#rulesets/dnd-5e-2024/types.ts';
+import { formatCr } from '#lib/format.ts';
 
 /** A calibration row (`data/<ruleset>/calibration/<type>.json`). */
 export type Row = { id: string; name: string; official: boolean } & Record<string, unknown>;
@@ -25,14 +28,33 @@ export interface SuggestionChip {
   /** The form field the chip sits beside. */
   field: string;
   /** What the chip is about; `components/create/suggestion-text.ts` words it. */
-  kind: 'column' | 'level' | 'rarity';
+  kind: 'column' | 'level' | 'rarity' | 'armor';
   /** The numbers behind it: the target, the draft's own, and what they read as. */
-  facts: { column?: CreatureColumn; target: string; actual: string; estimate: string; chosen: string };
+  facts: {
+    column?: CreatureColumn;
+    target: string;
+    actual: string;
+    estimate: string;
+    chosen: string;
+    /** For a column outside its row: which side, and the end it misses. */
+    miss?: { side: 'below' | 'above'; limit: number };
+    /** For armor: each piece and what it adds, such as "chain shirt 13". */
+    pieces?: { name: string; ac: number }[];
+    dex?: number;
+    /** For rarity: its bonus or spells are strong enough that the guideline has it attuned, and it isn't. */
+    attunement?: true;
+    /** For level: its damage repeats, which the guideline has take Concentration, and it takes none. */
+    concentration?: true;
+  };
+  /** A value the chip offers to set the field to. */
+  apply?: number;
 }
 
+/** A column's value beside the row it misses, when it is outside it. */
+const miss = (value: number | undefined, [min, max]: [number, number]): SuggestionChip['facts']['miss'] =>
+  value === undefined ? undefined : value < min ? { side: 'below', limit: min } : value > max ? { side: 'above', limit: max } : undefined;
+
 export const COLUMN_LABEL: Record<CreatureColumn, string> = { ac: 'AC', hp: 'HP', dpr: 'Damage per round', attackBonus: 'Attack bonus', saveDc: 'Save DC' };
-const CR_LABELS: Record<number, string> = { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' };
-export const crLabel = (cr: number): string => CR_LABELS[cr] ?? String(cr);
 const span = ([min, max]: [number, number]): string => (min === max ? String(min) : `${min}–${max}`);
 
 /** The numbers a creature's CR columns are measured on. */
@@ -57,12 +79,53 @@ export function creatureChips(stats: CreatureStats, balance: Balance, tables: Ta
     id: `cr:${column}`,
     field: column,
     kind: 'column',
-    facts: { column, target: span(target[column]), actual: String(numbers[column] ?? 'none'), estimate: crLabel(estimate.cr), chosen: crLabel(stats.cr) },
+    facts: {
+      column,
+      target: span(target[column]),
+      actual: String(numbers[column] ?? 'none'),
+      estimate: formatCr(estimate.cr),
+      chosen: formatCr(stats.cr),
+      ...(miss(numbers[column], target[column]) && { miss: miss(numbers[column], target[column])! }),
+    },
   }));
 }
 
+/** A chip when the AC isn't what the creature's armor makes. */
+export function armorChips(stats: CreatureStats, rows: readonly ArmorRow[]): SuggestionChip[] {
+  const worn = armorAc(stats, rows);
+  if (!worn || worn.ac === stats.ac.value) return [];
+  const pieces = [worn.armor, worn.shield].flatMap((row) => (row ? [{ name: row.name.toLowerCase(), ac: row.ac }] : []));
+  return [
+    {
+      id: `armor:${pieces.map((p) => p.name).join('+')}`,
+      field: 'armor',
+      kind: 'armor',
+      apply: worn.ac,
+      facts: { target: String(worn.ac), actual: String(stats.ac.value), estimate: String(worn.ac), chosen: String(stats.ac.value), pieces, dex: worn.dex },
+    },
+  ];
+}
+
+export interface Uncounted {
+  /** Each trait or action with damage in its prose, and the dice. */
+  sources: { name: string; dice: string[] }[];
+  /** How many spells it casts. */
+  spells: number;
+}
+
+/** What damage per round leaves out: damage written in prose, and spells. */
+export function uncountedDamage(stats: CreatureStats): Uncounted | undefined {
+  const sources = [...ACTION_LISTS.flatMap((list) => stats[list] ?? []), ...(stats.legendaryActions?.items ?? [])].flatMap((action) => {
+    const dice = proseDamage(action);
+    return dice.length ? [{ name: action.name || 'Unnamed', dice }] : [];
+  });
+  const casting = stats.spellcasting;
+  const spells = [casting?.atWill, ...Object.values(casting?.perDay ?? {})].reduce((sum, list) => sum + (list?.length ?? 0), 0);
+  return sources.length || spells ? { sources, spells } : undefined;
+}
+
 /** A chip when the level the damage reads as is more than 1 from the chosen one. */
-export function levelChips(level: number, hints: SpellHints, balance: Balance): SuggestionChip[] {
+export function levelChips(level: number, hints: SpellHints, balance: Balance, concentrates = false): SuggestionChip[] {
   const estimate = estimateSpellLevel(hints, balance);
   if (estimate === null || Math.abs(estimate - level) <= 1) return [];
   const target = balance.spell.find((row) => row.level === estimate)!;
@@ -72,7 +135,13 @@ export function levelChips(level: number, hints: SpellHints, balance: Balance): 
       id: 'spell:level',
       field: 'level',
       kind: 'level',
-      facts: { target: `${column.min}–${column.max}`, actual: hints.dice ?? '', estimate: String(estimate), chosen: String(level) },
+      facts: {
+        target: `${column.min}–${column.max}`,
+        actual: hints.dice ?? '',
+        estimate: String(estimate),
+        chosen: String(level),
+        ...(hints.repeating && !concentrates && { concentration: true as const }),
+      },
     },
   ];
 }
@@ -84,12 +153,15 @@ export function rarityChips(stats: ItemStats, hints: ItemHints, balance: Balance
   if (chosen < 0) return [];
   const { rarity, fallback } = estimateRarity(stats, hints, balance, spellLevel);
   if (fallback || Math.abs(order.indexOf(rarity) - chosen) <= 1) return [];
+  const strongest = Math.max(0, ...(stats.spells ?? []).map((s) => (typeof s.spell === 'string' ? 0 : (spellLevel(s.spell.ref) ?? 0))));
+  const attuned = stats.attunement?.required || ['potion', 'scroll'].includes(stats.category);
+  const powerful = (flatBonus(stats, hints) ?? 0) >= 2 || strongest >= 3;
   return [
     {
       id: 'item:rarity',
       field: 'rarity',
       kind: 'rarity',
-      facts: { target: rarity, actual: stats.rarity, estimate: rarity, chosen: stats.rarity },
+      facts: { target: rarity, actual: stats.rarity, estimate: rarity, chosen: stats.rarity, ...(powerful && !attuned && { attunement: true as const }) },
     },
   ];
 }
@@ -174,7 +246,7 @@ export function creatureNeighbourhood(stats: CreatureStats, tables: Tables, rows
     numbers: { cr: stats.cr, ac: numbers.ac, hp: numbers.hp, dpr: numbers.dpr },
     distance: (row) => Math.abs(Math.log2(((row.cr as number) || 0.0625) / (stats.cr || 0.0625))) * 1000 + Math.abs((row.hp as number) - (numbers.hp ?? 0)),
     facts: [
-      { label: 'CR', column: 'cr', show: (v) => crLabel(v as number) },
+      { label: 'CR', column: 'cr', show: (v) => formatCr(v as number) },
       { label: 'AC', column: 'ac' },
       { label: 'HP', column: 'hp' },
       { label: 'Damage', column: 'dpr' },
@@ -225,6 +297,8 @@ export interface FieldSuggestion {
   chips: SuggestionChip[];
   /** Where the field's value falls among the library's entries at the same CR, level, or rarity. */
   percentile?: { text: string; value: number; result: Percentile };
+  /** What a creature's damage per round leaves out. */
+  uncounted?: Uncounted;
 }
 
 export interface SuggestionContext {
@@ -232,6 +306,8 @@ export interface SuggestionContext {
   tables?: Tables;
   /** Each type's calibration rows. */
   rows: Record<string, Row[]>;
+  /** The armor a creature's AC can come from. */
+  armor?: readonly ArmorRow[];
   /** Ids the draft must not count itself against: the entry it was opened from, and its own. */
   exclude: readonly string[];
 }
@@ -242,6 +318,12 @@ export interface Suggestions {
 }
 
 const NONE: Suggestions = { fields: {}, neighbours: [] };
+
+/** A field's chips to show: those not dismissed. The CR's AC chip waits while the armor chip shows, so there is one answer. */
+export function visibleChips(found: Suggestions | undefined, field: string, dismissed: ReadonlySet<string>): SuggestionChip[] {
+  const open = (name: string) => (found?.fields[name]?.chips ?? []).filter((chip) => !dismissed.has(chip.id));
+  return field === 'ac' && open('armor').length ? [] : open(field);
+}
 
 /** The suggestions for a draft's stats: chips and percentiles by field, and the nearest library entries. */
 export function suggestionsFor(type: string, stats: unknown, ctx: SuggestionContext): Suggestions {
@@ -256,12 +338,14 @@ export function suggestionsFor(type: string, stats: unknown, ctx: SuggestionCont
   if (type === 'creature' && tables) {
     const creature = stats as CreatureStats;
     const own = rows.creature ?? [];
-    for (const chip of creatureChips(creature, balance, tables)) add(chip.field, [chip]);
+    for (const chip of [...creatureChips(creature, balance, tables), ...armorChips(creature, ctx.armor ?? [])]) add(chip.field, [chip]);
+    const uncounted = uncountedDamage(creature);
+    if (uncounted) fields.dpr = { ...(fields.dpr ?? { chips: [] }), uncounted };
     const numbers = creatureNumbers(creature, tables);
     for (const [column, value] of Object.entries(numbers) as [CreatureColumn, number | undefined][]) {
       if (value === undefined) continue;
       const result = percentileOf(own, (row) => row.cr === creature.cr, column, value, exclude);
-      if (result) add(column, [], { text: percentileText(COLUMN_LABEL[column], value, result, `at CR ${crLabel(creature.cr)}`), value, result });
+      if (result) add(column, [], { text: percentileText(COLUMN_LABEL[column], value, result, `at CR ${formatCr(creature.cr)}`), value, result });
     }
     return { fields, neighbours: creatureNeighbourhood(creature, tables, own, exclude) };
   }
@@ -269,7 +353,7 @@ export function suggestionsFor(type: string, stats: unknown, ctx: SuggestionCont
     const spell = stats as SpellStats;
     const own = rows.spell ?? [];
     const hints = spellHints(spell);
-    add('level', levelChips(spell.level, hints, balance));
+    add('level', levelChips(spell.level, hints, balance, spell.duration?.concentration === true));
     const damage = spellDamage(hints);
     if (damage !== undefined) {
       const result = percentileOf(own, (row) => row.level === spell.level, spellRowDamage, damage, exclude);

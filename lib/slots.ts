@@ -17,6 +17,8 @@ export const SLOT_KINDS = [
   'dice',
   'duration',
   'feet',
+  'modifier',
+  'save-dc',
   'spell-level',
   'text',
   'time-of-day',

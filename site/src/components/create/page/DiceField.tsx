@@ -1,6 +1,7 @@
 // Dice for page forms (docs/site/create.md#page-forms): how many, which die, and what's added, as three small controls. Where a flat
 // number is allowed too, "Fixed" is one of the dice, so one control holds a wand's 7 charges and a candle's 1d8 + 1.
-import { useState } from 'preact/hooks';
+// Its boxes take the keys a printed number does: arrows step (Shift for 10), Escape gives back what was there.
+import { useRef, useState } from 'preact/hooks';
 import DiePick, { DICE } from './DiePick.tsx';
 
 export interface Dice {
@@ -9,6 +10,11 @@ export interface Dice {
   faces: number;
   bonus: number;
 }
+
+/** The most dice a roll holds, and the largest number beside them or in their place. */
+const MAX_DICE = 99;
+const MAX_FLAT = 999;
+const clamp = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));
 
 const ROLL = /^\s*(\d+)\s*(?:d\s*(\d+)\s*(?:\+\s*(\d+))?)?\s*$/i;
 
@@ -45,9 +51,12 @@ export default function DiceField({ label, value, onChange, path, dice = DICE, f
   const read = found ?? { count: 1, faces: 6, bonus: 0 };
   /** What is being typed into a box, until focus leaves it. */
   const [typed, setTyped] = useState<{ part: 'count' | 'bonus'; text: string } | undefined>(undefined);
+  /** The value when a box took focus. */
+  const had = useRef(value);
+  const most = (part: 'count' | 'bonus', faces: number) => (part === 'count' && faces ? MAX_DICE : MAX_FLAT);
   const set = (next: Partial<Dice>) => {
     const roll = { ...read, ...next };
-    onChange(writeDice({ ...roll, bonus: bonus && roll.faces ? roll.bonus : 0 }));
+    onChange(writeDice({ faces: roll.faces, count: clamp(roll.count, 1, most('count', roll.faces)), bonus: bonus && roll.faces ? clamp(roll.bonus, 0, MAX_FLAT) : 0 }));
   };
   const die = read.faces ? `d${read.faces}` : undefined;
 
@@ -59,22 +68,36 @@ export default function DiceField({ label, value, onChange, path, dice = DICE, f
       aria-label={part === 'count' ? (read.faces ? `${label}: number of dice` : label) : `${label}: added`}
       data-control-path={part === 'count' ? path : undefined}
       value={typed?.part === part ? typed.text : String(read[part])}
-      onFocus={(event) => event.currentTarget.select()}
+      onFocus={(event) => {
+        had.current = value;
+        event.currentTarget.select();
+      }}
       onInput={(event) => {
         const text = event.currentTarget.value;
         setTyped({ part, text });
         // A whole roll typed into the first box, "8d6 + 2", sets every part.
         const whole = part === 'count' ? readDice(text) : undefined;
-        if (whole && whole.count > 0) set(whole.faces ? whole : { count: whole.count });
-        else if (part === 'bonus' && /^\d+$/.test(text.trim())) set({ bonus: Number(text) });
+        if (whole) set(whole.faces ? whole : { count: whole.count });
+        else if (/^\s*-?\d+\s*$/.test(text)) set({ [part]: Number(text) });
       }}
-      onBlur={() => setTyped(undefined)}
+      onBlur={(event) => {
+        if (event.currentTarget.value.trim() === '') onChange(had.current);
+        setTyped(undefined);
+      }}
       onKeyDown={(event) => {
+        // With nothing changed, Escape is for the card around the box.
+        if (event.key === 'Escape' && (typed || value !== had.current)) {
+          event.preventDefault();
+          event.stopPropagation();
+          onChange(had.current);
+          setTyped(undefined);
+          return;
+        }
         const step = event.key === 'ArrowUp' ? 1 : event.key === 'ArrowDown' ? -1 : 0;
         if (!step) return;
         event.preventDefault();
         setTyped(undefined);
-        set({ [part]: Math.max(least, read[part] + step) });
+        set({ [part]: clamp(read[part] + step * (event.shiftKey ? 10 : 1), least, most(part, read.faces)) });
       }}
     />
   );

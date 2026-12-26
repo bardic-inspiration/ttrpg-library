@@ -319,7 +319,7 @@ export function measure(root: string, jscpd: JscpdReport) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = process.cwd();
-  const file = process.env.RESULTS ?? join(root, 'tests/fixtures/create/duplicates-round-1.json');
+  const file = process.env.RESULTS ?? join(root, 'tests/fixtures/create/duplicates-round-2.json');
   const report = process.env.JSCPD ?? join(root, 'snapshots/evaluate/jscpd/jscpd-report.json');
   const kept = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}) as Record<string, unknown>;
   const measured = measure(root, JSON.parse(readFileSync(report, 'utf8')) as JscpdReport);

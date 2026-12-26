@@ -1,22 +1,25 @@
 // The equipment create form's sheet (docs/site/create.md#the-equipment-form).
-import type { Ability, Cost, CostUnit, EquipmentStats, Ref } from '#rulesets/dnd-5e-2024/types.ts';
-import Button from '#site/components/shared/Button.tsx';
+import type { Ability, Cost, CostUnit, EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import DataTable from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
-import { ABILITIES, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { move } from '#site/lib/move.ts';
+import { ABILITIES, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import DamageFields from '#site/components/create/DamageFields.tsx';
 import DiceField from '#site/components/create/page/DiceField.tsx';
-import EditText from '#site/components/create/page/EditText.tsx';
+import EditText, { OptionalText } from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
-import { Field, Fields, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
+import { Field, Fields, MoveButtons, Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
 import SuggestText from '#site/components/create/page/SuggestText.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { numberText, propertyDetail } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
-import { EQUIPMENT_LEAF_GROUPS, blankEquipment, changeGroup } from './equipment.ts';
+import { EQUIPMENT_LEAF_GROUPS, blankEquipment, changeGroup, withDamage, withProperty } from './equipment.ts';
 import type { PageProps } from './types.ts';
+import { optionsOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 type Weapon = NonNullable<EquipmentStats['weapon']>;
 type Armor = NonNullable<EquipmentStats['armor']>;
@@ -25,55 +28,15 @@ type Mount = NonNullable<EquipmentStats['mount']>;
 type Vehicle = NonNullable<EquipmentStats['vehicle']>;
 type Variant = NonNullable<EquipmentStats['variants']>[number];
 
-const COST_UNITS: readonly { value: CostUnit; label: string }[] = [
-  { value: 'cp', label: 'CP' },
-  { value: 'sp', label: 'SP' },
-  { value: 'ep', label: 'EP' },
-  { value: 'gp', label: 'GP' },
-  { value: 'pp', label: 'PP' },
-];
+const COST_UNITS = optionsOf<CostUnit>('coin');
 
-const DAMAGE_TYPES: readonly { value: string; label: string }[] = [
-  { value: 'acid', label: 'Acid' },
-  { value: 'bludgeoning', label: 'Bludgeoning' },
-  { value: 'cold', label: 'Cold' },
-  { value: 'fire', label: 'Fire' },
-  { value: 'force', label: 'Force' },
-  { value: 'lightning', label: 'Lightning' },
-  { value: 'necrotic', label: 'Necrotic' },
-  { value: 'piercing', label: 'Piercing' },
-  { value: 'poison', label: 'Poison' },
-  { value: 'psychic', label: 'Psychic' },
-  { value: 'radiant', label: 'Radiant' },
-  { value: 'slashing', label: 'Slashing' },
-  { value: 'thunder', label: 'Thunder' },
-];
-
-const WEAPON_PROPERTIES: readonly { id: string; label: string }[] = [
-  { id: 'ammunition', label: 'Ammunition' },
-  { id: 'finesse', label: 'Finesse' },
-  { id: 'heavy', label: 'Heavy' },
-  { id: 'light', label: 'Light' },
-  { id: 'loading', label: 'Loading' },
-  { id: 'range', label: 'Range' },
-  { id: 'reach', label: 'Reach' },
-  { id: 'thrown', label: 'Thrown' },
-  { id: 'two-handed', label: 'Two-Handed' },
-  { id: 'versatile', label: 'Versatile' },
-];
+// The weapon rules' entries, each in the order of its id: what a weapon's properties and mastery are picked from.
+const RULES = Object.values(import.meta.glob<{ type: string; id: string; name: string }>('@library/rulesets/dnd-5e-2024/rules/{weapon,mastery}-property/*.json', { eager: true, import: 'default' }));
+const WEAPON_PROPERTIES = RULES.filter((rule) => rule.type === 'weapon-property').map(({ id, name }) => ({ id, label: name }));
 
 const PROPERTY_LABELS = new Map(WEAPON_PROPERTIES.map((p) => [p.id, p.label]));
 
-const MASTERY_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: 'mastery-property/cleave', label: 'Cleave' },
-  { value: 'mastery-property/graze', label: 'Graze' },
-  { value: 'mastery-property/nick', label: 'Nick' },
-  { value: 'mastery-property/push', label: 'Push' },
-  { value: 'mastery-property/sap', label: 'Sap' },
-  { value: 'mastery-property/slow', label: 'Slow' },
-  { value: 'mastery-property/topple', label: 'Topple' },
-  { value: 'mastery-property/vex', label: 'Vex' },
-];
+const MASTERY_OPTIONS = RULES.filter((rule) => rule.type === 'mastery-property').map(({ id, name }) => ({ value: `mastery-property/${id}`, label: name }));
 
 /** The SRD's ammunition, as a weapon names one piece of it, and what each comes in. */
 const AMMUNITION = ['Arrow', 'Bolt', 'Bullet', 'Needle'];
@@ -122,47 +85,12 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   // --- Weapon helpers -------------------------------------------------------------------------
   const updateWeapon = (next: Weapon) => patch({ weapon: next });
 
-  const hasProperty = (weapon: Weapon, id: string): boolean =>
-    (weapon.properties ?? []).some((p) => p.ref === `weapon-property/${id}`);
-
-  const toggleProperty = (weapon: Weapon, id: string, pressed: boolean) => {
-    const ref = `weapon-property/${id}`;
-    const current = weapon.properties ?? [];
-    const nextProps: Ref[] = pressed
-      ? current.some((p) => p.ref === ref)
-        ? current
-        : [...current, { ref }]
-      : current.filter((p) => p.ref !== ref);
-
-    const next: Weapon = {
-      ...weapon,
-      ...(nextProps.length > 0 ? { properties: nextProps } : {}),
-    };
-    if (nextProps.length === 0) delete next.properties;
-
-    const hasAmmo = nextProps.some((p) => p.ref === 'weapon-property/ammunition');
-    const hasThrown = nextProps.some((p) => p.ref === 'weapon-property/thrown');
-    const hasVersatile = nextProps.some((p) => p.ref === 'weapon-property/versatile');
-
-    if ((hasAmmo || hasThrown) && !next.range) {
-      next.range = hasAmmo ? { normal: 80, long: 320 } : { normal: 20, long: 60 };
-    } else if (!hasAmmo && !hasThrown) {
-      delete next.range;
-    }
-
-    if (hasAmmo && !next.ammunition) {
-      next.ammunition = 'Arrow';
-    } else if (!hasAmmo) {
-      delete next.ammunition;
-    }
-
-    if (hasVersatile && !next.versatile) {
-      next.versatile = '1d8';
-    } else if (!hasVersatile) {
-      delete next.versatile;
-    }
-
-    updateWeapon(next);
+  const propertyIds = (weapon: Weapon): string[] => (weapon.properties ?? []).map((p) => p.ref.replace('weapon-property/', ''));
+  /** The one chip pressed or released, with what it brings or takes along. */
+  const setProperties = (weapon: Weapon, next: string[]) => {
+    const held = propertyIds(weapon);
+    const added = next.find((id) => !held.includes(id));
+    updateWeapon(withProperty(weapon, added ?? held.find((id) => !next.includes(id))!, added !== undefined));
   };
 
   // --- Armor helpers --------------------------------------------------------------------------
@@ -178,24 +106,28 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   const updateVehicle = (next: Vehicle) => patch({ vehicle: next });
 
   // --- Variants helpers -----------------------------------------------------------------------
+  // A variant holds no weight note, so the entry's waits here for the weight to come back.
+  const keptNote = useKept(stats.weightNote);
+
   const startVariants = () => {
-    const next: EquipmentStats = {
-      ...stats,
+    const { cost: own = { amount: 1, unit: 'gp' }, weight, weightNote: _weightNote, ...rest } = stats;
+    setStats({
+      ...rest,
       variants: [
-        { name: '', cost: { amount: 1, unit: 'gp' } },
-        { name: '', cost: { amount: 1, unit: 'gp' } },
+        { name: '', cost: own, ...(weight !== undefined && { weight }) },
+        { name: '', cost: own },
       ],
-    };
-    delete next.cost;
-    delete next.weight;
-    delete next.weightNote;
-    setStats(next);
+    });
   };
 
-  const clearVariants = () => {
-    const next: EquipmentStats = { ...stats, cost: { amount: 1, unit: 'gp' } };
-    delete next.variants;
-    setStats(next);
+  /** Takes the variants out, giving the entry back the cost and weight of `first`. */
+  const clearVariants = (first: Variant | undefined = stats.variants?.[0]) => {
+    const { variants: _variants, ...rest } = stats;
+    setStats({
+      ...rest,
+      cost: first?.cost ?? { amount: 1, unit: 'gp' },
+      ...(first?.weight !== undefined && { weight: first.weight, ...(keptNote !== undefined && { weightNote: keptNote }) }),
+    });
   };
 
   const updateVariant = (index: number, nextVariant: Variant) => {
@@ -211,7 +143,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
   const removeVariant = (index: number) => {
     const variants = (stats.variants ?? []).filter((_, i) => i !== index);
     if (variants.length === 0) {
-      clearVariants();
+      clearVariants(stats.variants?.[index]);
     } else {
       patch({ variants });
     }
@@ -224,6 +156,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
       <header class="statblock-header">
         <h2 class="statblock-header__name">
           <EditText
+            name
             label="Name"
             path="name"
             value={draft.name}
@@ -244,7 +177,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
 
       <div class="statblock-section">
         <EditText
-          prose
+          prose="rules"
           label="Rules text"
           path="text"
           value={stats.text}
@@ -259,7 +192,10 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
 
       {hasVariants ? (
         <div class="statblock-section" data-control-path="variants">
-          <h3 class="statblock-section__title">Variants</h3>
+          <h3 class="statblock-section__title">
+            Variants
+            <RemoveButton label="Remove variants" onClick={() => clearVariants()} />
+          </h3>
           <DataTable
             layout="static"
             columns={[
@@ -268,7 +204,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
               { key: 'storage', label: 'Storage' },
               { key: 'weight', label: 'Weight (lb.)' },
               { key: 'cost', label: 'Cost' },
-              { key: 'remove', label: <span class="visually-hidden">Remove</span> },
+              { key: 'remove', label: <span class="visually-hidden">Move or remove</span> },
             ]}
             rows={(stats.variants ?? []).map((v, i) => ({
               key: String(i),
@@ -300,7 +236,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 ),
                 weight: (
                   <Optional label="Weight" present={v.weight !== undefined} onAdd={() => updateVariant(i, { ...v, weight: 1 })} onRemove={() => updateVariant(i, without(v, 'weight'))}>
-                    <Scrub label={`Variant ${i + 1} weight`} path={`variants.${i}.weight`} value={v.weight ?? 1} min={0.25} step={0.25} format={numberText} onChange={(weight) => updateVariant(i, { ...v, weight })} />
+                    <Scrub label={`Variant ${i + 1} weight`} path={`variants.${i}.weight`} value={v.weight ?? 1} min={0.25} step={0.25} decimal format={numberText} onChange={(weight) => updateVariant(i, { ...v, weight })} />
                   </Optional>
                 ),
                 cost: (
@@ -308,20 +244,22 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                     <CostField label={`Variant ${i + 1} cost`} path={`variants.${i}.cost`} cost={v.cost ?? { amount: 1, unit: 'gp' }} onChange={(next) => updateVariant(i, { ...v, cost: next })} />
                   </Optional>
                 ),
-                remove: <RemoveButton label={`Remove variant ${i + 1}`} onClick={() => removeVariant(i)} />,
+                remove: (
+                  <span class="page-row-actions">
+                    {stats.variants!.length > 1 && <MoveButtons follow name={(at) => `variant ${at + 1}`} index={i} count={stats.variants!.length} onMove={(to) => patch({ variants: move(stats.variants!, i, to) })} />}
+                    <RemoveButton label={`Remove variant ${i + 1}`} onClick={() => removeVariant(i)} />
+                  </span>
+                ),
               },
             }))}
           />
           <div class="page-adds">
             <GhostAdd label="Variant" onAdd={addVariant} />
-            <Button variant="ghost" class="page-ghost-add" onClick={clearVariants}>
-              Remove variants
-            </Button>
           </div>
         </div>
       ) : (
         <div class="statblock-section">
-          <GhostAdd label="Variants" onAdd={startVariants} />
+          <GhostAdd label="Variant" onAdd={startVariants} />
         </div>
       )}
 
@@ -330,19 +268,13 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           <>
             <dt>Damage</dt>
             <dd class="page-inline-row" data-control-path="weapon.damage">
-              <DiceField
-                label="Damage"
-                path={stats.weapon.damage.flat === undefined ? 'weapon.damage.dice' : 'weapon.damage.flat'}
-                value={stats.weapon.damage.dice ?? stats.weapon.damage.flat ?? '1d6'}
-                flat
-                onChange={(roll) => updateWeapon({ ...stats.weapon!, damage: { ...(typeof roll === 'number' ? { flat: roll } : { dice: roll }), type: stats.weapon!.damage.type } })}
-              />
-              <ListPick
-                label="Damage type"
-                path="weapon.damage.type"
-                value={stats.weapon.damage.type}
-                options={DAMAGE_TYPES}
-                onChange={(type) => updateWeapon({ ...stats.weapon!, damage: { ...stats.weapon!.damage, type } })}
+              <DamageFields
+                name="Damage"
+                layout="row"
+                allows={{ fixed: true }}
+                paths={{ dice: stats.weapon.damage.flat === undefined ? 'weapon.damage.dice' : 'weapon.damage.flat', type: 'weapon.damage.type' }}
+                value={{ dice: stats.weapon.damage.dice ?? stats.weapon.damage.flat ?? '1d6', type: stats.weapon.damage.type }}
+                onChange={({ dice, type }) => updateWeapon(withDamage(stats.weapon!, { ...(typeof dice === 'number' ? { flat: dice } : { dice }), type: type! }))}
               />
             </dd>
 
@@ -354,11 +286,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 controls={['weapon.range', 'weapon.range.normal', 'weapon.range.long', 'weapon.ammunition', 'weapon.versatile']}
                 editor={
                   <>
-                    <div class="page-chip-group" role="group" aria-label="Weapon properties">
-                      {WEAPON_PROPERTIES.map((prop) => (
-                        <ToggleChip key={prop.id} label={prop.label} value={hasProperty(stats.weapon!, prop.id)} onChange={(pressed) => toggleProperty(stats.weapon!, prop.id, pressed)} />
-                      ))}
-                    </div>
+                    <ChipSet label="Weapon properties" options={WEAPON_PROPERTIES.map(({ id, label }) => ({ value: id, label }))} value={propertyIds(stats.weapon)} onChange={(next) => setProperties(stats.weapon!, next)} />
                     {(stats.weapon.range || stats.weapon.ammunition !== undefined || stats.weapon.versatile !== undefined) && (
                       <Fields>
                         {stats.weapon.range && (
@@ -435,17 +363,16 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                     onChange={(dex) => updateArmor(dex ? { ...stats.armor!, dex: true } : without(stats.armor!, 'dex', 'dexMax'))}
                   />
                   {stats.armor.dex && (
-                    <span class="page-inline-group">
-                      <ToggleChip
-                        label="max"
-                        path="armor.dexMax-toggle"
-                        value={stats.armor.dexMax !== undefined}
-                        onChange={(capped) => updateArmor(capped ? { ...stats.armor!, dexMax: 2 } : without(stats.armor!, 'dexMax'))}
-                      />
-                      {stats.armor.dexMax !== undefined && (
-                        <Scrub label="Most the Dexterity modifier adds" path="armor.dexMax" value={stats.armor.dexMax} min={1} onChange={(dexMax) => updateArmor({ ...stats.armor!, dexMax })} />
-                      )}
-                    </span>
+                    <Optional
+                      label="Max"
+                      path="armor.dexMax"
+                      present={stats.armor.dexMax !== undefined}
+                      onAdd={() => updateArmor({ ...stats.armor!, dexMax: 2 })}
+                      onRemove={() => updateArmor(without(stats.armor!, 'dexMax'))}
+                    >
+                      <span aria-hidden="true">max</span>
+                      <Scrub label="Most the Dexterity modifier adds" path="armor.dexMax" value={stats.armor.dexMax ?? 2} min={1} onChange={(dexMax) => updateArmor({ ...stats.armor!, dexMax })} />
+                    </Optional>
                   )}
                 </>
               )}
@@ -487,15 +414,11 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             </dd>
             <dt>Utilize</dt>
             <dd>
-              <EditText prose hideLabel label="Utilize" path="tool.utilize" value={stats.tool.utilize} onChange={(utilize) => updateTool({ ...stats.tool!, utilize: utilize ?? '' })} />
+              <EditText prose="note" hideLabel label="Utilize" path="tool.utilize" value={stats.tool.utilize} onChange={(utilize) => updateTool({ ...stats.tool!, utilize: utilize ?? '' })} />
             </dd>
             <dt>Craft</dt>
             <dd>
-              {stats.tool.craft !== undefined ? (
-                <EditText prose hideLabel label="Craft" path="tool.craft" value={stats.tool.craft} onChange={(craft) => updateTool(craft === undefined ? without(stats.tool!, 'craft') : { ...stats.tool!, craft })} />
-              ) : (
-                <GhostAdd label="Craft" onAdd={() => updateTool({ ...stats.tool!, craft: '' })} />
-              )}
+              <OptionalText prose="note" hideLabel label="Craft" path="tool.craft" value={stats.tool.craft} onChange={(craft) => updateTool(craft === undefined ? without(stats.tool!, 'craft') : { ...stats.tool!, craft })} />
             </dd>
           </>
         )}
@@ -504,7 +427,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           <>
             <dt>Carrying Capacity</dt>
             <dd class="page-inline-group">
-              <Scrub label="Carrying Capacity" path="mount.carryingCapacity" value={stats.mount.carryingCapacity} min={1} step={10} onChange={(carryingCapacity) => updateMount({ carryingCapacity })} />
+              <Scrub label="Carrying Capacity" path="mount.carryingCapacity" value={stats.mount.carryingCapacity} min={1} onChange={(carryingCapacity) => updateMount({ carryingCapacity })} />
               <span>lb.</span>
             </dd>
           </>
@@ -514,7 +437,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
           <>
             <dt>Speed</dt>
             <dd class="page-inline-group">
-              <Scrub label="Speed" path="vehicle.speedMph" value={stats.vehicle.speedMph} min={0.5} step={0.5} format={numberText} onChange={(speedMph) => updateVehicle({ ...stats.vehicle!, speedMph })} />
+              <Scrub label="Speed" path="vehicle.speedMph" value={stats.vehicle.speedMph} min={0.5} step={0.5} decimal format={numberText} onChange={(speedMph) => updateVehicle({ ...stats.vehicle!, speedMph })} />
               <span>mph</span>
             </dd>
             <dt>Crew</dt>
@@ -540,7 +463,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
                 onAdd={() => updateVehicle({ ...stats.vehicle!, cargoTons: 1 })}
                 onRemove={() => updateVehicle(without(stats.vehicle!, 'cargoTons'))}
               >
-                <Scrub label="Cargo" path="vehicle.cargoTons" value={stats.vehicle.cargoTons ?? 1} min={0.5} step={0.5} format={numberText} onChange={(cargoTons) => updateVehicle({ ...stats.vehicle!, cargoTons })} />
+                <Scrub label="Cargo" path="vehicle.cargoTons" value={stats.vehicle.cargoTons ?? 1} min={0.5} step={0.5} decimal format={numberText} onChange={(cargoTons) => updateVehicle({ ...stats.vehicle!, cargoTons })} />
                 <span>{(stats.vehicle.cargoTons ?? 1) > 1 ? 'tons' : 'ton'}</span>
               </Optional>
             </dd>
@@ -550,7 +473,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             </dd>
             <dt>HP</dt>
             <dd>
-              <Scrub label="Vehicle HP" path="vehicle.hp" value={stats.vehicle.hp} min={1} step={10} onChange={(hp) => updateVehicle({ ...stats.vehicle!, hp })} />
+              <Scrub label="Vehicle HP" path="vehicle.hp" value={stats.vehicle.hp} min={1} onChange={(hp) => updateVehicle({ ...stats.vehicle!, hp })} />
             </dd>
             <dt>Damage Threshold</dt>
             <dd>
@@ -571,7 +494,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
             <dt>Weight</dt>
             <dd>
               <Optional label="Weight" present={stats.weight !== undefined} onAdd={() => patch({ weight: 1 })} onRemove={() => setStats(without(stats, 'weight', 'weightNote'))}>
-                <Scrub label="Weight" path="weight" value={stats.weight ?? 1} min={0.25} step={0.25} format={numberText} onChange={(weight) => patch({ weight })} />
+                <Scrub label="Weight" path="weight" value={stats.weight ?? 1} min={0.25} step={0.25} decimal format={numberText} onChange={(weight) => patch({ weight })} />
                 <span>lb.</span>
                 <EditText
                   label="Weight note"

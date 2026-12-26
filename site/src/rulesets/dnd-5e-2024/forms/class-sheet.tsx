@@ -1,26 +1,28 @@
 // The class create form's sheet (docs/site/create.md#the-class-form): the name, the core traits as the class page's glance tiles,
 // spellcasting above the class table, the table with its features, columns, and per-level counts, the features as class-feature
 // components, the subclass track, starting equipment, the spell list, multiclassing, and the option lists with their class-option
-// components. Rules data (grants, training) sits in the margin.
+// components. Rules data (grants, multiclass training) sits in the margin.
+import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useContext, useRef, useState } from 'preact/hooks';
+import { PageFormContext } from '#site/components/create/page/context.ts';
+import { move } from '#site/lib/move.ts';
 import { slug } from '#lib/check/names.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
 import { deriveClassLinked } from '#rulesets/dnd-5e-2024/classes.ts';
-import { phrases } from '#rulesets/dnd-5e-2024/index.ts';
 import type { Ability, ClassStats, DerivedClass, Grant, StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
 import Button from '#site/components/shared/Button.tsx';
 import { Chip } from '#site/components/shared/Controls.tsx';
 import DataTable, { type StaticColumn, type StaticRow } from '#site/components/shared/DataTable.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import FactsCell from '#site/components/shared/FactsCell.tsx';
-import { ABILITIES, AbilityChips, AbilityJoin, ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { ABILITIES, AbilityChips, AbilityJoin, ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import DiePick from '#site/components/create/page/DiePick.tsx';
-import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
-import { Field, Fields, RemoveButton } from '#site/components/create/page/Field.tsx';
-import FeatureCard, { featureControls } from '#site/components/create/page/FeatureCard.tsx';
+import { Field, Fields, MoveButtons, RemoveButton } from '#site/components/create/page/Field.tsx';
+import FeatureList from '#site/components/create/page/FeatureList.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
 import LevelTrack, { type LevelTrackCell } from '#site/components/create/page/LevelTrack.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
@@ -28,26 +30,27 @@ import RefSearch from '#site/components/create/page/RefSearch.tsx';
 import RulesDataEditor, { type GrantRow, type TrainingData } from '#site/components/create/page/RulesDataEditor.tsx';
 import OptionCard, { optionControls } from '#site/components/create/page/OptionCard.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StartingEquipmentCard from '#site/components/create/page/StartingEquipmentCard.tsx';
 import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
-import { classProgressionData, classWords, featureHeading, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
-import { name as vocabularyName, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { name as vocabularyName, sayText, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
+import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
-import { blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setRun, spellRowsOf, spellsNaming } from './class.ts';
-import TrainingLines, { useRefName } from './class-training-sheet.tsx';
-import { withTraining } from './class-training.ts';
-import type { PageProps } from './types.ts';
+import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setFirstCantrips, setRun, spellRowsOf, spellsNaming } from './class.ts';
+import TrainingLines from './class-training-sheet.tsx';
+import type { Draft, PageProps } from './types.ts';
 
 const RULESET = 'dnd-5e-2024';
 
-const SKILLS = Object.keys((phrases.vocabulary as Record<string, Record<string, string>>).skill ?? {});
+const SKILLS = valuesOf('skill');
 
-const HIT_DICE = ['d4', 'd6', 'd8', 'd10', 'd12'] as const;
+const HIT_DICE = valuesOf<ClassStats['hitDie']>('hitDie');
 
-const PROGRESSIONS = (['full', 'half', 'pact'] as const).map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
+const PROGRESSIONS = valuesOf('spellcastingProgression').map((value) => ({ value, label: sayText(`class.casterLabel.${value}`) }));
 
 /** A full caster's cantrips known by level, where a new Cantrips column starts. */
 const BLANK_CANTRIPS = [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
@@ -201,11 +204,13 @@ function OptionSummary({ option, index }: { option: ClassOptionDraft; index: num
 }
 
 export default function ClassSheet({ draft, onChange, derived, library = [], focus, data, id }: PageProps) {
+  const { setOpen } = useContext(PageFormContext);
   const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
   const features = (draft.components?.['class-feature'] as ClassFeatureDraft[] | undefined) ?? [];
   const parentSlug = slug(draft.name) || 'untitled';
   const words = classWords(draft.name || 'Class');
   const names = new Map(library.map((record) => [`${record.type}/${record.id}`, record.name]));
+  const keptCantrips = useKept(stats.spellcasting?.cantrips);
 
   const patch = (next: Partial<ClassStats>) => onChange({ ...draft, stats: { ...stats, ...next } });
   const setFeatures = (next: ClassFeatureDraft[]) =>
@@ -217,18 +222,35 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
   // Option lists: each list's heading and intro in `stats`, its options' drafts in `components['class-option']`.
   const optionLists = optionListDrafts(stats.optionLists ?? [], (draft.components?.['class-option'] as ClassOptionDraft[] | undefined) ?? []);
-  const setOptionLists = (next: OptionListDraft[]) => {
+  const withOptionLists = (next: OptionListDraft[]): Draft => {
     const { optionLists: stored, options } = storeOptionLists(next, parentSlug);
     const { optionLists: _optionLists, ...rest } = stats;
-    onChange({
+    return {
       ...draft,
       stats: stored.length > 0 ? { ...rest, optionLists: stored } : rest,
       components: { ...draft.components, 'class-option': options },
-    });
+    };
+  };
+  const setOptionLists = (next: OptionListDraft[]) => onChange(withOptionLists(next));
+  const renameList = (i: number, name: string) => {
+    const next = withOptionLists(replaceAt(optionLists, i, { ...optionLists[i]!, name }));
+    onChange(renamed(next, 'list', i, optionLists[i]!.name, name, optionLists.map((list) => list.name)));
   };
   const setSpells = (spells: ClassStats['spells']) => {
     const { spells: _spells, ...rest } = stats;
     onChange({ ...draft, stats: spells ? { ...rest, spells } : rest });
+  };
+
+  /** The name being typed: the draft it started from, and the one this sheet last made of it. */
+  const renaming = useRef<{ at: string; was: Draft; from: string; made: Draft } | undefined>(undefined);
+  /** `next`, with the list or column at `index` renamed from `name` wherever the draft names it, unless another has that name. */
+  const renamed = (next: Draft, kind: NamedKind, index: number, name: string, to: string, names: readonly string[]): Draft => {
+    const at = `${kind}.${index}`;
+    const held = renaming.current?.at === at && renaming.current.made === draft ? renaming.current : { at, was: draft, from: name };
+    const shared = ((held.was.stats as ClassStats)[kind === 'list' ? 'optionLists' : 'columns'] ?? []).filter((item) => item.name === held.from).length > 1;
+    const made = shared || names.length === 0 ? next : renameNamed(next, held.was, kind, held.from, to);
+    renaming.current = { ...held, made };
+    return made;
   };
 
   // Core traits.
@@ -238,24 +260,37 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     patch({ primaryAbility: { abilities: next as Ability[], ...(join && { join }) } });
   };
   const skillsFrom = stats.skills.from ?? [];
-  const toggleSkill = (id: string, pressed: boolean) => {
-    const from = pressed ? (skillsFrom.includes(id) ? skillsFrom : SKILLS.filter((s) => s === id || skillsFrom.includes(s))) : skillsFrom.filter((s) => s !== id);
+  const setSkillsFrom = (from: string[]) => {
     const { from: _from, ...rest } = stats.skills;
     patch({ skills: from.length > 0 ? { ...rest, from } : rest });
   };
-
   // Table.
   const columns = stats.columns ?? [];
-  const setColumns = (next: ClassStats['columns']) => {
+  const withColumns = (next: ClassStats['columns']): Draft => {
     const { columns: _columns, ...rest } = stats;
-    onChange({ ...draft, stats: next && next.length > 0 ? { ...rest, columns: next } : rest });
+    return { ...draft, stats: next && next.length > 0 ? { ...rest, columns: next } : rest };
+  };
+  const setColumns = (next: ClassStats['columns']) => onChange(withColumns(next));
+  const renameColumn = (i: number, name: string) => {
+    const next = withColumns(replaceAt(columns, i, { ...columns[i]!, name }));
+    onChange(renamed(next, 'column', i, columns[i]!.name, name, columns.map((column) => column.name)));
+  };
+  const moveColumn = (from: number, to: number) => {
+    // Both are kept by a column's place.
+    renaming.current = undefined;
+    run.current = undefined;
+    setColumns(move(columns, from, to));
+    setOpen(`columns.${to}.heading`);
   };
   /** The run of levels the cell being edited sets, which stays the run it began with while its value is typed. */
   const run = useRef<{ cell: string; end: number } | undefined>(undefined);
-  const setLevels = <T,>(cell: string, values: readonly T[], level: number, value: T): T[] => {
+  const runOf = (cell: string, values: readonly unknown[], level: number): number => {
     if (run.current?.cell !== cell) run.current = { cell, end: runEnd(values, level) };
-    return setRun(values, level, run.current.end, value);
+    return run.current.end;
   };
+  const setLevels = <T,>(cell: string, values: readonly T[], level: number, value: T): T[] => setRun(values, level, runOf(cell, values, level), value);
+  /** Level 1's cantrips as they were before this edit, and as it left them: a value typed on the way mustn't stay in a later level. */
+  const firstCantrips = useRef<{ before: readonly number[]; after: string } | undefined>(undefined);
   const setCell = (column: number, level: number, value: string | undefined) => {
     const target = columns[column]!;
     setColumns(replaceAt(columns, column, { ...target, values: setLevels(`${column}.${level}`, target.values, level, value ?? '') }));
@@ -268,7 +303,15 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const setCount = (key: 'cantrips' | 'prepared', level: number, value: number) => {
     if (!spellcasting) return;
     const list = spellcasting[key] ?? [];
-    setSpellcasting({ ...spellcasting, [key]: setLevels(`${key}.${level}`, list, level, value) });
+    const cell = `${key}.${level}`;
+    if (key !== 'cantrips' || level !== 0) return setSpellcasting({ ...spellcasting, [key]: setLevels(cell, list, level, value) });
+    // An undo, or another cell's edit, starts the edit over.
+    const last = firstCantrips.current;
+    const before = last && run.current?.cell === cell && last.after === list.join() ? last.before : list;
+    if (before === list) run.current = undefined;
+    const next = setFirstCantrips(before, runOf(cell, before, level), value);
+    firstCantrips.current = { before, after: next.join() };
+    setSpellcasting({ ...spellcasting, cantrips: next });
   };
 
   const valid = derivedClass(derived);
@@ -295,15 +338,16 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
                   path={`columns.${i}.name`}
                   value={column.name}
                   placeholder="Column name"
-                  onChange={(next) => setColumns(replaceAt(columns, i, { ...column, name: next ?? '' }))}
+                  onChange={(next) => renameColumn(i, next ?? '')}
                 />
               </Field>
             </Fields>
           }
           actions={
-            <Button variant="ghost" onClick={() => setColumns(replaceAt(columns, i))}>
-              Remove
-            </Button>
+            <>
+              <MoveButtons name={(at) => `column ${at + 1}`} index={i} count={columns.length} onMove={(to) => moveColumn(i, to)} />
+              <RemoveFromCard path={`columns.${i}.heading`} onRemove={() => setColumns(replaceAt(columns, i))} />
+            </>
           }
         >
           {column.name || <span class="page-placeholder">Column</span>}
@@ -368,11 +412,12 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
   // Features and the subclass track.
   const featureLevels = new Set(features.flatMap((f) => (f.stats.levels ?? []).map(levelNumber)));
-  /** A new feature's level: the first level with no feature and no subclass feature, else the last feature's. */
+  const later = new Set(stats.subclassLevels.slice(1));
+  /** The first level with no feature and no subclass feature, if the class has one left. */
+  const emptyLevel = Array.from({ length: LEVELS }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
+  /** A new feature's level: the empty one, else the last feature's. */
   const nextLevel = (): number => {
-    const later = new Set(stats.subclassLevels.slice(1));
-    const open = Array.from({ length: LEVELS }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
-    return open ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 1) : 1);
+    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 1) : 1);
   };
   const toggleSubclassLevel = (level: number) => {
     const on = stats.subclassLevels.includes(level);
@@ -382,11 +427,19 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   /** The "<Class> Subclass" feature the class still needs, which goes in at its place among the levels. */
   const subclassLevel = stats.subclassLevels[0];
   const needsSubclassFeature = subclassLevel !== undefined && rows?.[subclassLevel - 1]?.subclass === true;
-  const addSubclassFeature = () => {
-    const after = features.findIndex((f) => (firstLevel(f) ?? 0) > subclassLevel!);
+  /** `feature` at its place among the levels. */
+  const insertFeature = (feature: ClassFeatureDraft) => {
+    const after = features.findIndex((f) => (firstLevel(f) ?? 0) > firstLevel(feature)!);
     const at = after === -1 ? features.length : after;
-    setFeatures([...features.slice(0, at), blankSubclassFeature(draft.name, subclassLevel!), ...features.slice(at)]);
+    setFeatures([...features.slice(0, at), feature, ...features.slice(at)]);
   };
+  /** Whether the class has grown past `level` without the feature `offered`, which every class gains by then. */
+  const lacks = (offered: ClassFeatureDraft, level: number) =>
+    [...featureLevels].some((each) => each > level) && !features.some((f) => f.name.trim().toLowerCase() === offered.name.toLowerCase());
+  const offers = [
+    ...(needsSubclassFeature ? [{ label: `${blankSubclassFeature(draft.name, subclassLevel).name} feature`, make: () => blankSubclassFeature(draft.name, subclassLevel) }] : []),
+    ...[{ make: blankAsiFeature, past: 4 }, { make: blankBoonFeature, past: 16 }].flatMap(({ make, past }) => (lacks(make(), past) ? [{ label: make().name, make }] : [])),
+  ];
   const trackCells: LevelTrackCell[] = Array.from({ length: LEVELS }, (_, i) => {
     const level = i + 1;
     const pressed = stats.subclassLevels.includes(level);
@@ -408,7 +461,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     <StatBlock name={`${draft.name || 'Class'} class`} type="class">
       <header class="statblock-header">
         <h2 class="statblock-header__name">
-          <EditText label="Name" path="name" value={draft.name} placeholder="Class name" onChange={(next) => onChange({ ...draft, name: next ?? '' })} />
+          <EditText name label="Name" path="name" value={draft.name} placeholder="Class name" onChange={(next) => onChange({ ...draft, name: next ?? '' })} />
         </h2>
         <div class="statblock-header__subtitle">Class</div>
       </header>
@@ -439,15 +492,11 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               label="Skills to choose from"
               inline
               editor={
-                <div class="page-chip-group" role="group" aria-label="Skills to choose from">
-                  {SKILLS.map((skill) => (
-                    <ToggleChip key={skill} label={vocabularyName('skill', skill)} value={skillsFrom.includes(skill)} onChange={(pressed) => toggleSkill(skill, pressed)} />
-                  ))}
-                </div>
+                <ChipSet label="Skills to choose from" options={SKILLS.map((value) => ({ value, label: vocabularyName('skill', value) }))} value={skillsFrom} onChange={setSkillsFrom} />
               }
               actions={
-                <Button variant="ghost" disabled={skillsFrom.length === 0} onClick={() => patch({ skills: { choose: stats.skills.choose } })}>
-                  Clear
+                <Button variant="ghost" disabled={skillsFrom.length === 0} onClick={(event: Event) => (keepFocus((event.currentTarget as Element).parentElement), patch({ skills: { choose: stats.skills.choose } }))}>
+                  Remove all
                 </Button>
               }
             >
@@ -476,13 +525,13 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               value={spellcasting.cantrips !== undefined}
               onChange={(on) => {
                 const { cantrips: _cantrips, ...rest } = spellcasting;
-                setSpellcasting(on ? { ...rest, cantrips: [...BLANK_CANTRIPS] } : rest);
+                setSpellcasting(on ? { ...rest, cantrips: keptCantrips ?? [...BLANK_CANTRIPS] } : rest);
               }}
             />
             <RemoveButton label="Remove spellcasting" onClick={() => setSpellcasting(undefined)} />
           </div>
         ) : (
-          <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting())} />
+          <GhostAdd label={sayText('class.glanceSpellcasting')} onAdd={() => setSpellcasting(blankSpellcasting(abilities))} />
         )}
         <DataTable layout="static" density="compact" rowHeader label={sayText('class.featuresTable', { class: draft.name || 'Class' })} columns={tableColumns} rows={tableRows} />
         <div class="page-adds">
@@ -493,33 +542,15 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
       <section class="statblock-section">
         <h3 class="statblock-section__title">Features</h3>
-        <EntryList
-          path="features"
-          label="Features"
-          noun="feature"
-          items={features}
+        <FeatureList
+          features={features}
           onChange={setFeatures}
           create={() => blankFeature(nextLevel())}
-          controls={(index) => featureControls(`features.${index}`, features[index], index)}
-          summary={(feature, index) => {
-            const featureName = featureLabel(feature, index);
-            return (
-              <div class="class-sheet__feature">
-                <p>
-                  <strong class="page-feature__heading">
-                    {firstLevel(feature) === undefined ? featureName : featureHeading(featureName, feature.stats)}
-                  </strong>
-                </p>
-                {feature.stats.text ? <PrintedText text={feature.stats.text} /> : <p class="page-placeholder">Describe this feature…</p>}
-              </div>
-            );
-          }}
-          render={(feature, index, update) => <FeatureCard path={`features.${index}`} feature={feature} onChange={update} />}
-          {...(needsSubclassFeature && { after: <GhostAdd label={`${blankSubclassFeature(draft.name, subclassLevel).name} feature`} onAdd={addSubclassFeature} /> })}
+          {...(offers.length > 0 && { after: offers.map(({ label, make }) => <GhostAdd key={label} label={label} onAdd={() => insertFeature(make())} />) })}
         />
       </section>
 
-      <LevelTrack title="Subclass features" path="subclassLevels" cells={trackCells} />
+      <LevelTrack title="Subclass features" path="subclassLevels" cells={trackCells} openAt={emptyLevel} />
 
       <section class="statblock-section" data-control-path="equipment">
         <h3 class="statblock-section__title">{words.startingEquipment}</h3>
@@ -534,6 +565,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               canRemove={options.length > 1}
               onChange={(next) => setOptions(replaceAt(options, i, next))}
               onRemove={() => setOptions(replaceAt(options, i))}
+              order={{ count: options.length, onMove: (to) => setOptions(move(options, i, to)) }}
             />
           ))}
           <GhostAdd label="Equipment option" openPath={`equipment.${options.length}`} onAdd={() => setOptions([...options, { items: [] }])} />
@@ -546,7 +578,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
 
       <section class="statblock-section">
         <h3 class="statblock-section__title">{words.multiclassSection}</h3>
-        <EditText label={words.multiclassSection} hideLabel path="multiclass" value={stats.multiclass} prose onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
+        <EditText label={words.multiclassSection} hideLabel path="multiclass" value={stats.multiclass} prose="note" onChange={(multiclass) => patch({ multiclass: multiclass ?? '' })} />
       </section>
 
       {optionLists.map((list, i) => (
@@ -557,7 +589,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
               path={`optionLists.${i}.name`}
               value={list.name}
               placeholder="Option list name"
-              onChange={(name) => setOptionLists(replaceAt(optionLists, i, { ...list, name: name ?? '' }))}
+              onChange={(name) => renameList(i, name ?? '')}
             />
             <RemoveButton label={`Remove ${list.name || 'option list'}`} onClick={() => setOptionLists(replaceAt(optionLists, i))} />
           </h3>
@@ -565,7 +597,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
             label="Intro"
             path={`optionLists.${i}.text`}
             value={list.text}
-            prose
+            prose="lore"
             onChange={(text) => setOptionLists(replaceAt(optionLists, i, { ...list, text: text ?? '' }))}
           />
           <EntryList
@@ -590,11 +622,9 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   );
 }
 
-/** The margin's Rules data: the class's grants and training as the starting class and as a multiclass. */
+/** The margin's Rules data: the class's grants, and its training as a multiclass; the sheet edits the starting class's. */
 export function ClassMargin({ draft, onChange }: PageProps) {
   const stats = { ...blankClass(), ...(draft.stats as Partial<ClassStats>) } as ClassStats;
-  const nameOf = useRefName();
-
   const setGrants = (key: 'start' | 'multiclass', rows: GrantRow[] | undefined) => {
     const grants = { ...stats.grants };
     if (rows && rows.length > 0) grants[key] = rows as unknown as Grant[];
@@ -602,20 +632,16 @@ export function ClassMargin({ draft, onChange }: PageProps) {
     const { grants: _grants, ...rest } = stats;
     onChange({ ...draft, stats: Object.keys(grants).length > 0 ? { ...rest, grants } : rest });
   };
-  const setTraining = (key: 'start' | 'multiclass', value: TrainingData | undefined) => {
-    const next = (value ?? {}) as ClassStats['training']['start'];
-    // The sheet's armor and weapons lines print the starting class's training, so they follow it.
-    if (key === 'start') return onChange({ ...draft, stats: withTraining(stats, next, nameOf) });
+  const setMulticlass = (value: TrainingData | undefined) => {
     const { multiclass: _multiclass, ...training } = stats.training;
-    onChange({ ...draft, stats: { ...stats, training: { ...training, ...(Object.keys(next).length > 0 && { multiclass: next }) } } });
+    onChange({ ...draft, stats: { ...stats, training: { ...training, ...(value && { multiclass: value }) } } });
   };
 
   return (
     <div class="flow">
       <RulesDataEditor heading lines kind="grants" label="Grants as the starting class" path="grants.start" value={stats.grants?.start as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('start', rows)} />
       <RulesDataEditor heading lines kind="grants" label="Grants as a multiclass" path="grants.multiclass" value={stats.grants?.multiclass as unknown as GrantRow[] | undefined} onChange={(rows) => setGrants('multiclass', rows)} />
-      <RulesDataEditor heading lines kind="training" label="Training as the starting class" path="training.start" value={stats.training.start as TrainingData} onChange={(value) => setTraining('start', value)} />
-      <RulesDataEditor heading lines kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={(value) => setTraining('multiclass', value)} />
+      <RulesDataEditor heading lines kind="training" label="Training as a multiclass" path="training.multiclass" value={stats.training.multiclass as TrainingData | undefined} onChange={setMulticlass} />
     </div>
   );
 }

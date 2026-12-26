@@ -67,7 +67,7 @@ These are this library's own targets, not SRD tables. CI doesn't enforce them;
 review does ([Consistency checks](../../../docs/rulesets/dnd-5e-2024.md#consistency-checks)). Choose `rarity` from what the item does, not the
 other way round.
 
-The targets by rarity are in [`balance.json`](../balance.json) under `item`: `flatBonus`, `spellLevel` (the highest level it casts), `saveDc`, `spellAttack`, `extraDamage`, and `charges`, with a `note` where a cell has prose.
+The targets by rarity are in [`balance.json`](../balance.json) under `item`: `flatBonus`, `armorBonus` (the same bonus on armor, which sits a rarity higher), `spellLevel` (the highest level it casts), `saveDc`, `spellAttack`, `extraDamage`, and `charges`, with a `note` where a cell has prose.
 
 - **common**: utility and flavor. No bonus to attacks, AC, or saves, and no
   damage. Good for light, comfort, signals, small tricks.
@@ -83,12 +83,13 @@ The targets by rarity are in [`balance.json`](../balance.json) under `item`: `fl
 
 More guidance:
 
-- **Attunement.** Any item with a flat bonus of +2 or more, a spell of 3rd
-  level or higher, or a power usable at will in combat requires attunement.
+- **Attunement.** An item with a flat bonus of +2 or more, a spell of 3rd
+  level or higher, or a power usable at will in combat usually requires
+  attunement.
   Set `attunement.requirement` only to limit who can attune ("by a
   spellcaster").
-- **Charges.** Recharge on a die roll at dawn ("1d6 + 1 daily at dawn"), with
-  the recharge no more than half of `max`. A `depletion` risk ("roll 1d20; on
+- **Charges.** Recharge on a die roll at dawn ("1d6 + 1 daily at dawn"),
+  usually about half to all of `max`. A `depletion` risk ("roll 1d20; on
   a 1, the wand crumbles") suits wands and staffs.
 - **Spells.** `spells[].saveDc` and `spells[].attackBonus` are authored and
   come from this table. Omit them when the item uses the wielder's own save DC

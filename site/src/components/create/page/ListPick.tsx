@@ -22,7 +22,6 @@ export interface ListPickProps {
   onChange: (value: string) => void;
   path?: string;
   placeholder?: string;
-  class?: string;
 }
 
 const optionOf = (option: string | ListPickOption): ListPickOption => (typeof option === 'string' ? { value: option, label: option } : option);
@@ -34,11 +33,11 @@ const Option = ({ value, label, disabled }: ListPickOption) => (
   </option>
 );
 
-export default function ListPick({ label, value, options, onChange, path, placeholder, class: extra }: ListPickProps) {
+export default function ListPick({ label, value, options, onChange, path, placeholder }: ListPickProps) {
   const known = options.flatMap((option) => (isGroup(option) ? option.options.map(optionOf) : [optionOf(option)]));
   return (
     <select
-      class={['page-list-pick', extra].filter(Boolean).join(' ')}
+      class="page-list-pick"
       aria-label={label}
       value={value}
       data-control-path={path}

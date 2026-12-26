@@ -2,7 +2,7 @@
 // Page form primitives (docs/site/create.md#page-forms): scrub by keys and typed value, stepped
 // scrubbing, cycle and toggle chips, ability picks with max, one editor card open at a time,
 // Done and Escape returning focus, entry list add/move/remove, phone bottom dialog, and problem links.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { h, render, type ComponentChildren } from 'preact';
 import { act } from 'preact/test-utils';
 import { useState } from 'preact/hooks';
@@ -14,6 +14,7 @@ import EditableLine from '#site/components/create/page/EditableLine.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EntryList from '#site/components/create/page/EntryList.tsx';
 import GhostAdd from '#site/components/create/page/GhostAdd.tsx';
+import LevelTrack from '#site/components/create/page/LevelTrack.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import PageForm from '#site/components/create/page/PageForm.tsx';
 import RefSearch from '#site/components/create/page/RefSearch.tsx';
@@ -40,6 +41,21 @@ afterEach(() => {
 });
 
 describe('Scrub', () => {
+  it('reads a number typed with the page’s minus sign', async () => {
+    const changes: number[] = [];
+    const el = mount(h(Scrub<number>, { label: 'Bonus', value: 1, onChange: (next) => changes.push(next) }));
+    const spin = el.querySelector<HTMLElement>('[role="spinbutton"]')!;
+    spin.focus();
+    spin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    const input = el.querySelector<HTMLInputElement>('input')!;
+    input.value = '\u22123';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    expect(changes).toEqual([-3]);
+  });
+
   it('steps with ArrowUp/ArrowDown, Shift for 10, clamps to min/max, and accepts typed values', async () => {
     function Harness() {
       const [val, setVal] = useState(10);
@@ -275,12 +291,18 @@ describe('PageForm, EditableLine, EntryList, and problem links', () => {
   const testModule: PageFormModule = {
     layout: 'page',
     Sheet: TestSheet,
-    margin: ({ draft, onChange }) =>
-      h(RulesDataEditor, {
-        kind: 'training',
-        value: (draft.rest.training as { armor?: ('light-armor')[] } | undefined) ?? undefined,
-        onChange: (training) => onChange({ ...draft, rest: { ...draft.rest, training } }),
-      }),
+    marginPanels: [
+      {
+        id: 'rules',
+        title: 'Rules data',
+        Panel: ({ draft, onChange }) =>
+          h(RulesDataEditor, {
+            kind: 'training',
+            value: (draft.rest.training as { armor?: ('light-armor')[] } | undefined) ?? undefined,
+            onChange: (training) => onChange({ ...draft, rest: { ...draft.rest, training } }),
+          }),
+      },
+    ],
     controlOf: (message) => {
       if (message.includes('note')) return 'first.note';
       if (message.includes('name')) return 'name';
@@ -539,5 +561,56 @@ describe('RefSearch', () => {
     expect((await search('Bone lantern')).added).toEqual(['text:Bone lantern']);
     expect((await search('Bone lantern', false)).added).toEqual([]);
     expect((await search('longsword')).options).toEqual(['Longsword']);
+  });
+});
+
+describe('LevelTrack', () => {
+  // happy-dom lays nothing out: twenty cells 32px apart in a box that holds ten.
+  const sizes: Record<string, (el: HTMLElement) => number> = {
+    offsetLeft: (el) => [...(el.parentElement?.children ?? [])].indexOf(el) * 32,
+    offsetWidth: () => 30,
+    clientWidth: () => 320,
+    scrollWidth: () => 640,
+  };
+  const before = Object.keys(sizes).map((key) => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)] as const);
+  beforeEach(() => {
+    for (const [key, size] of Object.entries(sizes)) {
+      Object.defineProperty(HTMLElement.prototype, key, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return size(this);
+        },
+      });
+    }
+  });
+  afterEach(() => {
+    for (const [key, own] of before) {
+      if (own) Object.defineProperty(HTMLElement.prototype, key, own);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key];
+    }
+  });
+
+  const cells = Array.from({ length: 20 }, (_, i) => ({ level: i + 1, kind: 'neutral' as const }));
+  const open = async (openAt?: number) => {
+    const at = mount(h(LevelTrack, { title: 'Subclass features', cells, ...(openAt && { openAt }) }));
+    await act(async () => {
+      await flush();
+    });
+    return at.querySelector<HTMLElement>('.page-level-track__scroll')!;
+  };
+
+  it('opens with the level it was given in view, and says which way more levels are', async () => {
+    const box = await open(14);
+    expect(box.scrollLeft).toBeGreaterThan(0);
+    expect(13 * 32).toBeGreaterThanOrEqual(box.scrollLeft);
+    expect(13 * 32 + 30).toBeLessThanOrEqual(box.scrollLeft + 320);
+    expect(box.hasAttribute('data-more-before')).toBe(true);
+  });
+
+  it('opens at the first level when that one already shows', async () => {
+    const box = await open(3);
+    expect(box.scrollLeft).toBe(0);
+    expect(box.hasAttribute('data-more-before')).toBe(false);
+    expect(box.hasAttribute('data-more-after')).toBe(true);
   });
 });

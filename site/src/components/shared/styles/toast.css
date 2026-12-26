@@ -45,6 +45,8 @@
   }
 
   .toast__action {
+    display: inline-flex;
+    align-items: center;
     min-block-size: var(--toast-action-size);
     margin-inline-start: var(--space-s);
     padding-inline: var(--space-2xs);

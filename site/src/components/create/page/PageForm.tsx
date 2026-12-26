@@ -8,8 +8,10 @@ import type { Draft, OwnRecord, PageFormModule, PageProps } from '#site/rulesets
 import { PageFormContext, type PageFormContextValue } from './context.ts';
 import SheetFrame from '#site/components/shared/Sheet.tsx';
 import type { AuthorFieldProps } from '../AuthorField.tsx';
-import { locate } from '../problem-text.ts';
+import { locate, problemText } from '../problem-text.ts';
 import Margin from './Margin.tsx';
+import { controlIn, useMarks, type Mark } from './useMarks.ts';
+import { isMissing } from './missing.ts';
 import './page.css';
 
 export interface PageFormProps {
@@ -21,6 +23,10 @@ export interface PageFormProps {
   library?: { type: string; id: string; name: string }[];
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`. */
   linked?: ReadonlyMap<string, Entry>;
+  /** The rules data's primitives, from the check bundle. */
+  rules?: PageProps['rules'];
+  /** Loads more library entries (`<type>/<id>`) into `linked`. */
+  load?: (keys: readonly string[]) => void;
   /** The active profile's own records the library has no entry for. */
   mine?: readonly OwnRecord[];
   /** The build outputs the module's `data` names, by file name. */
@@ -31,7 +37,9 @@ export interface PageFormProps {
   /** The signed-in profile, whose username is the author. */
   user?: AuthorFieldProps['user'];
   onAuthorChange: (author: string) => void;
-  problems: readonly Issue[];
+  problems: readonly (Issue & { text?: string })[];
+  /** Whether controls with a problem are marked, which starts at the author's first edit. */
+  marks?: boolean;
   /** Filled with what opens a problem's control, for links to problems outside the form. */
   goToProblem?: { current: ((issue: Issue) => void) | undefined };
   phone: boolean;
@@ -48,16 +56,10 @@ function focusControl(root: HTMLElement | null, path: string): boolean {
   const escaped = escapePath(path);
   const el = root.querySelector<HTMLElement>(`[data-control-path="${escaped}"]`);
   if (!el) return false;
-  if (el.matches('input, select, textarea, button, [tabindex], [contenteditable="true"]')) {
-    el.focus();
-    return true;
-  }
-  const inner = el.querySelector<HTMLElement>('input, select, textarea, button, [tabindex], [contenteditable="true"]');
-  if (inner) {
-    inner.focus();
-    return true;
-  }
-  el.focus();
+  const target = controlIn(el);
+  target.focus();
+  // Clear of the bars that stay at the top, which focusing alone can leave it under.
+  target.scrollIntoView?.({ block: 'nearest' });
   return true;
 }
 
@@ -74,6 +76,8 @@ export default function PageForm({
   derived,
   library,
   linked,
+  rules,
+  load,
   mine,
   data,
   id,
@@ -81,6 +85,7 @@ export default function PageForm({
   user,
   onAuthorChange,
   problems,
+  marks = false,
   goToProblem,
   phone,
   neighbours,
@@ -123,7 +128,9 @@ export default function PageForm({
     if (opener === null) return;
     queueMicrotask(() => {
       const line = closing ? lineTrigger(rootRef.current, closing) : null;
-      (line ?? (remembered?.isConnected ? remembered : null))?.focus();
+      // A card closed with nothing added has no line left: focus goes to the add that stands where it was.
+      const add = closing ? rootRef.current?.querySelector<HTMLElement>(`button[data-control-path="${closing}"]`) : null;
+      (line ?? add ?? (remembered?.isConnected ? remembered : null))?.focus();
     });
   }, []);
 
@@ -164,6 +171,15 @@ export default function PageForm({
     }
   }, [open]);
 
+  const marked: Mark[] = marks
+    ? problems.flatMap((issue) => {
+        if (issue.level !== 'error' || isMissing(issue.message, draft)) return [];
+        const path = form.controlOf?.(locate(issue.message));
+        return path ? [{ path, text: issue.text ?? problemText(issue.message) }] : [];
+      })
+    : [];
+  const describedBy = useMarks(rootRef, marked, findOwningCard);
+
   const own = form.own?.(draft);
   const contextValue = useMemo<PageFormContextValue>(
     () => ({ open, setOpen, focus, phone, registerCard, records: library ?? [], ...(own && { own }) }),
@@ -176,6 +192,8 @@ export default function PageForm({
     ...(derived && { derived }),
     ...(library && { library }),
     ...(linked && { linked }),
+    ...(rules && { rules }),
+    ...(load && { load }),
     ...(mine && { mine }),
     ...(data && { data }),
     ...(id !== undefined && { id }),
@@ -190,7 +208,6 @@ export default function PageForm({
   if (goToProblem) goToProblem.current = handleProblemClick;
 
   const Sheet = form.Sheet;
-  const MarginRules = form.margin;
 
   return (
     <PageFormContext.Provider value={contextValue}>
@@ -206,8 +223,6 @@ export default function PageForm({
           onAuthorChange={onAuthorChange}
           problems={problems}
           onProblemClick={handleProblemClick}
-          {...(MarginRules && { rulesData: <MarginRules {...pageProps} /> })}
-          {...(form.marginTitle && { rulesDataTitle: form.marginTitle })}
           {...(form.marginPanels && {
             panels: form.marginPanels.map((p) => ({ id: p.id, title: p.title, content: <p.Panel {...pageProps} /> })),
           })}
@@ -215,6 +230,12 @@ export default function PageForm({
           {...(form.descriptionOnSheet && { descriptionOnSheet: true })}
           {...(neighbours && { neighbours })}
         />
+        {/* What describes each marked control. */}
+        <div hidden>
+          {marked.map((mark, i) => (
+            <p key={i} id={describedBy(i)}>{mark.text}</p>
+          ))}
+        </div>
       </div>
     </PageFormContext.Provider>
   );

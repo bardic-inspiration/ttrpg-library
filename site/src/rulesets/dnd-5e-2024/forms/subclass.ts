@@ -8,15 +8,14 @@ import { classFeatureComponent, featureRefs, type ClassFeatureDraft } from './cl
 import { prune } from './creature.ts';
 import SubclassSheet from './subclass-sheet.tsx';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
+import { draftEntry, entryDraft, envelopeControl, partAt } from './envelope.ts';
 
 /** Every property of the subclass's stats, as `subclass.schema.json` lists them. */
 export const SUBCLASS_FIELDS = ['class', 'tagline', 'text', 'features'] as const;
 
 /** Every property of a ref (`ClassRef`, `ClassFeatureRef`), as `common.schema.json` lists them. */
-const REF_FIELDS = ['ref'] as const;
-
-/** The entry-level fields the subclass form edits through the draft's own fields. */
-const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
+export const REF_FIELDS = ['ref'] as const;
 
 /** A class ref the schema takes. */
 const CLASS_REF = /^class\/[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -29,27 +28,11 @@ export const blankSubclass = (): SubclassStats => ({
   features: [],
 });
 
-const pickRef = (value: unknown): { ref: string } => {
-  const source = (value ?? {}) as Record<string, unknown>;
-  return Object.fromEntries(REF_FIELDS.filter((key) => key in source).map((key) => [key, source[key]])) as { ref: string };
-};
-
 export function toDraft(entry: Entry): Draft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    SUBCLASS_FIELDS.filter((key) => key in source).map((key) => {
-      if (key === 'class') return [key, pickRef(source[key])];
-      if (key === 'features') return [key, Array.isArray(source[key]) ? (source[key] as unknown[]).map(pickRef) : []];
-      return [key, structuredClone(source[key])];
-    }),
-  ) as unknown as SubclassStats;
-  return {
-    name: entry.name,
-    summary: entry.summary,
-    ...(entry.description !== undefined && { description: entry.description }),
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OWN.has(key))),
-  };
+  const stats = pick<SubclassStats>(entry.stats, SUBCLASS_FIELDS);
+  if ('class' in stats) stats.class = pick(stats.class, REF_FIELDS);
+  if ('features' in stats) stats.features = each(stats.features, REF_FIELDS);
+  return entryDraft(entry, stats);
 }
 
 export function toEntry(draft: Draft, meta: DraftMeta): Entry {
@@ -61,18 +44,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   stats.text = raw.text ?? '';
   const features = draft.components?.['class-feature'] as ClassFeatureDraft[] | undefined;
   stats.features = features !== undefined ? featureRefs(features, meta.id) : Array.isArray(raw.features) ? raw.features : [];
-  return {
-    ...draft.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: meta.type,
-    id: meta.id,
-    name: draft.name,
-    summary: draft.summary,
-    ...(draft.description !== undefined && draft.description !== '' && { description: draft.description }),
-    stats,
-    meta: meta.meta,
-  };
+  return draftEntry(draft, meta, stats);
 }
 
 /** The library entry the form reads: the subclass's class, once one is chosen. */
@@ -88,17 +60,11 @@ export function controlOf(message: string): string | undefined {
   if (/^stats\.features\b/.test(message)) return 'features';
   const statField = /^stats\.(class|tagline|text)\b/.exec(message);
   if (statField) return statField[1];
-  const own = /^(name|summary|description|author)\b/.exec(message);
-  if (own) return own[1];
-  return featureControlOf(message);
+  return envelopeControl(message) ?? featureControlOf(message);
 }
 
 /** The feature component whose editor card is open, for Copy JSON. */
-export function componentAt(open: string, components: readonly Entry[]): Entry | undefined {
-  const match = /^features\.(\d+)$/.exec(open);
-  if (!match) return undefined;
-  return components.filter((c) => c.type === 'class-feature')[Number(match[1])];
-}
+export const componentAt = partAt('features', 'class-feature');
 
 const module: PageFormModule = {
   layout: 'page',

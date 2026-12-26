@@ -85,10 +85,10 @@ describe('feat page form', () => {
     // Initially repeatable is off and absent from the entry.
     expect((featForm.toEntry(latest, META).stats as FeatStats).repeatable).toBeUndefined();
 
-    // Toggle Repeatable on: entry keeps empty repeatable string and schema reports a problem.
-    const toggle = el.querySelector<HTMLButtonElement>('[data-control-path="repeatable-toggle"]')!;
-    expect(toggle).not.toBeNull();
-    toggle.click();
+    // Add Repeatable: entry keeps empty repeatable string and schema reports a problem.
+    const add = [...el.querySelectorAll('button')].find((b) => b.textContent === '+ Repeatable')!;
+    expect(add).toBeDefined();
+    add.click();
     await flush();
 
     const onEntry = featForm.toEntry(latest, META);
@@ -98,8 +98,8 @@ describe('feat page form', () => {
     expect(repProblem).toBeDefined();
     expect(featForm.controlOf?.(repProblem!.message)).toBe('repeatable');
 
-    // Toggle Repeatable off: repeatable is dropped from the entry and the problem clears.
-    toggle.click();
+    // Remove Repeatable: it is dropped from the entry and the problem clears.
+    el.querySelector<HTMLButtonElement>('[aria-label="Remove repeatable"]')!.click();
     await flush();
 
     const offEntry = featForm.toEntry(latest, META);
@@ -194,7 +194,7 @@ describe('feat page form', () => {
     }
     const el = mount(h(Harness, {}));
     await flush();
-    [...el.querySelectorAll<HTMLButtonElement>('.page-ghost-add')].find((b) => b.textContent === '+ Named benefits')!.click();
+    [...el.querySelectorAll<HTMLButtonElement>('.page-ghost-add')].find((b) => b.textContent === '+ Named benefit')!.click();
     await flush();
     expect(latest.stats).toEqual({ category: 'general', benefits: [{ name: '', text: 'You gain a bonus.' }] });
   });

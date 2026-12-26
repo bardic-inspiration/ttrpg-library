@@ -147,7 +147,9 @@ caller styles it.
   right when closed and turning down when open. `DisclosureButton` opens a
   panel it names with `aria-controls`; it can show only its chevron
   (`iconOnly`), with its label as its accessible name, and takes an optional
-  `buttonRef` so a caller can return focus when its panel closes. `Details` is a
+  `buttonRef` so a caller can return focus when its panel closes. Its `line`
+  layout lies under a printed line that names it, with no chevron, as an
+  `inline` [`EntryList`](create.md#page-forms)'s items do. `Details` is a
   `<details>` whose `<summary>` is the toggle. Accordion sections and the export report
   use it.
 - **Throughline list** (`.throughline`, in `shared.css`). A bullet list as small
@@ -297,15 +299,15 @@ caller styles it.
   position at its value (`markerPosition`, inset half of `--slider-thumb-size`
   at either end) and hidden from assistive technology. Styled with `--slider-*`
   and taking the enclosing `--accent`. `ClassProgression` uses it.
-- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items, such as the stat block editor's: `items`,
+- **RepeatList** (`RepeatList.tsx`). An ordered list of editable items: `items`,
   `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
   line spans the item's full width, and the buttons on a row under it, at the end, move it up and down and remove it, and the list adds one that opens at once. A page
-  form's own lists are its `EntryList`.
+  form's own lists are its `EntryList`, so only the style guide shows it. Removing one keeps focus in the list (`shared/focus.ts`).
 - **RulesTextEditor** (`RulesTextEditor.tsx`). The one editor for every prose field of the create forms, on
   ProseMirror. Props: `label`, `value` and `onChange` (the stored markdown subset), `tokenText` (the text a token
   shows, which the caller binds to the ruleset's `renderToken` and a `derived`), `refs` (the `@` search),
-  `refLabel`, `tokens` and `snippets` (what `/` offers), and `slotEditor` (what a [slot](create.md#slots)'s chip opens). Its document is `lib/create/rules-text-schema.ts`, read and written
+  `refLabel`, `tokens` and `snippets` (what `/` offers), `slotEditor` (what a [slot](create.md#slots)'s chip opens), `chipEditor` (what a token's or a link's chip opens), `typedToken` (the token a phrase typed in full stands for), and `values` (the values written as words, which it underlines, and what pressing one opens). Its document is `lib/create/rules-text-schema.ts`, read and written
   by `lib/create/markdown-subset.ts`. Menus are `Floating` panels that leave focus in the text. It loads only on
   the style guide and the create pages ([the editor's interaction](create.md#the-rules-text-editor)).
 - **Tabs** (`Tabs.astro`, with progressive
@@ -394,7 +396,7 @@ caller styles it.
   or Tab takes the active one, and Escape closes the list alone. Words that match nothing go back to the choice in force, unless `onText`
   takes them. With `suggest`, the options are only suggestions: every keystroke is the value, as in a text box.
   `PickList` is the same box and list for a popover that holds one choice, and `OptionList` the list alone, which the
-  rules-text editor's menus draw.
+  rules-text editor's menus draw. One row is lit, the one Enter takes: `onActive` moves it to the option under the pointer. The list takes no Tab: arrows move through it from its box.
 - **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.
@@ -419,7 +421,7 @@ caller styles it.
   Type, each holding a radio per choice.
 - **Menu** (`Menu.tsx`). A Popover whose panel is a list of actions, one full-width
   button per item, for a row's secondary actions. Arrow keys, Home, and End move
-  between items; choosing one closes the menu, returns focus to its button, and
+  between items, and a menu opened by a key starts on the item in force, or else the first; choosing one closes the menu, returns focus to its button, and
   runs the action, so an action that opens a dialog hands focus on from there.
   Escape closes it and returns focus. The create page's header folds its
   secondary actions into one ([Create page](create.md#the-create-page)). An item can show its own `content` under its label's name and be
@@ -596,7 +598,8 @@ caller styles it.
   region fades and then leaves the accessibility tree. On a page without the
   region it does nothing. With `{ action: { label, run } }`, such as Undo, the
   message shows its button and stays 5 seconds (`TOAST_ACTION_MS`); the button
-  runs the action once and hides the toast. With `sample`, `Toast.astro` renders a still copy in
+  runs the action once and hides the toast. With `{ link: { label, href } }` the
+  message shows that link and stays as long. With `sample`, `Toast.astro` renders a still copy in
   place, no live region, for the style guide, with `action` its button too. `tests/site/toast.test.ts`
   checks the timing, replacement, and actions.
 - **Keyboard hint** (`Kbd.tsx`). One key as a `<kbd class="kbd">`: Alegreya Sans at
@@ -608,13 +611,13 @@ caller styles it.
   for the create forms ([Page forms](create.md#page-forms)):
   `PageForm` (the sheet in a `Sheet` beside the `Margin`, a single open editor
   card, focus back to the line a card closes from, problem-link focus),
-  `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (sideways drag,
+  `EditText` (plain line or `RulesField` prose) and `EditList`, `Scrub` (drag up or down,
   ArrowUp/ArrowDown, Shift for 10, typed input, or fixed `steps`), `ToggleChip`,
-  `CycleChip`, `AbilityChips`, `AbilityJoin`, `ChipSet`, `ListPick`, `RefRows`, `RefPick` (a library ref by name),
-  `EditableLine` + `EditorCard` (inline on desktop, bottom `Dialog` on phone;
+  `CycleChip`, `AbilityChips`, `AbilityJoin`, `ChipSet`, `ListPick`, `RefList`, `RefPick` (a library ref by name),
+  `EditableLine` + `EditorCard` (a popover on desktop, bottom `Dialog` on phone;
   `inline` inside running text), `EntryList`, `GhostAdd`, `RulesDataEditor`,
   and the cards and track the component types share: `StartingEquipmentCard`,
-  `FeatureCard`, `OptionCard`, and `LevelTrack`. They take their colours,
+  `FeatureList`, `FeatureCard`, `ArmorField`, `WeaponFields`, `OptionCard`, and `LevelTrack`. They take their colours,
   spacing, and type from the `--create-*` tokens, with `--create-accent` from
   the type's category colour. Shown together in `/styleguide/` via
   `PageFormDemo.tsx`.

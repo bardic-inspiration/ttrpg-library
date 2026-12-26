@@ -1,6 +1,7 @@
 // A create form's module (docs/site/create.md#form-modules): the registry's `form` key names one. It holds the pure model,
 // `toDraft` and `toEntry`, which the round-trip test runs over the fixtures, and the form's fields.
 import type { ComponentType } from 'preact';
+import type { CheckBundle } from '#lib/check/bundle.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { PreviewTarget } from '#site/lib/create/preview-target.ts';
 
@@ -16,6 +17,15 @@ export interface Draft {
   locks?: string[];
   /** Component drafts keyed by component type, for parent types (class, subclass, species) that own components. */
   components?: Record<string, unknown[]>;
+}
+
+/** One component as a parent's draft edits it. */
+export interface PartDraft<S> {
+  /** Existing id when opened from a library entry or saved draft; `assignIds` recomputes it from the parent. */
+  id?: string;
+  name: string;
+  stats: S;
+  rest: Record<string, unknown>;
 }
 
 /** The envelope fields a save writes (`lib/create/meta.ts`). */
@@ -52,10 +62,14 @@ export interface PageProps extends FormProps {
   open: string | undefined;
   /** The library entries the module's `links` names, with their components, by `<type>/<id>`, as they load. */
   linked?: ReadonlyMap<string, Entry>;
+  /** Loads more library entries (`<type>/<id>`) into `linked`, for what an edit needs and opening the draft doesn't. */
+  load?(keys: readonly string[]): void;
   /** The active profile's own records the library has no entry for, such as a class it can write a subclass of; `saved` once its id is fixed. */
   mine?: readonly OwnRecord[];
   /** The build outputs the module's `data` names, by file name, once they load. */
   data?: Readonly<Record<string, unknown>>;
+  /** The rules data's primitives, such as the SRD's equipment with their prices, from the check bundle the page loads. */
+  rules?: NonNullable<CheckBundle['rules']>['primitives'];
   /** The id a save writes the draft's entry under. */
   id?: string;
 }
@@ -88,11 +102,7 @@ export interface PageFormModule extends FormModuleBase {
   descriptionOnSheet?: boolean;
   /** The entry's page, edited in place. */
   Sheet: ComponentType<PageProps>;
-  /** Optional Rules data (or Stat blocks) panel rendered inside the margin. */
-  margin?: ComponentType<PageProps>;
-  /** Heading for the `margin` panel; defaults to "Rules data". */
-  marginTitle?: string;
-  /** Optional list of margin panels when a form has more than one (e.g. Rules data and Stat blocks). */
+  /** The margin's own panels, such as an item's Rules data and Stat blocks. */
   marginPanels?: MarginPanel[];
   /** Names the draft gives its own parts, by the rules-data field that takes one, such as a class's option lists (`list`). */
   own?(draft: Draft): Readonly<Record<string, readonly string[]>>;

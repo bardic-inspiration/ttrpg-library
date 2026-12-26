@@ -1,0 +1,1467 @@
+{
+  "lens": "A (Bugs)",
+  "round": 2,
+  "issue": 925,
+  "commit": "55695c9",
+  "set": "tests/fixtures/create/set-1.json",
+  "scores": [
+    {
+      "component": "Rules-text editor",
+      "reliable": 8,
+      "lossless": 8,
+      "recoverable": 9,
+      "consistent": 8,
+      "evidence": "0 of 2,000 creature and 0 of 500 spell sequences broke a rule; undo then redo exact. A-18 half open, A-33, A-34"
+    },
+    {
+      "component": "Objects in text",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 8,
+      "evidence": "314 of 314 slash-menu cases clean; values reopen unchanged. A-18 half open"
+    },
+    {
+      "component": "Creature",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "Both rebuilds the same; slots read as words; a list first in a trait holds"
+    },
+    {
+      "component": "Spell",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "Both rebuilds the same, classes in order; turned-off parts give their values back"
+    },
+    {
+      "component": "Item",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "Both rebuilds the same; attunement off and on keeps who may attune"
+    },
+    {
+      "component": "Equipment",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "Both rebuilds the same; variants keep the cost and weight, and now move"
+    },
+    {
+      "component": "Class and subclass",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "All four rebuilds done with no workaround; one list differs in order (Epic Boon)"
+    },
+    {
+      "component": "Species, background, feat, condition",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "All eight rebuilds the same; focus holds on removal; a problem opens its own effect"
+    },
+    {
+      "component": "Margin",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "Stats problems show on a first visit with no author; problem links reach their controls"
+    },
+    {
+      "component": "Header, drafts, and tools",
+      "reliable": 9,
+      "lossless": 9,
+      "recoverable": 9,
+      "consistent": 9,
+      "evidence": "38 of 38 tool cases hold"
+    }
+  ],
+  "findings": [
+    {
+      "id": "A-18",
+      "severity": "S3",
+      "where": "Any prose",
+      "steps": "Type “Text /”, click away (or Tab), click back after the /, type “dam”",
+      "expected": "The menu",
+      "actual": "**Half fixed.** It reopens after ` /x`, but a / left by clicking away or Tab stays shut until it is deleted",
+      "evidence": "probes.ts; 3 ways of leaving"
+    },
+    {
+      "id": "A-33",
+      "severity": "S4",
+      "where": "Any prose",
+      "steps": "Type “See http://a.co”, press Shift+Enter, type on, save, reopen, type",
+      "expected": "As typed",
+      "actual": "The sheet prints “http://a.co\\”, and the stored backslash doubles. The text already carries the problem “a link is not allowed”",
+      "evidence": "92 of 500 odd-character sequences, with A-35; browser probe",
+      "cause": "A bare web address is read as a link that takes in the escape after it"
+    },
+    {
+      "id": "A-34",
+      "severity": "S4",
+      "where": "Any prose with a blank",
+      "steps": "`/` Save or condition (a blank is left selected), press Ctrl+Home",
+      "expected": "The caret goes to the start",
+      "actual": "Nothing moves; Home, Ctrl+End, and the arrows do",
+      "evidence": "slash-menu.ts Delete cases; browser probe"
+    },
+    {
+      "id": "A-35",
+      "severity": "S4",
+      "where": "Any prose",
+      "steps": "Type “[a](b)”",
+      "expected": "Stored as typed characters",
+      "actual": "Stored unescaped, so it is a link: the problem “a link is not allowed” shows, though the create sheet prints it as typed",
+      "evidence": "Odd-character run; browser probe"
+    }
+  ],
+  "round1": {
+    "fixed": [
+      "A-1",
+      "A-2",
+      "A-3",
+      "A-4",
+      "A-5",
+      "A-6",
+      "A-7",
+      "A-8",
+      "A-9",
+      "A-10",
+      "A-11",
+      "A-12",
+      "A-13",
+      "A-14",
+      "A-15",
+      "A-16",
+      "A-17",
+      "A-19",
+      "A-20",
+      "A-21",
+      "A-22",
+      "A-23",
+      "A-24",
+      "A-25",
+      "A-26",
+      "A-27",
+      "A-28",
+      "A-29",
+      "A-30",
+      "A-31",
+      "A-32"
+    ],
+    "partly": [
+      "A-18"
+    ],
+    "notFixed": [],
+    "leftOutBySpec": []
+  },
+  "random": {
+    "editor": {
+      "type": "creature",
+      "alphabet": "plain",
+      "without": [],
+      "seeds": [
+        1,
+        2000
+      ],
+      "sequences": 2000,
+      "broken": 0,
+      "brokenOrSpacing": 0,
+      "rules": {}
+    },
+    "editorSpell": {
+      "type": "spell",
+      "alphabet": "plain",
+      "without": [],
+      "seeds": [
+        1,
+        500
+      ],
+      "sequences": 500,
+      "broken": 0,
+      "brokenOrSpacing": 0,
+      "rules": {}
+    },
+    "editorOdd": {
+      "type": "creature",
+      "alphabet": "odd",
+      "without": [],
+      "seeds": [
+        1,
+        500
+      ],
+      "sequences": 500,
+      "broken": 92,
+      "brokenOrSpacing": 92,
+      "rules": {
+        "prints-other-text/other": {
+          "sequences": 88,
+          "seeds": [
+            14,
+            16,
+            26,
+            27,
+            33
+          ],
+          "example": {
+            "seed": 14,
+            "edits": [
+              "type \" [a](b)\""
+            ],
+            "saw": "shows [\"[a](b)\"], prints [\"a\"], stored \" [a](b)\""
+          }
+        },
+        "prints-other-text/emphasis-at-edge": {
+          "sequences": 18,
+          "seeds": [
+            9,
+            26,
+            62,
+            80,
+            106
+          ],
+          "example": {
+            "seed": 9,
+            "edits": [
+              "type \" **\"",
+              "type \" [a](b)\""
+            ],
+            "saw": "shows [\"** [a](b)\"], prints [\"** a\"], stored \" \\\\*\\\\* [a](b)\""
+          }
+        },
+        "resave-changes-text/other": {
+          "sequences": 8,
+          "seeds": [
+            195,
+            196,
+            242,
+            281,
+            322
+          ],
+          "example": {
+            "seed": 242,
+            "edits": [
+              "type \"&amp;\"",
+              "caret at 0.04",
+              "type \"http://a.co\""
+            ],
+            "saw": "\"http://a.co\\\\&amp;\" → \"http://a.co\\\\\\\\\\\\&amp;\""
+          }
+        },
+        "reopens-as-other-text/other": {
+          "sequences": 8,
+          "seeds": [
+            195,
+            196,
+            242,
+            281,
+            322
+          ],
+          "example": {
+            "seed": 242,
+            "edits": [
+              "type \"&amp;\"",
+              "caret at 0.04",
+              "type \"http://a.co\""
+            ],
+            "saw": "shows [\"http://a.co&amp;\"], reopens as [\"http://a.co\\\\&amp;\"]"
+          }
+        },
+        "prints-other-text/break-at-end": {
+          "sequences": 2,
+          "seeds": [
+            177,
+            194
+          ],
+          "example": {
+            "seed": 177,
+            "edits": [
+              "type \" [a](b)\"",
+              "type \" \\\\\""
+            ],
+            "saw": "shows [\"[a](b) \\\\\"], prints [\"a \\\\\"], stored \" [a](b) \\\\\\\\\""
+          }
+        },
+        "saved-differs/other": {
+          "sequences": 1,
+          "seeds": [
+            242
+          ],
+          "example": {
+            "seed": 242,
+            "edits": [
+              "type \"&amp;\"",
+              "caret at 0.04",
+              "type \"http://a.co\"",
+              "reopen"
+            ],
+            "saw": "saved \"http://a.co\\\\&amp;\", editor holds \"http://a.co\\\\\\\\\\\\&amp;\""
+          }
+        }
+      }
+    },
+    "browser": {
+      "seeds": [
+        1,
+        200
+      ],
+      "sequences": 200,
+      "failing": 0,
+      "without": [],
+      "rules": {}
+    }
+  },
+  "slashMenu": {
+    "cases": 314,
+    "clean": 314,
+    "offered": {
+      "creature": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Attack bonus",
+        "Save DC",
+        "Damage roll",
+        "Ability modifier",
+        "Proficiency bonus"
+      ],
+      "spell": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Area spell",
+        "Spell attack",
+        "Healing"
+      ],
+      "item": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ],
+      "equipment": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration"
+      ],
+      "condition": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration"
+      ],
+      "feat": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ],
+      "species": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ],
+      "subclass": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading"
+      ],
+      "class": [
+        "Bulleted list",
+        "Numbered list",
+        "Table",
+        "Run-in heading",
+        "Damage",
+        "Dice",
+        "Area",
+        "Ability",
+        "Condition",
+        "Damage type",
+        "Duration",
+        "Saving throw effect",
+        "Save or condition",
+        "Healing"
+      ]
+    },
+    "tally": {}
+  },
+  "rebuild": {
+    "fixtures": 20,
+    "same": 18,
+    "sameAfterReload": 20,
+    "rows": [
+      {
+        "type": "condition",
+        "id": "frostbitten",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "condition",
+        "id": "fading",
+        "seconds": 5,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "feat",
+        "id": "archery",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Archery\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "feat",
+        "id": "grappler",
+        "seconds": 5,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Grappler\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "background",
+        "id": "criminal",
+        "seconds": 4,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Criminal\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "background",
+        "id": "feychild",
+        "seconds": 4,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "equipment",
+        "id": "garlic-braid",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "equipment",
+        "id": "hooked-glaive",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [],
+        "errors": []
+      },
+      {
+        "type": "species",
+        "id": "dwarf",
+        "seconds": 8,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Dwarf\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "species",
+        "id": "human",
+        "seconds": 6,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Human\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "subclass",
+        "id": "champion",
+        "seconds": 13,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Champion\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "subclass",
+        "id": "fiend-patron",
+        "seconds": 18,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Fiend Patron\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "class",
+        "id": "barbarian",
+        "seconds": 59,
+        "diff": [
+          "Epic Boon.stats.grants.0.categories.0: \"epic-boon\" → \"origin\"",
+          "Epic Boon.stats.grants.0.categories.1: \"origin\" → \"general\"",
+          "Epic Boon.stats.grants.0.categories.2: \"general\" → \"epic-boon\""
+        ],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Barbarian\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "class",
+        "id": "warlock",
+        "seconds": 109,
+        "diff": [
+          "Epic Boon.stats.grants.0.categories.0: \"epic-boon\" → \"origin\"",
+          "Epic Boon.stats.grants.0.categories.1: \"origin\" → \"general\"",
+          "Epic Boon.stats.grants.0.categories.2: \"general\" → \"epic-boon\""
+        ],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Warlock\" is an SRD name: choose another",
+          "Features: add a feature at level 5, 7, 18"
+        ],
+        "errors": []
+      },
+      {
+        "type": "spell",
+        "id": "shield",
+        "seconds": 3,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Shield\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "spell",
+        "id": "summon-dragon",
+        "seconds": 10,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Summon Dragon\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "item",
+        "id": "ring-of-swimming",
+        "seconds": 2,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Ring of Swimming\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "item",
+        "id": "wand-of-fireballs",
+        "seconds": 4,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Wand of Fireballs\" is an SRD name: choose another",
+          "Effect: \"DC 15\" repeats the spell's save DC, which the page prints: take it out"
+        ],
+        "errors": []
+      },
+      {
+        "type": "creature",
+        "id": "jackal",
+        "seconds": 4,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Jackal\" is an SRD name: choose another"
+        ],
+        "errors": []
+      },
+      {
+        "type": "creature",
+        "id": "adult-bronze-dragon",
+        "seconds": 21,
+        "diff": [],
+        "reloaded": [],
+        "notes": [],
+        "problems": [
+          "Name: \"Adult Bronze Dragon\" is an SRD name: choose another",
+          "Legendary action 3: the save DC is 2 below the rules' DC 19. Leave it if you mean it."
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "grid": {
+    "cells": 110,
+    "ok": 107,
+    "notApplicable": 3,
+    "grid": {
+      "class": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "subclass": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "creature": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "spell": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "n/a: its stat blocks have no move",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "item": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "n/a: a modifier always holds a number",
+        "reorder": "n/a: its modifiers and spells have no move",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "species": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "background": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "feat": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "condition": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      },
+      "equipment": {
+        "blank": "ok",
+        "problem link": "ok",
+        "copy": "ok",
+        "add": "ok",
+        "edit": "ok",
+        "undo and redo": "ok",
+        "clear": "ok",
+        "reorder": "ok",
+        "remove": "ok",
+        "save and reload": "ok",
+        "phone": "ok"
+      }
+    }
+  },
+  "sweep": {
+    "tried": {
+      "input": 201,
+      "select": 66,
+      "number": 450,
+      "button": 171,
+      "textarea": 42,
+      "control gone": 2
+    },
+    "findings": [
+      {
+        "type": "creature",
+        "path": "",
+        "label": "Shield",
+        "value": "off and on",
+        "what": "gives stats.gear: added [{\"ref\":\"equipment/shield\"}], stats.gear: [{\"ref\":\"equipment/shield\"}] → undefined"
+      },
+      {
+        "type": "spell",
+        "path": "components.m.costGp",
+        "label": "Cost in GP",
+        "value": "a fraction",
+        "what": "stored as typed, with no problem shown: stats.components.m.costGp: 500 → 2.7"
+      },
+      {
+        "type": "equipment",
+        "path": "weight",
+        "label": "Weight",
+        "value": "a fraction",
+        "what": "stored as typed, with no problem shown: stats.weight: 6 → 2.7"
+      }
+    ]
+  },
+  "probes": {
+    "cases": 44,
+    "held": 43,
+    "rows": [
+      {
+        "name": "A-1 Shift+Enter at the end",
+        "form": "spell",
+        "expect": "no backslash is stored or shown",
+        "ok": true,
+        "saw": "\"One line\""
+      },
+      {
+        "name": "A-2 / after \"Do\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": true,
+        "saw": "menu: Insert"
+      },
+      {
+        "name": "A-2 / after \"(\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": true,
+        "saw": "menu: Insert"
+      },
+      {
+        "name": "A-2 / after \"—\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": true,
+        "saw": "menu: Insert"
+      },
+      {
+        "name": "A-2 / after \".\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": true,
+        "saw": "menu: Insert"
+      },
+      {
+        "name": "A-2 / after \"x/\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": true,
+        "saw": "menu: Insert"
+      },
+      {
+        "name": "A-2 / after \" /\"",
+        "form": "spell",
+        "expect": "the menu opens",
+        "ok": true,
+        "saw": "menu: Insert"
+      },
+      {
+        "name": "menu after Shift+Tab out of a chip’s panel",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {slot:condition:Condition} /\""
+      },
+      {
+        "name": "menu after Tab out of a chip’s panel and a click back",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {slot:condition:Condition} /\""
+      },
+      {
+        "name": "menu after Shift+Tab out, then deleting the chip",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the /\""
+      },
+      {
+        "name": "menu after / Spell attack, Escape, and deleting it",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "menu after / Spell attack, deleting it, and a click away and back",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"Make a {slot:attack:Attack} against the target. On a hit, the target takes {slot:damage:Damage}. /\""
+      },
+      {
+        "name": "menu after / Healing, Escape, and deleting it",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "focus after / Spell attack",
+        "form": "spell",
+        "expect": "its panel has focus, as every other slot’s does, and Escape closes it",
+        "ok": true,
+        "saw": "focus in the panel: true; panel open after Escape: false"
+      },
+      {
+        "name": "menu after a menu dismissed near a leftover /x on the same line",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the /x or /\""
+      },
+      {
+        "name": "menu after a menu dismissed with no other / on the line",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the or /\""
+      },
+      {
+        "name": "menu after Shift+Tab out, deleting the chip, and typing on",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has theand another sentence.\\n\\n /\""
+      },
+      {
+        "name": "menu after Enter pressed as fast as it can be typed",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {ref:condition/prone} /\""
+      },
+      {
+        "name": "menu after Escape from a chip’s panel",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the {slot:condition:Condition} /\""
+      },
+      {
+        "name": "menu after a chip’s × while its panel is open",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the  /\""
+      },
+      {
+        "name": "menu after page Undo while a panel is open",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \" /\""
+      },
+      {
+        "name": "menu after a click away and back with the menu open",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the   /\""
+      },
+      {
+        "name": "menu after a menu dismissed and its / retyped fast",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "menu: Insert; focus: ProseMirror rte__content rules-text ProseMirror-focused; text \"The target has the  /\""
+      },
+      {
+        "name": "menu after Escape, delete, and / again at the same place",
+        "form": "spell",
+        "expect": "`/` opens the menu",
+        "ok": true,
+        "saw": "the / typed over the dismissed one: menu Insert"
+      },
+      {
+        "name": "menu after a click away left a / behind",
+        "form": "spell",
+        "expect": "clicking back at the / or typing after it opens the menu again",
+        "ok": false,
+        "saw": "menu none, text \"Text /dam\""
+      },
+      {
+        "name": "A-3 typing right after a chip",
+        "form": "creature",
+        "expect": "a space, or no gap that looks like one",
+        "ok": true,
+        "saw": "\"Deals {slot:damage:Damage}\", printed \"Unnamed. Deals ‹Damage›\""
+      },
+      {
+        "name": "A-4 Backspace over a /table",
+        "form": "spell",
+        "expect": "enough Backspaces remove it",
+        "ok": true,
+        "saw": "after 80: \"\""
+      },
+      {
+        "name": "bold on a selection that ends in a space",
+        "form": "spell",
+        "expect": "it prints bold, with no asterisks",
+        "ok": true,
+        "saw": "stored \"**Each creature** takes damage now.\", reopened shows \"Each creature takes damage now.\", then holds \"**Each creature** takes damage now.\""
+      },
+      {
+        "name": "bold typed as a word and its space, then turned off",
+        "form": "spell",
+        "expect": "the word prints bold, with no asterisks",
+        "ok": true,
+        "saw": "stored \"You have **Advantage** on it.\", reopened shows \"You have Advantage on it.\", holds \"You have **Advantage** on it.\""
+      },
+      {
+        "name": "Run-in heading on a selection that ends in a space",
+        "form": "spell",
+        "expect": "it prints as a heading, with no asterisks",
+        "ok": true,
+        "saw": "\"***Each creature*** takes damage now.\""
+      },
+      {
+        "name": "a run-in heading typed over, then bold turned off after a space",
+        "form": "spell",
+        "expect": "the heading prints bold italic, with no asterisks",
+        "ok": true,
+        "saw": "\"***Using a slot.*** The damage rises.\""
+      },
+      {
+        "name": "a link taken while italic is on",
+        "form": "spell",
+        "expect": "the link is italic, and typing goes on as italic",
+        "ok": true,
+        "saw": "\"Cast *{ref:spell/fireball}* now\""
+      },
+      {
+        "name": "a paragraph that starts with a number and a period",
+        "form": "spell",
+        "expect": "it prints as typed",
+        "ok": true,
+        "saw": "stored \"First.\\n\\n2\\\\. is the least you can roll.\", reopened shows \"First.\\n\\n2. is the least you can roll.\""
+      },
+      {
+        "name": "Shift+Enter in a table cell",
+        "form": "spell",
+        "expect": "the table survives a reopen",
+        "ok": true,
+        "saw": "stored \"| OnetwoColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\", reopened with 1 table(s), headers [\"OnetwoColumn 1\",\"Column 2\"], holds \"| OnetwoColumn 1 | Column 2 |\\n|---|---|\\n|  |  |\\n|  |  |\""
+      },
+      {
+        "name": "a line after Shift+Enter that starts with a dash",
+        "form": "spell",
+        "expect": "it stays a line, or becomes a list everywhere",
+        "ok": true,
+        "saw": "stored \"Choose one:\\\\\\n\\\\- fire\", reopened holds \"Choose one:\\\\\\n\\\\- fire\", lists 0 → 0"
+      },
+      {
+        "name": "Escape right after @",
+        "form": "creature",
+        "expect": "only the menu closes",
+        "ok": true,
+        "saw": "the card stayed open"
+      },
+      {
+        "name": "an unfilled slot on a creature’s sheet",
+        "form": "creature",
+        "expect": "the sheet prints its label",
+        "ok": true,
+        "saw": "\"Unnamed. The target must succeed on a ‹Ability› saving throw or have the ‹Condition› condition ‹Duration›.\""
+      },
+      {
+        "name": "a list first in a trait’s text",
+        "form": "creature",
+        "expect": "the sheet prints a list, as the editor shows one",
+        "ok": true,
+        "saw": "2 list items; prints \"Unnamed.\\n\\nOne\\nTwo\""
+      },
+      {
+        "name": "the first press under a table’s editor",
+        "form": "species",
+        "expect": "it does what it says",
+        "ok": true,
+        "saw": "1 grant rows after one press"
+      },
+      {
+        "name": "problems for 2.7 hit dice on a first visit, no author",
+        "form": "creature",
+        "expect": "a whole number is kept, or a problem names the hit dice",
+        "ok": true,
+        "saw": "holds 3; problems [\"Author: fill this in\",\"Name: \\\"Troll\\\" is taken: choose another\",\"Name: \\\"Troll\\\" is an SRD name: choose another\"]; the sheet prints HP 31 (3d10 + 15)"
+      },
+      {
+        "name": "problems for 2.7 hit dice with an author",
+        "form": "creature",
+        "expect": "a whole number is kept, or a problem names the hit dice",
+        "ok": true,
+        "saw": "holds 3; problems [\"Name: \\\"Troll\\\" is taken: choose another\",\"Name: \\\"Troll\\\" is an SRD name: choose another\"]; the sheet prints HP 31 (3d10 + 15)"
+      },
+      {
+        "name": "emptying an effect’s name",
+        "form": "condition",
+        "expect": "a problem, which opens that effect",
+        "ok": true,
+        "saw": "[\"Name: \\\"Fading\\\" is taken: choose another\",\"Effect 2: add a name\"]; opened [\"effects.1\"]"
+      },
+      {
+        "name": "a problem after an empty effect",
+        "form": "condition",
+        "expect": "the link opens the effect it is about",
+        "ok": true,
+        "saw": "[\"Name: \\\"Fading\\\" is taken: choose another\",\"Shadow Form: fill this in\"]; opened [\"effects.4\"]"
+      },
+      {
+        "name": "linking a new option from another in the same draft",
+        "form": "class",
+        "expect": "`@` offers it",
+        "ok": true,
+        "saw": "before saving: [\"Zephyr Step Class Option\",\"Horseshoes of a Zephyr Item\"]; after saving and reopening: [\"Zephyr Step Class Option\",\"Horseshoes of a Zephyr Item\"]"
+      }
+    ]
+  },
+  "tools": {
+    "cases": 38,
+    "held": 38,
+    "rows": [
+      {
+        "name": "Rescale an unfinished creature",
+        "form": "creature",
+        "expect": "the changes it lists, nothing raw, and one Undo takes it back",
+        "ok": true,
+        "saw": "3 changes: Challenge rating: 1 to 5; Armor Class: 12 to 15; Hit dice: 2 (9 HP) to 23 (103 HP)"
+      },
+      {
+        "name": "Rescale to every challenge rating and back",
+        "form": "creature",
+        "expect": "nothing raw or out of range at any of them",
+        "ok": true,
+        "saw": "33 ratings"
+      },
+      {
+        "name": "Rescale leaves a locked Armor Class",
+        "form": "creature",
+        "expect": "AC stays",
+        "ok": true,
+        "saw": "AC 15 → 15"
+      },
+      {
+        "name": "Start from after writing",
+        "form": "creature",
+        "expect": "what was written stays, or the dialog says it goes, and Undo brings it back",
+        "ok": true,
+        "saw": "kept"
+      },
+      {
+        "name": "Fork an unfinished draft",
+        "form": "creature",
+        "expect": "a second draft with the same content, the first still there",
+        "ok": true,
+        "saw": "drafts [\"half-beast\",\"half-beast-fork\"]"
+      },
+      {
+        "name": "Fork a draft with no name",
+        "form": "creature",
+        "expect": "a second draft, or a reason",
+        "ok": true,
+        "saw": "url ?draft=dnd-5e-2024%2Fcreature%2Funtitled-fork, drafts [\"untitled\",\"untitled-fork\"]"
+      },
+      {
+        "name": "Compare a blank creature",
+        "form": "creature",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Medium Beast, Unaligned AC 12 Initiative | Aboleth Large Aberration, Lawful Evil AC"
+      },
+      {
+        "name": "Compare a blank spell",
+        "form": "spell",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Absolute Loyalty Level 6 Enchantment (Ba"
+      },
+      {
+        "name": "Compare a blank item",
+        "form": "item",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Acorn Purse Wondrous Item, Uncommon Whil"
+      },
+      {
+        "name": "Compare a blank class",
+        "form": "class",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Class Hit Point Die D8 per level Saving  | Barbarian Class Primary Ability Strength"
+      },
+      {
+        "name": "Compare a blank species",
+        "form": "species",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Species Creature Type Humanoid Size Medi | Dragonborn Species Creature Type Humanoi"
+      },
+      {
+        "name": "Compare a blank condition",
+        "form": "condition",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Fading Condition While you have the Fadi"
+      },
+      {
+        "name": "Compare a blank feat",
+        "form": "feat",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "General Feat | Ability Score Improvement General Feat ("
+      },
+      {
+        "name": "Compare a blank background",
+        "form": "background",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "The preview can't show this draft yet. C | Acolyte Background Ability Scores Intell"
+      },
+      {
+        "name": "Compare a blank equipment",
+        "form": "equipment",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Adventuring Gear Weight — Cost 1 GP | Astronomer's Tools Other Tools Ability W"
+      },
+      {
+        "name": "Compare a blank subclass",
+        "form": "subclass",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "Subclass | Fighter Subclass: Bulwark Stand Where Ot"
+      },
+      {
+        "name": "Compare against a half-written creature",
+        "form": "creature",
+        "expect": "both sides print, nothing raw",
+        "ok": true,
+        "saw": "both print"
+      },
+      {
+        "name": "Take from Nearest into an unfinished creature",
+        "form": "creature",
+        "expect": "the part is added, and one Undo takes it back",
+        "ok": true,
+        "saw": "Take Multiattack: 1 change"
+      },
+      {
+        "name": "Parts into an unfinished creature",
+        "form": "creature",
+        "expect": "every part can be taken, then all undone",
+        "ok": true,
+        "saw": "took 5 of 5; problems then Odd Hide: fill this in"
+      },
+      {
+        "name": "Parts into an unfinished spell",
+        "form": "spell",
+        "expect": "every part can be taken, then all undone",
+        "ok": true,
+        "saw": "took 1 of 1"
+      },
+      {
+        "name": "Parts into an unfinished item",
+        "form": "item",
+        "expect": "every part can be taken, then all undone",
+        "ok": true,
+        "saw": "took 1 of 1; problems then Spell 1 charge cost: give the item charges, or clear the charge cost"
+      },
+      {
+        "name": "Drafts: delete one",
+        "form": "spell",
+        "expect": "it asks first, or can be undone",
+        "ok": true,
+        "saw": "asked: false; Undo offered: true; 1 drafts after it"
+      },
+      {
+        "name": "Drafts: delete the open one, then keep writing",
+        "form": "spell",
+        "expect": "what is written next is still kept",
+        "ok": true,
+        "saw": "autosaved: true; saved with Save: true"
+      },
+      {
+        "name": "leave the page within two seconds of an edit",
+        "form": "spell",
+        "expect": "the edit is in the draft",
+        "ok": true,
+        "saw": "[\"Written last.\"]"
+      },
+      {
+        "name": "leave the page with a draft that has no name yet",
+        "form": "spell",
+        "expect": "the text is kept, or the page warns",
+        "ok": true,
+        "saw": "kept: true; warned: false; the header said \"CREATE New Spell Autosaved Save More Problems 2 Name Summary\""
+      },
+      {
+        "name": "Save with no name",
+        "form": "spell",
+        "expect": "it is kept under some name, or the page says why not",
+        "ok": true,
+        "saw": "drafts [\"untitled\"]; toast [\"Saved untitledYour library\"]"
+      },
+      {
+        "name": "reload after Save",
+        "form": "spell",
+        "expect": "the same draft opens",
+        "ok": true,
+        "saw": "after a reload the page holds \"Saved Spell\", at ?draft=dnd-5e-2024%2Fspell%2Fsaved-spell"
+      },
+      {
+        "name": "reload a copy after editing it",
+        "form": "spell",
+        "expect": "the edited copy opens, or a new copy leaves the first in Drafts",
+        "ok": true,
+        "saw": "the page holds \"My Fireball\"; drafts [\"fireball-copy\"]"
+      },
+      {
+        "name": "the same draft open in two tabs",
+        "form": "spell",
+        "expect": "an edit in one isn’t lost to the other",
+        "ok": true,
+        "saw": "second tab’s text kept: true; first tab’s: false; first tab told: true"
+      },
+      {
+        "name": "adding variants to equipment",
+        "form": "equipment",
+        "expect": "the cost and weight are kept, or come back with the variants removed",
+        "ok": true,
+        "saw": "the same"
+      },
+      {
+        "name": "a class’s Cantrips column off and on",
+        "form": "class",
+        "expect": "its numbers come back",
+        "ok": true,
+        "saw": "the same"
+      },
+      {
+        "name": "a very long name",
+        "form": "creature",
+        "expect": "the page doesn’t scroll sideways, and a problem says it is too long",
+        "ok": true,
+        "saw": "Name: cut it to 80 characters or fewer"
+      },
+      {
+        "name": "paste from a web page",
+        "form": "spell",
+        "expect": "the heading reads as text, bold and lists stay; the same after saving and reopening",
+        "ok": true,
+        "saw": "stored \"Fire Burst Each creature takes **8d6** Fire damage.\\\\\\nIt *burns*.\\n\\n- One\\n  - Nested\\n- Two\\n\\n| d4 | Effect |\\n|---|---|\\n| 1 | First Second |\""
+      },
+      {
+        "name": "paste from a PDF",
+        "form": "spell",
+        "expect": "the lines join or stay apart; the same after saving and reopening",
+        "ok": true,
+        "saw": "stored \"Each creature in a 20-foot-radius Sphere cen- tered on that point makes a Dexterity saving throw, taking 8d6 Fire damage.\\n\\nAt Higher Levels. The damage increases by 1d6.\\n\\n1\\\\. First 2. Second\""
+      },
+      {
+        "name": "paste from a word processor",
+        "form": "spell",
+        "expect": "bold italic stays, nothing raw; the same after saving and reopening",
+        "ok": true,
+        "saw": "stored \"***Heading.*** Smart “quotes” and a long – dash.\\n\\n·    First item struck 10 ft.\""
+      },
+      {
+        "name": "paste of Markdown and tokens as plain text",
+        "form": "spell",
+        "expect": "it reads as typed; the same after saving and reopening",
+        "ok": true,
+        "saw": "stored \"\\\\*\\\\*Bold\\\\*\\\\* and &#123;ref:condition/prone&#125; and &#123;dc:con&#125; | pipe \\\\\\\\ slash\""
+      },
+      {
+        "name": "paste of two paragraphs into a cell’s worth of text",
+        "form": "spell",
+        "expect": "three paragraphs; the same after saving and reopening",
+        "ok": true,
+        "saw": "stored \"One - two 3. three\""
+      },
+      {
+        "name": "typed odd characters",
+        "form": "spell",
+        "expect": "they read the same after saving and reopening, on the sheet and in the entry",
+        "ok": true,
+        "saw": "all 20 the same"
+      }
+    ]
+  }
+}

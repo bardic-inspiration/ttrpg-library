@@ -6,9 +6,10 @@ import { calibrate } from '#rulesets/dnd-5e-2024/calibrate.ts';
 import { tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { LinkedEntry } from '#rulesets/module.ts';
 import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { creatureChips, percentileOf, suggestionsFor, type Row } from '#site/lib/create/suggestions.ts';
+import { armorRows } from '#rulesets/dnd-5e-2024/armor.ts';
+import { creatureChips, percentileOf, suggestionsFor, visibleChips, type Row } from '#site/lib/create/suggestions.ts';
 import { readdirSync } from 'node:fs';
-import { chipText } from '#site/components/create/suggestion-text.ts';
+import { chipText, uncountedText } from '#site/components/create/suggestion-text.ts';
 
 const ROOT = join(process.cwd(), 'content/dnd-5e-2024');
 const library: LinkedEntry[] = ['creature', 'spell', 'item'].flatMap((type) =>
@@ -73,7 +74,7 @@ describe('suggestions', () => {
     const troll = stats('troll');
     troll.hitDice = 3;
     const chip = creatureChips(troll, balance, tables).find((c) => c.id === 'cr:hp')!;
-    expect(chipText(chip).label).toBe('HP is off for CR 5');
+    expect(chipText(chip).label).toBe(`HP 31 is below CR 5's ${balance.creature.find((r) => r.cr === 5)!.hp[0]}`);
     expect(chipText(chip).detail).toMatch(/^CR 5 targets HP \d+–\d+; this creature has 31\./);
   });
 
@@ -89,5 +90,43 @@ describe('the nearest cards', () => {
       suggestionsFor(type, stats, { balance: balance as Balance, rows: rows as unknown as Record<string, Row[]>, exclude: [] }).neighbours[0]!.facts.map((f) => f.value);
     expect(facts('item', { category: 'wondrous-item', rarity: 'very-rare' })).toEqual(['Very Rare', 'Wondrous Item']);
     expect(facts('spell', { level: 1, school: 'evocation', range: { kind: 'self' } })).toEqual(['1', 'Evocation']);
+  });
+});
+
+// #953.
+describe('a creature’s armor and uncounted damage', () => {
+  const rules = { primitives: readdirSync(join(process.cwd(), 'rulesets/dnd-5e-2024/rules/equipment')).map((f) => JSON.parse(readFileSync(join(process.cwd(), 'rulesets/dnd-5e-2024/rules/equipment', f), 'utf8'))) };
+  const armor = armorRows([], rules as never);
+  const suggest = (s: CreatureStats) => suggestionsFor('creature', s, { ...ctx(), armor });
+  const plated = (): CreatureStats => ({ ...stats('troll'), ac: { value: 15, note: 'plate armor' } });
+
+  it('offers the AC the armor makes, and says how', () => {
+    const [chip] = suggest(plated()).fields.armor!.chips;
+    expect(chip).toMatchObject({ apply: 18 });
+    expect(chipText(chip!).label).toBe('Plate armor gives 18');
+    expect(chipText(chip!).use).toBe('Use 18');
+    const shielded = suggest({ ...plated(), ac: { value: 15, note: 'chain shirt, shield' } }).fields.armor!.chips[0]!;
+    expect(chipText(shielded).label).toBe('Chain shirt and shield give 16');
+    expect(suggest({ ...plated(), ac: { value: 18, note: 'plate armor' } }).fields.armor).toBeUndefined();
+  });
+
+  it('holds the CR’s AC chip back while the armor chip shows', () => {
+    const low = { ...plated(), hitDice: 3, ac: { value: 8, note: 'plate armor' } };
+    const found = suggest(low);
+    expect(visibleChips(found, 'ac', new Set()).map((c) => c.id)).toEqual([]);
+    expect(visibleChips(found, 'ac', new Set(found.fields.armor!.chips.map((c) => c.id))).map((c) => c.id)).toEqual(['cr:ac']);
+  });
+
+  it('says which way a number misses its CR', () => {
+    const low = { ...stats('troll'), hitDice: 3, ac: { value: 8 } };
+    const [chip] = suggest(low).fields.ac!.chips;
+    expect(chipText(chip!).label).toBe(`AC 8 is below CR 5's ${balance.creature.find((r) => r.cr === 5)!.ac[0]}`);
+  });
+
+  it('names the damage in prose and the spells that damage per round leaves out', () => {
+    const balor = stats('balor');
+    expect(uncountedText(suggest(balor).fields.dpr!.uncounted!)).toBe('Not counted: Death Throes (9d6 + 9d6), Fire Aura (3d8).');
+    const prose = { ...stats('troll'), traits: [], actions: [{ name: 'Burn', kind: 'other', text: 'The target takes 10 (3d6) Fire damage. It regains 1d4 Hit Points.' }], spellcasting: { ability: 'int', atWill: [{ ref: 'spell/fireball' }, { ref: 'spell/light' }] } } as unknown as CreatureStats;
+    expect(uncountedText(suggest(prose).fields.dpr!.uncounted!)).toBe('Not counted: Burn (3d6), 2 spells.');
   });
 });

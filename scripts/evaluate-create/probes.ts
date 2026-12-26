@@ -67,14 +67,14 @@ export const PROBES: Probe[] = [
   menuAfter('Shift+Tab out of a chip’s panel', then(item('condition'), keys('Shift+Tab', 'End'))),
   menuAfter('Tab out of a chip’s panel and a click back', then(item('condition'), keys('Tab', 'Tab', 'Tab'), (f) => effect(f).click(), keys('Control+End'))),
   menuAfter('Shift+Tab out, then deleting the chip', then(item('condition'), keys('Shift+Tab', 'Control+End', 'Backspace', 'Backspace'))),
-  menuAfter('/ Cantrip upgrade, Escape, and deleting it', then(item('cantrip upgrade'), keys('Escape', 'Control+a', 'Backspace')), ''),
-  menuAfter('/ Cantrip upgrade, deleting it, and a click away and back', then(item('cantrip upgrade'), keys('Control+a', 'Backspace'), (f) => f.page.locator('h3.callout__title').first().click(), (f) => effect(f).click()), ''),
+  menuAfter('/ Spell attack, Escape, and deleting it', then(item('spell attack'), keys('Escape', 'Control+a', 'Backspace')), ''),
+  menuAfter('/ Spell attack, deleting it, and a click away and back', then(item('spell attack'), keys('Control+a', 'Backspace'), (f) => f.page.locator('h3.callout__title').first().click(), (f) => effect(f).click()), ''),
   menuAfter('/ Healing, Escape, and deleting it', then(item('healing'), keys('Escape', 'Control+a', 'Backspace')), ''),
   {
-    name: 'focus after / Cantrip upgrade', type: 'spell', expect: 'its panel has focus, as every other slot’s does, and Escape closes it',
+    name: 'focus after / Spell attack', type: 'spell', expect: 'its panel has focus, as every other slot’s does, and Escape closes it',
     run: async (form) => {
       await start(form);
-      await item('cantrip upgrade')(form);
+      await item('spell attack')(form);
       const inPanel = await form.page.evaluate(`!!document.activeElement?.closest('.rte-menu--chip')`);
       await form.page.keyboard.press('Escape');
       await settled(form);
@@ -120,7 +120,7 @@ export const PROBES: Probe[] = [
   {
     name: 'A-3 typing right after a chip', type: 'creature', expect: 'a space, or no gap that looks like one',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('Deals /damage roll');
@@ -262,7 +262,7 @@ export const PROBES: Probe[] = [
   {
     name: 'Escape right after @', type: 'creature', expect: 'only the menu closes',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('See @');
@@ -275,7 +275,7 @@ export const PROBES: Probe[] = [
   {
     name: 'an unfilled slot on a creature’s sheet', type: 'creature', expect: 'the sheet prints its label',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('/save or condition');
@@ -287,7 +287,7 @@ export const PROBES: Probe[] = [
   {
     name: 'a list first in a trait’s text', type: 'creature', expect: 'the sheet prints a list, as the editor shows one',
     run: async (form) => {
-      await form.press('+ Traits', form.sheet());
+      await form.press('+ Trait', form.sheet());
       const card = await form.openCard('traits.0');
       await card.locator('.rte__content').click();
       await form.page.keyboard.type('- One');
@@ -311,13 +311,15 @@ export const PROBES: Probe[] = [
     },
   },
   ...(['', 'evaluator'] as const).map((author): Probe => ({
-    name: `problems for 2.7 hit dice ${author ? 'with an author' : 'on a first visit, no author'}`, type: 'creature', from: 'troll', author, expect: 'a problem names the hit dice',
+    name: `problems for 2.7 hit dice ${author ? 'with an author' : 'on a first visit, no author'}`, type: 'creature', from: 'troll', author, expect: 'a whole number is kept, or a problem names the hit dice',
     run: async (form) => {
       await form.number('Hit dice', '2.7');
       await settled(form);
       const problems = await form.problems();
       const hp = /HP\n?([^\n]*)/.exec(await form.sheetText())?.[1];
-      return { ok: problems.some((p) => /hit dice/i.test(p)), saw: `problems ${JSON.stringify(problems)}; the sheet prints HP ${hp}` };
+      // A whole-number control rounds what's typed, so there may be nothing left to report.
+      const kept = (await form.entry()).stats.hitDice as number;
+      return { ok: Number.isInteger(kept) || problems.some((p) => /hit dice/i.test(p)), saw: `holds ${kept}; problems ${JSON.stringify(problems)}; the sheet prints HP ${hp}` };
     },
   })),
   {
@@ -326,8 +328,10 @@ export const PROBES: Probe[] = [
       await form.fill('Effect 2 name', '', await form.openCard('effects.1'));
       await form.done();
       const problems = await form.problems();
-      if (!problems.some((p) => p.startsWith('Effects'))) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
-      await form.page.locator('.page-margin button').filter({ hasText: problems.at(-1)! }).first().click();
+      // The entry's name and author have problems of their own on a copy.
+      const about = problems.filter((p) => !/^(Name|Author):/.test(p)).at(-1);
+      if (!about) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
+      await form.page.locator('.page-margin button').filter({ hasText: about }).first().click();
       await settled(form);
       return { ok: (await form.card('effects.1').count()) === 1, saw: `${JSON.stringify(problems)}; opened ${JSON.stringify(await form.page.locator('[data-card-body]').evaluateAll((all) => all.map((e) => e.getAttribute('data-card-body'))))}` };
     },
@@ -345,8 +349,10 @@ export const PROBES: Probe[] = [
       await form.page.keyboard.press('Backspace');
       await form.done();
       const problems = await form.problems();
-      if (!problems.some((p) => p.startsWith('Effects'))) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
-      await form.page.locator('.page-margin button').filter({ hasText: problems.at(-1)! }).first().click();
+      // The entry's name and author have problems of their own on a copy.
+      const about = problems.filter((p) => !/^(Name|Author):/.test(p)).at(-1);
+      if (!about) return { ok: false, saw: `no problem: ${JSON.stringify(problems)}` };
+      await form.page.locator('.page-margin button').filter({ hasText: about }).first().click();
       await settled(form);
       return { ok: (await form.card('effects.4').count()) === 1, saw: `${JSON.stringify(problems)}; opened ${JSON.stringify(await form.page.locator('[data-card-body]').evaluateAll((all) => all.map((e) => e.getAttribute('data-card-body'))))}` };
     },

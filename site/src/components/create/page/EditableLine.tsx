@@ -7,6 +7,7 @@ import { useContext, useId, useLayoutEffect, useMemo, useRef } from 'preact/hook
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
 import Floating, { type FloatingClose } from '#site/components/shared/Floating.tsx';
+import { focusAdded, keepFocus } from '#site/components/shared/focus.ts';
 import { PageFormContext } from './context.ts';
 import { openBeside } from './link.ts';
 
@@ -72,6 +73,32 @@ export function EditorCard({ path, label, open, onClose, anchor, returnFocus, ac
   );
 }
 
+export interface RemoveFromCardProps {
+  /** The line's path, as its EditableLine has it. */
+  path: string;
+  onRemove: () => void;
+  /** What goes, where that's more than the line. */
+  item?: () => Element | null | undefined;
+  children?: ComponentChildren;
+}
+
+/** A card's Remove: the card closes, and focus stays near where its line was. */
+export function RemoveFromCard({ path, onRemove, item, children = 'Remove' }: RemoveFromCardProps) {
+  const { setOpen } = useContext(PageFormContext);
+  return (
+    <Button
+      variant="ghost"
+      onClick={() => {
+        keepFocus(item ? item() : document.querySelector(`[data-card-path="${path}"]`));
+        setOpen(undefined, null);
+        onRemove();
+      }}
+    >
+      {children}
+    </Button>
+  );
+}
+
 export interface EditableLineProps {
   /** Unique path for this line's editor card (e.g. `casting`, `effects.0`). */
   path: string;
@@ -87,10 +114,13 @@ export interface EditableLineProps {
   actions?: ComponentChildren;
   /** A line inside running text, such as the type line: it reads inline, as its own button, so it prints no links. */
   inline?: boolean;
-  class?: string;
+  /** A faint note beside the line, not part of what it prints, such as what a package is worth. */
+  aside?: ComponentChildren;
+  /** It prints only what's missing, so opening it adds, and its first box takes the cursor. */
+  empty?: boolean;
 }
 
-export default function EditableLine({ path, label, controls, children, editor, actions, inline, class: extra }: EditableLineProps) {
+export default function EditableLine({ path, label, controls, children, editor, actions, inline, empty, aside }: EditableLineProps) {
   const { open, setOpen, registerCard } = useContext(PageFormContext);
   const contentId = useId();
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -104,7 +134,10 @@ export default function EditableLine({ path, label, controls, children, editor, 
 
   const toggle = () => {
     if (isOpen) setOpen(undefined);
-    else setOpen(path, getTriggerButton());
+    else {
+      if (empty) focusAdded();
+      setOpen(path, getTriggerButton());
+    }
   };
   const trigger = {
     variant: 'ghost',
@@ -121,7 +154,7 @@ export default function EditableLine({ path, label, controls, children, editor, 
   } as const;
 
   return (
-    <div class={['page-line', inline && 'page-line--inline', isOpen && 'page-line--open', extra].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
+    <div class={['page-line', inline && 'page-line--inline', isOpen && 'page-line--open'].filter(Boolean).join(' ')} data-card-path={path} ref={triggerRef}>
       {inline ? (
         <Button {...trigger}>
           <span class="page-line__content">{children}</span>
@@ -135,6 +168,7 @@ export default function EditableLine({ path, label, controls, children, editor, 
           <div class="page-line__content" id={contentId} onClick={(event) => !openBeside(event) && toggle()}>
             {children}
           </div>
+          {aside && <span class="page-line__aside page-inline-note">{aside}</span>}
         </>
       )}
       <EditorCard

@@ -12,11 +12,12 @@
 // the map's page (docs/content-model.md#references): the only link text can carry.
 
 import { renderToString } from 'preact-render-to-string';
-import { Marked, type Token, type TokenizerAndRendererExtension, type Tokens } from 'marked';
+import { Lexer, Marked, type Token, type TokenizerAndRendererExtension, type Tokens } from 'marked';
 import { tableTitleAt } from '#lib/table-title.ts';
 import { leadingRefToken, splitZone } from '#lib/refs.ts';
 import { SLOT_TOKEN, slotLabel } from '#lib/slots.ts';
 import { dieNode, dieOf } from '#site/icons/die.ts';
+import { escapeMarkdown } from '#lib/wording/phrase.ts';
 import { url } from '../url.ts';
 
 export const escapeHtml = (text: string): string =>
@@ -174,7 +175,17 @@ export function withDice(html: string): string {
     .join('');
 }
 
-export { escapeMarkdown } from '#lib/wording/phrase.ts';
+export { escapeMarkdown };
+
+/**
+ * A text led by its bold-italic name. A text that opens with a list, a table, or a directive starts on the
+ * line under the name, since none of them can follow it on its line.
+ */
+export function runIn(label: string, text: string): string {
+  const first = new Lexer().lex(text)[0]?.type;
+  const block = text.startsWith(':::') || first === 'list' || first === 'table';
+  return `***${escapeMarkdown(label)}.***${block ? '\n\n' : ' '}${text}`;
+}
 
 /** Renders with `refs` as the current link context, restoring the previous one after. */
 function withRefs(refs: TextRefs | undefined, render: () => string, tableDice = false): string {

@@ -1,91 +1,65 @@
 // The spell create form's sheet and margin Stat blocks panel (docs/site/create.md#the-spell-form).
 import type { SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
+import Button from '#site/components/shared/Button.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import Suggest from '#site/components/create/Suggest.tsx';
-import { ToggleChip } from '#site/components/create/page/Chips.tsx';
+import { AREA_FIELDS } from '#site/lib/create/slots.ts';
+import { ChipSet, ToggleChip } from '#site/components/create/page/Chips.tsx';
 import EditText from '#site/components/create/page/EditText.tsx';
 import EditableLine from '#site/components/create/page/EditableLine.tsx';
+import { Optional, RemoveButton } from '#site/components/create/page/Field.tsx';
 import ListPick from '#site/components/create/page/ListPick.tsx';
 import Scrub from '#site/components/create/page/Scrub.tsx';
-import StatBlocksPanel from '#site/components/create/page/StatBlocksPanel.tsx';
+import useKept from '#site/components/create/page/useKept.ts';
 import StatBlockView from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
+import { keepFocus } from '#site/components/shared/focus.ts';
 import { cantripUpgradeLabel, higherLevelsLabel } from '#site/rulesets/dnd-5e-2024/lib/spell.ts';
 import type { PageProps } from './types.ts';
+import { optionsOf, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
-const LEVEL_STEPS = [
-  { value: 0, label: 'Cantrip' },
-  { value: 1, label: 'Level 1' },
-  { value: 2, label: 'Level 2' },
-  { value: 3, label: 'Level 3' },
-  { value: 4, label: 'Level 4' },
-  { value: 5, label: 'Level 5' },
-  { value: 6, label: 'Level 6' },
-  { value: 7, label: 'Level 7' },
-  { value: 8, label: 'Level 8' },
-  { value: 9, label: 'Level 9' },
-] as const;
+const LEVEL_STEPS = Array.from({ length: 10 }, (_, value) => ({ value, label: value === 0 ? 'Cantrip' : `Level ${value}` }));
 
-const SCHOOLS = [
-  { value: 'abjuration', label: 'Abjuration' },
-  { value: 'conjuration', label: 'Conjuration' },
-  { value: 'divination', label: 'Divination' },
-  { value: 'enchantment', label: 'Enchantment' },
-  { value: 'evocation', label: 'Evocation' },
-  { value: 'illusion', label: 'Illusion' },
-  { value: 'necromancy', label: 'Necromancy' },
-  { value: 'transmutation', label: 'Transmutation' },
-] as const;
+const SCHOOLS = optionsOf('school');
 
-const CASTING_UNITS = [
-  { value: 'action', label: 'Action' },
-  { value: 'bonus-action', label: 'Bonus Action' },
-  { value: 'reaction', label: 'Reaction' },
-  { value: 'minute', label: 'minute' },
-  { value: 'hour', label: 'hour' },
-] as const;
+const CASTING_UNITS = optionsOf<CastingUnit>('castingUnit');
 
-const RANGE_OPTIONS = [
-  { value: 'feet', label: 'feet' },
-  { value: 'miles', label: 'miles' },
-  { value: 'self', label: 'Self' },
-  { value: 'touch', label: 'Touch' },
-  { value: 'sight', label: 'Sight' },
-  { value: 'unlimited', label: 'Unlimited' },
-  { value: 'special', label: 'Special' },
-] as const;
+// A distance in either measure, then the kinds of range that are words.
+const RANGE_OPTIONS = [{ value: 'feet', label: 'feet' }, { value: 'miles', label: 'miles' }, ...optionsOf('rangeKind')];
 
-const AREA_SHAPES = [
-  { value: 'cone', label: 'Cone' },
-  { value: 'cube', label: 'Cube' },
-  { value: 'cylinder', label: 'Cylinder' },
-  { value: 'emanation', label: 'Emanation' },
-  { value: 'line', label: 'Line' },
-  { value: 'sphere', label: 'Sphere' },
-] as const;
+const AREA_SHAPES = optionsOf<AreaShape>('areaShape');
 
-const DURATION_UNITS = new Set(['round', 'minute', 'hour', 'day']);
+const DURATION_UNITS = new Set(valuesOf('durationUnit'));
 
 /** A list of units reading as its amount does: "1 minute", "10 minutes". */
 const counted = (options: readonly { value: string; label: string }[], amount: number) =>
-  options.map((option) => (amount !== 1 && ['round', 'minute', 'hour', 'day'].includes(option.value) ? { ...option, label: `${option.label}s` } : option));
+  options.map((option) => (amount !== 1 && DURATION_UNITS.has(option.value) ? { ...option, label: `${option.label}s` } : option));
 
-const DURATION_OPTIONS = [
-  { value: 'instantaneous', label: 'Instantaneous' },
-  { value: 'round', label: 'round' },
-  { value: 'minute', label: 'minute' },
-  { value: 'hour', label: 'hour' },
-  { value: 'day', label: 'day' },
-  { value: 'until-dispelled', label: 'Until dispelled' },
-  { value: 'until-dispelled-or-triggered', label: 'Until dispelled or triggered' },
-  { value: 'special', label: 'Special' },
-] as const;
+// The timed kind reads as its unit, and stands after the first of the others.
+const [INSTANTANEOUS, ...LASTING] = optionsOf('durationKind');
+const DURATION_OPTIONS = [INSTANTANEOUS!, ...optionsOf('durationUnit'), ...LASTING];
 
 type Range = SpellStats['range'];
 type Duration = SpellStats['duration'];
 type CastingUnit = SpellStats['castingTime']['unit'];
 type DurationUnit = NonNullable<Duration['unit']>;
 type AreaShape = NonNullable<Range['area']>['shape'];
+
+type Area = NonNullable<Range['area']>;
+
+/** The second measure a shape may give, which the line leaves out until asked for. */
+const AREA_EXTRAS = [
+  { key: 'width', shape: 'line', field: AREA_FIELDS[2], words: 'wide', start: 5 },
+  { key: 'height', shape: 'cylinder', field: AREA_FIELDS[3], words: 'high', start: 40 },
+] as const;
+
+/** An area with its shape changed: only a Line keeps a width, and only a Cylinder a height. */
+export function withShape(area: Area, shape: AreaShape): Area {
+  const extra = AREA_EXTRAS.find((each) => each.shape === shape);
+  const kept = extra && area[extra.key];
+  return { shape, size: area.size, ...(extra && kept !== undefined && { [extra.key]: kept }) };
+}
 
 /** A range with its distance fields following its kind: only a distance range has feet or miles. */
 export function withRangeKind(range: Range, kind: Range['kind']): Range {
@@ -112,21 +86,25 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
 
   const updateMaterial = (patch: Partial<NonNullable<typeof components.m>>) => update({ components: { ...components, m: { ...components.m!, ...patch } } });
 
+  const keptMaterial = useKept(components.m);
+  const keptCost = useKept(components.m?.costGp);
+
   const classIds = stats.classes.map((c) => c.ref.replace(/^class\//, ''));
   const classNamesById = new Map(library.filter((r) => r.type === 'class').map((r) => [r.id, r.name]));
   const classOptions = [...new Set([...classNamesById.keys(), ...classIds])].sort();
-  const classLabel = (id: string) => classNamesById.get(id) ?? id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-
-  const toggleClass = (id: string, on: boolean) => {
-    const next = on ? [...new Set([...classIds, id])] : classIds.filter((c) => c !== id);
-    update({ classes: next.map((c) => ({ ref: `class/${c}` })) });
-  };
+  const classLabel = (id: string) => refName(id, classNamesById);
 
   const showCastAmount = castingTime.unit === 'minute' || castingTime.unit === 'hour' || castingTime.amount > 1;
   const showTrigger = castingTime.unit === 'reaction' || castingTime.unit === 'bonus-action' || Boolean(castingTime.trigger);
 
   const rangeSelectValue = range.kind === 'distance' ? (range.miles !== undefined ? 'miles' : 'feet') : range.kind;
   const distanceUnit = range.miles !== undefined ? 'miles' : 'feet';
+
+  // The level picks which of the two boxes it uses; text in the other one keeps its box until it is moved or removed.
+  const boxes = [
+    { key: 'higherLevels' as const, label: higherLevelsLabel(), used: stats.level > 0 },
+    { key: 'cantripUpgrade' as const, label: cantripUpgradeLabel(), used: stats.level === 0 },
+  ];
 
   const onRangeSelect = (next: string) => {
     if (next === 'feet' || next === 'miles') {
@@ -165,6 +143,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
       <header class="statblock-header">
         <h2 class="statblock-header__name">
           <EditText
+            name
             label="Name"
             path="name"
             value={draft.name}
@@ -195,16 +174,12 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
             inline
             label="Classes"
             editor={
-              <div class="page-chip-group" role="group" aria-label="Classes">
-                {classOptions.map((id) => (
-                  <ToggleChip
-                    key={id}
-                    label={classLabel(id)}
-                    value={classIds.includes(id)}
-                    onChange={(on) => toggleClass(id, on)}
-                  />
-                ))}
-              </div>
+              <ChipSet
+                label="Classes"
+                options={classOptions.map((id) => ({ value: id, label: classLabel(id) }))}
+                value={classIds}
+                onChange={(next) => update({ classes: next.map((id) => ({ ref: `class/${id}` })) })}
+              />
             }
           >
             ({classIds.length > 0 ? classIds.map(classLabel).join(', ') : <span class="page-placeholder">classes</span>})
@@ -241,7 +216,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               <>
                 <EditText
                   label="Trigger"
-                  wrap
+                  links
                   path="castingTime.trigger"
                   value={castingTime.trigger}
                   placeholder="which you take when…"
@@ -274,8 +249,9 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                 label="Range distance"
                 path="range.distance"
                 value={range.miles ?? range.feet ?? 60}
-                min={1}
+                min={distanceUnit === 'feet' ? 5 : 1}
                 max={9999}
+                step={distanceUnit === 'feet' ? 5 : 1}
                 onChange={(value) => update({ range: { ...range, [distanceUnit]: value } })}
               />
             )}
@@ -286,28 +262,22 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
               options={RANGE_OPTIONS}
               onChange={onRangeSelect}
             />
-            <ToggleChip
+            <Optional
               label="Area"
               path="range.area"
-              value={range.area !== undefined}
-              onChange={(on) =>
-                update({
-                  range: {
-                    ...range,
-                    area: on ? { shape: 'sphere', size: 20 } : undefined,
-                  },
-                })
-              }
-            />
-            {range.area && (
-              <span class="page-inline-group">
+              present={range.area !== undefined}
+              onAdd={() => update({ range: { ...range, area: { shape: 'sphere', size: 20 } } })}
+              onRemove={() => update({ range: { ...range, area: undefined } })}
+            >
+              {range.area && (
+              <span class="page-inline-group" data-control-path="range.area">
                 <Scrub
                   label="Area size (feet)"
                   path="range.area.size"
                   value={range.area.size}
-                  min={5}
-                  max={9999}
-                  step={5}
+                  min={AREA_FIELDS[0].min}
+                  max={AREA_FIELDS[0].max}
+                  step={AREA_FIELDS[0].step}
                   format={(n) => `${n}-foot`}
                   onChange={(size) => update({ range: { ...range, area: { ...range.area!, size } } })}
                 />
@@ -316,10 +286,31 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   path="range.area.shape"
                   value={range.area.shape}
                   options={AREA_SHAPES}
-                  onChange={(shape) => update({ range: { ...range, area: { ...range.area!, shape: shape as AreaShape } } })}
+                  onChange={(shape) => update({ range: { ...range, area: withShape(range.area!, shape as AreaShape) } })}
                 />
+                {AREA_EXTRAS.filter((extra) => extra.shape === range.area!.shape).map(({ key, field, words, start }) => (
+                  <Optional
+                    key={key}
+                    label={field.label}
+                    present={range.area![key] !== undefined}
+                    onAdd={() => update({ range: { ...range, area: { ...range.area!, [key]: start } } })}
+                    onRemove={() => update({ range: { ...range, area: { ...range.area!, [key]: undefined } } })}
+                  >
+                    <Scrub
+                      label={`Area ${key} (feet)`}
+                      path={`range.area.${key}`}
+                      value={range.area![key] ?? start}
+                      min={field.min}
+                      max={field.max}
+                      step={field.step}
+                      format={(n) => `${n} feet ${words}`}
+                      onChange={(value) => update({ range: { ...range, area: { ...range.area!, [key]: value } } })}
+                    />
+                  </Optional>
+                ))}
               </span>
             )}
+            </Optional>
           </dd>
         </>
 
@@ -347,7 +338,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   components: {
                     v: components.v,
                     s: components.s,
-                    ...(on && { m: { text: '' } }),
+                    ...(on && { m: keptMaterial ?? { text: '' } }),
                   },
                 })
               }
@@ -363,7 +354,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                   onChange={(text) => updateMaterial({ text: text ?? '' })}
                 />
                 <span class="page-inline-group">
-                  <ToggleChip label="Costs GP" path="components.m.costs" value={components.m.costGp !== undefined} onChange={(on) => updateMaterial({ costGp: on ? 50 : undefined })} />
+                  <ToggleChip label="Costs GP" path="components.m.costs" value={components.m.costGp !== undefined} onChange={(on) => updateMaterial({ costGp: on ? (keptCost ?? 50) : undefined })} />
                   {components.m.costGp !== undefined && (
                     <Scrub
                       label="Cost in GP"
@@ -371,6 +362,7 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
                       value={components.m.costGp}
                       min={0.01}
                       max={999999}
+                      decimal
                       format={(n) => `${n} GP`}
                       onChange={(costGp) => updateMaterial({ costGp })}
                     />
@@ -424,45 +416,33 @@ export default function SpellSheet({ draft, onChange, library = [] }: PageProps)
         <EditText
           label="Effect"
           path="effect"
-          prose
+          prose="rules"
           value={stats.effect}
           onChange={(effect) => update({ effect: effect ?? '' })}
         />
         <Suggest field="level" only="percentile" />
 
-        {stats.level > 0 && (
-          <section class="callout" aria-label={higherLevelsLabel()}>
-            <h3 class="callout__title">{higherLevelsLabel()}</h3>
-            <EditText
-              label={higherLevelsLabel()}
-              hideLabel
-              path="higherLevels"
-              prose
-              value={stats.higherLevels}
-              onChange={(higherLevels) => update({ higherLevels })}
-            />
-          </section>
-        )}
-
-        {stats.level === 0 && (
-          <section class="callout" aria-label={cantripUpgradeLabel()}>
-            <h3 class="callout__title">{cantripUpgradeLabel()}</h3>
-            <EditText
-              label={cantripUpgradeLabel()}
-              hideLabel
-              path="cantripUpgrade"
-              prose
-              value={stats.cantripUpgrade}
-              onChange={(cantripUpgrade) => update({ cantripUpgrade })}
-            />
-          </section>
-        )}
+        {boxes.map(({ key, label, used }) => {
+          const text = stats[key];
+          if (!used && text === undefined) return null;
+          const other = boxes.find((box) => box.key !== key)!;
+          return (
+            <section key={key} class="callout" aria-label={label}>
+              <h3 class="callout__title">{label}</h3>
+              {!used && (
+                <div class="page-adds">
+                  <span class="page-inline-note">{stats.level === 0 ? 'Not used by a cantrip' : 'Not used by a leveled spell'}</span>
+                  <Button variant="ghost" onClick={(event: Event) => (keepFocus((event.currentTarget as Element).closest('section')), update({ [key]: undefined, [other.key]: [stats[other.key], text].filter(Boolean).join('\n\n') }))}>
+                    Move to {other.label}
+                  </Button>
+                  <RemoveButton label={`Remove ${label}`} onClick={() => update({ [key]: undefined })} />
+                </div>
+              )}
+              <EditText label={label} hideLabel path={key} prose={key === 'cantripUpgrade' ? 'cantrip-upgrade' : 'higher-level'} value={text} onChange={(next) => update({ [key]: next })} />
+            </section>
+          );
+        })}
       </div>
     </StatBlockView>
   );
-}
-
-export function SpellMargin({ draft, onChange }: PageProps) {
-  const stats = draft.stats as SpellStats;
-  return <StatBlocksPanel blocks={stats.statBlocks} onChange={(statBlocks) => onChange({ ...draft, stats: { ...stats, statBlocks } })} />;
 }

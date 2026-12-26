@@ -73,6 +73,31 @@ describe('the creature page', () => {
     expect(spin(el, 'Hit dice').textContent).toBe(before);
   });
 
+  it('offers the armor’s AC beside AC, adds the armor to Gear, and undoes both', async () => {
+    const armor = [
+      { key: 'equipment/plate-armor', name: 'Plate Armor', ac: 18 },
+      { key: 'equipment/shield', name: 'Shield', ac: 2, shield: true },
+    ];
+    const el = await openPage('', { 'creature.json': { rows: [], armor }, 'lookups.json': armor.map((a) => ({ key: a.key, name: a.name, group: false, path: `${RULESET}/rules/armor/#${a.key.replace('/', '-')}` })) });
+    const ac = () => spin(el, 'Armor Class').textContent;
+    const before = ac();
+    await pick(el, 'Armor', 'plate armor');
+    await press(el, 'Shield');
+    expect(printed(el, 'gear')).toMatch(/^plate[- ]armor, shield$/i);
+    expect(ac()).toBe(before);
+    await press(el, 'Plate armor and shield give 20');
+    await press(document.body, 'Use 20');
+    expect(ac()).toBe('20');
+    expect(el.querySelector('.suggest[data-field="armor"]')).toBeNull();
+    await press(el, 'Undo');
+    expect(ac()).toBe(before);
+    await press(el, 'Lock Armor Class');
+    await press(el, 'Plate armor and shield give 20');
+    expect(button(document.body, 'Use 20')).toBeUndefined();
+    await press(el, 'Shield');
+    expect(printed(el, 'gear')).toMatch(/^plate[- ]armor, shield$/i);
+  });
+
   it('locks a field and an action', async () => {
     const el = await openPage('?from=jackal');
     await press(el, 'Lock Armor Class');
@@ -112,9 +137,9 @@ describe('the creature page', () => {
 
   it('prints a new action, trait, and spellcasting in full from the moment each is added', async () => {
     const el = await openPage();
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     expect(printed(el, 'actions.0')).toBe('Unnamed. Melee Attack Roll: +2, reach 5 ft. Hit: 3 (1d6) Slashing damage.');
-    await press(el, '+ Traits');
+    await press(el, '+ Trait');
     expect(printed(el, 'traits.0')).toContain('Describe what it does');
     await press(el, '+ Spellcasting');
     expect(printed(el, 'spellcasting')).toBe('Spellcasting. The creature casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 10):');
@@ -136,7 +161,7 @@ describe('the creature page', () => {
 
   it('offers a trait only what a trait can be', async () => {
     const el = await openPage();
-    await press(el, '+ Traits');
+    await press(el, '+ Trait');
     expect([...el.querySelectorAll('select[aria-label="Kind"] option')].map((o) => (o as HTMLOptionElement).value)).toEqual(['other', 'save']);
   });
 
@@ -156,7 +181,7 @@ describe('the creature page', () => {
 
   it('chooses the damage die, or a fixed amount in its place', async () => {
     const el = await openPage();
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     const choose = async (name: string) => {
       el.querySelector<HTMLButtonElement>('.page-die-pick__trigger')!.click();
       await flush();
@@ -171,7 +196,7 @@ describe('the creature page', () => {
 
   it('sets a recharge as a range of the d6, and uses as numbers', async () => {
     const el = await openPage();
-    await press(el, '+ Actions');
+    await press(el, '+ Action');
     await pick(el, 'Recharge', 'roll');
     const low = spin(el, 'Recharges on this roll or higher');
     low.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true }));
@@ -194,5 +219,12 @@ describe('the creature page', () => {
     const el = await openPage('?from=jackal', { 'jackal.json': broken });
     expect(el.querySelectorAll('.creature-sheet__abilities [role="spinbutton"]')).toHaveLength(6);
     expect(printed(el, 'actions.0')).toContain('Melee Attack Roll:');
+  });
+
+  it('prints a blank still to fill as its label', async () => {
+    const jackal = read('content', RULESET, 'creature', 'jackal.json') as { stats: CreatureStats };
+    const blank = { ...jackal, stats: { ...jackal.stats, traits: [{ name: 'Hide', kind: 'other', text: 'Takes {slot:damage:Damage}.' }] } };
+    const el = await openPage('?from=jackal', { 'jackal.json': blank });
+    expect(printed(el, 'traits.0')).toContain('Takes ‹Damage›.');
   });
 });

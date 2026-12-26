@@ -43,7 +43,7 @@ describe('the spell form', () => {
   it('uses the page layout and takes parts', () => {
     expect(form.layout).toBe('page');
     expect(form.takesParts).toBe(true);
-    expect(form.marginTitle).toBe('Stat blocks');
+    expect(form.marginPanels?.map((panel) => panel.title)).toEqual(['Stat blocks']);
   });
 
   it('opens a blank spell that is valid once named and given an effect', () => {
@@ -68,7 +68,9 @@ describe('the spell form', () => {
     expect(cantripHtml).toContain('data-control-path="cantripUpgrade"');
     expect(cantripHtml).not.toContain('data-control-path="higherLevels"');
 
-    const leveledDraft = { ...cantripDraft, stats: { ...(cantripDraft.stats as SpellStats), level: 1 } };
+    // With no upgrade text: a box holding text the new level doesn't use stays (kept-values.test.ts).
+    const { cantripUpgrade: _upgrade, ...stats } = cantripDraft.stats as SpellStats;
+    const leveledDraft = { ...cantripDraft, stats: { ...stats, level: 1 } };
     const leveledHtml = renderPage(leveledDraft);
     expect(leveledHtml).toContain('data-control-path="higherLevels"');
     expect(leveledHtml).not.toContain('data-control-path="cantripUpgrade"');

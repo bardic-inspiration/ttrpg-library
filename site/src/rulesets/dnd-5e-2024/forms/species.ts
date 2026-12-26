@@ -2,11 +2,13 @@
 // stats, every property of `species.schema.json` copied by name, and its `components['species-trait']` holds
 // each trait's draft, every property of `species-trait.schema.json` copied by name.
 import type { SpeciesStats, SpeciesTraitStats } from '#rulesets/dnd-5e-2024/types.ts';
-import { componentId } from '#site/lib/create/components.ts';
+import { componentId, newPartId } from '#site/lib/create/components.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { prune } from './creature.ts';
 import SpeciesSheet from './species-sheet.tsx';
-import type { ComponentSpec, Draft, DraftMeta, PageFormModule } from './types.ts';
+import type { ComponentSpec, Draft, DraftMeta, PageFormModule, PartDraft } from './types.ts';
+import { each, pick } from '#site/lib/create/pick.ts';
+import { draftEntry, entryDraft, envelopeControl, partDrafts, partEntries, partAt } from './envelope.ts';
 
 /** Every property of the species' stats, as `species.schema.json` lists them. */
 export const SPECIES_FIELDS = [
@@ -26,20 +28,8 @@ export const SPECIES_TRAIT_REF_FIELDS = ['ref'] as const;
 /** Every property of one species trait's stats, as `species-trait.schema.json` lists them. */
 export const SPECIES_TRAIT_FIELDS = ['text', 'modifiers', 'grants'] as const;
 
-/** The entry-level fields the species form edits through the draft's own fields. */
-const OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'summary', 'description', 'stats']);
-
-/** The entry-level fields a species-trait component edits through its own draft fields. */
-const TRAIT_OWN = new Set(['ruleset', 'type', 'id', 'author', 'meta', 'name', 'stats']);
-
 /** One species-trait component as edited inside a species draft. */
-export interface SpeciesTraitDraft {
-  /** Existing id when opened from a library entry or saved draft; `assignIds` recomputes it from the parent. */
-  id?: string;
-  name: string;
-  stats: SpeciesTraitStats;
-  rest: Record<string, unknown>;
-}
+export type SpeciesTraitDraft = PartDraft<SpeciesTraitStats>;
 
 /** A new species' stats: Humanoid, one Medium size, 30 ft. speed, no traits yet. */
 export const blankSpecies = (): SpeciesStats => ({
@@ -51,83 +41,30 @@ export const blankSpecies = (): SpeciesStats => ({
 
 /** A new blank species-trait component draft. */
 export const blankTrait = (): SpeciesTraitDraft => ({
+  id: newPartId(),
   name: '',
   stats: { text: '' },
   rest: {},
 });
 
-function pickSizes(value: unknown): SpeciesStats['sizes'] {
-  if (!Array.isArray(value)) return [];
-  return value.map((item) => {
-    const source = (item ?? {}) as Record<string, unknown>;
-    return Object.fromEntries(
-      SPECIES_SIZE_FIELDS.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-    ) as SpeciesStats['sizes'][number];
-  });
-}
-
-function pickTraitRefs(value: unknown): SpeciesStats['traits'] {
-  if (!Array.isArray(value)) return [];
-  return value.map((item) => {
-    const source = (item ?? {}) as Record<string, unknown>;
-    return Object.fromEntries(
-      SPECIES_TRAIT_REF_FIELDS.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-    ) as unknown as SpeciesStats['traits'][number];
-  });
-}
-
-function traitToDraft(entry: Entry): SpeciesTraitDraft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    SPECIES_TRAIT_FIELDS.filter((key) => key in source).map((key) => [key, structuredClone(source[key])]),
-  ) as unknown as SpeciesTraitStats;
-  return {
-    id: entry.id,
-    name: entry.name,
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !TRAIT_OWN.has(key))),
-  };
-}
-
-function traitToEntry(trait: SpeciesTraitDraft, meta: DraftMeta): Entry {
+function traitStats(trait: SpeciesTraitDraft): unknown {
   const raw = (trait.stats ?? { text: '' }) as SpeciesTraitStats;
   const stats = (prune(raw) ?? {}) as Record<string, unknown>;
   if (stats.text === undefined) stats.text = raw.text ?? '';
-  const id = trait.id || componentId(meta.id, trait.name);
-  return {
-    ...trait.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: 'species-trait',
-    id,
-    name: trait.name,
-    stats,
-    meta: meta.meta,
-  } as Entry;
+  return stats;
 }
 
 export const speciesTraitComponent: ComponentSpec<SpeciesTraitDraft> = {
   type: 'species-trait',
-  toDraft: (entries) => entries.map(traitToDraft),
-  toEntries: (drafts, meta) => drafts.map((d) => traitToEntry(d, meta)),
+  toDraft: (entries) => partDrafts<SpeciesTraitStats>(entries, SPECIES_TRAIT_FIELDS),
+  toEntries: (drafts, meta) => partEntries('species-trait', drafts, meta, traitStats),
 };
 
 export function toDraft(entry: Entry): Draft {
-  const source = (entry.stats ?? {}) as Record<string, unknown>;
-  const stats = Object.fromEntries(
-    SPECIES_FIELDS.filter((key) => key in source).map((key) => {
-      if (key === 'sizes') return [key, pickSizes(source[key])];
-      if (key === 'traits') return [key, pickTraitRefs(source[key])];
-      return [key, structuredClone(source[key])];
-    }),
-  ) as unknown as SpeciesStats;
-  return {
-    name: entry.name,
-    summary: entry.summary,
-    ...(entry.description !== undefined && { description: entry.description }),
-    stats,
-    rest: Object.fromEntries(Object.entries(entry).filter(([key]) => !OWN.has(key))),
-  };
+  const stats = pick<SpeciesStats>(entry.stats, SPECIES_FIELDS);
+  if ('sizes' in stats) stats.sizes = each(stats.sizes, SPECIES_SIZE_FIELDS);
+  if ('traits' in stats) stats.traits = each(stats.traits, SPECIES_TRAIT_REF_FIELDS);
+  return entryDraft(entry, stats);
 }
 
 export function toEntry(draft: Draft, meta: DraftMeta): Entry {
@@ -145,18 +82,7 @@ export function toEntry(draft: Draft, meta: DraftMeta): Entry {
   } else {
     stats.traits = [];
   }
-  return {
-    ...draft.rest,
-    ruleset: meta.ruleset,
-    author: meta.author,
-    type: meta.type,
-    id: meta.id,
-    name: draft.name,
-    summary: draft.summary,
-    ...(draft.description !== undefined && draft.description !== '' && { description: draft.description }),
-    stats,
-    meta: meta.meta,
-  };
+  return draftEntry(draft, meta, stats);
 }
 
 /** The control path a species problem's message concerns, for margin problem links. */
@@ -171,8 +97,8 @@ export function controlOf(message: string): string | undefined {
   if (/^stats\.traits\b/.test(message)) return 'traits';
   const statField = /^stats\.(creatureType|speed|intro)\b/.exec(message);
   if (statField) return statField[1];
-  const own = /^(name|summary|description|author)\b/.exec(message);
-  if (own) return own[1];
+  const own = envelopeControl(message);
+  if (own) return own;
   // Component problem: `<trait name or id>: <issue message>`
   const compField = /^([^:]+): (?:name|stats\.(text|modifiers|grants))\b/.exec(message);
   if (compField) {
@@ -188,11 +114,7 @@ export function controlOf(message: string): string | undefined {
 }
 
 /** The trait component whose editor card is currently open, for Copy JSON. */
-export function componentAt(open: string, components: readonly Entry[]): Entry | undefined {
-  const match = /^traits\.(\d+)$/.exec(open);
-  if (!match) return undefined;
-  return components.filter((c) => c.type === 'species-trait')[Number(match[1])];
-}
+export const componentAt = partAt('traits', 'species-trait');
 
 const module: PageFormModule = {
   layout: 'page',

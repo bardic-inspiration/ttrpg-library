@@ -55,7 +55,7 @@
     pointer-events: none;
   }
 
-  /* A faint hint on the empty line the caret is on. */
+  /* A faint hint on the empty line the caret is on, and in an empty box before it has the caret. */
   .rte__content .rte-empty::before {
     content: attr(data-hint);
     float: inline-start;
@@ -63,8 +63,29 @@
     color: var(--color-text-muted);
     pointer-events: none;
   }
-  .rte__content:not(:focus) .rte-empty::before {
+  .rte__content:not(:focus) .rte-empty:not(:only-child)::before {
     content: none;
+  }
+
+  /* A one-line text sits in its line as a plain box does: underlined, as wide as its words, and wrapping when long. */
+  .rte--line {
+    display: inline-grid;
+    vertical-align: bottom;
+  }
+  .rte--line .rte__box {
+    border: none;
+    border-block-end: var(--border-width) dotted var(--color-rule);
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    min-block-size: 0;
+  }
+  /* The hint stands for the empty line, so it takes its own room and shows without focus. */
+  .rte--line .rte__content .rte-empty::before,
+  .rte--line .rte__content:not(:focus) .rte-empty::before {
+    content: attr(data-hint);
+    block-size: auto;
+    font-style: italic;
   }
 
   /* Chips: a token shows its value, a ref its name, a slot what it asks for; each is one atom of the line, as tall as its text. */
@@ -134,8 +155,9 @@
     font-size: var(--meta-size);
   }
 
-  /* A rules name a click links to the library. */
-  .rte__content .rte-mention {
+  /* A rules name a click links to the library, and a value a click opens. */
+  .rte__content .rte-mention,
+  .rte__content .rte-value {
     text-decoration: underline dotted;
     text-underline-offset: var(--space-3xs);
     cursor: pointer;
@@ -184,10 +206,6 @@
     font-size: var(--meta-size);
     color: var(--color-text-muted);
   }
-  .rte-menu__hint {
-    color: var(--color-text-muted);
-    font-size: var(--meta-size);
-  }
   /* The table's tools sit in the flow under the box, so they never cover the cell being edited. */
   .rte-tools {
     display: flex;
@@ -209,9 +227,5 @@
     min-inline-size: 0;
     max-inline-size: none;
     padding: var(--space-3xs);
-  }
-  .rte-chip-edit {
-    display: grid;
-    gap: var(--space-3xs);
   }
 }

@@ -1,6 +1,6 @@
 // Lens D's probes (issue #925), not an npm script: `DIST=<built site> npx tsx scripts/evaluate-create/twins.ts` opens the create pages and
 // checks what a reader sees of the code that is written twice: two controls for one value on one page, one value worded two ways, and
-// one job done by two dialogs. It writes PROBES (default `snapshots/evaluate/twins.json`) and a capture of each page at three widths.
+// one job done by two dialogs. `ONLY=<part of a name>` runs those probes alone, and PROBES_ONLY leaves the captures out. It writes PROBES (default `snapshots/evaluate/twins.json`) and a capture of each page at three widths.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Page } from 'playwright';
@@ -39,6 +39,7 @@ const clear = async (body: ReturnType<Page['locator']>) => {
 };
 
 async function probe(name: string, run: () => Promise<unknown>) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try {
     found[name] = await run();
   } catch (error) {
@@ -49,7 +50,7 @@ async function probe(name: string, run: () => Promise<unknown>) {
 await Promise.all([
   probe('a class’s armor and weapon training, on the sheet and in the margin', async () => {
     const page = await open('class', 'fighter');
-    const read = async () => ({ sheetArmor: await line(page, 'armor'), sheetWeapons: await line(page, 'weapons'), margin: await line(page, 'training.start') });
+    const read = async () => ({ sheetArmor: await line(page, 'armor'), sheetWeapons: await line(page, 'weapons') });
     const before = await read();
     const armor = await card(page, 'armor');
     const sheet = { armor: await controls(armor) } as Record<string, string[]>;
@@ -58,15 +59,10 @@ await Promise.all([
     const afterSheet = await read();
     sheet.weapons = await controls(await card(page, 'weapons'));
     await page.keyboard.press('Escape');
-    const margin = await card(page, 'training.start');
-    const marginControls = await controls(margin);
-    await margin.locator('button[aria-pressed]', { hasText: 'Shields' }).click();
-    // The margin's rows let one weapon group be given twice, which the sheet's chips can't.
-    await margin.getByRole('button', { name: '+ Weapon group', exact: true }).click();
-    await page.keyboard.press('Escape');
-    const afterMargin = await read();
+    const marginStart = await page.locator('[data-control-path="training.start"]').count();
+    const marginControls = await controls(await card(page, 'training.multiclass'));
     await page.close();
-    return { before, sheet, afterSheet, marginControls, afterMargin };
+    return { before, sheet, afterSheet, marginStart, marginControls };
   }),
   probe('a starting equipment option, on the sheet and on the page', async () => {
     const page = await open('background', 'criminal');
@@ -91,14 +87,19 @@ await Promise.all([
     await page.locator('.neighbours__item').first().waitFor({ timeout: 15000 });
     const nearest = page.locator('.neighbours__item').first();
     await nearest.getByRole('button', { name: 'Compare' }).click();
-    const dialog = page.locator('#create-neighbour');
+    const dialog = page.locator('#create-compare');
     await dialog.waitFor();
+    await page.waitForFunction(() => document.querySelectorAll('#create-compare .create-compare__side .statblock').length >= 2, undefined, { timeout: 15000 }).catch(() => undefined);
+    await page.waitForTimeout(1000);
+    const other = await dialog.locator('select').nth(1).inputValue();
     const fromNearest = { marked: await dialog.locator('[data-differs]').count(), pickers: await dialog.locator('select').count() };
     await dialog.getByRole('button', { name: 'Close' }).last().click();
     await page.getByRole('button', { name: 'More' }).first().click();
     await page.locator('.menu__item', { hasText: 'Compare' }).click();
     const more = page.locator('#create-compare');
     await more.waitFor();
+    await more.locator('select').nth(1).selectOption(other);
+    await page.waitForTimeout(1000);
     await page.waitForFunction(() => document.querySelectorAll('#create-compare .create-compare__side .statblock').length >= 2, undefined, { timeout: 15000 }).catch(() => undefined);
     const fromMore = { marked: await more.locator('[data-differs]').count(), pickers: await more.locator('select').count() };
     await page.close();

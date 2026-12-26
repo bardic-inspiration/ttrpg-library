@@ -1,6 +1,8 @@
 // The create page's tools that act on a draft (docs/site/create.md#tools): locks, which keep a field or a repeat item away from
 // every tool, and parts, which take a trait, action, spell list, or stat block from any library entry into the draft. Pure
 // functions of drafts and entries; the page supplies the library.
+import type { CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { shortName } from '#site/rulesets/dnd-5e-2024/lib/creature.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Draft } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 
@@ -85,8 +87,10 @@ export interface Part {
   kind: PartKind;
   /** The part's own name: an action's name, a spell's, a stat block's. */
   name: string;
-  /** What is copied, unchanged. */
+  /** What is copied. */
   value: unknown;
+  /** What the source creature's text calls it, "troll", which a creature that takes the part is called instead. */
+  calls?: string;
 }
 
 /** The list of a creature's stats each kind comes from. */
@@ -104,7 +108,7 @@ const named = (value: unknown, fallback: string): string => {
 };
 
 /** Every part of an entry that a draft could take, in the order the entry prints them. */
-export function partsOf(entry: Pick<Entry, 'type' | 'stats'>): Part[] {
+export function partsOf(entry: Pick<Entry, 'type' | 'stats' | 'name'>): Part[] {
   const stats = (entry.stats ?? {}) as Obj;
   const parts: Part[] = [];
   if (entry.type === 'creature') {
@@ -114,6 +118,8 @@ export function partsOf(entry: Pick<Entry, 'type' | 'stats'>): Part[] {
     const legendary = stats.legendaryActions as { items?: unknown[] } | undefined;
     (legendary?.items ?? []).forEach((value, i) => parts.push({ key: `legendary.${i}`, kind: 'legendary action', name: named(value, 'legendary action'), value }));
     if (stats.spellcasting) parts.push({ key: 'spellcasting', kind: 'spellcasting', name: 'Spellcasting', value: stats.spellcasting });
+    const calls = shortName(stats as unknown as CreatureStats, entry.name);
+    for (const part of parts) part.calls = calls;
   }
   if (entry.type === 'item') {
     ((stats.spells as unknown[] | undefined) ?? []).forEach((value, i) => parts.push({ key: `spells.${i}`, kind: 'spell', name: named(value, 'spell'), value }));
@@ -148,11 +154,39 @@ export function whyNot(draft: Draft, type: string, part: Part): WhyNot | undefin
   return undefined;
 }
 
-/** `draft` with the part copied in, unchanged, at the end of its list; the draft itself when it can't go. Existing items and locks stay as they are. */
+/**
+ * A copied part's text calling the creature `to` where it called it `from`: the draft's short name, or "the creature" while it
+ * has none. A part's names, its refs, and its tokens stay.
+ */
+function recalled(value: unknown, from: string, to: string | undefined): unknown {
+  if (Array.isArray(value)) return value.map((item) => recalled(item, from, to));
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'name' || key === 'ref' || key === 'spell' ? item : recalled(item, from, to)]));
+  }
+  if (typeof value !== 'string') return value;
+  const word = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // An odd piece is a `{…}` token.
+  return value
+    .split(/(\{[^{}]*\})/)
+    .map((piece, i) =>
+      i % 2
+        ? piece
+        : piece.replace(new RegExp(`(\\b(?:the|a|an|this|that|each|another) )?(?<![\\w-])${word}(?![\\w-])`, 'gi'), (_match, article: string | undefined, at: number) => {
+            if (to !== undefined) return `${article ?? ''}${to}`;
+            if (article) return `${article}creature`;
+            return /(?:^|[.!?]\s+)$/.test(piece.slice(0, at)) ? 'The creature' : 'the creature';
+          }),
+    )
+    .join('');
+}
+
+/** `draft` with the part copied in at the end of its list, its text naming this creature; the draft itself when it can't go. Existing items and locks stay as they are. */
 export function takePart(draft: Draft, type: string, part: Part): Draft {
   if (whyNot(draft, type, part)) return draft;
   const stats = { ...(draft.stats as Obj) };
-  const value = structuredClone(part.value);
+  const own = stats as unknown as CreatureStats;
+  const calls = draft.name.trim() || own.shortName ? shortName(own, draft.name) : undefined;
+  const value = part.calls ? recalled(part.value, part.calls, calls) : structuredClone(part.value);
   if (part.kind === 'spellcasting') stats.spellcasting = value;
   else if (part.kind === 'legendary action') {
     const legendary = (stats.legendaryActions as { uses: number; items: unknown[] } | undefined) ?? { uses: 3, items: [] };

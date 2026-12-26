@@ -4,22 +4,18 @@
 // holds its fields; inside a card, where no other card can open, the fields show in place.
 import type { ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
-import Button from '#site/components/shared/Button.tsx';
-import { name as vocabularyName, phrases } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { EditorEnvContext } from '../editor-env.ts';
 import { isTool, type EquipmentRecord } from '#site/rulesets/dnd-5e-2024/forms/equipment-groups.ts';
-import { AbilityChips, ToggleChip } from './Chips.tsx';
+import { AbilityChips, ChipSet, ToggleChip } from './Chips.tsx';
 import { PageFormContext } from './context.ts';
 import DiceField from './DiceField.tsx';
-import EditableLine from './EditableLine.tsx';
+import EditableLine, { RemoveFromCard } from './EditableLine.tsx';
 import EditText from './EditText.tsx';
 import { Field, Fields, RemoveButton, Row } from './Field.tsx';
 import GhostAdd from './GhostAdd.tsx';
 import ListPick from './ListPick.tsx';
-import RefPick from './RefPick.tsx';
-import RefSearch from './RefSearch.tsx';
 import {
-  ARMOR_GROUPS,
   blankRow,
   changeKind,
   GRANT_TABLE,
@@ -29,7 +25,6 @@ import {
   sideOf,
   SPEED_MODES,
   switchSide,
-  WEAPON_GROUPS,
   WEAPON_WORDS,
   WHILE_WORDS,
   type RuleField,
@@ -37,8 +32,12 @@ import {
   type RuleRow,
 } from './rules-fields.ts';
 import { ruleLine, trainingLine } from './rules-line.ts';
+import RefList from './RefList.tsx';
 import Scrub from './Scrub.tsx';
 import SuggestText from './SuggestText.tsx';
+import { ArmorField, WeaponFields } from './TrainingFields.tsx';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 export type ModifierRow = RuleRow;
 export type GrantRow = RuleRow;
@@ -77,12 +76,10 @@ export const EQUIPMENT_GROUPS = [
   { label: 'Other equipment', has: (record: EquipmentRecord) => !isTool(record) },
 ];
 
-const signedText = (n: number): string => (n < 0 ? String(n) : `+${n}`);
 
-const vocabulary = phrases.vocabulary as Record<string, Record<string, string>>;
-const SKILLS = Object.keys(vocabulary.skill ?? {});
-const CATEGORIES = Object.keys(vocabulary.featCategory ?? {});
-const ABILITY_IDS = Object.keys(vocabulary.ability ?? {});
+const SKILLS = valuesOf('skill');
+const CATEGORIES = valuesOf('featCategory');
+const ABILITY_IDS = valuesOf('ability');
 
 const MAX_LEVEL = 20;
 const MAX_SPELL_LEVEL = 9;
@@ -97,55 +94,29 @@ function useRuleNames(prefix: string): { id: string; name: string; type: string 
   return [...(names ?? [])].filter(([key]) => key.startsWith(prefix)).map(([key, name]) => ({ type, id: key.slice(prefix.length), name }));
 }
 
-/** `value` with `id` turned on or off. A new pick sorts the list into the order of `all`. */
-const toggled = (list: readonly string[], id: string, on: boolean, all: readonly string[]): string[] => {
-  if (!on) return list.filter((item) => item !== id);
-  return [...list, id].sort((a, b) => all.indexOf(a) - all.indexOf(b));
-};
+/** Ids as chips' options, each with its word. */
+const worded = (ids: readonly string[], word: (id: string) => string) => ids.map((value) => ({ value, label: word(value) }));
 
-function ChipSet({ label, ids, words, value, onChange }: { label: string; ids: readonly string[]; words: (id: string) => string; value: readonly string[]; onChange: (next: string[]) => void }) {
-  return (
-    <div class="page-chip-group" role="group" aria-label={label}>
-      {ids.map((id) => (
-        <ToggleChip key={id} label={words(id)} value={value.includes(id)} onChange={(on) => onChange(toggled(value, id, on, ids))} />
-      ))}
-    </div>
-  );
-}
-
-/** Chips hand back picks in click order; a new pick sorts them into the order of `all`. */
-const inOrder = (next: string[], all: readonly string[]): string[] => [...next].sort((a, b) => all.indexOf(a) - all.indexOf(b));
-
-/** A list of refs, each a picker with an optional note, and a picker that adds one. */
-function RefList({ label, value, type, noted, onChange }: { label: string; value: readonly RefValue[]; type: 'equipment' | 'class' | 'spell'; noted?: boolean; onChange: (next: RefValue[]) => void }) {
+/** A modifier's or a grant's links: equipment with a note each, classes, or spells. */
+function Links({ label, value, type, noted, onChange }: { label: string; value: readonly RefValue[]; type: 'equipment' | 'class' | 'spell'; noted?: boolean; onChange: (next: RefValue[]) => void }) {
   const { records } = useContext(PageFormContext);
   const rules = useRuleNames(`${type}/`);
   const own = records.filter((r) => r.type === type);
   const choices = [...own, ...rules.filter((rule) => !own.some((r) => r.id === rule.id))];
-  const update = (index: number, next: RefValue) => onChange(value.map((item, i) => (i === index ? next : item)));
   // Before anything is typed: the tools, or every class. The spells are too many to list.
   const offer = type === 'equipment' ? choices.filter(isTool) : type === 'class' ? choices : [];
-  const groups = type === 'equipment' ? { groups: EQUIPMENT_GROUPS } : {};
   return (
-    <div class="page-rows" role="group" aria-label={label}>
-      {value.map((item, index) => (
-        <Row key={index} remove={`Remove ${label} ${index + 1}`} onRemove={() => onChange(value.filter((_, i) => i !== index))}>
-          <RefPick label={`${label} ${index + 1}`} value={item.ref} records={choices} {...groups} onChange={(ref) => ref && update(index, { ...item, ref })} />
-          {noted && (
-            <EditText
-              label={`${label} ${index + 1} note`}
-              value={item.note}
-              placeholder="note"
-              onChange={(note) => {
-                const { note: _note, ...rest } = item;
-                update(index, note ? { ...rest, note } : rest);
-              }}
-            />
-          )}
-        </Row>
-      ))}
-      <RefSearch label={`Add to ${label} from the library`} records={choices} offer={offer} onRef={(ref) => onChange([...value, { ref }])} />
-    </div>
+    <RefList<RefValue>
+      label={label}
+      rows={value}
+      read={(row) => row}
+      write={(_row, item) => item as RefValue}
+      onChange={onChange}
+      records={choices}
+      offer={offer}
+      {...(type === 'equipment' && { groups: EQUIPMENT_GROUPS })}
+      {...(noted && { noted })}
+    />
   );
 }
 
@@ -208,7 +179,7 @@ function ModifierValue({ label, value, onChange }: { label: string; value: unkno
         ]}
         onChange={(next) => onChange(next === 'number' ? 1 : next)}
       />
-      {typeof value === 'number' && <Scrub label={label} value={value} format={signedText} onChange={onChange} />}
+      {typeof value === 'number' && <Scrub label={label} value={value} format={signed} onChange={onChange} />}
     </span>
   );
 }
@@ -299,26 +270,26 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
         />
       );
     case 'abilities':
-      return <AbilityChips label={label} value={list} onChange={(next) => emitList(inOrder(next, ABILITY_IDS))} />;
+      return <AbilityChips label={label} value={list} onChange={emitList} />;
     case 'abilities-or-all':
       return (
         <span class="page-inline-group">
           <ToggleChip label="All" value={value === 'all'} onChange={(on) => onChange(on ? 'all' : [ABILITY_IDS[0]])} />
-          {value !== 'all' && <AbilityChips label={label} value={list} onChange={(next) => emitList(inOrder(next, ABILITY_IDS))} />}
+          {value !== 'all' && <AbilityChips label={label} value={list} onChange={emitList} />}
         </span>
       );
     case 'skills':
-      return <ChipSet label={label} ids={SKILLS} words={(id) => vocabularyName('skill', id)} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(SKILLS, (id) => vocabularyName('skill', id))} value={list} onChange={emitList} />;
     case 'categories':
-      return <ChipSet label={label} ids={CATEGORIES} words={(id) => vocabularyName('featCategory', id)} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(CATEGORIES, (id) => vocabularyName('featCategory', id))} value={list} onChange={emitList} />;
     case 'modes':
-      return <ChipSet label={label} ids={SPEED_MODES} words={(id) => vocabularyName('speedMode', id)} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(SPEED_MODES, (id) => vocabularyName('speedMode', id))} value={list} onChange={emitList} />;
     case 'while':
-      return <ChipSet label={label} ids={Object.keys(WHILE_WORDS)} words={(id) => WHILE_WORDS[id]!} value={list} onChange={emitList} />;
+      return <ChipSet label={label} options={worded(Object.keys(WHILE_WORDS), (id) => WHILE_WORDS[id]!)} value={list} onChange={emitList} />;
     case 'expertise':
       return <ToggleChip label="Expertise" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
     case 'with-tools':
-      return <ToggleChip label="Tool picks count too" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
+      return <ToggleChip label="Same total" title="Tool picks count toward the skill picks" value={value === true} onChange={(on) => onChange(on ? true : undefined)} />;
     case 'proficiency':
       return <span>Half the proficiency bonus</span>;
     case 'weapon':
@@ -341,7 +312,7 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
     case 'class-refs': {
       const refs = (Array.isArray(value) ? value : []) as RefValue[];
       const equipment = field.control === 'equipment-refs';
-      return <RefList label={label} value={refs} type={equipment ? 'equipment' : 'class'} noted={equipment} onChange={emitList} />;
+      return <Links label={label} value={refs} type={equipment ? 'equipment' : 'class'} noted={equipment} onChange={emitList} />;
     }
     case 'spells-by-level':
       return (
@@ -352,7 +323,7 @@ function FieldControl({ label, field, value, onChange }: { label: string; field:
           max={MAX_LEVEL}
           blank={() => []}
           onChange={onChange}
-          render={(item, update, rowLabel, remove) => <RefList label={`${rowLabel} spells`} value={item} type="spell" onChange={(next) => (next.length > 0 ? update(next) : remove())} />}
+          render={(item, update, rowLabel, remove) => <Links label={`${rowLabel} spells`} value={item} type="spell" onChange={(next) => (next.length > 0 ? update(next) : remove())} />}
         />
       );
     case 'levels':
@@ -489,9 +460,7 @@ function Rows({ table, noun, prefix, label, path, value, onChange, start, lines 
                 </div>
               }
               actions={
-                <Button variant="ghost" onClick={remove}>
-                  Remove
-                </Button>
+                <RemoveFromCard path={`${path}.${index}`} onRemove={remove} />
               }
             >
               {spec ? ruleLine(spec, row, names) : row.kind}
@@ -530,9 +499,12 @@ export default function RulesDataEditor({ heading, ...props }: EditorProps) {
   );
 }
 
+/** What heads a panel or card's Rules data. */
+export const RulesNote = () => <p class="page-inline-note">A character sheet reads these, not the text.</p>;
+
 function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' | 'lines'>) {
   const { lines = false } = props;
-  const properties = useRuleNames('weapon-property/');
+  const names = useContext(EditorEnvContext)?.textRefs.names;
   if (props.kind === 'training') {
     const training = props.value ?? {};
     const armor = training.armor ?? [];
@@ -548,58 +520,15 @@ function RulesDataRows(props: RulesDataEditorProps & Pick<EditorProps, 'prefix' 
     const fields = (
       <div class="page-rules-data" role="group" aria-label={props.label ?? 'Training'} data-control-path={lines ? undefined : props.path}>
         <Fields>
-          <Field label="Armor">
-            <ChipSet
-              label="Armor"
-              ids={ARMOR_GROUPS.map((group) => group.id)}
-              words={(id) => ARMOR_GROUPS.find((group) => group.id === id)!.label}
-              value={armor}
-              onChange={(next) => emit(next as TrainingData['armor'], weapons)}
-            />
-          </Field>
+          <ArmorField value={armor} onChange={(next) => emit(next, weapons)} />
+          <WeaponFields value={weapons} onChange={(next) => emit(armor, next)} />
         </Fields>
-        {weapons.map((weapon, index) => {
-          const chosen = weapon.properties ?? [];
-          const ids = properties.map((p) => `weapon-property/${p.id}`);
-          const update = (next: typeof weapon) => emit(armor, weapons.map((w, i) => (i === index ? next : w)));
-          return (
-            <div class="page-row-block" key={index}>
-              <Row remove={`Remove weapon group ${index + 1}`} onRemove={() => emit(armor, weapons.filter((_, i) => i !== index))}>
-                <ListPick
-                  label={`Weapon group ${index + 1}`}
-                  value={weapon.group}
-                  options={WEAPON_GROUPS}
-                  onChange={(group) => update({ ...weapon, group: group as 'simple-weapons' | 'martial-weapons' })}
-                />
-              </Row>
-              <Fields>
-                <Field label="Only with">
-                  <div class="page-chip-group" role="group" aria-label={`Weapon group ${index + 1} properties`}>
-                    {[...ids, ...chosen.map((p) => p.ref).filter((ref) => !ids.includes(ref))].map((ref) => (
-                      <ToggleChip
-                        key={ref}
-                        label={properties.find((p) => `weapon-property/${p.id}` === ref)?.name ?? ref.replace('weapon-property/', '')}
-                        value={chosen.some((p) => p.ref === ref)}
-                        onChange={(on) => {
-                          const next = on ? [...chosen, { ref }] : chosen.filter((p) => p.ref !== ref);
-                          const { properties: _properties, ...rest } = weapon;
-                          update(next.length > 0 ? { ...rest, properties: next } : rest);
-                        }}
-                      />
-                    ))}
-                  </div>
-                </Field>
-              </Fields>
-            </div>
-          );
-        })}
-        <GhostAdd label="Weapon group" onAdd={() => emit(armor, [...weapons, { group: 'simple-weapons' }])} />
       </div>
     );
     if (!lines) return fields;
     return (
       <EditableLine path={props.path ?? 'training'} label={props.label ?? 'Training'} editor={fields}>
-        {trainingLine(training, (id) => properties.find((p) => p.id === id)?.name ?? id) ?? <span class="page-placeholder">none</span>}
+        {trainingLine(training, (id) => refName(id, names)) ?? <span class="page-placeholder">none</span>}
       </EditableLine>
     );
   }

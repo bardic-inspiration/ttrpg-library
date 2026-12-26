@@ -3,12 +3,12 @@
 import { name as vocabularyName } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { ARMOR_GROUPS, PER_WORDS, sideOf, WEAPON_GROUPS, WEAPON_WORDS, WHILE_WORDS, type RuleField, type RuleKind, type RuleRow } from './rules-fields.ts';
 import type { TrainingData } from './RulesDataEditor.tsx';
+import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { refName } from '#site/lib/create/ref-name.ts';
 
 type Names = ReadonlyMap<string, string>;
 
-const signed = (n: number): string => (n < 0 ? String(n) : `+${n}`);
 const joined = (list: readonly string[]): string => list.join(', ');
-const refName = (ref: string, names?: Names): string => names?.get(ref) ?? ref.slice(ref.indexOf('/') + 1);
 
 /** The values of a map by level as the first and last of them. */
 function span(value: Record<string, unknown>, say: (item: unknown) => string): string {

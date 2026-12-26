@@ -86,9 +86,11 @@ export class Walk {
     this.result.interactions += 1;
     await this.count(`${step}: ${label}`);
   }
-  /** Presses a box and types over what it holds. */
+  /** Types over what a box holds, pressing it first unless the cursor is already there. */
   async fill(at: Locator, text: string, step: string): Promise<void> {
-    await this.tap(at, step);
+    await at.waitFor();
+    if (!(await at.evaluate((el) => el === document.activeElement))) await this.tap(at, step);
+    else if (!(await at.evaluate((el) => el.getAttribute('role') === 'spinbutton'))) await at.selectText();
     await this.type(text);
   }
   async number(at: Locator, value: number, step: string): Promise<void> {
@@ -108,7 +110,7 @@ export class Walk {
     await this.page.waitForTimeout(150);
     const typing = await this.page.evaluate(() => {
       const el = document.activeElement;
-      return !!el && (el.matches('input, textarea, [role=spinbutton]') || (el as HTMLElement).isContentEditable);
+      return !!el && (el.matches('input, textarea, select, [role=spinbutton]') || (el as HTMLElement).isContentEditable);
     });
     if (!typing) this.result.cursorLost.push(step);
   }

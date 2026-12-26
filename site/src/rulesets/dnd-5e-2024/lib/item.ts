@@ -5,7 +5,6 @@
 
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { present, whenPresent } from '#site/lib/entries/display.ts';
-import { escapeMarkdown } from '#site/lib/entries/markdown.ts';
 import { refOrTextName } from '#site/lib/entries/ref-groups.ts';
 import { concat, countOf, forField, omitFields, whenOmitted, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
 import type { BaseItem, ItemSpell, ItemStats } from '#rulesets/dnd-5e-2024/types.ts';
@@ -77,16 +76,27 @@ export const chargesLine = (s: ItemStats): string | undefined =>
 /** "1 charge", "3 charges", or a variable cost's range, "1–3 charges". */
 const chargeCost = (least: number, most: number | undefined): string => (most === undefined ? countOf(least, 'charge') : `${least}–${most} ${pluralOf('charge')}`);
 
-/**
- * One spell the item casts: its name, that name as inline markdown (a ref a link to the spell, with
- * its note after; plain text escaped), then "1 charge; save DC 13; +5 to hit" for what's present.
- */
-export function spellLine(spell: ItemSpell, names: Map<string, string>): { name: string; markdown: string; notes?: string } {
+/** A spell's name, a ref with its note after. */
+const spellName = (spell: ItemSpell): Phrase => (typeof spell.spell === 'string' ? text(spell.spell) : withNote(link(spell.spell.ref), spell.spell.note));
+
+/** "1 charge; save DC 13; +5 to hit" for what's present, or undefined. */
+const spellNotes = (spell: ItemSpell): Phrase | undefined => {
   const notes = [
     whenPresent(spell.chargeCost, (n) => chargeCost(n, spell.maxChargeCost)),
     whenPresent(spell.saveDc, (dc) => sayText('item.saveDc', { dc: String(dc) })),
     whenPresent(spell.attackBonus, (bonus) => sayText('item.toHit', { bonus: signed(bonus) })),
   ].filter(present);
-  const markdown = typeof spell.spell === 'string' ? escapeMarkdown(spell.spell) : toMarkdown(withNote(link(spell.spell.ref), spell.spell.note));
-  return { name: refOrTextName(spell.spell, names), markdown, ...(notes.length ? { notes: toPlain(joinWith(notes, '; ')) } : {}) };
+  return notes.length ? joinWith(notes, '; ') : undefined;
+};
+
+/** One spell the item casts: its name, that name as inline markdown (a ref a link to the spell; plain text escaped), and its notes. */
+export function spellLine(spell: ItemSpell, names: Map<string, string>): { name: string; markdown: string; notes?: string } {
+  const notes = spellNotes(spell);
+  return { name: refOrTextName(spell.spell, names), markdown: toMarkdown(spellName(spell)), ...(notes && { notes: toPlain(notes) }) };
+}
+
+/** The same line in plain text, its name and then its notes: "Faerie Gold, 1 charge; save DC 13". */
+export function spellText(spell: ItemSpell, names: Map<string, string>): string {
+  const notes = spellNotes(spell);
+  return toPlain(concat(spellName(spell), notes ? concat(', ', notes) : ''), names);
 }

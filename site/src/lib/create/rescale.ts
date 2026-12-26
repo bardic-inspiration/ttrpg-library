@@ -2,8 +2,9 @@
 // the author starts from numbers that fit. It changes inputs only (ability scores, Armor Class, hit dice, damage dice, the
 // challenge rating), never a derived value, and leaves every locked field and item as it is. The result is a preview: nothing
 // is applied until the author says so.
+import { armorAc, type ArmorRow } from '#rulesets/dnd-5e-2024/armor.ts';
 import { creatureDpr, estimateCr, type Balance, type CreatureTarget, type CrEstimate } from '#rulesets/dnd-5e-2024/balance.ts';
-import { deriveCreature } from '#rulesets/dnd-5e-2024/derive.ts';
+import { deriveCreature, PLAIN_DICE } from '#rulesets/dnd-5e-2024/derive.ts';
 import type { Ability, Action, Damage, CreatureStats, DerivedAction, Tables } from '#rulesets/dnd-5e-2024/types.ts';
 
 export interface RescaleChange {
@@ -16,6 +17,8 @@ export interface RescaleChange {
 export interface Rescaled {
   stats: CreatureStats;
   changes: RescaleChange[];
+  /** An AC it left alone because armor makes it, and what that armor gives the result. */
+  kept?: { ac: number; gives: number; armor: string[] };
   /** The composite estimate of the result, which confirms it landed near the target. */
   estimate: CrEstimate;
 }
@@ -49,14 +52,14 @@ function located(stats: CreatureStats, tables: Tables): Located[] {
 
 const best = (found: Located[]): Located | undefined => found.reduce<Located | undefined>((a, b) => (a && a.damage >= b.damage ? a : b), undefined);
 
-const DICE = /^(\d+)d(\d+)$/;
 const SIZES = [4, 6, 8, 10, 12];
 
 /** Moves `stats` toward the target challenge rating. `locked` says which fields and items are off limits. */
-export function rescale(stats: CreatureStats, target: number, balance: Balance, tables: Tables, locked: (path: string) => boolean = () => false): Rescaled {
+export function rescale(stats: CreatureStats, target: number, balance: Balance, tables: Tables, locked: (path: string) => boolean = () => false, armor: readonly ArmorRow[] = []): Rescaled {
   const row: CreatureTarget | undefined = balance.creature.find((r) => r.cr === target);
   const next = structuredClone(stats);
   const changes: RescaleChange[] = [];
+  let kept: Rescaled['kept'];
   if (!row) return { stats: next, changes, estimate: estimateCr(next, balance, tables) };
   const note = (label: string, from: unknown, to: unknown) => {
     if (String(from) !== String(to)) changes.push({ label, from: String(from), to: String(to) });
@@ -83,8 +86,11 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
 
   if (!locked('ac')) {
     const ac = clamp(next.ac.value, row.ac);
-    note('Armor Class', next.ac.value, ac);
-    next.ac = { ...next.ac, value: ac };
+    const worn = armorAc(stats, armor);
+    if (!worn) {
+      note('Armor Class', next.ac.value, ac);
+      next.ac = { ...next.ac, value: ac };
+    }
   }
 
   if (!locked('hitDice')) {
@@ -109,7 +115,7 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
       (next[list] ?? []).flatMap((action, index) =>
         locked(`${list}.${index}`) || action.recharge || action.uses || action.kind === 'other'
           ? []
-          : (action.damage ?? []).flatMap((damage, at) => (damage.dice && !damage.condition && DICE.test(damage.dice) ? [{ key: `${list}.${index}.${at}`, damage }] : [])),
+          : (action.damage ?? []).flatMap((damage, at) => (damage.dice && !damage.condition && PLAIN_DICE.test(damage.dice) ? [{ key: `${list}.${index}.${at}`, damage }] : [])),
       ),
     );
   const dprNow = () => creatureDpr(next, tables).dpr;
@@ -119,7 +125,7 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
     const middleOf = middle(row.dpr);
     const factor = middleOf / before;
     for (const { damage } of slots()) {
-      const [, count, die] = DICE.exec(damage.dice!)!;
+      const [, count, die] = PLAIN_DICE.exec(damage.dice!)!;
       damage.dice = `${Math.min(99, Math.max(1, Math.round(Number(count) * factor)))}d${die}`;
     }
     for (let step = 0; step < 120 && !within(dprNow(), row.dpr); step++) {
@@ -127,7 +133,7 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
       const gapNow = Math.abs(dprNow() - middleOf);
       for (const { damage } of slots()) {
         const original = damage.dice!;
-        const [, count, die] = DICE.exec(original)!;
+        const [, count, die] = PLAIN_DICE.exec(original)!;
         const at = SIZES.indexOf(Number(die));
         const variants = [
           `${Number(count) + 1}d${die}`,
@@ -151,7 +157,13 @@ export function rescale(stats: CreatureStats, target: number, balance: Balance, 
     }
   }
 
+  // Armor's AC is left alone. It is worth a line when the row wanted another, or the armor now gives another.
+  const worn = locked('ac') ? undefined : armorAc(next, armor);
+  if (worn && (worn.ac !== next.ac.value || clamp(next.ac.value, row.ac) !== next.ac.value)) {
+    kept = { ac: next.ac.value, gives: worn.ac, armor: [worn.armor, worn.shield].flatMap((piece) => (piece ? [piece.name.toLowerCase()] : [])) };
+  }
+
   note('Challenge rating', stats.cr, next.cr);
   changes.sort((a, b) => Number(b.label === 'Challenge rating') - Number(a.label === 'Challenge rating'));
-  return { stats: next, changes, estimate: estimateCr(next, balance, tables) };
+  return { stats: next, changes, ...(kept && { kept }), estimate: estimateCr(next, balance, tables) };
 }

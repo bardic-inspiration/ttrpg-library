@@ -19,7 +19,7 @@ import { draftProblems } from '#site/lib/create/problems.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { blankFeature, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import { blankOption, type ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
-import classForm, { blankClass, componentAt, controlOf, copy, links, runEnd, setRun, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
+import classForm, { blankClass, componentAt, controlOf, copy, links, runEnd, setFirstCantrips, setRun, SPELL_ROWS } from '#site/rulesets/dnd-5e-2024/forms/class.ts';
 import { spellListTabsData, spellRowRecords } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
 import type { Draft, DraftMeta } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { checkBundle, read, RULESET, offeredBy, pickOption } from './helpers.ts';
@@ -240,7 +240,9 @@ describe('class form model', () => {
     expect(controlOf('stats.skills.from: must NOT have fewer than 2 items')).toBe('skills.from');
     expect(controlOf('stats.skills.choose: must be >= 1')).toBe('skills.choose');
     expect(controlOf('stats.equipment[1].items[0].ref: must match pattern')).toBe('equipment.1.items.0.ref');
-    expect(controlOf('stats.training.start: must NOT have fewer than 1 properties')).toBe('training.start');
+    expect(controlOf('stats.training.start: must NOT have fewer than 1 properties')).toBe('armor');
+    expect(controlOf('stats.training.start.weapons[0].group: must be equal to one of the allowed values')).toBe('weapons');
+    expect(controlOf('stats.training.multiclass: must NOT have fewer than 1 properties')).toBe('training.multiclass');
     expect(controlOf('stats.grants.multiclass[0]: must have required property kind')).toBe('grants.multiclass');
     expect(controlOf('stats.hitDie: must be equal to one of the allowed values')).toBe('hitDie');
     expect(controlOf('stats.armor: must NOT have fewer than 1 characters')).toBe('armor');
@@ -417,7 +419,18 @@ describe('class sheet', () => {
     expect(stats(own.state.latest)).toMatchObject({ armor: 'Light armor made of silk', training: { start: { armor: ['light-armor'] } } });
   });
 
-  it('chooses tools by kind, and Clear empties the skills to choose from', async () => {
+  it('leaves the starting class’s training to the sheet, and takes each multiclass weapon group once', async () => {
+    const { el, state } = harness({ ...classForm.blank!(), name: 'Weaver' });
+    await flush();
+    expect(el.querySelector('[data-control-path="training.start"]')).toBeNull();
+    await pressIn(el, 'training.multiclass', 'Shields', 'Martial weapons', 'Simple weapons');
+    const card = el.querySelector('[data-card-body="training.multiclass"]')!;
+    expect(buttons(card as HTMLElement).filter((b) => b.textContent === 'Simple weapons')).toHaveLength(1);
+    expect(buttons(card as HTMLElement).map((b) => b.textContent)).not.toContain('+ Weapon group');
+    expect(stats(state.latest).training).toEqual({ start: {}, multiclass: { armor: ['shields'], weapons: [{ group: 'simple-weapons' }, { group: 'martial-weapons' }] } });
+  });
+
+  it('chooses tools by kind, and Remove all empties the skills to choose from', async () => {
     const { el, state } = harness({ ...classForm.blank!(), name: 'Weaver' });
     await flush();
     await pressIn(el, 'tools', 'Musical Instrument', "Artisan's Tools");
@@ -426,7 +439,7 @@ describe('class sheet', () => {
     expect(stats(state.latest)).not.toHaveProperty('tools');
     await pressIn(el, 'skills.from', 'Stealth', 'Arcana');
     expect(stats(state.latest).skills).toEqual({ choose: 2, from: ['arcana', 'stealth'] });
-    buttons(el).find((b) => b.textContent === 'Clear')!.click();
+    buttons(el).find((b) => b.textContent === 'Remove all')!.click();
     await flush();
     expect(stats(state.latest).skills).toEqual({ choose: 2 });
   });
@@ -485,7 +498,7 @@ describe('class sheet', () => {
     expect(order).toBeDefined();
     const { el } = harness(withMoved, [order as Issue]);
     await flush();
-    buttons(el).find((b) => b.textContent?.includes('features are in level order'))!.click();
+    buttons(el).find((b) => b.textContent?.includes(': move '))!.click();
     await flush();
     const index = Number(controlOf(order.message)!.split('.')[1]);
     expect(el.querySelector<HTMLInputElement>(`[data-control-path="features.${index}.name"]`)?.value).toBe(moved[index]!.name);
@@ -501,7 +514,8 @@ describe('class sheet', () => {
     name.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
     expect(stats(state.latest).optionLists![0]!.options).toHaveLength(before + 1);
-    expect(stats(state.latest).optionLists![0]!.options.at(-1)).toEqual({ ref: 'class-option/sorcerer-lingering-spell' });
+    const saved = buildSet(state.latest, { ...META, id: 'sorcerer' }).entry.stats as ClassStats;
+    expect(saved.optionLists![0]!.options.at(-1)).toEqual({ ref: 'class-option/sorcerer-lingering-spell' });
     expect((state.latest.components!['class-option'] as ClassOptionDraft[]).at(-1)!.name).toBe('Lingering Spell');
   });
 
@@ -510,7 +524,7 @@ describe('class sheet', () => {
     await flush();
     buttons(el).find((b) => b.textContent === '+ Option list')!.click();
     await flush();
-    expect(stats(state.latest).optionLists).toEqual([{ name: '', text: '', options: [{ ref: 'class-option/fighter-untitled' }] }]);
+    expect((buildSet(state.latest, { ...META, id: 'fighter' }).entry.stats as ClassStats).optionLists).toEqual([{ name: '', text: '', options: [{ ref: 'class-option/fighter-untitled' }] }]);
     expect(state.latest.components!['class-option']).toHaveLength(1);
     expect(el.querySelector('[data-control-path="optionLists.0.options.0.name"]')).not.toBeNull();
     el.querySelector<HTMLButtonElement>('[aria-label="Remove option list"]')!.click();
@@ -557,5 +571,13 @@ describe('class sheet', () => {
     const rows = Array.from(section.querySelectorAll('tbody tr'));
     expect(rows).toHaveLength(page[0]!.spells.length);
     expect(rows.every((row) => row.textContent?.includes('Added'))).toBe(true);
+  });
+});
+
+describe('level 1 cantrips', () => {
+  it('raise the later levels that had fewer, so the count never falls', () => {
+    const cantrips = [2, 2, 3, 3, 5];
+    expect(setFirstCantrips(cantrips, runEnd(cantrips, 0), 4)).toEqual([4, 4, 4, 4, 5]);
+    expect(setFirstCantrips(cantrips, runEnd(cantrips, 0), 1)).toEqual([1, 1, 3, 3, 5]);
   });
 });

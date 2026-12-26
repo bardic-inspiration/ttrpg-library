@@ -12,7 +12,8 @@ The frame around every page: the top bar with search and the Collection button, 
 `styles/layout.css`). From `56rem` it has two columns: the contents sidebar on
 the left, sticky at the viewport's height and scrolling on its own while the
 page scrolls, and the main column, on the desk color, which holds the top bar
-and the page. The page scrolls as a page, the Library included
+and the page. The first thing Tab reaches on every page is **Skip to content**,
+shown only while it has focus, which goes past the sidebar and top bar. The page scrolls as a page, the Library included
 ([Gallery](gallery.md#gallery) "Layout").
 
 - **Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`). The top
