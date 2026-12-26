@@ -11,7 +11,7 @@ import type { Registry } from '#lib/registry.ts';
 import StatBlockTemplate from '#site/components/templates/StatBlockTemplate.astro';
 import StatBlockView from '#site/components/templates/StatBlockView.tsx';
 import { entryNames, loadEntries, refPaths, rulesetModule } from '#site/lib/data/library.ts';
-import { loadLookups } from '#site/lib/create/lookups.ts';
+import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries, lookupsFrom } from '#site/lib/rules/lookups.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
@@ -65,8 +65,8 @@ describe('StatBlockView', () => {
   it('fetches the lookups file once and reads it as the build does', async () => {
     const fetched = vi.fn(async () => new Response(JSON.stringify(served)));
     vi.stubGlobal('fetch', fetched);
-    const loaded = await loadLookups('/', 'dnd-5e-2024');
-    await loadLookups('/', 'dnd-5e-2024');
+    const loaded = lookupsFrom(await loadLookupEntries('/', 'dnd-5e-2024'));
+    await loadLookupEntries('/', 'dnd-5e-2024');
     expect(fetched).toHaveBeenCalledTimes(1);
     expect((fetched.mock.calls as unknown as string[][])[0]![0]).toBe('/data/dnd-5e-2024/lookups.json');
     expect(loaded.base('equipment/melee-weapons')).toEqual(lookups.base('equipment/melee-weapons'));

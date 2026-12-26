@@ -1,6 +1,6 @@
 // The ruleset's phrase skeletons as the editor's `/` items (docs/rulesets.md#the-ruleset-module): text whose `{slot:<kind>:<label>}`s
 // the editor shows as chips to fill (docs/site/create.md#slots).
-import { SLOT_TOKEN, slotBody } from '#lib/slots.ts';
+import { slotBody } from '#lib/slots.ts';
 import type { SnippetItem } from '#site/components/shared/RulesTextEditor.tsx';
 import { SLOT_VALUES } from './slots.ts';
 
@@ -19,9 +19,6 @@ export interface Skeleton {
   keywords?: string[];
   text: string;
 }
-
-/** A skeleton's text with every slot filled by `sample`, as the text rules read it. */
-export const filled = (text: string, sample: string): string => text.replace(SLOT_TOKEN, sample);
 
 /** A creature's attacks and breaths are actions, with fields of their own, so a search for one says so. */
 const ATTACKS_NOTE: SnippetItem = { id: 'note-attacks', label: 'Attacks are added under Actions.', keywords: ['attack', 'breath'], text: '', note: true };

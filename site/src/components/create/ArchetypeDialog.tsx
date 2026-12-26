@@ -1,11 +1,11 @@
 // Archetype starts (docs/site/create.md#archetype-starts): choose a creature type, a role, and a challenge rating, and the draft's
 // unlocked fields are filled from the library's profile of that type.
 import { useState } from 'preact/hooks';
-import { capitalize } from '#lib/wording/grammar.ts';
 import Button from '#site/components/shared/Button.tsx';
 import Dialog from '#site/components/shared/Dialog.tsx';
 import ListPick from './page/ListPick.tsx';
 import type { Role } from '#site/lib/create/archetype.ts';
+import { valueWords } from '#site/lib/create/ref-name.ts';
 
 export interface ArchetypeDialogProps {
   open: boolean;
@@ -22,8 +22,6 @@ export interface ArchetypeDialogProps {
   /** Fills the draft; resolves when the donors have loaded. */
   start: (choice: { type: string; role: Role; cr: number }) => Promise<void>;
 }
-
-const word = (value: string): string => capitalize(value).replace(/-/g, ' ');
 
 export default function ArchetypeDialog({ open, onClose, returnFocus, choices, crs, crLabel, replaces, start }: ArchetypeDialogProps) {
   const [type, setType] = useState<string>();
@@ -42,11 +40,11 @@ export default function ArchetypeDialog({ open, onClose, returnFocus, choices, c
           <>
             <label class="create-field">
               <span class="create-field__label">Type</span>
-              <ListPick label="Type" value={chosenType!} options={choices.map((c) => ({ value: c.type, label: word(c.type) }))} onChange={(value) => { setType(value); setRole(undefined); }} />
+              <ListPick label="Type" value={chosenType!} options={choices.map((c) => ({ value: c.type, label: valueWords(c.type) }))} onChange={(value) => { setType(value); setRole(undefined); }} />
             </label>
             <label class="create-field">
               <span class="create-field__label">Role</span>
-              <ListPick label="Role" value={chosenRole ?? ''} options={roles.map((value) => ({ value, label: word(value) }))} onChange={(value) => setRole(value as Role)} />
+              <ListPick label="Role" value={chosenRole ?? ''} options={roles.map((value) => ({ value, label: valueWords(value) }))} onChange={(value) => setRole(value as Role)} />
             </label>
             <label class="create-field">
               <span class="create-field__label">Challenge rating</span>

@@ -41,7 +41,7 @@ import type { Entry } from '#site/lib/data/library.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
 import type { Lookups } from '#site/lib/rules/lookups.ts';
 import { cantripUpgradeLabel, higherLevelsLabel, levelLine, spellLines } from './spell.ts';
-import { abilityRows as blockAbilityRows, coreLines, detailLines, itemSections } from './stat-block.ts';
+import { abilityRows as blockAbilityRows, coreLines, detailLines, itemSections, LIST_TITLES } from './stat-block.ts';
 import type { PropertyLine, TemplateMode, TemplateProps } from '#site/lib/entries/template.ts';
 
 /** The parts a config can list; `StatBlockParts` maps each to its component. */
@@ -242,10 +242,10 @@ const creatureSections = (ctx: PartContext): { title: string; items: ActionBlock
   // Actions gathers two optional sources, so an empty result means no section.
   const whenNonEmpty = (items: ActionBlock[]): ActionBlock[] | undefined => (items.length > 0 ? items : undefined);
   return [
-    { title: 'Traits', items: blocks('traits') },
-    { title: 'Actions', items: whenNonEmpty([...(blocks('actions') ?? []), ...(present(spellcasting) ? [spellcasting] : [])]) },
-    { title: 'Bonus Actions', items: blocks('bonusActions') },
-    { title: 'Reactions', items: blocks('reactions') },
+    { title: LIST_TITLES.traits, items: blocks('traits') },
+    { title: LIST_TITLES.actions, items: whenNonEmpty([...(blocks('actions') ?? []), ...(present(spellcasting) ? [spellcasting] : [])]) },
+    { title: LIST_TITLES.bonusActions, items: blocks('bonusActions') },
+    { title: LIST_TITLES.reactions, items: blocks('reactions') },
   ].filter((section): section is { title: string; items: ActionBlock[] } => present(section.items));
 };
 

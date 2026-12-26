@@ -29,7 +29,8 @@ function foldWithMap(text: string): { folded: string; start: number[]; end: numb
 
 const WORD_CHAR = '[\\p{L}\\p{N}_]';
 const APOSTROPHE = "['’]";
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** `s` as a pattern that matches exactly it. */
+export const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A pattern source for `term` and its cheap English variants, for use on

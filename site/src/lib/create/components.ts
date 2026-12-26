@@ -43,7 +43,7 @@ export function partLabels(components: readonly Entry[]): string[] {
 }
 
 /** The first level a component is gained at, when its stats carry one (class features). */
-function firstLevel(stats: unknown): number | undefined {
+export function firstLevel(stats: unknown): number | undefined {
   if (typeof stats !== 'object' || stats === null) return undefined;
   const record = stats as Record<string, unknown>;
   const first: unknown = Array.isArray(record.levels) ? record.levels[0] : undefined;

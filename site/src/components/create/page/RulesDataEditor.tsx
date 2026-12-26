@@ -4,6 +4,7 @@
 // holds its fields; inside a card, where no other card can open, the fields show in place.
 import type { ComponentChildren } from 'preact';
 import { useContext } from 'preact/hooks';
+import { MAX_LEVEL } from '#site/rulesets/dnd-5e-2024/lib/party.ts';
 import { name as vocabularyName, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { EditorEnvContext } from '../editor-env.ts';
 import { isTool, type EquipmentRecord } from '#site/rulesets/dnd-5e-2024/forms/equipment-groups.ts';
@@ -81,7 +82,6 @@ const SKILLS = valuesOf('skill');
 const CATEGORIES = valuesOf('featCategory');
 const ABILITY_IDS = valuesOf('ability');
 
-const MAX_LEVEL = 20;
 const MAX_SPELL_LEVEL = 9;
 
 type RefValue = { ref: string; note?: string };

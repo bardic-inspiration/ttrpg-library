@@ -3,7 +3,7 @@
 import type { ClassFeatureStats, FeatureLevel } from '#rulesets/dnd-5e-2024/types.ts';
 import { componentId, newPartId, partLabel } from '#site/lib/create/components.ts';
 import { prune } from './creature.ts';
-import type { ComponentSpec, PartDraft } from './types.ts';
+import type { ComponentSpec, Draft, PartDraft } from './types.ts';
 import { partDrafts, partEntries } from './envelope.ts';
 
 /** Every property of one class feature's stats, as `class-feature.schema.json` lists them. */
@@ -26,12 +26,6 @@ export const featureLabel = (feature: { name: string } | undefined, index: numbe
 /** A feature level's number, with or without its note. */
 export const levelNumber = (level: FeatureLevel): number => (typeof level === 'number' ? level : level.level);
 
-/** The level a feature is described at: its first. */
-export const firstLevel = (feature: ClassFeatureDraft): number | undefined => {
-  const first = feature.stats.levels?.[0];
-  return first === undefined ? undefined : levelNumber(first);
-};
-
 function featureStats(feature: ClassFeatureDraft): unknown {
   const raw = (feature.stats ?? { levels: [], text: '' }) as ClassFeatureStats;
   const stats = (prune(raw) ?? {}) as Record<string, unknown>;
@@ -51,3 +45,10 @@ export const classFeatureComponent: ComponentSpec<ClassFeatureDraft> = {
 /** The parent's `{ ref }` list for its feature drafts, before `assignIds` settles the ids. */
 export const featureRefs = (features: readonly ClassFeatureDraft[], parentId: string): { ref: string }[] =>
   features.map((f) => ({ ref: `class-feature/${f.id || componentId(parentId, f.name)}` }));
+
+/** `draft` holding `features` as its feature drafts, with `stats` naming each by its ref. */
+export const withFeatures = (draft: Draft, stats: object, features: ClassFeatureDraft[], parentId: string): Draft => ({
+  ...draft,
+  stats: { ...stats, features: featureRefs(features, parentId) },
+  components: { ...draft.components, 'class-feature': features },
+});

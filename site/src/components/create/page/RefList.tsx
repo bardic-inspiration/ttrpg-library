@@ -38,7 +38,6 @@ export interface RefListProps<T> {
   autoFocus?: boolean;
   /** Control path of the list; a row's is `<path>.<index>`. */
   path?: string;
-  addPath?: string;
   /** Where a row keeps its link and its note, under its own path, when not the row itself and `note`. */
   keys?: { link?: string; note?: string };
   noted?: boolean;
@@ -59,7 +58,7 @@ function withPart<K extends 'note' | 'count'>(item: RefItem, key: K, value: RefI
 }
 
 export default function RefList<T = RefRow>(props: RefListProps<T>) {
-  const { label, row: word = label, rows, records, onChange, add = `Add to ${label} from the library`, groups, offer, autoFocus, path, addPath, keys, noted, count, text, extra, below } = props;
+  const { label, row: word = label, rows, records, onChange, add = `Add to ${label} from the library`, groups, offer, autoFocus, path, keys, noted, count, text, extra, below } = props;
   const read = props.read ?? ((row: T) => row as RefRow);
   const write = props.write ?? ((_row: T, item: RefRow) => item as T);
   const make = props.make ?? ((item: RefRow) => item as T);
@@ -123,7 +122,6 @@ export default function RefList<T = RefRow>(props: RefListProps<T>) {
       <RefSearch
         label={add}
         records={records}
-        path={addPath}
         offer={offer}
         autoFocus={autoFocus}
         onRef={(ref) => onChange([...rows, make({ ref })])}

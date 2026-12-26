@@ -2,7 +2,7 @@
 // stats, every property of `creature.schema.json` copied by name: nothing rides along unseen, so a property the
 // model doesn't list is lost, and the round-trip test over every library creature says so.
 import type { Entry } from '#site/lib/data/library.ts';
-import type { Action, CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
+import { ACTION_LISTS, type Action, type CreatureStats } from '#rulesets/dnd-5e-2024/types.ts';
 import CreatureSheet, { CreatureBalance, CreatureEntryFields } from './creature-sheet.tsx';
 import { creatureTarget } from './targets.ts';
 import type { Draft, DraftMeta, PageFormModule } from './types.ts';
@@ -22,9 +22,6 @@ export const ACTION_FIELDS = [
   'name', 'kind', 'ability', 'adjust', 'reach', 'range', 'attackNote', 'save', 'damage', 'onHit', 'onFailure', 'onSuccess',
   'onFailureOrSuccess', 'text', 'recharge', 'uses',
 ] as const;
-
-/** The action lists a creature holds, in the order its stat block prints them. */
-export const ACTION_LISTS = ['traits', 'actions', 'bonusActions', 'reactions'] as const;
 
 /** A string or number that holds something: a blank text field leaves its property out. */
 const blank = (value: unknown): boolean => value === undefined || value === null || value === '' || (typeof value === 'number' && Number.isNaN(value));

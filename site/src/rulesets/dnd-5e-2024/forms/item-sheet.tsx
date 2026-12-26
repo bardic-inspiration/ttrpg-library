@@ -1,6 +1,5 @@
 // The item create form's sheet and margin panels (docs/site/create.md#the-item-form).
 import { useContext, useState } from 'preact/hooks';
-import { capitalize } from '#lib/wording/grammar.ts';
 import { toPlain } from '#lib/wording/phrase.ts';
 import type { Ability, BaseItem, ItemSpell, ItemStats, ModifierWeapon, ModifierWhile, Ref } from '#rulesets/dnd-5e-2024/types.ts';
 import Facts from '#site/components/shared/Facts.tsx';
@@ -31,7 +30,7 @@ import { WEAPON_WORDS, WHILE_WORDS } from '#site/components/create/page/rules-fi
 import { optionsOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { scrollNumbers, signed } from '#rulesets/dnd-5e-2024/derive.ts';
 import { SuggestContext } from '#site/components/create/suggest-env.ts';
-import { refName } from '#site/lib/create/ref-name.ts';
+import { refName, valueWords } from '#site/lib/create/ref-name.ts';
 
 const CATEGORIES = optionsOf('itemCategory');
 
@@ -39,9 +38,7 @@ const RARITIES = optionsOf('rarity').filter((r) => r.value !== 'varies');
 
 const RARITY_OPTIONS = [...RARITIES, { value: 'varies', label: 'Rarity Varies' }] as const;
 const RARITY_LABEL = new Map<string, string>(RARITY_OPTIONS.map((r) => [r.value, r.label]));
-/** A vocabulary value as words: `no-heavy-armor` reads "No heavy armor". */
-const words = (value: string): string => capitalize(value.replace(/-/g, ' '));
-export const rarityLabel = (rarity: string): string => RARITY_LABEL.get(rarity) ?? words(rarity);
+export const rarityLabel = (rarity: string): string => RARITY_LABEL.get(rarity) ?? valueWords(rarity);
 
 const WEAPONS = Object.keys(WEAPON_WORDS) as ModifierWeapon[];
 const WHILES = Object.keys(WHILE_WORDS) as ModifierWhile[];
@@ -259,7 +256,7 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
             path={`${path}.weapon`}
             value={modifier.weapon ?? ''}
             placeholder="This weapon"
-            options={WEAPONS.map((w) => ({ value: w, label: words(w) }))}
+            options={WEAPONS.map((w) => ({ value: w, label: valueWords(w) }))}
             onChange={(weapon) => set({ weapon: (weapon || undefined) as ModifierWeapon | undefined })}
           />
         </Field>
@@ -294,7 +291,7 @@ function ModifierEditor({ path, modifier, multiVariant, variants, onChange }: { 
           <ChipSet
             label="Only while"
             path={`${path}.while`}
-            options={WHILES.map((value) => ({ value, label: words(value) }))}
+            options={WHILES.map((value) => ({ value, label: valueWords(value) }))}
             value={modifier.while}
             onChange={(next) => set({ while: next.length ? (next as ModifierWhile[]) : undefined })}
           />

@@ -5,12 +5,9 @@ import type { Entry } from '#site/lib/data/library.ts';
 import type { StorageBackend } from '#site/lib/auth/types.ts';
 import { currentScope, type PartitionScope } from '#site/lib/auth/scoped-storage.ts';
 import { getSubmissionsProvider } from '#site/lib/submissions/provider.ts';
-import { createLocalUserLibraryProvider, freeEntryId, LEGACY_DRAFTS_KEY, renamed } from '#site/lib/user-library/local-provider.ts';
+import { createLocalUserLibraryProvider, freeEntryId, renamed } from '#site/lib/user-library/local-provider.ts';
 import { getUserLibraryProvider, type UserLibraryProvider } from '#site/lib/user-library/provider.ts';
 import { changedAt, currentSlot, userEntryKey, type UserEntry } from '#site/lib/user-library/types.ts';
-
-/** The old local storage key drafts were kept under; read once, to migrate it into the user library. */
-export const DRAFTS_STORAGE_KEY = LEGACY_DRAFTS_KEY;
 
 /** Storage for a draft store of its own, outside the active provider; for tests. */
 export type DraftStore = StorageBackend;

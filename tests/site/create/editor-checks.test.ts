@@ -2,12 +2,13 @@
 // a token, a rules name offered as a link, the `@` search, and the skeletons.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SLOT_TOKEN } from '#lib/slots.ts';
 import { termMatcher } from '#lib/text.ts';
 import { checkEntry } from '#lib/check/index.ts';
 import { ruleset as rulesetModule, tables } from '#rulesets/dnd-5e-2024/index.ts';
 import type { CreatureStats, DerivedCreature } from '#rulesets/dnd-5e-2024/types.ts';
 import { blocklistMessages, convertLiteral, literalsIn, mentionFinder, mentionTerms, refChoices, refNames, srdNameMessages } from '#site/lib/create/editor-support.ts';
-import { filled, snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
+import { snippetsFor, type Skeleton } from '#site/lib/create/skeletons.ts';
 import { checkMarkdown, markdownViolations } from '#lib/check/text.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries } from '#site/lib/rules/lookups.ts';
@@ -90,7 +91,7 @@ describe('skeletons', () => {
   });
   it('passes the text rules once its slots are filled', () => {
     for (const skeleton of skeletons) {
-      expect(checkMarkdown('text', filled(skeleton.text, 'sample'))).toEqual([]);
+      expect(checkMarkdown('text', skeleton.text.replace(SLOT_TOKEN, 'sample'))).toEqual([]);
       expect(checkMarkdown('text', skeleton.text), skeleton.id).not.toEqual([]);
     }
   });

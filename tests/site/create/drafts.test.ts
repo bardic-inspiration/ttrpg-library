@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 // The create page's draft store (docs/site/create.md#drafts).
 import { beforeEach, describe, expect, it } from 'vitest';
-import { autosaveDraft, DRAFTS_STORAGE_KEY, deleteDraft, draftKey, forkDraft, freeId, listDrafts, loadDraft, resetPageDrafts, saveDraft, type DraftStore } from '#site/lib/create/drafts.ts';
+import { autosaveDraft, deleteDraft, draftKey, forkDraft, freeId, listDrafts, loadDraft, resetPageDrafts, saveDraft, type DraftStore } from '#site/lib/create/drafts.ts';
 import type { Entry } from '#site/lib/data/library.ts';
-import { userLibraryStorageKey } from '#site/lib/user-library/local-provider.ts';
+import { LEGACY_DRAFTS_KEY, userLibraryStorageKey } from '#site/lib/user-library/local-provider.ts';
 import { fixtures, read, RULESET } from './helpers.ts';
 
 const memory = (initial: Record<string, string> = {}): DraftStore & { map: Map<string, string> } => {
@@ -65,7 +65,7 @@ describe('drafts', () => {
   it('reads an older stored draft without components as components: []', () => {
     const key = draftKey(troll);
     const store = memory({
-      [DRAFTS_STORAGE_KEY]: JSON.stringify({ [key]: { entry: troll, updatedAt: '2026-01-01T00:00:00.000Z' } }),
+      [LEGACY_DRAFTS_KEY]: JSON.stringify({ [key]: { entry: troll, updatedAt: '2026-01-01T00:00:00.000Z' } }),
     });
     const loaded = loadDraft(key, store);
     expect(loaded?.entry).toEqual(troll);
@@ -107,9 +107,9 @@ describe('drafts', () => {
 
   it('migrates the old drafts key into the user library once, as saved entries, and removes it', () => {
     const old = { [draftKey(troll)]: { entry: troll, updatedAt: '2026-01-01T00:00:00.000Z' }, bad: { entry: 1 } };
-    const store = memory({ [DRAFTS_STORAGE_KEY]: JSON.stringify(old) });
+    const store = memory({ [LEGACY_DRAFTS_KEY]: JSON.stringify(old) });
     expect(listDrafts('dnd-5e-2024', 'creature', store).map((d) => [d.key, d.updatedAt])).toEqual([[draftKey(troll), '2026-01-01T00:00:00.000Z']]);
-    expect(store.map.has(DRAFTS_STORAGE_KEY)).toBe(false);
+    expect(store.map.has(LEGACY_DRAFTS_KEY)).toBe(false);
     expect(JSON.parse(store.map.get(LIBRARY_KEY)!)[draftKey(troll)].saved.entry).toEqual(troll);
   });
 

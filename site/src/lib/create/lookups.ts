@@ -3,7 +3,7 @@
 // data. They come from `data/<ruleset>/lookups.json`, the entries the build reads
 // (lib/rules/lookups.ts), fetched once per page load.
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
-import { lookupsFrom, type LookupEntry, type Lookups } from '#site/lib/rules/lookups.ts';
+import type { LookupEntry } from '#site/lib/rules/lookups.ts';
 
 const cache = new Map<string, Promise<LookupEntry[]>>();
 
@@ -18,6 +18,3 @@ export function loadLookupEntries(base: string, ruleset: string): Promise<Lookup
   }
   return loading;
 }
-
-/** A ruleset's lookups. */
-export const loadLookups = async (base: string, ruleset: string): Promise<Lookups> => lookupsFrom(await loadLookupEntries(base, ruleset));

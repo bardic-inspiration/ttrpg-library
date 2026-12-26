@@ -3,7 +3,8 @@
 import { useState } from 'preact/hooks';
 import type { Issue } from '#lib/check/index.ts';
 import type { StartingOption } from '#rulesets/dnd-5e-2024/types.ts';
-import { firstLevel, levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
+import { firstLevel } from '#site/lib/create/components.ts';
+import { levelNumber, type ClassFeatureDraft } from '#site/rulesets/dnd-5e-2024/forms/class-feature.ts';
 import type { ClassOptionDraft } from '#site/rulesets/dnd-5e-2024/forms/class-option.ts';
 import type { Draft, PageFormModule, PageProps } from '#site/rulesets/dnd-5e-2024/forms/types.ts';
 import { AbilityChips, CycleChip, ToggleChip } from '../components/create/page/Chips.tsx';
@@ -137,7 +138,7 @@ function SampleSheet({ draft, onChange, focus }: PageProps) {
         onChange={(features) => setStats({ features })}
         create={() => ({ name: '', stats: { levels: [1], text: '' }, rest: {} })}
         controls={(i) => [`features.${i}.name`]}
-        summary={(item) => <strong>{`Level ${firstLevel(item) ?? 1}: ${item.name || 'Feature'}`}</strong>}
+        summary={(item) => <strong>{`Level ${firstLevel(item.stats) ?? 1}: ${item.name || 'Feature'}`}</strong>}
         render={(item, i, update) => <FeatureCard path={`features.${i}`} feature={item} onChange={update} />}
       />
       <EntryList

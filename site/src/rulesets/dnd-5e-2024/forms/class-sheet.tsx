@@ -6,6 +6,7 @@ import { keepFocus } from '#site/components/shared/focus.ts';
 import type { ComponentChildren } from 'preact';
 import { useContext, useRef, useState } from 'preact/hooks';
 import { PageFormContext } from '#site/components/create/page/context.ts';
+import { firstLevel } from '#site/lib/create/components.ts';
 import { move } from '#site/lib/move.ts';
 import { slug } from '#lib/check/names.ts';
 import { linkedLibrary, type LinkedEntry } from '#rulesets/module.ts';
@@ -36,11 +37,12 @@ import PrintedText from '#site/components/create/page/PrintedText.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import '#site/components/templates/parts/statblock.css';
 import { classProgressionData, classWords, optionLines, OPTION_REPEATABLE, type SpellRowRecord } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import { MAX_LEVEL } from '#site/rulesets/dnd-5e-2024/lib/party.ts';
 import { name as vocabularyName, sayText, valuesOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
-import { blankFeature, featureLabel, featureRefs, firstLevel, levelNumber, type ClassFeatureDraft } from './class-feature.ts';
+import { blankFeature, featureLabel, levelNumber, withFeatures, type ClassFeatureDraft } from './class-feature.ts';
 import { renameNamed, type NamedKind } from './class-names.ts';
 import { blankOption, optionListDrafts, storeOptionLists, type ClassOptionDraft, type OptionListDraft } from './class-option.ts';
-import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, LEVELS, runEnd, setFirstCantrips, setRun, spellRowsOf, spellsNaming } from './class.ts';
+import { blankAsiFeature, blankBoonFeature, blankClass, blankColumn, blankSpellcasting, blankSubclassFeature, runEnd, setFirstCantrips, setRun, spellRowsOf, spellsNaming } from './class.ts';
 import TrainingLines from './class-training-sheet.tsx';
 import type { Draft, PageProps } from './types.ts';
 
@@ -63,7 +65,7 @@ const replaceAt = <T,>(items: readonly T[], index: number, next?: T): T[] =>
 
 /** The class's derived table values, when the ruleset could derive them from the draft's entry. */
 const derivedClass = (derived: Record<string, unknown> | undefined): DerivedClass | undefined =>
-  Array.isArray(derived?.levels) && (derived.levels as unknown[]).length === LEVELS ? (derived as unknown as DerivedClass) : undefined;
+  Array.isArray(derived?.levels) && (derived.levels as unknown[]).length === MAX_LEVEL ? (derived as unknown as DerivedClass) : undefined;
 
 /**
  * The class table's rows through the class page's own progression data (`classProgressionData`), with the draft's features as
@@ -213,12 +215,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const keptCantrips = useKept(stats.spellcasting?.cantrips);
 
   const patch = (next: Partial<ClassStats>) => onChange({ ...draft, stats: { ...stats, ...next } });
-  const setFeatures = (next: ClassFeatureDraft[]) =>
-    onChange({
-      ...draft,
-      stats: { ...stats, features: featureRefs(next, parentSlug) },
-      components: { ...draft.components, 'class-feature': next },
-    });
+  const setFeatures = (next: ClassFeatureDraft[]) => onChange(withFeatures(draft, stats, next, parentSlug));
 
   // Option lists: each list's heading and intro in `stats`, its options' drafts in `components['class-option']`.
   const optionLists = optionListDrafts(stats.optionLists ?? [], (draft.components?.['class-option'] as ClassOptionDraft[] | undefined) ?? []);
@@ -359,7 +356,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     ...(spellcasting ? [{ key: 'slots', label: casterHead, class: 'class-sheet__derived' }] : []),
   ];
 
-  const tableRows: StaticRow[] = Array.from({ length: LEVELS }, (_, k) => {
+  const tableRows: StaticRow[] = Array.from({ length: MAX_LEVEL }, (_, k) => {
     const level = k + 1;
     const row = rows?.[k];
     const featureCells: ComponentChildren[] = [
@@ -414,10 +411,10 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const featureLevels = new Set(features.flatMap((f) => (f.stats.levels ?? []).map(levelNumber)));
   const later = new Set(stats.subclassLevels.slice(1));
   /** The first level with no feature and no subclass feature, if the class has one left. */
-  const emptyLevel = Array.from({ length: LEVELS }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
+  const emptyLevel = Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).find((level) => !featureLevels.has(level) && !later.has(level));
   /** A new feature's level: the empty one, else the last feature's. */
   const nextLevel = (): number => {
-    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!) ?? 1) : 1);
+    return emptyLevel ?? (features.length > 0 ? (firstLevel(features[features.length - 1]!.stats) ?? 1) : 1);
   };
   const toggleSubclassLevel = (level: number) => {
     const on = stats.subclassLevels.includes(level);
@@ -429,7 +426,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
   const needsSubclassFeature = subclassLevel !== undefined && rows?.[subclassLevel - 1]?.subclass === true;
   /** `feature` at its place among the levels. */
   const insertFeature = (feature: ClassFeatureDraft) => {
-    const after = features.findIndex((f) => (firstLevel(f) ?? 0) > firstLevel(feature)!);
+    const after = features.findIndex((f) => (firstLevel(f.stats) ?? 0) > firstLevel(feature.stats)!);
     const at = after === -1 ? features.length : after;
     setFeatures([...features.slice(0, at), feature, ...features.slice(at)]);
   };
@@ -440,7 +437,7 @@ export default function ClassSheet({ draft, onChange, derived, library = [], foc
     ...(needsSubclassFeature ? [{ label: `${blankSubclassFeature(draft.name, subclassLevel).name} feature`, make: () => blankSubclassFeature(draft.name, subclassLevel) }] : []),
     ...[{ make: blankAsiFeature, past: 4 }, { make: blankBoonFeature, past: 16 }].flatMap(({ make, past }) => (lacks(make(), past) ? [{ label: make().name, make }] : [])),
   ];
-  const trackCells: LevelTrackCell[] = Array.from({ length: LEVELS }, (_, i) => {
+  const trackCells: LevelTrackCell[] = Array.from({ length: MAX_LEVEL }, (_, i) => {
     const level = i + 1;
     const pressed = stats.subclassLevels.includes(level);
     return {
