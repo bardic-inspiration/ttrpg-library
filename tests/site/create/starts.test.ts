@@ -10,7 +10,7 @@ import { itemHints, spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
 import { namedWeapon, weaponRows } from '#rulesets/dnd-5e-2024/weapons.ts';
 import type { CreatureStats, EquipmentStats, ItemStats, SpellStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { chipText } from '#site/components/create/suggestion-text.ts';
-import { levelChips, rarityChips } from '#site/lib/create/suggestions.ts';
+import { attunementChips, levelChips, rarityChips } from '#site/lib/create/suggestions.ts';
 import { weaponAttack, withKind } from '#site/rulesets/dnd-5e-2024/forms/creature-action.tsx';
 import { blankAction, spellRefs } from '#site/rulesets/dnd-5e-2024/forms/creature.ts';
 import { checkBundle, pickOption, read, RULESET } from './helpers.ts';
@@ -231,9 +231,21 @@ describe('an item’s rarity chip', () => {
     expect(chip(item({ rarity: 'uncommon', modifiers: bonus(2) }))).toBeUndefined();
   });
 
-  it('says in a chip’s reason what the guideline asks of a strong item and a repeating spell', () => {
-    expect(chipText(chip(item({ modifiers: bonus(3) }))!).detail).toContain('requires attunement');
-    expect(chipText(chip(item({ modifiers: bonus(3), attunement: { required: true } }))!).detail).not.toContain('requires attunement');
+  it('says beside attunement what the guideline asks of a strong item, whatever its rarity', () => {
+    const attune = (stats: ItemStats, level?: number) => attunementChips(stats, itemHints(stats), () => level)[0];
+    const fireballs = item({ category: 'wand', rarity: 'rare', spells: [{ spell: { ref: 'spell/fireball' } }] });
+    expect(chipText(attune(item({ rarity: 'uncommon', modifiers: bonus(2) }))!).detail).toBe('An item with a +2 bonus usually requires attunement. Leave it off if you mean it.');
+    expect(chipText(attune(fireballs, 3)!).detail).toContain('a level 3 spell');
+    expect(attune(fireballs, 3)).toMatchObject({ field: 'attunement', id: 'item:attunement' });
+    expect(attune(fireballs, 2)).toBeUndefined();
+    expect(attune(item({ modifiers: bonus(1) }))).toBeUndefined();
+    expect(attune(item({ modifiers: bonus(3), attunement: { required: true } }))).toBeUndefined();
+    expect(attune(item({ category: 'potion', modifiers: bonus(3) }))).toBeUndefined();
+    // The rarity chip keeps to rarity.
+    expect(chipText(chip(item({ modifiers: bonus(3) }))!).detail).not.toContain('attunement');
+  });
+
+  it('says in a spell chip’s reason what the guideline asks of repeating damage', () => {
     const hints = { dice: '8d6', repeating: true };
     expect(chipText(levelChips(9, hints, balance)[0]!).detail).toContain('Concentration');
     expect(chipText(levelChips(9, hints, balance, true)[0]!).detail).not.toContain('Concentration');

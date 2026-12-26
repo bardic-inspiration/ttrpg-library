@@ -236,7 +236,7 @@ opens `StatBlockEditor` in a card, and More › Parts still takes stat blocks.
 `forms/item.ts` holds the model and `forms/item-sheet.tsx` the [page form](#page-forms) sheet and margin panels. The draft's `stats` copy
 each property of `item.schema.json` by name, and of its parts (`ITEM_FIELDS`, `CHARGES_FIELDS`, `ITEM_SPELL_FIELDS`, `MODIFIER_FIELDS`, and
 the rest), so a property the model doesn't list is lost and the round-trip test over every library item says so. The sheet is the item page:
-the name, the type line (`category`, `baseItem` in brackets for a weapon or armor, `rarity` with its suggestion chip, attunement toggle and
+the name, the type line (`category`, `baseItem` in brackets for a weapon or armor, `rarity` with its suggestion chip, attunement toggle with its chip and
 requirement, and cursed toggle), **By variant** when `rarity` is `varies`, **Charges** (with percentiles below), **Spells**, and **Effect**.
 The base item's card picks whether the item is one of a list of equipment or any of some groups or items (with exceptions), each a `RefList`. The charges card holds the count as a `DiceField`, flat or rolled, the recharge as a time of day, then dice (or all of them), or in
 the author's own words, and the text for the last charge spent. The spells card is a `RefList` of library spells, or names the
@@ -469,7 +469,8 @@ The page reads `data/<ruleset>/calibration/<type>.json` (an item's also the spel
   the number is on. A spell's shows when the level its damage
   reads as differs from the chosen level by more than 1, and an item's when the rarity its numbers read as is more than 1 step from the
   chosen one. An item's flat bonus is the Rules data's, or else the text's, and on armor other than a shield it counts a rarity higher.
-  The popover's reason also says when an item that strong (a +2 bonus or a level 3 spell) takes no attunement, or repeating damage no
+  That chip is silent at one step off, so attunement has a chip of its own beside its toggle: an item with a +2 bonus or a level 3
+  spell that requires no attunement, other than a potion or a scroll, says it usually does. A spell chip's reason also says when repeating damage takes no
   Concentration. Clicking a chip shows the target range and why in a popover; Dismiss hides it until the page is reloaded. A chip's popover gives focus back to the chip on Escape.
 - **Armor**, beside a creature's AC: a chip when AC isn't what its armor makes. `armorAc` (`rulesets/dnd-5e-2024/armor.ts`) reads
   the armor and shield the AC note names, or else those in Gear, each by its formula in the equipment rules or the library's homebrew
@@ -569,6 +570,7 @@ followed), and an edit still waiting when the page is left is written then.
 A draft open in two tabs is never overwritten by the older one. A page remembers when its record last changed, and checks that before
 each write and whenever the library changes; once another tab has written, it stops writing and says "This draft was changed in another
 tab." **Load that version** reads that one (Undo brings this tab's back), and **Keep both** keeps this tab's as a fork. Nothing is merged.
+A page left while it says so keeps what it changed since as a fork too, and one with nothing changed writes none.
 `author` is the Author field, `createdAt` is the date of the first write, and
 `meta.source.kind` is `user`. Signed in, the Author field (`AuthorField`, in a page form's margin too) is the account's username,
 read-only, with "Your username"; a guest types one, remembered in local storage. For a parent with components, autosave and Save

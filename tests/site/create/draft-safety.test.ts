@@ -2,7 +2,7 @@
 // The create page keeps a draft through leaving, reloading, a second tab, and Delete (docs/site/create.md#saving).
 import { h, render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CreatePage from '#site/components/create/CreatePage.tsx';
+import CreatePage, { AUTOSAVE_MS } from '#site/components/create/CreatePage.tsx';
 import { resetAuthProvider } from '#site/lib/auth/provider.ts';
 import { TOAST_ID } from '#site/lib/shared/toast.ts';
 import { loadDraft } from '#site/lib/create/drafts.ts';
@@ -131,15 +131,35 @@ describe('one draft in two tabs', () => {
     await set(second, 'name', 'Second');
     await leave();
     await set(first, 'name', 'First');
-    await leave();
     return { first, second };
   }
-    it('stops the older tab writing, and says so', async () => {
+  it('stops the older tab writing, and says so', async () => {
     const { first, second } = await two();
+    await new Promise((resolve) => setTimeout(resolve, AUTOSAVE_MS + 100));
     expect(names()).toEqual(['Second']);
     expect(first.querySelector('[role="alert"]')!.textContent).toContain('This draft was changed in another tab.');
     expect(second.querySelector('[role="alert"]')).toBeNull();
     await press(first, 'Save');
+    expect(names()).toEqual(['Second']);
+  });
+
+  it('keeps the older tab’s later edits as a fork when it is closed', async () => {
+    await two();
+    await leave();
+    expect(ids()).toEqual(['shared', 'shared-fork']);
+    expect(records().find((r) => r.entryId === 'shared-fork')!.forkOf).toBe(`${RULESET}/spell/shared`);
+    expect(names()).toEqual(['First', 'Second']);
+  });
+
+  it('writes no fork for a tab closed with nothing changed since the other wrote', async () => {
+    const first = await openPage();
+    await set(first, 'name', 'Shared');
+    await press(first, 'Save');
+    const second = await openPage('spell', 'spell-card', window.location.search);
+    await set(second, 'name', 'Second');
+    await leave();
+    expect(first.querySelector('[role="alert"]')).not.toBeNull();
+    expect(ids()).toEqual(['shared']);
     expect(names()).toEqual(['Second']);
   });
 

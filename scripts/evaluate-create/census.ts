@@ -113,6 +113,8 @@ const FEATURE = 'class subclass';
 const BLOCK = 'spell item';
 
 const approved = (where: string, r: CensusRow): CensusRow => ({ ...r, approved: where });
+/** The nine controls kept as they are by the owner's decision (docs/evaluation.md#approved-controls). */
+const OWNER = 'decision 3 of #1015, accepted by the owner: docs/evaluation.md, Approved controls';
 
 export const CENSUS: readonly CensusRow[] = [
   // --- Whole numbers
@@ -123,8 +125,8 @@ export const CENSUS: readonly CensusRow[] = [
   row('whole number', 'item', 'A modifier\'s value, and one per variant', 'Scrub', 'always', 'follows', '', 'item-sheet/ModifierEditor|Scrub'),
   row('whole number', 'equipment', 'Amounts, weights, armor, mount, and vehicle numbers', 'Scrub', 'always', 'follows', '', 'equipment-sheet/EquipmentSheet|Scrub|`Variant', 'equipment-sheet/EquipmentSheet|Scrub|Armor', 'equipment-sheet/EquipmentSheet|Scrub|Most', 'equipment-sheet/EquipmentSheet|Scrub|Strength', 'equipment-sheet/EquipmentSheet|Scrub|Carrying', 'equipment-sheet/EquipmentSheet|Scrub|Speed', 'equipment-sheet/EquipmentSheet|Scrub|Crew', 'equipment-sheet/EquipmentSheet|Scrub|Passengers', 'equipment-sheet/EquipmentSheet|Scrub|Cargo', 'equipment-sheet/EquipmentSheet|Scrub|Vehicle', 'equipment-sheet/EquipmentSheet|Scrub|Damage', 'equipment-sheet/EquipmentSheet|Scrub|Weight'),
   row('whole number', 'class', 'Skills and tools to choose, cantrips and prepared spells by level', 'Scrub', 'always', 'follows', '', 'class-sheet/ClassSheet|Scrub', 'class-training-sheet/TrainingLines|Scrub'),
-  row('whole number', 'class', 'A table column\'s values by level', 'EditText', 'empty', 'keep', 'A column holds any words: a count, "1d6", or "+2"', 'class-sheet/ClassSheet|EditText|`${column.name'),
-  row('whole number', 'class subclass', 'The subclass levels', 'chips', 'always', 'keep', 'A set of levels out of 20, on the track the class page prints', 'class-sheet/ClassSheet|LevelTrack', 'subclass-sheet/SubclassSheet|LevelTrack'),
+  approved(OWNER, row('whole number', 'class', 'A table column\'s values by level', 'EditText', 'empty', 'keep', 'A column holds any words: a count, "1d6", or "+2"', 'class-sheet/ClassSheet|EditText|`${column.name')),
+  approved(OWNER, row('whole number', 'class subclass', 'The subclass levels', 'chips', 'always', 'keep', 'A set of levels out of 20, on the track the class page prints', 'class-sheet/ClassSheet|LevelTrack', 'subclass-sheet/SubclassSheet|LevelTrack')),
   row('whole number', FEATURE, 'A feature\'s level, and each repeat', 'Scrub over steps', 'always', 'follows', '', 'FeatureCard/FeatureCard|Scrub'),
   row('whole number', 'feat', 'Least level and ability score', 'Scrub', 'always', 'follows', '', 'feat-sheet/FeatSheet|Scrub'),
   row('whole number', RULES, 'Every number of a modifier or grant, and the levels of its rows', 'Scrub', 'always', 'follows', '', 'RulesDataEditor/FieldControl|Scrub', 'RulesDataEditor/ModifierValue|Scrub', 'RulesDataEditor/LevelRows|Scrub', 'RulesDataEditor/FieldControl|LevelRows', 'RulesDataEditor/FieldControl|ModifierValue'),
@@ -138,8 +140,8 @@ export const CENSUS: readonly CensusRow[] = [
   row('dice', RULES, 'A damage die, once or by level', 'DiceField', 'always', 'follows', '', 'RulesDataEditor/FieldControl|DiceField'),
   row('dice', 'all but creature', 'A roll in text', 'DiceField', 'words', 'follows', '', 'SlotEditor/Field|DiceField'),
   row('dice', 'creature', 'A roll in text from a phrase', 'DiceField', 'slash', 'follows', '', 'SlotEditor/Field|DiceField'),
-  row('dice', 'class', 'The hit die', 'DiePick', 'always', 'keep', 'One die, never a count: DiceField with `one` is the same picker', 'class-sheet/ClassSheet|DiePick'),
-  row('dice', 'creature', 'Hit dice', 'Scrub', 'always', 'keep', 'The size sets the die and Constitution the bonus, so only the count is the author\'s', 'creature-sheet/CreatureSheet|Scrub|Hit dice'),
+  approved(OWNER, row('dice', 'class', 'The hit die', 'DiePick', 'always', 'keep', 'One die, never a count: DiceField with `one` is the same picker', 'class-sheet/ClassSheet|DiePick')),
+  approved(OWNER, row('dice', 'creature', 'Hit dice', 'Scrub', 'always', 'keep', 'The size sets the die and Constitution the bonus, so only the count is the author\'s', 'creature-sheet/CreatureSheet|Scrub|Hit dice')),
   row('dice', 'all', 'The die a table rolls', 'button strip', 'chip', 'change', 'DiePick in the table strip'),
 
   // --- Damage
@@ -164,7 +166,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('distance', 'equipment', 'A weapon\'s range', 'Scrub', 'chip', 'follows', '', 'equipment-sheet/EquipmentSheet|Scrub|Normal', 'equipment-sheet/EquipmentSheet|Scrub|Long'),
   row('distance', 'spell', 'Range', 'Scrub', 'none', 'follows', 'Steps of 5 in feet, 1 in miles', 'spell-sheet/SpellSheet|Scrub|Range', 'spell-sheet/SpellSheet|ListPick|Range'),
   row('distance', 'species', 'Speed', 'Scrub', 'always', 'follows', 'Prints "30 feet", as the species page does', 'species-sheet/SpeciesSheet|Scrub'),
-  row('distance', 'species', 'Height', 'Scrub', 'optional', 'keep', 'A least and a most in whole feet, stored as the words they print', 'species-sheet/HeightField|', 'species-sheet/SpeciesSheet|HeightField', 'RangeField/RangeField'),
+  approved(OWNER, row('distance', 'species', 'Height', 'Scrub', 'optional', 'keep', 'A least and a most in whole feet, stored as the words they print', 'species-sheet/HeightField|', 'species-sheet/SpeciesSheet|HeightField', 'RangeField/RangeField')),
   row('distance', 'all', 'A distance a phrase asks for', 'Scrub', 'words', 'follows', 'In steps of 5, then "ft."', 'SlotEditor/Field|Scrub'),
 
   // --- Area and duration
@@ -172,7 +174,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('area', 'all', 'An area in text', 'SlotForm', 'words', 'follows', '', 'SlotEditor/Field|ListPick'),
   row('area', 'creature', 'Whom a save targets', 'SlotForm', 'typed', 'follows', 'A one-line text with the area form beside it', 'creature-action/ActionFields|EditText|Targets'),
   row('duration', 'all', 'How long something lasts, in text', 'PickList', 'words', 'follows', 'Text by the contract, so nothing reopens it'),
-  row('duration', 'spell', 'The Duration and Casting Time lines', 'ListPick', 'always', 'keep', 'Stored as an amount and a unit, which filters and checks read; a list of phrases can\'t give them', 'spell-sheet/SpellSheet|Scrub|Duration', 'spell-sheet/SpellSheet|ListPick|Duration', 'spell-sheet/SpellSheet|ListPick|Casting', 'spell-sheet/SpellSheet|ToggleChip|Up to'),
+  approved(OWNER, row('duration', 'spell', 'The Duration and Casting Time lines', 'ListPick', 'always', 'keep', 'Stored as an amount and a unit, which filters and checks read; a list of phrases can\'t give them', 'spell-sheet/SpellSheet|Scrub|Duration', 'spell-sheet/SpellSheet|ListPick|Duration', 'spell-sheet/SpellSheet|ListPick|Casting', 'spell-sheet/SpellSheet|ToggleChip|Up to')),
 
   // --- Ability and skill
   row('ability', 'creature item equipment class', 'The one ability a value uses', 'ListPick', 'always', 'follows', 'Reads "STR" on two forms and "Strength" on two: see the words table', 'creature-action/ActionFields|ListPick|label', 'creature-action/ActionFields|ListPick|Save', 'creature-sheet/CreatureSheet|ListPick|Spellcasting', 'item-sheet/ModifierEditor|ListPick|Ability', 'equipment-sheet/EquipmentSheet|ListPick|Tool', 'class-sheet/ClassSheet|ListPick|Spellcasting'),
@@ -197,7 +199,7 @@ export const CENSUS: readonly CensusRow[] = [
   row('uses', 'creature', 'An action\'s daily uses, legendary uses', 'Scrub', 'zero', 'follows', '', 'creature-action/ActionFields|UsesField', 'creature-fields/UsesField', 'creature-sheet/CreatureSheet|Scrub|Uses', 'creature-sheet/CreatureSheet|DashNumber|Uses'),
   row('uses', 'creature', 'How often a spell is cast', 'Scrub', 'zero', 'follows', '0 reads "at will", which is what it means', 'creature-fields/SpellRows|Scrub'),
   row('charges', 'item', 'Charges held', 'DiceField', 'card', 'follows', '', 'item-sheet/ItemSheet|DiceField'),
-  row('charges', 'item', 'Charges a casting costs', 'Scrub', 'optional', 'keep', 'A least and a most, never dice', 'item-sheet/ItemSpellCasting|RangeField'),
+  approved(OWNER, row('charges', 'item', 'Charges a casting costs', 'Scrub', 'optional', 'keep', 'A least and a most, never dice', 'item-sheet/ItemSpellCasting|RangeField')),
 
   // --- Cost
   row('cost', 'equipment', 'A price, and a variant\'s', 'Scrub', 'always', 'follows', '', 'equipment-sheet/EquipmentSheet|CostField', 'equipment-sheet/CostField'),
@@ -208,7 +210,7 @@ export const CENSUS: readonly CensusRow[] = [
   // --- Links
   row('one link', 'background', 'The feat and the tool', 'RefPick', 'always', 'follows', '', 'background-sheet/BackgroundSheet|RefPick'),
   row('one link', 'subclass', 'The class', 'ListPick', 'always', 'change', 'RefPick, with "Your library" as a heading', 'subclass-sheet/SubclassSheet|ListPick'),
-  row('one link', 'equipment', 'A weapon\'s mastery', 'ListPick', 'always', 'keep', 'Eight rules primitives, chosen by eye', 'equipment-sheet/EquipmentSheet|ListPick|Mastery'),
+  approved(OWNER, row('one link', 'equipment', 'A weapon\'s mastery', 'ListPick', 'always', 'keep', 'Eight rules primitives, chosen by eye', 'equipment-sheet/EquipmentSheet|ListPick|Mastery')),
   approved('Object contract, decision 5 of the combined list, accepted by the owner: PickList for a link', row('one link', 'all', 'A library link in text', 'PickList', 'slash', 'keep', 'A chip in a text opens a popover; @ and the chip search the same library', 'RulesTextEditor/RulesTextEditor|PickList')),
   row('a list of links', RULES, 'Tools, classes, and spells of a modifier or grant', 'RefList', 'row', 'follows', '', 'RulesDataEditor/Links|RefList'),
   row('a list of links', 'item', 'Base items and exceptions', 'RefList', 'row', 'follows', '', 'item-sheet/BaseItemEditor|RefList'),
@@ -256,7 +258,7 @@ export const CENSUS: readonly CensusRow[] = [
   // --- The kinds the issue doesn't list
   row('a choice from a list', 'creature spell item equipment class species feat subclass', 'Type, school, rarity, group, kind, category, progression', 'ListPick', 'always', 'follows', '', 'creature-sheet/CreatureSheet|ListPick|Type', 'creature-sheet/CreatureSheet|ListPick|Alignment', 'creature-sheet/CreatureSheet|ListPick|Components', 'creature-action/ActionFields|ListPick|Kind', 'spell-sheet/SpellSheet|ListPick|School', 'item-sheet/ItemSheet|ListPick', 'item-sheet/BaseItemEditor|ListPick', 'item-sheet/ModifierEditor|ListPick', 'equipment-sheet/EquipmentSheet|ListPick|Group', 'class-sheet/ClassSheet|ListPick|Progression', 'species-sheet/SpeciesSheet|ListPick|Creature', 'feat-sheet/FeatSheet|ListPick', 'RulesDataEditor/RowFields|ListPick', 'RulesDataEditor/Rows|ListPick', 'RulesDataEditor/FieldControl|ListPick'),
   row('a choice from a list', 'creature', 'Armor', 'ListPick', 'none', 'follows', 'With "other…" for words of one\'s own', 'creature-sheet/CreatureSheet|ArmorPick', 'creature-fields/ArmorPick'),
-  row('a choice from a list', 'creature', 'Initiative proficiency', 'CycleChip', 'always', 'keep', 'Reads as the skills\' proficiency does', 'creature-sheet/CreatureSheet|CycleChip|Initiative'),
+  approved(OWNER, row('a choice from a list', 'creature', 'Initiative proficiency', 'CycleChip', 'always', 'keep', 'Reads as the skills\' proficiency does', 'creature-sheet/CreatureSheet|CycleChip|Initiative')),
   row('yes or no', 'creature spell item equipment class background', 'Lair, Ritual, Concentration, Cursed, Attunement, Consumed, Hover', 'chips', 'chip', 'follows', '', 'creature-sheet/CreatureSheet|ToggleChip', 'spell-sheet/SpellSheet|ToggleChip', 'item-sheet/ItemSheet|ToggleChip', 'item-sheet/ModifierEditor|ChipSet', 'item-sheet/ChargesRecharge|ToggleChip', 'equipment-sheet/EquipmentSheet|ToggleChip', 'class-sheet/ClassSheet|ToggleChip', 'background-sheet/BackgroundSheet|ToggleChip', 'Chips/ToggleChip', 'RulesDataEditor/FieldControl|ToggleChip|Same total'),
   row('words with usual wordings', `item equipment ${RULES}`, 'Who may attune, ammunition, storage, a prerequisite, a language', 'SuggestText', 'empty', 'follows', '', 'item-sheet/ItemSheet|SuggestText', 'equipment-sheet/EquipmentSheet|SuggestText', 'feat-sheet/FeatSheet|SuggestText', 'RulesDataEditor/FieldControl|SuggestText', 'RulesDataEditor/OwnName', 'RulesDataEditor/FieldControl|OwnName', 'OptionCostField/OptionCostField|SuggestText'),
   row('a short note', 'creature spell equipment class subclass species background item', 'Notes, a tagline, a material, a line in other words', 'EditText', 'empty', 'follows', '', 'creature-sheet/CreatureSheet|EditText', 'creature-action/ActionFields|RemovableText|PROSE_LABELS.attackNote', 'creature-fields/', 'spell-sheet/SpellSheet|EditText', 'equipment-sheet/EquipmentSheet|EditText|Weight', 'FeatureCard/FeatureCard|EditText', 'subclass-sheet/SubclassSheet|EditText|Tagline', 'species-sheet/SpeciesSheet|EditText|Traits', 'species-sheet/HeightField|EditText', 'Margin/Margin|EditText|Summary', 'AuthorField/AuthorField'),

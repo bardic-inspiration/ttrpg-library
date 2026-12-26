@@ -58,7 +58,7 @@ export const ruleset: RulesetModule = {
   checkLinks(type, stats, target, named, key) {
     if (type === 'creature') return checkCreatureLinks(stats as CreatureStats, named);
     if (type === 'background') return checkBackgroundLinks(stats as BackgroundStats, target);
-    if (type === 'class') return checkClassLinks(stats as ClassStats, target);
+    if (type === 'class') return checkClassLinks(stats as ClassStats, target, tables);
     if (type === 'subclass') return checkSubclassLinks(stats as SubclassStats, target);
     if (type === 'character') return checkCharacterLinks(stats as CharacterStats, target, tables);
     if (type === 'campaign') return checkCampaignLinks(stats as CampaignStats, target);
