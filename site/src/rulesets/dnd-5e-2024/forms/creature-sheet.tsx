@@ -52,7 +52,7 @@ import { name as word } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import ActionFields, { kindsFor } from './creature-action.tsx';
 import { Adjusted } from '#site/components/create/page/Adjusted.tsx';
 import { ArmorPick, DashNumber, Feet, SpellRows, ConditionChips } from './creature-fields.tsx';
-import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
+import { ABILITY_IDS, ABILITY_OPTIONS, ALIGNMENT_OPTIONS, CRS, DAMAGE_OPTIONS, HIT_DIE_SIZE_OPTIONS, SIZES, SIZE_OPTIONS, SKILLS, TYPE_OPTIONS } from './creature-options.ts';
 import { blankAction, spellRefs } from './creature.ts';
 import { spellcastingShows } from '#rulesets/dnd-5e-2024/hints.ts';
 import type { PageProps } from './types.ts';
@@ -306,7 +306,7 @@ export default function CreatureSheet({ draft, onChange, derived, library = [], 
           <EditText name label="Name" path="name" value={draft.name} placeholder="Creature name" onChange={(name) => onChange({ ...draft, name: name ?? '' })} />
         </h2>
         <div class="statblock-header__subtitle page-inline-row">
-          <ListPick label="Size" path="size" value={sizes[0] ?? 'medium'} options={SIZE_OPTIONS} onChange={(size) => update({ size: [size, ...sizes.slice(1)] as CreatureStats['size'] })} />
+          <ListPick label="Size" path="size" value={sizes[0] ?? 'medium'} options={HIT_DIE_SIZE_OPTIONS} onChange={(size) => update({ size: [size, ...sizes.slice(1)] as CreatureStats['size'] })} />
           {sizes[1] && <span>or {word('size', sizes[1])}</span>}
           {stats.swarm && <span>Swarm of {word('size', stats.swarm)}</span>}
           <ListPick label="Type" path="creatureType" value={stats.creatureType} options={TYPE_OPTIONS} onChange={(creatureType) => update({ creatureType: creatureType as CreatureStats['creatureType'] })} />
