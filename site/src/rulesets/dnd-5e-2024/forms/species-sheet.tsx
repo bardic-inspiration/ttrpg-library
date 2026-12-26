@@ -169,6 +169,7 @@ export default function SpeciesSheet({ draft, onChange }: PageProps) {
           path="traits"
           label="Special traits"
           noun="trait"
+          required
           items={traits}
           onChange={setTraits}
           create={blankTrait}

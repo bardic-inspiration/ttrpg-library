@@ -300,6 +300,23 @@
     text-underline-offset: var(--space-3xs);
   }
 
+  /* A line with nothing to print yet reads as an add: as faint as the others, and underlined as no value is. */
+  .page-line__add {
+    font-family: var(--font-ui);
+    font-size: var(--button-size);
+    font-weight: var(--font-weight-label);
+    font-style: normal;
+    color: var(--color-text-muted);
+  }
+
+  .page-line--inline > .page-line__trigger:has(.page-line__add) {
+    text-decoration: none;
+  }
+
+  .page-line--inline > .page-line__trigger:has(.page-line__add):hover:not(:disabled) .page-line__add {
+    color: var(--create-accent);
+  }
+
   /* The edge of a line that opens a card, shown at rest where nothing can hover over it. */
   .page-line > .page-line__trigger {
     outline: var(--create-line-rest-edge);

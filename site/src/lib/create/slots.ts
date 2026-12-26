@@ -69,6 +69,8 @@ export interface SlotContext {
   type: string;
   /** The rules data's entries, for the conditions and shapes a slot links. */
   rules: readonly LookupEntry[];
+  /** The library's entries, whose conditions a slot links beside the rules' own. */
+  library?: readonly { type: string; id: string; name: string }[];
   /** The text a creature token shows, for the value beside a choice. */
   tokenText?: (body: string) => string | undefined;
   /** The creature's derived values, which a DC, an attack bonus, and a modifier are worked out from. */
@@ -237,7 +239,7 @@ const effectDie = (effect: string | undefined): string | undefined => {
 };
 
 /** The control each kind of slot opens, for the prose of one entry type. */
-export function slotSpecs({ type, rules, tokenText, derived, level, effect, area }: SlotContext): Record<SlotKind, SlotSpec> {
+export function slotSpecs({ type, rules, library = [], tokenText, derived, level, effect, area }: SlotContext): Record<SlotKind, SlotSpec> {
   const creature = type === 'creature';
   const die = effectDie(effect);
   const names = new Map(rules.map((rule) => [rule.key, rule.name]));
@@ -297,9 +299,15 @@ export function slotSpecs({ type, rules, tokenText, derived, level, effect, area
     },
     condition: {
       control: 'pick',
-      options: rules
-        .filter((rule) => rule.key.startsWith('condition/') && !rule.group)
-        .map((rule) => ({ label: rule.name, text: `{ref:${rule.key}}` }))
+      options: [
+        ...new Map(
+          [
+            ...rules.filter((rule) => !rule.group).map((rule) => [rule.key, rule.name] as const),
+            ...library.map((entry) => [`${entry.type}/${entry.id}`, entry.name] as const),
+          ].filter(([key]) => key.startsWith('condition/')),
+        ),
+      ]
+        .map(([key, name]) => ({ label: name, text: `{ref:${key}}` }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     },
     count: number('Number', 3, { min: 1, max: 999 }),

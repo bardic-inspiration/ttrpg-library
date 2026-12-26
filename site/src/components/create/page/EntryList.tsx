@@ -37,6 +37,8 @@ export interface EntryListProps<T> {
   actions?: (index: number) => ComponentChildren;
   /** Printed after the items and before the add button, such as a creature's Spellcasting. */
   after?: ComponentChildren;
+  /** The entry needs an item, so while the list is empty its add is the prompt for one. */
+  required?: boolean;
   /**
    * `inline` is for a list inside a card, where a second card would hide the first on a phone: one item at a time opens in place,
    * under its line. Its line or Escape closes it, and the card stays open.
@@ -117,6 +119,7 @@ export default function EntryList<T>({
   controls,
   actions,
   after,
+  required,
   layout,
 }: EntryListProps<T>) {
   const { setOpen, focus } = useContext(PageFormContext);
@@ -220,7 +223,7 @@ export default function EntryList<T>({
         );
       })}
       {after}
-      {create && <GhostAdd label={capitalize(noun)} onAdd={add} />}
+      {create && <GhostAdd label={capitalize(noun)} onAdd={add} {...(required && items.length === 0 && { required: true, prompt: 'add' as const })} />}
     </div>
   );
 }

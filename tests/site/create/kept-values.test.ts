@@ -178,8 +178,8 @@ describe('turning a part off and on again', () => {
   it('gives back a spell’s material and its cost', async () => {
     const m = { text: 'a ruby', costGp: 300, consumed: true as const };
     const form = sheet('spell', spell(1, { components: { v: true, s: true, m } }));
-    await press('Costs GP');
-    await press('Costs GP');
+    await press('Remove cost');
+    await press('+ Cost');
     expect(form.stats().components.m).toEqual(m);
     await press('M');
     await press('M');

@@ -178,7 +178,7 @@ export default function EquipmentSheet({ draft, onChange }: PageProps) {
       <div class="statblock-section">
         <EditText
           prose="rules"
-          label="Rules text"
+          label="Text"
           path="text"
           value={stats.text}
           onChange={(text) => {

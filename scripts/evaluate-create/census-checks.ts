@@ -231,7 +231,7 @@ const CHECKS: Record<string, Check> = {
   'a second size: an add with an ×': {
     type: 'creature',
     run: async (form) => {
-      await form.press('Second size, swarm…', form.sheet());
+      await form.press('+ Second size or swarm', form.sheet());
       await form.press('+ Second size');
       const removes = await form.page.locator('.page-editor-card').getByRole('button', { name: /^Remove .*size/i }).count();
       return { saw: { removes }, holds: removes === 1 };

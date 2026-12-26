@@ -61,6 +61,14 @@ describe('what each kind of slot writes', () => {
     expect(dice({ effect: 'Each creature in a 20-foot-radius {ref:glossary/sphere Sphere} burns.' })).toBe('8d8');
   });
 
+  it('offers the library’s conditions beside the rules’ own, each once', () => {
+    const library = [{ type: 'condition', id: 'fading', name: 'Fading' }, { type: 'condition', id: 'prone', name: 'Prone' }, { type: 'spell', id: 'fireball', name: 'Fireball' }];
+    const own = slotSpecs({ type: 'creature', rules }).condition as Extract<SlotSpec, { control: 'pick' }>;
+    const all = slotSpecs({ type: 'creature', rules, library }).condition as Extract<SlotSpec, { control: 'pick' }>;
+    expect(all.options.map((o) => o.text).filter((text) => !own.options.some((o) => o.text === text))).toEqual(['{ref:condition/fading}']);
+    expect(all.options).toHaveLength(own.options.length + 1);
+  });
+
   it('words an area by its shape', () => {
     expect(areaText('sphere', 20, 0, 'Sphere')).toBe('a 20-foot-radius Sphere');
     expect(areaText('cone', 80, 0, 'Cone')).toBe('an 80-foot Cone');
