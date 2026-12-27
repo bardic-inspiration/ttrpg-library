@@ -269,8 +269,8 @@ stat block.
   {dc=12} Strength (Athletics) check") or a base in a formula ("({dc=5} plus
   the damage taken)"), uses `{dc=<n>}`, which marks the number as authored so
   the literal check stays strict. A save DC from one of the creature's
-  abilities always uses `{dc:<ability>}`. Each authored DC is listed as a
-  warning for the reviewer.
+  abilities always uses `{dc:<ability>}`. An authored DC for a saving throw
+  that equals one of those is listed as a warning for the reviewer.
 - `{ref:…}` is not a ruleset token; the token parser leaves it alone
   ([content-model.md](content-model.md#references)).
 - Spell and item text is exempt, because its numbers are authored. A

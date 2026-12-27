@@ -639,14 +639,17 @@ describe('creature warnings (docs/rulesets/dnd-5e-2024.md#consistency-checks)', 
 });
 
 describe('authored DCs (docs/rulesets.md#text-tokens, #88)', () => {
-  it('accepts an authored DC token, lists it for the reviewer, and still rejects a literal DC', async () => {
+  it('accepts an authored DC token, lists a save DC an ability gives for the reviewer, and still rejects a literal DC', async () => {
     const entry = await cinderHound();
     entry.stats.traits[0].text = 'It escapes with a {dc=12} Strength (Athletics) check, or a ({dc=5} plus the damage taken) save.';
+    const fixed = await validateLibrary((await temp([entry])).content);
+    expect(fixed.errors).toEqual([]);
+    expect(fixed.warnings).toEqual([]);
+    entry.stats.traits[0].text = 'The target makes a {dc=12} Dexterity saving throw.';
     const { errors, warnings } = await validateLibrary((await temp([entry])).content);
     expect(errors).toEqual([]);
     expect(warnings.map((w) => w.message)).toEqual([
       expect.stringMatching(/^stats\.traits\[0\]\.text: token \{dc=12\} is an authored DC; confirm it isn't derived/),
-      expect.stringMatching(/^stats\.traits\[0\]\.text: token \{dc=5\} is an authored DC; confirm it isn't derived/),
     ]);
     entry.stats.traits[0].text = 'It escapes with a DC 12 Strength (Athletics) check.';
     const literal = await validateLibrary((await temp([entry])).content);
