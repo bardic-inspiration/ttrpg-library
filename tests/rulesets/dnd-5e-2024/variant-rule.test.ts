@@ -211,7 +211,7 @@ describe('variant-rule adversarial breakage tests (fail closed)', () => {
     expect(res.errors.some((e) => e.file.includes('dup-sections') && e.message.includes('duplicate section id "watch"'))).toBe(true);
   });
 
-  it('rejects unknown directives, malformed :::rules-list, and {ref:...} in summary', async () => {
+  it('rejects unknown directives, malformed :::preview-list, and {ref:...} in summary', async () => {
     const badDirective = baseEnvelope({
       id: 'bad-directive',
       name: 'Bad Directive',
@@ -221,13 +221,13 @@ describe('variant-rule adversarial breakage tests (fail closed)', () => {
         sections: [{ id: 's', title: 'S', text: ':::accordion\nHidden.\n:::' }],
       },
     });
-    const badRulesList = baseEnvelope({
-      id: 'bad-rules-list',
-      name: 'Bad Rules List',
+    const badPreviewList = baseEnvelope({
+      id: 'bad-preview-list',
+      name: 'Bad Preview List',
       stats: {
         mode: 'expands',
         domain: 'exploration',
-        sections: [{ id: 's', title: 'S', text: ':::rules-list noun="item"\nNot a pipe table.\n:::' }],
+        sections: [{ id: 's', title: 'S', text: ':::preview-list noun="item"\nNot a pipe table.\n:::' }],
       },
     });
     const refInSummary = baseEnvelope({
@@ -235,9 +235,9 @@ describe('variant-rule adversarial breakage tests (fail closed)', () => {
       name: 'Ref In Summary',
       summary: 'See {ref:condition/exhaustion} for full wilderness rules.',
     });
-    const res = await validateEntries([badDirective, badRulesList, refInSummary]);
+    const res = await validateEntries([badDirective, badPreviewList, refInSummary]);
     expect(res.errors.some((e) => e.file.includes('bad-directive') && e.message.includes('accordion'))).toBe(true);
-    expect(res.errors.some((e) => e.file.includes('bad-rules-list') && e.message.includes('rules-list'))).toBe(true);
+    expect(res.errors.some((e) => e.file.includes('bad-preview-list') && e.message.includes('preview-list'))).toBe(true);
     expect(res.errors.some((e) => e.file.includes('ref-in-summary') && e.message.includes('summary: a {ref:…} token works only in text fields'))).toBe(true);
   });
 

@@ -70,7 +70,7 @@ describe('the directive registry', () => {
     expect(directive('timeline')).toEqual({ options: { numbers: 'flag' }, body: 'list' });
     expect(directive('callout')).toEqual({ options: { title: 'text' }, body: 'markdown' });
     expect(directive('toString')).toBeUndefined();
-    expect(Object.keys(loadRegistry()).sort()).toEqual(['callout', 'rules-list', 'timeline']);
+    expect(Object.keys(loadRegistry()).sort()).toEqual(['callout', 'preview-list', 'timeline']);
   });
 
   it.each([
@@ -94,11 +94,11 @@ describe('the directive registry', () => {
 });
 
 describe('checkMarkdown with directives', () => {
-  const allowed = new Set(['timeline', 'callout', 'rules-list']);
+  const allowed = new Set(['timeline', 'callout', 'preview-list']);
   const run = (text: string, set: ReadonlySet<string> = allowed) => checkMarkdown('stats.parts[0].text', text, set);
 
-  it('passes a valid rules-list table', () => {
-    expect(run(':::rules-list noun="anomaly"\n| Name | Note |\n|---|---|\n| One | First. |\n:::')).toEqual([]);
+  it('passes a valid preview-list table', () => {
+    expect(run(':::preview-list noun="anomaly"\n| Name | Note |\n|---|---|\n| One | First. |\n:::')).toEqual([]);
   });
 
   it('passes a valid timeline and callout', () => {
@@ -116,8 +116,8 @@ describe('checkMarkdown with directives', () => {
     ['a nested directive', ':::callout\n:::callout\nx\n:::\n:::', /can't nest/],
     ['a timeline body that is not a list', ':::timeline\nJust text.\n:::', /exactly one list/],
     ['a timeline body of a list and text', ':::timeline\n- a\n\nMore.\n:::', /exactly one list/],
-    ['a rules-list body that is not a table', ':::rules-list\n- a\n- b\n:::', /exactly one table/],
-    ['a rules-list table with a short row', ':::rules-list\n| A | B |\n|---|---|\n| x |\n:::', /table row 1 has 1 cell/],
+    ['a preview-list body that is not a table', ':::preview-list\n- a\n- b\n:::', /exactly one table/],
+    ['a preview-list table with a short row', ':::preview-list\n| A | B |\n|---|---|\n| x |\n:::', /table row 1 has 1 cell/],
     ['an empty body', ':::callout\n\n:::', /empty body/],
     ['a heading in a body', ':::callout\n# Head\n:::', /a heading is not allowed/],
   ])('fails %s with the field path', (_label, text, pattern, set) => {

@@ -118,10 +118,10 @@ titled sections, and each closes under its title, open at first.
 A rules page with `"layout": "list"` (Weapons, Tools, Adventuring Gear, Conditions,
 Glossary) renders its primitives block, or a group block with `"view": "list"`
 (the weapons), as a single-column selectable list
-(`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
+(`PreviewList.tsx`, `preview-list.css`) paired with the shared `PreviewShell`
 ([Components](components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
-(`rulesListConfig`, `rulesListItems` in `site/src/lib/rules/list.ts`, with the
+(`previewListConfig`, `listBlockItems` in `site/src/lib/rules/list.ts`, with the
 Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 
 - **The hero** is a sheet of its own above the list sheet, with no left-column contents list. A
@@ -159,7 +159,7 @@ Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 - **Groups, marks and depth:** an item's optional `group` heads the first row of a run of rows
   that share it, `markHtml` draws at the row's right (a campaign's chapter marks), and `depth`
   indents the row, as in a tree of maps.
-- **Without JavaScript**, `RulesList` renders nothing until mounted and
+- **Without JavaScript**, `PreviewList` renders nothing until mounted and
   `<noscript>` renders the standard anchored reference sections; any Extensions
   section renders below on its own sheet.
 

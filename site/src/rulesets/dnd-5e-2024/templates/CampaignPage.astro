@@ -9,7 +9,7 @@ import type { TabItem } from '#site/lib/shared/tabs.ts';
 import { campaignModules } from '#rulesets/dnd-5e-2024/campaigns.ts';
 import { entryKey } from '#lib/refs.ts';
 import { url } from '#site/lib/url.ts';
-import { rulesListConfig } from '#site/lib/rules/list.ts';
+import { previewListConfig } from '#site/lib/rules/list.ts';
 import {
   campaignCharacterItems, campaignLines, campaignLoreItems, campaignMapItems, castChapters, castGroups, chapterLine, loreGroups, mapThumbnail, moduleSections,
 } from '../lib/campaign.ts';
@@ -24,7 +24,7 @@ import Facts from '#site/components/shared/Facts.tsx';
 import { LinkButton } from '#site/components/shared/Button.tsx';
 import LevelBadge from '#site/components/shared/LevelBadge.astro';
 import Tabs from '#site/components/shared/Tabs.astro';
-import RulesList from '#site/components/rules/RulesList.tsx';
+import PreviewList from '#site/components/rules/PreviewList.tsx';
 import Heading from '#site/components/templates/parts/Heading.tsx';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.tsx';
@@ -200,7 +200,7 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
     {stats.cast && <div slot="panel-characters" class="campaign-panel">
       {full ? (
         <>
-          <RulesList client:load items={campaignCharacterItems(stats, refs)} config={rulesListConfig('characters', false, undefined, 'character')} {...listProps} />
+          <PreviewList client:load items={campaignCharacterItems(stats, refs)} config={previewListConfig('characters', false, undefined, 'character')} {...listProps} />
           <noscript><div class="flow">{stats.cast.map((person) => <RulesText text={person.text} label={person.name} refs={refs} />)}</div></noscript>
         </>
       ) : (
@@ -223,7 +223,7 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
     <div slot="panel-lore" class="campaign-panel">
       {full ? (
         <>
-          <RulesList client:load items={campaignLoreItems(stats, refs)} config={rulesListConfig('lore', false, undefined, 'entry')} {...listProps} />
+          <PreviewList client:load items={campaignLoreItems(stats, refs)} config={previewListConfig('lore', false, undefined, 'entry')} {...listProps} />
           <noscript><div class="flow">{stats.lore.map((note) => <RulesText text={note.text} label={note.title} refs={refs} />)}</div></noscript>
         </>
       ) : (
@@ -241,7 +241,7 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
     <div slot="panel-maps" class="campaign-panel">
       {full ? (
         <>
-          <RulesList client:load items={campaignMapItems(maps, { count, names, href, diagram })} config={rulesListConfig('maps', false, undefined, 'map')} {...listProps} />
+          <PreviewList client:load items={campaignMapItems(maps, { count, names, href, diagram })} config={previewListConfig('maps', false, undefined, 'map')} {...listProps} />
           <noscript><ul class="campaign-atlas">{maps.map((map) => (
             <li style={{ paddingInlineStart: `calc(${map.depth} * var(--space-m))` }}><a class="ref-link" href={href(map.ref)}>{label(map.ref)}</a></li>
           ))}</ul></noscript>

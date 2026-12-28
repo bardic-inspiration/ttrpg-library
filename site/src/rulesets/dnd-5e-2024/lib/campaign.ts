@@ -2,7 +2,7 @@ import type { CampaignLoreKind, CampaignRole, CampaignStats, DerivedCampaign, Mo
 import { thumbnailDiagram } from '#lib/diagram/markup.ts';
 import { formatTitle } from '#lib/format.ts';
 import { escapeHtml, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
-import { firstSentence, type RulesListItem } from '#site/lib/rules/list.ts';
+import { firstSentence, type PreviewListItem } from '#site/lib/rules/list.ts';
 import { chapterMarks } from './chapter-marks.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
 import { levelsLine, levelsText, partIds, partLabel } from './module.ts';
@@ -53,7 +53,7 @@ export const castGroups = (stats: CampaignStats) => ROLES
   .map(({ role, people }) => ({ label: nounFor(people.length, name('campaignRole', role)), people }));
 
 /** The campaign's lore as list items, grouped as `loreGroups` has it. */
-export function campaignLoreItems(stats: CampaignStats, refs: TextRefs): RulesListItem[] {
+export function campaignLoreItems(stats: CampaignStats, refs: TextRefs): PreviewListItem[] {
   const id = ids();
   return loreGroups(stats).flatMap(({ label, notes }) => notes.map((note) => ({
     id: id(note.title),
@@ -66,7 +66,7 @@ export function campaignLoreItems(stats: CampaignStats, refs: TextRefs): RulesLi
 }
 
 /** The campaign's characters as list items, grouped by role (the villain first), each with its chapter marks. */
-export function campaignCharacterItems(stats: CampaignStats, refs: TextRefs): RulesListItem[] {
+export function campaignCharacterItems(stats: CampaignStats, refs: TextRefs): PreviewListItem[] {
   const id = ids();
   const count = stats.chapters.length;
   return castGroups(stats).flatMap(({ label, people }) => people.map((person) => ({
@@ -91,7 +91,7 @@ export const mapThumbnail = (svg: string, label: string) =>
 export function campaignMapItems(
   maps: DerivedCampaign['maps'],
   { count, names, href, diagram }: { count: number; names: Map<string, string>; href: (ref: string) => string | undefined; diagram: (ref: string) => string },
-): RulesListItem[] {
+): PreviewListItem[] {
   return maps.map((map) => {
     const label = names.get(map.ref) ?? map.ref;
     const place = `${formatTitle(map.scale)}${map.parent ? ` · in ${names.get(map.parent) ?? map.parent}` : ''}`;

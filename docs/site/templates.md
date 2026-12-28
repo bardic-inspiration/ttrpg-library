@@ -28,8 +28,8 @@ The templates that render every entry, their parts, and the difficulty calculato
   modules), with a second row of **Chapter 1…N** (the chapter's objective, its modules on a compact
   timeline with their section links, threads, the characters in it, its maps, a button into the
   hex crawl on each overland map it uses, and the setting's second paragraph between chapters),
-  **Characters** and **Lore** (`RulesList`s grouped by role and by kind, a character with its
-  chapter marks), **Maps** (a `RulesList` in tree order, each with its chapter marks; the preview
+  **Characters** and **Lore** (`PreviewList`s grouped by role and by kind, a character with its
+  chapter marks), **Maps** (a `PreviewList` in tree order, each with its chapter marks; the preview
   shows its diagram, scale and parent, and links to its page), and **Variants**, one tab per
   variant rule the campaign requires and configures (`campaignVariants` in
   `lib/campaign-variants.ts`). `#travel` opens the 3D6 Hex Crawl tab. A map with `hexTerrain` shows
@@ -184,8 +184,8 @@ plain markdown; a text with no directives is `RulesTextBody`, a Preact component
 rules-text field renders through, `ActionList` included. Where the arrangement's type allows
 directives (`textDirectives`, [Directives](../content-model.md#directives)), a
 `:::timeline` is a compact `Timeline` of dots, or of plain numbers (no medal) with
-`numbers`, a `:::callout` is a note `Callout` with its title, and a `:::rules-list`
-is a `RulesList` ([Rules pages](rules.md#rules-pages) "List view") of its table's rows,
+`numbers`, a `:::callout` is a note `Callout` with its title, and a `:::preview-list`
+is a `PreviewList` ([Rules pages](rules.md#rules-pages) "List view") of its table's rows,
 without the A–Z rail, and the table itself in print and capture and in an
 embedded template (a preview fragment or a card), where a list would open its
 own preview inside the one it sits in. A `dm-guide`

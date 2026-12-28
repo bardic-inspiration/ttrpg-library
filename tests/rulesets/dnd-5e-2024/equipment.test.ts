@@ -18,7 +18,7 @@ import { baseItemPhrase, subtitleLine } from '#site/rulesets/dnd-5e-2024/lib/ite
 import { toPlain } from '#lib/wording/phrase.ts';
 import { loadLibrary, type Entry } from '#site/lib/data/library.ts';
 import { baseLookup, rulesContext, rulesData } from '#site/lib/rules/data.ts';
-import { listBlockConfig, rulesListItems } from '#site/lib/rules/list.ts';
+import { listBlockConfig, listBlockItems } from '#site/lib/rules/list.ts';
 import { FIXTURES, tempLibrary } from '#tests/support/helpers.ts';
 import { textOf } from '#tests/support/library-fixtures.ts';
 import { renderPreact } from '#tests/support/container.ts';
@@ -287,7 +287,7 @@ describe('the weapons list', async () => {
   const all = loadLibrary([...(await Promise.all([...srd, 'dawnforged-longsword'].map(item)))], [data]);
   const ctx = rulesContext(data, all, [data]);
   const block = { kind: 'group', group: 'equipment/weapons', view: 'list' } as const;
-  const items = rulesListItems(ctx, block);
+  const items = listBlockItems(ctx, block);
   const weapon = (id: string) => items.find((i) => i.id === id)!;
 
   it('has a row for every weapon, in name order', () => {

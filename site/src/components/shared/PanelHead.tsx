@@ -1,7 +1,7 @@
 // The panel head (docs/site/components.md#component-reference "PanelHead"): the head of every preview and
 // panel overlay: an eyebrow in the accent, the title at the panel size, an optional subtitle, an
 // actions slot beside the Close button, and a slot below for what belongs under the title (a source
-// band, a row of buttons). The preview pane, the rules list's preview, the hover preview, the Recent
+// band, a row of buttons). The preview pane, the preview list's pane, the hover preview, the Recent
 // Searches preview, and the Collection all build their heads here.
 import type { ComponentChildren } from 'preact';
 import CloseIcon from '#site/icons/Close.tsx';

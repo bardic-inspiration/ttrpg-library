@@ -45,7 +45,7 @@
         "id": "combinations",
         "title": "Watch Combinations",
         "kind": "options",
-        "text": "When two or more dice on the 3d6 roll show the same face, read the combination tier below.\n\n:::rules-list noun=\"combination\"\n| Combination | Tier | Effect |\n|---|---|---|\n| No matching dice | Normal | Standard watch outcome |\n| Pair (two matching) | Notable | Add a minor environmental detail |\n| Trips (all three matching) | Legendary | Double the discovery or escalate the hazard |\n:::"
+        "text": "When two or more dice on the 3d6 roll show the same face, read the combination tier below.\n\n:::preview-list noun=\"combination\"\n| Combination | Tier | Effect |\n|---|---|---|\n| No matching dice | Normal | Standard watch outcome |\n| Pair (two matching) | Notable | Add a minor environmental detail |\n| Trips (all three matching) | Legendary | Double the discovery or escalate the hazard |\n:::"
       },
       {
         "id": "dm-guidance",

@@ -1,5 +1,5 @@
 // A campaign's chapter marks (docs/site/components.md "ChapterMarks"): one small cell per chapter, the
-// chapters given filled. Built as markup so a list row (RulesList's `markHtml`) and a template draw the same.
+// chapters given filled. Built as markup so a list row (PreviewList's `markHtml`) and a template draw the same.
 
 /** The marks for chapters `1…count`, those in `chapters` filled; read aloud as "Chapters 1, 3", or "No chapters" with no cells. */
 export function chapterMarks(count: number, chapters: readonly number[]): string {

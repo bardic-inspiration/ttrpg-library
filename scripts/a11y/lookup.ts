@@ -67,10 +67,10 @@ export async function closeRulePreviewProblems(page: Page): Promise<string[]> {
  */
 export async function useRulesFind(page: Page): Promise<string[]> {
   const pageFind = page.locator('[data-rules-find]');
-  const listFind = page.locator('.rules-list__search input').first();
+  const listFind = page.locator('.preview-list__search input').first();
   const onList = (await pageFind.count()) === 0;
   if (onList && (await listFind.count()) === 0) return ['Rules page has neither a [data-rules-find] input nor a list search'];
-  const items = onList ? '.rules-list__rows > li' : '[data-rules-section]';
+  const items = onList ? '.preview-list__rows > li' : '[data-rules-section]';
   const total = await page.locator(items).count();
   await (onList ? listFind : pageFind).fill('grap');
   // The list re-renders its rows after the input; give it a moment to narrow.

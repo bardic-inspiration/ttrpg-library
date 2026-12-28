@@ -190,7 +190,7 @@ element for:
 - **Registry.** `config/directives.json` names each directive, its options (a
   `flag` or `text`), and its body (`list`: exactly one list, or `markdown`).
   `timeline` (`numbers`) is a list shown as a timeline; `callout` (`title`) is
-  a note box; `rules-list` (`noun`, the singular for what a row is, default
+  a note box; `preview-list` (`noun`, the singular for what a row is, default
   "item") is a pipe table shown as a selectable list with a preview: each row is
   an item, its first cell the name, its second cell's first sentence the summary,
   and its other cells the preview, each under its column header. Its `body` is
@@ -211,10 +211,10 @@ element for:
   `<ol>` with `numbers`, else a `<ul>`) and a callout as its bold title, then its body.
 - **Validation.** An unknown directive, a directive the type doesn't allow, an
   unknown option, a flag given a value (or the reverse), an unclosed or nested
-  `:::`, an empty body, and a `timeline` body that isn't one list, and a `rules-list` body that isn't one table are errors,
+  `:::`, an empty body, and a `timeline` body that isn't one list, and a `preview-list` body that isn't one table are errors,
   each naming the field. An unknown name in `textDirectives` fails too.
 - **Exception to P6.** A type that allows directives holds component names
-  (`timeline`, `callout`, `rules-list`) in its text, since a text field has no other way to
+  (`timeline`, `callout`, `preview-list`) in its text, since a text field has no other way to
   place them.
 
 ### Images

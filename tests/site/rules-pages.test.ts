@@ -201,7 +201,7 @@ describe('the anchors of accordion pages', () => {
 });
 
 describe('the extensions list', () => {
-  it('folds accents in the search text, as the rules list does', async () => {
+  it('folds accents in the search text, as the preview list does', async () => {
     const html = await render(SearchableList, { label: 'Search extensions', items: [{ name: 'Café Mallet', path: 'gear/cafe/' }] });
     expect(html).toContain('data-search="cafe mallet "');
   });

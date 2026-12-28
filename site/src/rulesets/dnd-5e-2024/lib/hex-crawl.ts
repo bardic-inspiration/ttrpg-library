@@ -63,7 +63,7 @@ export interface CombinationTier {
   combat: string;
 }
 
-/** The variant's Combinations table (its `combinations` section's `:::rules-list` table), row by row; none when it has no such table. */
+/** The variant's Combinations table (its `combinations` section's `:::preview-list` table), row by row; none when it has no such table. */
 export function combinationTiers(rule: { sections: { id: string; text: string }[] } | undefined): CombinationTier[] {
   const text = rule?.sections.find((section) => section.id === 'combinations')?.text ?? '';
   // The directive's fence lines would lex as rows of its table, so only the segments' own text is read.

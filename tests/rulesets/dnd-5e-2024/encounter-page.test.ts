@@ -64,11 +64,11 @@ const section = (html: string, part: string) => {
   return html.slice(start, next === -1 ? undefined : next);
 };
 
-describe('a rules list in an encounter', () => {
+describe('a preview list in an encounter', () => {
   it('is a list on the page and its table when embedded, as in a preview, which opens no preview of its own', async () => {
     const court = find(all, 'encounter', 'warren-kings-court');
     const stats = court.entry.stats as { parts: Part[] };
-    const parts = stats.parts.map((part) => (part.part === 'prose' ? { ...part, text: `:::rules-list noun="treasure"\n${part.text}\n:::` } : part));
+    const parts = stats.parts.map((part) => (part.part === 'prose' ? { ...part, text: `:::preview-list noun="treasure"\n${part.text}\n:::` } : part));
     const listed = { ...court, entry: { ...court.entry, stats: { ...stats, parts } } } as LoadedEntry;
     expect(section(await render(listed), 'prose')).toContain('<astro-island');
     const embedded = section(await render(listed, 'screen', { names, paths }, true), 'prose');

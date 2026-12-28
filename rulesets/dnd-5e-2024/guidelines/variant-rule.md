@@ -20,7 +20,7 @@ How to write a `variant-rule` entry. The schema is `schemas/variant-rule.schema.
 ## Prose style
 
 - Organize rules into ordered `sections`, each with a concise `title`, a unique `id` slug, and optional `kind` (`rule`, `procedure`, `options`, `dm-guide`, `example`).
-- Use pipe tables with die headers (`d6`, `d20`) or roll cells (`1d6`, `3d6`) for random tables and outcomes; use `:::timeline`, `:::callout`, and `:::rules-list` directives where structured steps or asides help.
+- Use pipe tables with die headers (`d6`, `d20`) or roll cells (`1d6`, `3d6`) for random tables and outcomes; use `:::timeline`, `:::callout`, and `:::preview-list` directives where structured steps or asides help.
 
 ## Dependencies and SRD references
 

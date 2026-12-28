@@ -89,8 +89,8 @@ describe('RulesText directives and the list default (docs/content-model.md#direc
     for (const name of Object.keys(loadRegistry())) expect(source, name).toContain(`segment.name === '${name}'`);
   });
 
-  it('renders :::rules-list as a list on screen and the table in print', async () => {
-    const text = ':::rules-list noun="anomaly"\n| Anomaly | Symptom | Fix |\n|---|---|---|\n| The Short Dash | A dash prints short. | Re-thread it. |\n| The Black Plate | A plate prints black. | Ink it. |\n:::';
+  it('renders :::preview-list as a list on screen and the table in print', async () => {
+    const text = ':::preview-list noun="anomaly"\n| Anomaly | Symptom | Fix |\n|---|---|---|\n| The Short Dash | A dash prints short. | Re-thread it. |\n| The Black Plate | A plate prints black. | Ink it. |\n:::';
     const on = await render(text, { refs: screen, directives: true });
     expect(on).toContain('astro-island');
     expect(on).toContain('<table>');
@@ -99,8 +99,8 @@ describe('RulesText directives and the list default (docs/content-model.md#direc
     expect(off).not.toContain('astro-island');
   });
 
-  it('renders :::rules-list as its table in an embedded template, which opens no preview of its own', async () => {
-    const text = ':::rules-list noun="anomaly"\n| Anomaly | Symptom |\n|---|---|\n| The Short Dash | A dash prints short. |\n:::';
+  it('renders :::preview-list as its table in an embedded template, which opens no preview of its own', async () => {
+    const text = ':::preview-list noun="anomaly"\n| Anomaly | Symptom |\n|---|---|\n| The Short Dash | A dash prints short. |\n:::';
     const html = await render(text, { refs: screen, directives: true, embedded: true });
     expect(html).toContain('<table>');
     expect(html).not.toContain('<astro-island');

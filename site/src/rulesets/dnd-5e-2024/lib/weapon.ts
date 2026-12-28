@@ -6,7 +6,7 @@ import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { costText, damageText, propertyDetail, weightText } from './equipment.ts';
 import { escapeHtml, escapeMarkdown, renderMarkdown, withDice, type TextRefs } from '#site/lib/entries/markdown.ts';
 import type { RulesContext } from '#site/lib/rules/data.ts';
-import type { RulesListEntry, RulesListItem } from '#site/lib/rules/list.ts';
+import type { PreviewListEntry, PreviewListItem } from '#site/lib/rules/list.ts';
 import { nounFor, pluralOf, sayText } from './wording.ts';
 
 /** The most magic items a weapon's preview lists. */
@@ -33,10 +33,10 @@ function weaponCategory(tree: GroupTree | undefined, group: string): string[] {
  * The SRD magic items that name this weapon, or a group it belongs to, as their base item, rarest
  * first and those that name the weapon itself before those that name any weapon of a kind.
  */
-function magicItems(ctx: RulesContext, tree: GroupTree | undefined, weapon: Primitive): RulesListEntry[] {
+function magicItems(ctx: RulesContext, tree: GroupTree | undefined, weapon: Primitive): PreviewListEntry[] {
   const own = `equipment/${weapon.id}`;
   const keys = [own, ...(tree?.groups.filter((g) => tree.contains(g.id, weapon)).map((g) => `equipment/${g.id}`) ?? [])];
-  const found = new Map<string, { entry: RulesListEntry; rarity?: string; specific: boolean }>();
+  const found = new Map<string, { entry: PreviewListEntry; rarity?: string; specific: boolean }>();
   for (const key of keys) {
     for (const link of ctx.links.get(key)?.refBy ?? []) {
       const target = ctx.targets.get(link.key);
@@ -68,7 +68,7 @@ function magicItems(ctx: RulesContext, tree: GroupTree | undefined, weapon: Prim
 }
 
 /** The list items for every weapon on the Weapons page. */
-export function weaponListItems(ctx: RulesContext, primitives: Primitive[]): RulesListItem[] {
+export function weaponListItems(ctx: RulesContext, primitives: Primitive[]): PreviewListItem[] {
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   const tree = ctx.data.groups.get('equipment');
   const textOf = (ref: string): string => String(ctx.data.primitives.find((p) => `${p.type}/${p.id}` === ref)?.stats.text ?? '');

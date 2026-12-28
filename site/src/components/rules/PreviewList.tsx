@@ -1,6 +1,7 @@
-// Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"): the
-// Conditions page, a page's weapon masteries, the glossary. Its items, their related group
-// ("Caused by", "Used by"), and the optional A–Z rail come from the data (`rules-list.ts`).
+// Selectable list with a preview pane (docs/site/rules.md#rules-pages "List view"): a rules page's
+// conditions, weapon masteries, or glossary, a campaign's characters, lore, and maps, and the table of
+// a `:::preview-list` directive. Its items, their related group ("Caused by", "Used by"), and the
+// optional A–Z rail come from the data (`lib/rules/list.ts`).
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -9,7 +10,7 @@ import Sheet from '../shared/Sheet.tsx';
 import { sectionId } from '#site/lib/entries/accordion.ts';
 import { fold } from '#lib/text.ts';
 import { bracketed } from '#site/lib/rules/name-tag.ts';
-import { railLetter, type RulesListConfig, type RulesListItem } from '#site/lib/rules/list.ts';
+import { railLetter, type PreviewListConfig, type PreviewListItem } from '#site/lib/rules/list.ts';
 import { capitalize, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import Button from '../shared/Button.tsx';
 import CopyLinkButton from '../shared/CopyLinkButton.tsx';
@@ -19,11 +20,11 @@ import EntryRow from '../shared/EntryRow.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import PanelHead from '../shared/PanelHead.tsx';
 import PreviewShell, { usePaneQuery } from '../shared/PreviewShell.tsx';
-import './rules-list.css';
+import './preview-list.css';
 
-export interface RulesListProps {
-  items: RulesListItem[];
-  config: RulesListConfig;
+export interface PreviewListProps {
+  items: PreviewListItem[];
+  config: PreviewListConfig;
   /** Site base URL ending in `/`. */
   base: string;
   /** Official source label for the preview footer (e.g. "SRD 5.2"). */
@@ -48,9 +49,9 @@ export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string
 const scroller = (): HTMLElement => (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 /** How far, in pixels, a press on the rail travels before it is a drag instead of a click or tap. */
 const GLIDE_SLOP = 4;
-const matches = (item: RulesListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
+const matches = (item: PreviewListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
 
-export default function RulesList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, accordion = false, ready: initialReady = false }: RulesListProps) {
+export default function PreviewList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, accordion = false, ready: initialReady = false }: PreviewListProps) {
   const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride, paneQuery);
   const modal = modalOverride ?? !wide;
   const prefix = `${config.type}-`;
@@ -135,7 +136,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
       for (const li of list.children) {
         const l = li.getAttribute('data-letter');
         if (!l || next[l] !== undefined) continue;
-        const name = li.querySelector('.rules-list__name')?.getBoundingClientRect();
+        const name = li.querySelector('.preview-list__name')?.getBoundingClientRect();
         if (name) next[l] = name.top + name.height / 2 - base;
       }
       setTops((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
@@ -275,12 +276,12 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
   const nameId = `${prefix}preview-name`;
   const currentLetter = letter && letters.has(letter) ? letter : [...letters.keys()][0];
 
-  const chips = (item: RulesListItem) =>
+  const chips = (item: PreviewListItem) =>
     item.includes.length > 0 && (
-      <div class="rules-list__includes">
-        <span class="rules-list__includes-label">{sayText('list.includes')}</span>
+      <div class="preview-list__includes">
+        <span class="preview-list__includes-label">{sayText('list.includes')}</span>
         {item.includes.map((inc) => (
-          <Chip key={inc.id} tone="type" class="rules-list__chip" onPress={() => select(inc.id, { scroll: true })}>
+          <Chip key={inc.id} tone="type" class="preview-list__chip" onPress={() => select(inc.id, { scroll: true })}>
             {inc.name}
           </Chip>
         ))}
@@ -288,13 +289,13 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
     );
 
   return (
-    <div class="rules-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
-      <Sheet as="section" class="rules-list__sheet" label={`${config.nouns} list`}>
+    <div class="preview-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
+      <Sheet as="section" class="preview-list__sheet" label={`${config.nouns} list`}>
         {config.heading && (
-          <header class="rules-list__heading" id={collapsible ? sectionId(config.heading.title) : undefined} data-shut={shut || undefined}>
-            <h2 class="rules-list__title">
+          <header class="preview-list__heading" id={collapsible ? sectionId(config.heading.title) : undefined} data-shut={shut || undefined}>
+            <h2 class="preview-list__title">
               {collapsible ? (
-                <DisclosureButton class="rules-list__toggle" controls={`${prefix}toolbar`} open={listOpen} onToggle={setListOpen} label={config.heading.title} />
+                <DisclosureButton class="preview-list__toggle" controls={`${prefix}toolbar`} open={listOpen} onToggle={setListOpen} label={config.heading.title} />
               ) : (
                 config.heading.title
               )}
@@ -302,22 +303,22 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
             {config.heading.html && !shut && <div class="rules-text" dangerouslySetInnerHTML={{ __html: config.heading.html }} />}
           </header>
         )}
-        <div class="rules-list__toolbar" id={`${prefix}toolbar`} role="search" hidden={shut}>
-          <SearchField class="rules-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
+        <div class="preview-list__toolbar" id={`${prefix}toolbar`} role="search" hidden={shut}>
+          <SearchField class="preview-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
 
         {filtered.length === 0 ? (
-          <div class="rules-list__empty" hidden={shut}>
-            <p class="rules-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
+          <div class="preview-list__empty" hidden={shut}>
+            <p class="preview-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
             <Button variant="secondary" onClick={() => setQuery('')}>
               {sayText('list.clearSearch')}
             </Button>
           </div>
         ) : (
-          <div class="rules-list__body" hidden={shut}>
+          <div class="preview-list__body" hidden={shut}>
             {railOn && (
               <nav
-                class="rules-list__rail"
+                class="preview-list__rail"
                 aria-label="Jump to letter"
                 onPointerDown={onRailDown}
                 onPointerMove={onRailMove}
@@ -333,27 +334,27 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                     <Button
                       key={l}
                       variant="ghost"
-                      class="rules-list__medal"
+                      class="preview-list__medal"
                       style={{ insetBlockStart: `${tops[l]}px` }}
                       aria-label={`Jump to ${l}`}
                       aria-current={l === currentLetter ? 'true' : undefined}
                       onClick={() => jumpTo(l)}
                     >
-                      <span class="rules-list__mark">{l}</span>
+                      <span class="preview-list__mark">{l}</span>
                     </Button>
                   ),
                 )}
               </nav>
             )}
-            <ul class="rules-list__rows" ref={rowsRef}>
+            <ul class="preview-list__rows" ref={rowsRef}>
               {filtered.map((c, index) => {
                 const isSelected = selectedId === c.id;
                 const heading = c.group !== undefined && c.group !== filtered[index - 1]?.group;
                 return (
                   <Fragment key={c.id}>
                   {heading && (
-                    <li class="rules-list__group">
-                      <h3 class="rules-list__group-title">{c.group}</h3>
+                    <li class="preview-list__group">
+                      <h3 class="preview-list__group-title">{c.group}</h3>
                     </li>
                   )}
                   <li
@@ -362,14 +363,14 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                       else rowRefs.current.delete(c.id);
                     }}
                     id={`${prefix}${c.id}`}
-                    class="rules-list__row"
+                    class="preview-list__row"
                     data-letter={railLetter(c.name)}
                     data-selected={isSelected || undefined}
-                    style={c.depth ? { '--rules-list-depth': c.depth } : undefined}
+                    style={c.depth ? { '--preview-list-depth': c.depth } : undefined}
                   >
                     {c.href !== undefined ? (
                       <a
-                        class="rules-list__pick rules-list__link"
+                        class="preview-list__pick preview-list__link"
                         href={`${base}${c.href}`}
                         tabIndex={c.id === tabTarget ? 0 : -1}
                         ref={(el) => {
@@ -379,16 +380,16 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                         onFocus={() => setFocusedId(c.id)}
                         onKeyDown={(e) => onRowKeyDown(c.id, e)}
                       >
-                        <span class="rules-list__name">
+                        <span class="preview-list__name">
                           {c.name}
-                          {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
+                          {c.tag && <span class="preview-list__tag"> {bracketed(c.tag)}</span>}
                         </span>
                         <span aria-hidden="true">→</span>
                       </a>
                     ) : (
                     <Button
                       variant="ghost"
-                      class="rules-list__pick"
+                      class="preview-list__pick"
                       aria-pressed={isSelected}
                       tabIndex={c.id === tabTarget ? 0 : -1}
                       ref={(el: HTMLButtonElement | null) => {
@@ -399,22 +400,22 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
                       onFocus={() => setFocusedId(c.id)}
                       onKeyDown={(e) => onRowKeyDown(c.id, e)}
                     >
-                      <span class="rules-list__top">
-                        <span class="rules-list__name">
+                      <span class="preview-list__top">
+                        <span class="preview-list__name">
                           {c.name}
-                          {c.tag && <span class="rules-list__tag"> {bracketed(c.tag)}</span>}
+                          {c.tag && <span class="preview-list__tag"> {bracketed(c.tag)}</span>}
                         </span>
-                        {c.markHtml && <span class="rules-list__mark-slot" dangerouslySetInnerHTML={{ __html: c.markHtml }} />}
+                        {c.markHtml && <span class="preview-list__mark-slot" dangerouslySetInnerHTML={{ __html: c.markHtml }} />}
                       </span>
                       {(c.count || c.summary) && (
-                        <span class="rules-list__summary">
-                          {c.count && <span class="rules-list__count">{c.count}</span>}
+                        <span class="preview-list__summary">
+                          {c.count && <span class="preview-list__count">{c.count}</span>}
                           {c.count && c.summary && ' · '}
                           {c.summary &&
                             (c.summaryHtml !== undefined ? (
-                              <span class="rules-list__effects-line" dangerouslySetInnerHTML={{ __html: c.summaryHtml }} />
+                              <span class="preview-list__effects-line" dangerouslySetInnerHTML={{ __html: c.summaryHtml }} />
                             ) : (
-                              <span class="rules-list__effects-line">{c.summary}</span>
+                              <span class="preview-list__effects-line">{c.summary}</span>
                             ))}
                         </span>
                       )}
@@ -431,7 +432,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
       </Sheet>
 
       {glide && railOn && (
-        <div class="rules-list__bubble" aria-hidden="true" style={{ insetInlineStart: `${glide.x}px`, insetBlockStart: `${glide.y}px` }}>
+        <div class="preview-list__bubble" aria-hidden="true" style={{ insetInlineStart: `${glide.x}px`, insetBlockStart: `${glide.y}px` }}>
           {currentLetter}
         </div>
       )}
@@ -453,7 +454,7 @@ export default function RulesList({ items, config, base, sourceLabel, paneQuery,
               title={
                 <>
                   {selected.name}
-                  {selected.tag && <span class="rules-list__tag"> {bracketed(selected.tag)}</span>}
+                  {selected.tag && <span class="preview-list__tag"> {bracketed(selected.tag)}</span>}
                 </>
               }
               titleId={nameId}
