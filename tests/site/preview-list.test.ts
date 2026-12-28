@@ -2,12 +2,13 @@
 // Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"), on
 // conditions, weapon masteries, and glossary terms:
 // search folding, selection, keyboard navigation, Includes chip switching, hash sync on load and
-// hashchange, desktop pane vs < 69rem modal bottom drawer, Caused by disclosures, and Escape/Close
-// focus restoration.
+// hashchange, the pane beside a list with room for it vs the modal dialog over one without, Caused by
+// disclosures, and Escape/Close focus restoration.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import PreviewList from '#site/components/rules/PreviewList.tsx';
+import PreviewList, { PANE_MIN_REM } from '#site/components/rules/PreviewList.tsx';
+import { PANE_QUERY } from '#site/components/shared/PreviewShell.tsx';
 import { previewListConfig, tableListItems, type PreviewListItem } from '#site/lib/rules/list.ts';
 
 const legacy = [
@@ -241,14 +242,39 @@ describe('PreviewList', () => {
     expect(document.activeElement).toBe(rowBtn('incapacitated'));
     expect(paneName()).toBe('Incapacitated');
 
-    // Escape closes desktop pane and keeps focus on the row
+    // The pane stays: nothing closes it, so the list beside it keeps its size.
     await key(rowBtn('incapacitated'), 'Escape');
-    expect(pane()).toBeNull();
-    expect(document.activeElement).toBe(rowBtn('incapacitated'));
-
-    // Enter re-opens preview
-    await key(rowBtn('incapacitated'), 'Enter');
     expect(paneName()).toBe('Incapacitated');
+    expect(document.activeElement).toBe(rowBtn('incapacitated'));
+  });
+
+  it('keeps a preview open beside the list, with no Close button', async () => {
+    await mount(false);
+    const list = root.querySelector<HTMLElement>('.preview-list')!;
+    expect(list.getAttribute('data-preview')).toBe('pane');
+    expect(pane()!.querySelector('.panel-head__close')).toBeNull();
+    expect(pane()!.querySelector('.preview-pane__foot')!.textContent).toBe('SRD 5.2');
+    await key(pane()!, 'Escape');
+    expect(paneName()).toBe('Blinded');
+
+    // A search that matches nothing leaves the pane, and the list's column, as they were.
+    await input(searchInput(), 'zzz');
+    expect(rows()).toHaveLength(0);
+    expect(list.getAttribute('data-preview')).toBe('pane');
+    expect(paneName()).toBe('Blinded');
+  });
+
+  it('in accordion mode puts the pane away with the list', async () => {
+    await act(() => {
+      render(
+        h(PreviewList, { items: conditions, config: { ...config, heading: { title: 'Conditions', html: '' } }, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false, accordion: true }),
+        root,
+      );
+    });
+    const list = root.querySelector<HTMLElement>('.preview-list')!;
+    await click(root.querySelector<HTMLButtonElement>('.preview-list__heading button[aria-expanded]')!);
+    expect(pane()).toBeNull();
+    expect(list.getAttribute('data-preview')).toBeNull();
   });
 
   it('switches selection and updates hash when clicking Includes chips in rows or preview pane', async () => {
@@ -328,9 +354,9 @@ describe('PreviewList', () => {
     expect(scrollSpy).toHaveBeenCalled();
   });
 
-  it('uses modal bottom Drawer below 69rem, opens on hash/click, and restores focus on Escape and Close', async () => {
+  it('opens a modal dialog over a list with no room for a pane, on hash or click, and restores focus on Escape and Close', async () => {
     await mount(true);
-    // Initially closed on mobile without a hash
+    // Closed at first, with no hash
     expect(pane()).toBeNull();
 
     // Click opens modal bottom Drawer
@@ -354,13 +380,49 @@ describe('PreviewList', () => {
     expect(pane()).toBeNull();
     expect(document.activeElement).toBe(rowBtn('petrified'));
 
-    // hashchange on mobile opens the modal Drawer
+    // hashchange opens the dialog
     await act(() => {
       window.history.replaceState(null, '', '/dnd-5e-2024/rules/conditions/#condition-stunned');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     expect(pane()!.tagName).toBe('DIALOG');
     expect(paneName()).toBe('Stunned');
+  });
+});
+
+describe('PreviewList in a narrow column of a wide page', () => {
+  it('opens the preview as a drawer from the right, not a sheet across the page', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: query === PANE_QUERY, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+    await mount(true);
+    await click(rowBtn('blinded'));
+    expect(pane()!.tagName).toBe('DIALOG');
+    expect(pane()!.classList.contains('dialog--right')).toBe(true);
+  });
+});
+
+describe('PreviewList by its own width', () => {
+  const sized = async (width: number) => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width, height: 0, top: 0, left: 0, right: width, bottom: 0, x: 0, y: 0, toJSON: () => ({}) });
+    await act(() => {
+      render(h(PreviewList, { items: conditions, config, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2' }), root);
+    });
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sets the preview beside a list wide enough for both', async () => {
+    await sized(PANE_MIN_REM * 16);
+    expect(pane()!.tagName).toBe('SECTION');
+    expect(paneName()).toBe('Blinded');
+  });
+
+  it('leaves a narrower list its full width, and opens the preview over it on a click', async () => {
+    await sized(PANE_MIN_REM * 16 - 1);
+    expect(pane()).toBeNull();
+    expect(root.querySelector('.preview-list')!.getAttribute('data-preview')).toBeNull();
+    await click(rowBtn('petrified'));
+    expect(pane()!.tagName).toBe('DIALOG');
+    expect(paneName()).toBe('Petrified');
   });
 });
 

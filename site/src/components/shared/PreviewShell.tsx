@@ -1,7 +1,8 @@
 // The shared preview shell (docs/site/gallery.md#gallery "The preview pane", docs/site/rules.md#rules-pages):
 // from 69rem (`PANE_QUERY`), a sticky pane beside the list with a sticky head, scrolling body, and
-// optional foot; below it, the shared Dialog risen from the bottom as a modal sheet. Escape and
-// closing restore focus via `returnFocus`.
+// optional foot; below it, the shared Dialog as a modal sheet, risen from the bottom unless
+// `placement` says otherwise. Escape and closing restore focus via `returnFocus`. A pane given no
+// `onClose` stays open.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import Dialog from './Dialog.tsx';
@@ -11,8 +12,8 @@ import './shared.css';
 export const PANE_QUERY = '(width >= 69rem)';
 
 /** Whether `PANE_QUERY` matches (or the explicit test override when provided). */
-export function usePaneQuery(override?: boolean, query: string = PANE_QUERY): boolean {
-  const list = () => (typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query));
+export function usePaneQuery(override?: boolean): boolean {
+  const list = () => (typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(PANE_QUERY));
   const [matches, setMatches] = useState(() => override ?? list()?.matches ?? false);
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function usePaneQuery(override?: boolean, query: string = PANE_QUERY): bo
     update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
-  }, [override, query]);
+  }, [override]);
 
   return override ?? matches;
 }
@@ -35,9 +36,10 @@ export interface PreviewShellProps {
   open: boolean;
   /** Render as a bottom modal dialog rather than a sticky pane; defaults to `!usePaneQuery()`. */
   modal?: boolean;
-  /** The media query for the pane, when the list sits in a narrower column than the page; defaults to `PANE_QUERY`. */
-  paneQuery?: string;
-  onClose: () => void;
+  /** Where the modal dialog sits; from the bottom by default. */
+  placement?: 'bottom' | 'right';
+  /** Closes the preview. A pane with none stays open; a modal dialog needs one. */
+  onClose?: () => void;
   /** Control to focus when the preview closes. */
   returnFocus?: () => HTMLElement | null | undefined;
   /** Accent type (`data-type`) applied to the preview sheet. */
@@ -55,7 +57,7 @@ export default function PreviewShell({
   labelledBy,
   open,
   modal: modalOverride,
-  paneQuery,
+  placement = 'bottom',
   onClose,
   returnFocus,
   type,
@@ -65,7 +67,7 @@ export default function PreviewShell({
   children,
   foot,
 }: PreviewShellProps) {
-  const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride, paneQuery);
+  const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride);
   const modal = modalOverride ?? !wide;
   const scroller = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
@@ -87,8 +89,8 @@ export default function PreviewShell({
         id={id}
         labelledBy={labelledBy}
         open
-        onClose={onClose}
-        placement="bottom"
+        onClose={() => onClose?.()}
+        placement={placement}
         class={['preview-pane preview-pane--sheet', extra].filter(Boolean).join(' ')}
         head={head}
         foot={foot}
@@ -106,7 +108,7 @@ export default function PreviewShell({
       class={['preview-pane preview-pane--pane', extra].filter(Boolean).join(' ')}
       aria-labelledby={labelledBy}
       onKeyDown={(event) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape' || !onClose) return;
         event.preventDefault();
         event.stopPropagation();
         onClose();

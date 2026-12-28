@@ -368,11 +368,12 @@ caller styles it.
   search use it; a form field that submits, with a `name`, is the header's and the
   landing page's search form before its script runs.
 - **Preview shell** (`PreviewShell.tsx`). The responsive preview container
-  shared by the Gallery preview pane (`PreviewPane.tsx`) and the rules
-  list (`PreviewList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
-  sticky pane beside the list with a sticky head, scrolling body, and optional
-  foot, closing on Escape; below `69rem`, it renders the shared `Dialog` risen
-  from the bottom as a modal sheet. Its head is a `PanelHead`. It restores focus via `returnFocus` and
+  shared by the Gallery preview pane (`PreviewPane.tsx`) and the preview
+  list (`PreviewList.tsx`). From `69rem` (`PANE_QUERY`), or where its caller's
+  `modal` says, it renders a sticky pane beside the list with a sticky head,
+  scrolling body, and optional foot, closing on Escape when given an `onClose`;
+  otherwise it renders the shared `Dialog` as a modal sheet, risen from the
+  bottom or at its `placement`. Its head is a `PanelHead`. It restores focus via `returnFocus` and
   resets body scroll when `scrollKey` changes.
 - **Floating** (`Floating.tsx`). The one non-modal panel placed against an
   anchor, with `trigger` `click` or `hover`. It sits fixed under its anchor,

@@ -1,5 +1,5 @@
 /*
- * Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"): conditions, weapon masteries, and glossary terms.
+ * Selectable list and preview pane (docs/site/rules.md#rules-pages "List view"): a rules page's lists, a campaign's, and a text's.
  * Uses only semantic, component, and content tokens; knobs live in tokens/components.css.
  */
 @layer components {
@@ -9,9 +9,15 @@
     gap: var(--space-s);
     align-items: start;
 
+    /* The pane takes the preview's width, or less in a column where that would leave the list the smaller share. */
     &[data-preview='pane'] {
-      grid-template-columns: minmax(0, 1fr) var(--preview-width);
+      grid-template-columns: minmax(0, 1fr) min(var(--preview-width), var(--preview-list-pane-share));
     }
+  }
+
+  /* The pane is open from the start, so the wheel over it scrolls the page once its own text runs out. */
+  .preview-list > .preview-pane--pane > .preview-pane__sheet {
+    overscroll-behavior: auto;
   }
 
   .preview-list__sheet {

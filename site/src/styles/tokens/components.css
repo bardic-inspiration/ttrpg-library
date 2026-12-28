@@ -843,6 +843,8 @@
     --rail-medal-ring: 0 0 0 var(--rail-medal-ring-gap) var(--color-sheet-raised), 0 0 0 calc(var(--rail-medal-ring-gap) + var(--border-width)) var(--accent);
     --rail-bubble-size: var(--size-rail-bubble);
     --preview-width: clamp(var(--size-preview-min), 32vw, var(--size-preview-max));
+    /* The most of a preview list's width its pane takes, so the list keeps the larger share. */
+    --preview-list-pane-share: 48%;
     --preview-radius: var(--radius-6);
     --preview-shadow: var(--shadow-float);
     --preview-border: var(--border-width) solid var(--color-rule);

@@ -1,10 +1,11 @@
 // Selectable list with a preview pane (docs/site/rules.md#rules-pages "List view"): a rules page's
 // conditions, weapon masteries, or glossary, a campaign's characters, lore, and maps, and the table of
 // a `:::preview-list` directive. Its items, their related group ("Caused by", "Used by"), and the
-// optional A–Z rail come from the data (`lib/rules/list.ts`).
+// optional A–Z rail come from the data (`lib/rules/list.ts`). A list with room for it keeps a preview
+// open beside it, so the list is one width whatever is picked; a narrower one opens the preview over it.
 // Renders nothing until mounted so without JavaScript the <noscript> reference sections stand alone.
 import { Fragment } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
 import { sectionId } from '#site/lib/entries/accordion.ts';
@@ -29,9 +30,7 @@ export interface PreviewListProps {
   base: string;
   /** Official source label for the preview footer (e.g. "SRD 5.2"). */
   sourceLabel: string;
-  /** The media query for the pane when the list sits in a column narrower than the page. */
-  paneQuery?: string;
-  /** Explicit modal override for tests; defaults to `!usePaneQuery()`. */
+  /** Explicit modal override for tests; by default the list's own width decides (`PANE_MIN_REM`). */
   modal?: boolean;
   /** Accordion mode: a chevron beside the heading closes the list under it (open at first). Needs a heading. */
   accordion?: boolean;
@@ -46,14 +45,21 @@ export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string
   return id !== undefined && ids.has(id) ? id : undefined;
 }
 
+/** From this width, in rem, a list has room for its preview beside it; a narrower one opens the preview over it. */
+export const PANE_MIN_REM = 49;
+
 const scroller = (): HTMLElement => (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 /** How far, in pixels, a press on the rail travels before it is a drag instead of a click or tap. */
 const GLIDE_SLOP = 4;
 const matches = (item: PreviewListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
 
-export default function PreviewList({ items, config, base, sourceLabel, paneQuery, modal: modalOverride, accordion = false, ready: initialReady = false }: PreviewListProps) {
-  const wide = usePaneQuery(modalOverride === undefined ? undefined : !modalOverride, paneQuery);
-  const modal = modalOverride ?? !wide;
+export default function PreviewList({ items, config, base, sourceLabel, modal: modalOverride, accordion = false, ready: initialReady = false }: PreviewListProps) {
+  // Whether the list has room for the pane: unknown until it's measured, and the preview waits for it.
+  const [roomy, setRoomy] = useState<boolean | undefined>(modalOverride === undefined ? undefined : !modalOverride);
+  const modal = modalOverride ?? !roomy;
+  const measured = modalOverride !== undefined || roomy !== undefined;
+  // A list too narrow for the pane on a page that is wide (a text's column): its dialog is a drawer at the right.
+  const widePage = usePaneQuery();
   const prefix = `${config.type}-`;
   const ids = useMemo(() => new Set(items.filter((c) => !c.href).map((c) => c.id)), [items]);
   const initialHash = typeof window === 'undefined' ? undefined : itemFromHash(window.location.hash, config.type, ids);
@@ -63,9 +69,10 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
   const collapsible = accordion && config.heading !== undefined;
   const shut = collapsible && !listOpen;
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string | undefined>(() => initialHash ?? (modal ? undefined : items.find((c) => !c.href)?.id));
+  const [pickedId, setSelectedId] = useState<string | undefined>(initialHash);
+  // Beside the list a preview is always open: the first row's until another is picked.
+  const selectedId = pickedId ?? (modal ? undefined : items.find((c) => !c.href)?.id);
   const [focusedId, setFocusedId] = useState<string | undefined>(() => initialHash ?? items[0]?.id);
-  const [paneOpen, setPaneOpen] = useState<boolean>(() => initialHash !== undefined || !modal);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(() => initialHash !== undefined);
   const [scrollNonce, setScrollNonce] = useState(0);
   const [tops, setTops] = useState<Record<string, number>>({});
@@ -76,6 +83,7 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
   const rowButtons = useRef(new Map<string, HTMLElement>());
   const rowsRef = useRef<HTMLUListElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const pressed = useRef<{ x: number; y: number } | undefined>(undefined);
   const gliding = useRef(false);
   const glided = useRef(false);
@@ -96,6 +104,20 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
     setReady(true);
   }, []);
 
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (modalOverride !== undefined || !root) return;
+    const measure = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      setRoomy(root.getBoundingClientRect().width >= PANE_MIN_REM * rem);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [ready, modalOverride]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onHashChange = () => {
@@ -108,7 +130,6 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
       if (q !== '' && item && !matches(item, q)) setQuery('');
       setSelectedId(id);
       setFocusedId(id);
-      setPaneOpen(true);
       setDrawerOpen(true);
       setListOpen(true);
     };
@@ -157,7 +178,7 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
       window.removeEventListener('scroll', track);
       window.removeEventListener('resize', measure);
     };
-  }, [railOn, filtered, ready, selectedId, paneOpen]);
+  }, [railOn, filtered, ready, selectedId, modal]);
 
   if (!ready) return null;
 
@@ -177,15 +198,12 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
     }
     setSelectedId(id);
     setFocusedId(id);
-    setPaneOpen(true);
     setDrawerOpen(true);
     updateHash(id);
   };
 
-  const closePreview = () => {
-    if (modal) setDrawerOpen(false);
-    else setPaneOpen(false);
-  };
+  // Only the dialog closes: the pane beside the list stays, so the list keeps its width.
+  const closePreview = modal ? () => setDrawerOpen(false) : undefined;
 
   const onRowKeyDown = (id: string, event: KeyboardEvent) => {
     if (event.target !== event.currentTarget) return;
@@ -205,7 +223,7 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
       if (!next) return;
       setFocusedId(next.id);
       rowButtons.current.get(next.id)?.focus();
-      if (!modal && paneOpen && !next.href) {
+      if (!modal && !next.href) {
         setSelectedId(next.id);
         updateHash(next.id);
       }
@@ -214,7 +232,7 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       select(id);
-    } else if (event.key === 'Escape' && previewOpen) {
+    } else if (event.key === 'Escape' && closePreview && drawerOpen) {
       event.preventDefault();
       event.stopPropagation();
       closePreview();
@@ -267,8 +285,8 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
     event.stopPropagation();
   };
 
-  const previewOpen = modal ? drawerOpen : paneOpen;
   const selected = selectedId ? items.find((c) => c.id === selectedId) : undefined;
+  const previewOpen = measured && selected !== undefined && !shut && (modal ? drawerOpen : true);
   const tabTarget = filtered.some((c) => c.id === focusedId) ? focusedId : filtered[0]?.id;
   const related = selected?.related;
   const maxBucketCount = related ? Math.max(...related.buckets.map((b) => b.entries.length), 1) : 1;
@@ -289,7 +307,7 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
     );
 
   return (
-    <div class="preview-list" data-type={config.type} data-preview={!modal && previewOpen && selected ? 'pane' : undefined}>
+    <div ref={rootRef} class="preview-list" data-type={config.type} data-preview={!modal && previewOpen ? 'pane' : undefined}>
       <Sheet as="section" class="preview-list__sheet" label={`${config.nouns} list`}>
         {config.heading && (
           <header class="preview-list__heading" id={collapsible ? sectionId(config.heading.title) : undefined} data-shut={shut || undefined}>
@@ -440,9 +458,9 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
       <PreviewShell
         id={`${prefix}preview`}
         labelledBy={nameId}
-        open={previewOpen && selected !== undefined && !shut}
+        open={previewOpen}
         modal={modal}
-        paneQuery={paneQuery}
+        placement={widePage ? 'right' : 'bottom'}
         onClose={closePreview}
         returnFocus={() => (selectedId ? rowButtons.current.get(selectedId) : undefined)}
         type={config.type}
@@ -476,12 +494,16 @@ export default function PreviewList({ items, config, base, sourceLabel, paneQuer
           )
         }
         foot={
-          <p class="preview-pane__foot-line">
-            <span>{sourceLabel}</span>
-            <span class="preview-pane__hint">
-              <Kbd>Esc</Kbd> closes
-            </span>
-          </p>
+          modal || sourceLabel !== '' ? (
+            <p class="preview-pane__foot-line">
+              <span>{sourceLabel}</span>
+              {modal && (
+                <span class="preview-pane__hint">
+                  <Kbd>Esc</Kbd> closes
+                </span>
+              )}
+            </p>
+          ) : undefined
         }
       >
         {selected && (

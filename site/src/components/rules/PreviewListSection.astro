@@ -15,20 +15,18 @@ import PreviewList from './PreviewList.tsx';
 interface Props {
   ctx: RulesContext;
   block: ListBlock;
-  /** The pane's media query, when the list sits in a column narrower than the page. */
-  paneQuery?: string;
   /** The list closes under its heading (open at first). */
   collapsible?: boolean;
 }
 
-const { ctx, block, paneQuery, collapsible } = Astro.props;
+const { ctx, block, collapsible } = Astro.props;
 const items = listBlockItems(ctx, block);
 const type = listBlockType(block);
 const config = listBlockConfig(ctx, block);
 const sourceLabel =
   entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
 ---
-<PreviewList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} paneQuery={paneQuery} accordion={collapsible} />
+<PreviewList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} accordion={collapsible} />
 <noscript>
   {listBlockMembers(ctx, block).map(({ primitive, cross }) =>
     cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
