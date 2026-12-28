@@ -142,6 +142,12 @@ const removedPartLinks = (entry: Entry): Issue[] =>
     .filter(({ text }) => namesRemovedPart(text))
     .map(({ path }) => ({ level: 'error', message: `${path}: links removed part` }));
 
+/** The lookup, by name, of a ruleset's entries among the library's `records`, as the validator finds one. */
+export function nameLookup(records: readonly { ruleset: string; type: string; id: string; name: string }[], ruleset: string): NameLookup {
+  const byName = new Map(records.filter((r) => r.ruleset === ruleset).map((r) => [`${r.type}/${r.name}`, `${r.type}/${r.id}`]));
+  return (type, name) => byName.get(`${type}/${name}`);
+}
+
 export interface DraftCheckOptions extends CheckOptions {
   /** The library's `<type>/<id>` by name, for the checks that read one. */
   named?: NameLookup;

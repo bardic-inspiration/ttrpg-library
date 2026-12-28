@@ -6,6 +6,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useProblems, type Problems } from '#site/components/user-library/use-problems.ts';
 import { assignIds } from '#site/lib/create/components.ts';
+import { resetLibraryLoader } from '#site/lib/data/library-view.ts';
 import { forms } from '#site/rulesets/dnd-5e-2024/forms/index.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { Slot } from '#site/lib/user-library/types.ts';
@@ -15,6 +16,7 @@ let root: HTMLDivElement | undefined;
 afterEach(() => {
   if (root) render(null, root);
   vi.unstubAllGlobals();
+  resetLibraryLoader();
 });
 
 describe('a subclass’s problem count', () => {
@@ -78,5 +80,40 @@ describe('a class’s problem count', () => {
     const levels = { ...(whole.entry.stats as { subclassLevels: number[] }), subclassLevels: [5] };
     const unmet = { ...whole, entry: { ...whole.entry, stats: levels } };
     expect(problems.count(unmet)).toBeGreaterThan(problems.count(whole)!);
+  });
+});
+
+describe('a creature’s problem count', () => {
+  /** The count for `slot` once loaded, with `library` as the library's records. */
+  const count = async (slot: Slot, library: object[]) => {
+    resetLibraryLoader();
+    vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(url.endsWith('check.json') ? checkBundle() : url.endsWith('library.json') ? library : [])));
+    let problems!: Problems;
+    const records = [{ ruleset: RULESET, saved: slot, working: null } as never];
+    function Probe() {
+      problems = useProblems('/', records);
+      return null;
+    }
+    root = document.createElement('div');
+    await act(async () => render(h(Probe, {}), root!));
+    for (let i = 0; i < 100 && problems.count(slot) === undefined; i++) await act(async () => new Promise((r) => setTimeout(r, 20)));
+    const found = problems.count(slot);
+    render(null, root);
+    return found!;
+  };
+
+  it('includes a spell typed as text that the library holds', async () => {
+    const { source: _source, ...troll } = read('content', RULESET, 'creature', 'troll.json') as Entry;
+    const entry = {
+      ...troll,
+      id: 'mossfire-troll',
+      name: 'Mossfire Troll',
+      author: 'pip',
+      meta: { createdAt: '2026-12-21', source: { kind: 'user' as const } },
+      stats: { ...(troll.stats as object), spellcasting: { ability: 'int', atWill: ['Fireball'] } },
+    } as Entry;
+    const slot: Slot = { entry, components: [] };
+    const fireball = { ruleset: RULESET, type: 'spell', id: 'fireball', name: 'Fireball' };
+    expect(await count({ ...slot }, [fireball])).toBe((await count({ ...slot }, [])) + 1);
   });
 });

@@ -6,9 +6,9 @@ import registryJson from '@library/config/types.json' with { type: 'json' };
 import { contextFromBundle, type CheckBundle } from '#lib/check/bundle.ts';
 import type { CheckContext } from '#lib/check/index.ts';
 import type { Registry } from '#lib/registry.ts';
-import type { RulesetModule } from '#rulesets/module.ts';
+import type { NameLookup, RulesetModule } from '#rulesets/module.ts';
 import { loadLinked } from '#site/lib/create/linked.ts';
-import { draftProblems, linkedKeys } from '#site/lib/create/problems.ts';
+import { draftProblems, linkedKeys, nameLookup } from '#site/lib/create/problems.ts';
 import { currentSlot } from '#site/lib/user-library/types.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
@@ -74,6 +74,8 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
   }, [base, contexts, records]);
   return useMemo(() => {
     const cache = new WeakMap<Slot, number>();
+    const lookups = new Map<string, NameLookup>();
+    const named = (ruleset: string) => lookups.get(ruleset) ?? lookups.set(ruleset, nameLookup(library, ruleset)).get(ruleset)!;
     return {
       count(slot) {
         const context = contexts[slot.entry.ruleset];
@@ -89,9 +91,10 @@ export function useProblems(base: string, records: readonly UserEntry[], enabled
         try {
           const found = draftProblems(slot.entry, { ...context, names }, [], slot.components);
           // What the validator finds between an entry, its own parts, and the entries they name fails the release too, so
-          // those errors count, and so does a named entry that can't be read.
+          // those errors count, and so does a named entry that can't be read. The checks that find a library entry by its
+          // name read the library's records.
           const errors = (issues: typeof found) => issues.filter((issue) => issue.level === 'error').length;
-          const between = errors(draftProblems(slot.entry, { ...context, names }, [], slot.components, targets.flatMap((entries) => entries!))) - errors(found);
+          const between = errors(draftProblems(slot.entry, { ...context, names }, [], slot.components, targets.flatMap((entries) => entries!), { named: named(slot.entry.ruleset) })) - errors(found);
           n = found.length + between + targets.filter((entries) => entries!.length === 0).length;
         } catch {
           n = 1;
