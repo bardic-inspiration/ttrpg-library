@@ -50,7 +50,7 @@ import ArchetypeDialog from './ArchetypeDialog.tsx';
 import { AUTHOR_STORAGE_KEY, copyDraft, entryJson, metaFor } from '#site/lib/create/meta.ts';
 import { assignIds, draftZip, partLabels } from '#site/lib/create/components.ts';
 import { loadLinked } from '#site/lib/create/linked.ts';
-import { draftPath, draftProblems, roundTripLoss } from '#site/lib/create/problems.ts';
+import { draftPath, draftProblems, nameLookup, roundTripLoss } from '#site/lib/create/problems.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { loadLibrary } from '#site/lib/data/library-view.ts';
@@ -400,10 +400,7 @@ export default function CreatePage(props: CreatePageProps) {
     [loaded, entry?.id],
   );
   // The checks that find a library entry by its name, as the validator does.
-  const named = useMemo(() => {
-    const byName = new Map((loaded?.records ?? []).filter((r) => r.ruleset === ruleset).map((r) => [`${r.type}/${r.name}`, `${r.type}/${r.id}`]));
-    return (of: string, name: string) => byName.get(`${of}/${name}`);
-  }, [loaded]);
+  const named = useMemo(() => nameLookup(loaded?.records ?? [], ruleset), [loaded]);
   const problems: (Issue & { text: string })[] = useMemo(() => {
     if (!checkContext || !entry) return [];
     const labels = partLabels(components);
