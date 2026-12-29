@@ -211,8 +211,8 @@ their navigation near the top even without JavaScript.
   - **From a detail page in the set**, by previous or next: the same set. The
     set lasts while the reader moves between detail pages in it; every
     non-detail page clears `ttrpg-library:set` on load (`layouts/Base.astro`),
-    and clicking a link in the margin to another page clears it before
-    navigation (an "On this page" link keeps it).
+    and following a margin link to another page in the same tab clears it
+    before navigation. An in-page link or a rule preview keeps it.
   - **From anywhere else** (search, a margin link, a recent list, a direct
     visit): the type's list under its current filters (the session's saved
     query for the type, else the defaults).

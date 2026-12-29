@@ -88,20 +88,20 @@ export default function EntrySetNav({ base, entry, facetData = NO_FACET_DATA, re
     setLinkRef.current?.focus();
   }, [resolved]);
 
-  // Clicking a margin link to another page clears the stored set so the target detail page uses its
-  // own type's filters. An "On this page" link stays on this page, so the set is kept.
+  // Listen after the document's preview handler. Only following a margin link to another page
+  // in this tab should clear the set so the destination can use its own type's filters.
   useEffect(() => {
     const margin = document.querySelector<HTMLElement>('.entry-margin');
     if (!margin) return;
     const onClick = (event: MouseEvent) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
-      if (!link) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (!link || !margin.contains(link) || (link.target && link.target !== '_self')) return;
       if (link.pathname === window.location.pathname && link.search === window.location.search) return;
       clearSet();
     };
-    margin.addEventListener('click', onClick);
-    return () => margin.removeEventListener('click', onClick);
+    window.addEventListener('click', onClick);
+    return () => window.removeEventListener('click', onClick);
   }, []);
 
   // ← / → and quick horizontal swipe navigate to previous / next in the set.
