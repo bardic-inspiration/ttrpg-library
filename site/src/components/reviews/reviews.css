@@ -1,7 +1,38 @@
 @layer components {
+  .button.entry-detail__rating {
+    min-block-size: var(--rating-size-large);
+    text-decoration-line: none;
+
+    & .entry-detail__rating-label {
+      text-decoration: underline var(--button-link-underline) var(--border-width);
+      text-underline-offset: var(--space-3xs);
+    }
+
+    &:hover .entry-detail__rating-label {
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  .reviews,
+  .moderation {
+    --button-height: var(--account-control-height);
+  }
+
+  .reviews,
+  .reviews__list,
+  .review-form,
+  .rating-tally {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .reviews {
     display: grid;
     gap: var(--flow-text);
+  }
+
+  .reviews > .button,
+  .rating-tally > .button {
+    justify-self: start;
   }
 
   .reviews__list {
@@ -25,9 +56,9 @@
     font-family: var(--font-ui);
   }
 
-  .review {
-    padding-block-end: var(--space-s);
-    border-block-end: var(--border-width) solid var(--color-rule);
+  .review + .review {
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-rule);
   }
 
   .review__head {
@@ -38,11 +69,33 @@
     font-family: var(--font-ui);
   }
 
+  .review__author {
+    overflow-wrap: anywhere;
+  }
+
   .review__date,
   .review__reported,
-  .review__removed {
-    color: var(--color-text-muted);
+  .review__removed,
+  .review-form__count,
+  .review-form__guidelines {
+    font-family: var(--font-ui);
     font-size: var(--text-small);
+  }
+
+  .review__date,
+  .review__reported,
+  .review__removed,
+  .review-form__count {
+    color: var(--color-text-muted);
+  }
+
+  .review__reported {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--button-height);
+    padding-inline: calc(var(--button-padding-inline) + var(--border-width));
+    font-size: var(--button-size);
+    font-weight: var(--font-weight-label);
   }
 
   .review__text {
@@ -53,6 +106,7 @@
 
   .review__actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2xs);
     align-items: center;
   }
@@ -105,18 +159,15 @@
     max-inline-size: var(--measure);
   }
 
-  .review-form__label {
-    font-family: var(--font-ui);
-  }
-
   .review-form__text {
     inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   .review-form__count {
     margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
+    font-variant-numeric: lining-nums tabular-nums;
     text-align: end;
   }
 

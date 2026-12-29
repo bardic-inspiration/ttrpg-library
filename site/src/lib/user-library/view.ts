@@ -81,7 +81,7 @@ export function mostPublished(records: readonly UserEntry[]): { ruleset: string;
 export const displayName = (record: UserEntry): string => currentSlot(record)?.entry.name || record.entryId;
 
 /** How long ago `iso` was, in a few words: "just now", "4 min ago", "3 h ago", "2 days ago", else its date. */
-export function ago(iso: string, now: Date = new Date()): string {
+export function ago(iso: string, now: Date = new Date(), format?: Intl.DateTimeFormat): string {
   const seconds = Math.max(0, (now.getTime() - Date.parse(iso)) / 1000);
   if (!Number.isFinite(seconds)) return '';
   if (seconds < 60) return 'just now';
@@ -91,5 +91,5 @@ export function ago(iso: string, now: Date = new Date()): string {
   if (hours < 24) return `${hours} h ago`;
   const days = Math.floor(hours / 24);
   if (days < 30) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-  return iso.slice(0, 10);
+  return format?.format(Date.parse(iso)) ?? iso.slice(0, 10);
 }
