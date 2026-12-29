@@ -1,12 +1,12 @@
 # Reading and navigating Library 5e
 
-The **Library UI audit** plan covers [#993](https://github.com/bardic-inspiration/ttrpg-library/issues/993) through [#1000](https://github.com/bardic-inspiration/ttrpg-library/issues/1000). The eight reports score 69 groups of controls and pages against five criteria each. They describe the site at `261ae04`. The decisions below use `e716b036` and apply to the 1,648 entries in its index. The goal is to get to a rule, compare entries and take a readable reference to the table, on a phone or with a keyboard and mouse. Keep the book design, existing tokens, URLs, site base handling, saved data, registry, rules and source credits.
+The [Library UI audit plan #1044](https://github.com/bardic-inspiration/ttrpg-library/issues/1044) covers [#993](https://github.com/bardic-inspiration/ttrpg-library/issues/993) through [#1000](https://github.com/bardic-inspiration/ttrpg-library/issues/1000). The eight reports score 69 groups of controls and pages against five criteria each. They describe the site at `261ae04`. The decisions below use `e716b036` and apply to the 1,648 entries in its index. The goal is to get to a rule, compare entries and take a readable reference to the table, on a phone or with a keyboard and mouse. Keep the book design, existing tokens, URLs, site base handling, saved data, registry, rules and source credits.
 
 Each section belongs to one task in that plan. **First** covers broken interactions, information loss and the main audit priorities. **Then** covers the smaller improvements. **Keep** records deliberate choices and fixes that need regression coverage. Recheck the actual page before changing a reported defect. The figures are evidence for comparison, never CSS snapshots or copy assertions in unit tests.
 
 ## Frame, search and rules
 
-The navigation task covers #993 and #999, the link previews in #994 and #996, and the list behavior shared with #998. Paths below start in `site/src/`. The [shell](../docs/site/shell.md), [search](../docs/site/search.md) and [rules](../docs/site/rules.md) contracts describe the frame, keyboard behavior and anchored pages.
+The navigation task (#1045) covers #993 and #999, the link previews in #994 and #996, and the list behavior shared with #998. Paths below start in `site/src/`. The [shell](../docs/site/shell.md), [search](../docs/site/search.md) and [rules](../docs/site/rules.md) contracts describe the frame, keyboard behavior and anchored pages.
 
 ### First
 
@@ -30,7 +30,7 @@ Keep the first-tab skip link, #1002 toast width, #1004 PanelHead alignment, #100
 
 ## Landing, sources and galleries
 
-The browse task covers #994 and #995. First make the source samples and full sets reachable, correct missing and clipped card information, fit the landing search, and fix shifting results, hidden filters and compressed preview tables. Then finish the remaining refinements below.
+The browse task (#1046) covers #994 and #995. First make the source samples and full sets reachable, correct missing and clipped card information, fit the landing search, and fix shifting results, hidden filters and compressed preview tables. Then finish the remaining refinements below.
 
 The D&D route has one home, eight sources and sixteen type galleries. The registry supplies ten Create links and nine card defaults. The index has 1,648 records, including 557 creatures, 448 spells and 436 items. Paths below start at `site/src/` unless marked otherwise.
 
@@ -81,7 +81,7 @@ A temporary Chromium style probe with the proposed queries, Rating hidden below 
 
 ## Entry pages
 
-The entry task covers #996 through #998. First deliver readable maps and long-page navigation, charge and spell presentation without rules loss, usable phone facts and equipment, accurate progression and skills, and the missing embedded frame. Then refine the remaining layouts and labels.
+The entry task (#1047) covers #996 through #998. First deliver readable maps and long-page navigation, charge and spell presentation without rules loss, usable phone facts and equipment, accurate progression and skills, and the missing embedded frame. Then refine the remaining layouts and labels.
 
 At `e716b036`, 1,648 top-level records in `content/dnd-5e-2024/` use these pages. The seven stat-block types account for 1,487 (557 creatures, 448 spells, 436 items, 20 feats, 7 backgrounds, 16 equipment entries and 3 conditions). Another 63 cover classes (12), subclasses (29), species (9) and characters (13). The remaining 98 are campaigns (1), modules (16), maps (20), encounters (56) and variant rules (5). Paths below are under `site/src/`, with `D/` standing for `rulesets/dnd-5e-2024/`.
 
@@ -132,7 +132,7 @@ At `e716b036`, 1,648 top-level records in `content/dnd-5e-2024/` use these pages
 
 ## Account, reviews and print
 
-The community task covers #1000 and the review findings in #993 and #996. First prevent lost print columns, phone overflow and accidental deletion, restore focus and make empty review states truthful. Then finish ledger, export and typography refinements.
+The community task (#1048) covers #1000 and the review findings in #993 and #996. First prevent lost print columns, phone overflow and accidental deletion, restore focus and make empty review states truthful. Then finish ledger, export and typography refinements.
 
 Compared 261ae04 with e716b036 and checked the fresh build in Chromium at 320, 390, 820 and 1440 × 900. Paths below are relative to `site/src/`. Keep #1002 Toast, #1004 PanelHead, #1007 centered Dialog, #1010 LinkButton parity, #1003 print grids and #1006's empty label and inset histogram track. They address part of the audit. At 1440 the sign-in dialog now opens at (505,106), 416 × 689. Escape from the drawer path already returns to the named Contents button. Preserve those results.
 
@@ -156,7 +156,7 @@ Compared 261ae04 with e716b036 and checked the fresh build in Chromium at 320, 3
 
 ## Integrated review
 
-The review task checks the combined diff and rendered site. The builder resolves ownership before edits. Each path has one writer, including its tests. Workers send adjacent fixes to that writer. Paths in the design describe consumers as well as ownership.
+The review task (#1049) checks the combined diff and rendered site. The builder resolves ownership before edits. Each path has one writer, including its tests. Workers send adjacent fixes to that writer. Paths in the design describe consumers as well as ownership.
 
 | Writer | Exclusive shared files and handoffs |
 |---|---|
