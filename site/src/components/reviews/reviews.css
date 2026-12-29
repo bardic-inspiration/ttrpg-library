@@ -1,5 +1,8 @@
 @layer components {
   .button.entry-detail__rating {
+    /* Let the credit wrap around the eventual star, mean and count before the first browser read. */
+    flex-basis: var(--review-link-width);
+    justify-content: var(--hero-corner-justify);
     min-block-size: var(--rating-size-large);
     text-decoration-line: none;
 

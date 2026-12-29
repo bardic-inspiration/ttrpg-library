@@ -541,7 +541,8 @@
     --rating-size-large: 1.5rem;
     --rating-input-size: 2.75rem;
 
-    /* Reviews (docs/site/reviews.md#on-the-detail-page): the histogram's row and bar, and the rating link's row (its own on phones). */
+    /* Reviews (docs/site/reviews.md#on-the-detail-page): the histogram and the rating link in an entry's hero. */
+    --review-link-width: 9rem;
     --review-bar-label-width: 2.5rem;
     --review-bar-count-width: 2rem;
     --review-bar-height: 0.5rem;
