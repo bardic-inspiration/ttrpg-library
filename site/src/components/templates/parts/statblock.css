@@ -67,6 +67,11 @@
       padding-block-end: 0;
     }
 
+    & .accordion__summary {
+      border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+      margin-block-end: var(--space-2xs);
+    }
+
     & .accordion__summary .statblock-heading {
       border-block-end: 0;
       padding-block-end: 0;

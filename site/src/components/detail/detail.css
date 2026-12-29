@@ -3,8 +3,28 @@
  * Make a copy). On phones the ghosts are icons with their labels hidden from sight alone.
  */
 @layer components {
-  .entry-detail__actions {
+  /* Keep the body in place while the buttons hydrate. */
+  .entry-detail__action-slot {
+    container-type: inline-size;
+    min-block-size: var(--hero-button-height);
     margin-block-start: var(--space-xs);
+  }
+
+  @media (scripting: none) {
+    .entry-detail__action-slot {
+      display: none;
+    }
+  }
+
+  .entry-detail .source-credit {
+    min-block-size: var(--contents-link-min-height);
+  }
+
+  .entry-detail__actions {
+    & .collect-button {
+      inline-size: var(--detail-collect-width);
+      justify-content: center;
+    }
 
     & .button {
       text-decoration-line: none;
@@ -22,6 +42,31 @@
       inline-size: var(--detail-ghost-label-size);
       overflow: hidden;
       clip-path: var(--detail-ghost-label-clip);
+    }
+  }
+
+  @container (width < 28rem) {
+    .entry-detail__actions {
+      --detail-ghost-padding: 0;
+      --detail-ghost-label-position: absolute;
+      --detail-ghost-label-size: var(--border-width);
+      --detail-ghost-label-clip: inset(50%);
+      --detail-ghost-border: var(--color-rule-strong);
+    }
+  }
+
+  @container (width < 17rem) {
+    .entry-detail__actions {
+      --detail-collect-width: var(--detail-collect-compact);
+      gap: var(--space-3xs);
+    }
+
+    .entry-detail__actions .collect-button {
+      padding-inline: var(--space-2xs);
+    }
+
+    .entry-detail__actions .collect-button .icon {
+      display: none;
     }
   }
 }

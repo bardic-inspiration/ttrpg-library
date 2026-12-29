@@ -1,6 +1,7 @@
 // What every type template shares (docs/site/templates.md#templates): the props it takes, its
 // render modes, and which component the registry's `template` name selects.
 
+import type { TocItem } from './accordion.ts';
 import type { RulesetModule } from '#rulesets/module.ts';
 import type { Link } from '#lib/refs.ts';
 import type { Entry, LoadedEntry } from '../data/library.ts';
@@ -35,6 +36,8 @@ export interface TemplateProps {
   embedded?: boolean;
   /** Omit what the detail hero already renders: a subclass's intro text, a module's lines. */
   omitIntro?: boolean;
+  /** A detail frame collects the template's structured links instead of showing a second index in the body. */
+  contents?: TocItem[];
   /** A page type's components, shown after its template (docs/content-model.md#components). */
   components?: { entry: { type: string; id: string; name: string; stats: unknown } }[];
   /** Refs into the entry, for a template that lists them itself: a map's, by zone (`map-page`). */

@@ -17,11 +17,11 @@ import {
   featureLevel,
   featuresByLevel,
   featuresTable,
+  featuresTableData,
   optionLines,
   spellListTables,
   spellListTabsData,
   subclassLevelsNote,
-  subclassReadLabel,
 } from '../lib/class.ts';
 import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
@@ -45,6 +45,7 @@ import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
 import StatBlockHeader from '#site/components/templates/parts/StatBlockHeader.tsx';
 import Contents from '#site/components/shared/Contents.astro';
 import LevelBadge from '#site/components/shared/LevelBadge.astro';
+import PrintProgression from '#site/components/print/PrintProgression.astro';
 
 type Props = TemplateProps;
 
@@ -101,7 +102,7 @@ const contents: TocItem[] = [
   <StatBlockHeader name={entry.name} subtitle="Class" level={level} />
   {mode === 'screen' ? (
     <>
-      <Contents items={contents} />
+      <Contents items={contents} collect={Astro.props.contents} />
       {d.featureRows && (
         <section class="class-card class-progression" id="section-progression">
           <Heading level={level + 1} class="statblock-heading">{progressionTitle}</Heading>
@@ -152,9 +153,6 @@ const contents: TocItem[] = [
                       data-label-on={words.subclassShownOnTimeline}
                       data-label-off={words.subclassShowOnTimeline}
                     >{words.subclassShowOnTimeline}</Button>
-                    <a class="subclass-card__link" href={url(`${entry.ruleset}/${sub.ref}/`)}>
-                      {subclassReadLabel(sub.name)} <span aria-hidden="true">→</span>
-                    </a>
                   </div>
                 </Card>
               </li>
@@ -247,7 +245,9 @@ const contents: TocItem[] = [
         <section class="class-card class-progression" id="section-progression">
           <Heading level={level + 1} class="statblock-heading">{progressionTitle}</Heading>
           <div data-progression-fallback>
-            <RulesText class="class-table" text={featuresTable(entry.name, s, d)} refs={refs} />
+            {mode === 'print'
+              ? <PrintProgression table={featuresTableData(entry.name, s, d)} refs={refs} />
+              : <RulesText class="class-table" text={featuresTable(entry.name, s, d)} refs={refs} />}
           </div>
         </section>
       )}
@@ -367,19 +367,14 @@ const contents: TocItem[] = [
 
     :global(.card[data-subclass-id] .subclass-card__toggle) {
       border-radius: var(--chip-radius);
+      min-inline-size: min(100%, var(--class-toggle-width));
+      justify-content: center;
 
       &[aria-pressed='true'] {
         background: var(--class-subclass-selected-border);
         border-color: var(--class-subclass-selected-border);
         color: var(--color-on-accent);
       }
-    }
-
-    .subclass-card__link {
-      font-family: var(--font-ui);
-      font-size: var(--meta-size);
-      font-weight: var(--font-weight-label);
-      white-space: nowrap;
     }
 
     /* Starting equipment */
@@ -440,6 +435,18 @@ const contents: TocItem[] = [
       font-family: var(--font-heading);
       font-size: var(--class-equip-or-size);
       color: var(--color-text-muted);
+    }
+
+    @container entry-sheet (width < 40rem) {
+      .class-equipment__options {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xs);
+      }
+
+      .class-equipment__or {
+        justify-self: center;
+      }
     }
 
     /* Tabbed spell list */

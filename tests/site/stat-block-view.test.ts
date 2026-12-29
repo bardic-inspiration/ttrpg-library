@@ -89,7 +89,7 @@ describe('StatBlockView', () => {
   it('keeps the whole spell list expanded for partial links and plain text spells', () => {
     const { entry, derived } = find('item', 'wand-of-coffin-nails');
     for (const spell of ['Unlinked', { ref: 'spell/coffin-nail' }]) {
-      const stats = { ...entry.stats, effect: '{ref:spell/stake-of-dawn}', spells: [{ spell: { ref: 'spell/stake-of-dawn' } }, { spell, saveDc: 15 }] };
+      const stats = { ...(entry.stats as object), effect: '{ref:spell/stake-of-dawn}', spells: [{ spell: { ref: 'spell/stake-of-dawn' } }, { spell, saveDc: 15 }] };
       const html = renderToString(h(StatBlockView, { template: 'item-card', entry: { ...entry, stats }, derived, refs: { names, ruleset: entry.ruleset, paths }, lookups, module }));
       expect(html).not.toContain('<details');
       expect(html).toContain('save DC 15');

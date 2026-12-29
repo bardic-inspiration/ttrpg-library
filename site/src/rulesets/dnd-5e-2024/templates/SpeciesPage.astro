@@ -31,7 +31,7 @@ const contents: TocItem[] = traits.map(({ trait, id }) => ({ id, label: trait.na
     <p>{speciesIntro(entry.name, s)}</p>
     {mode === 'screen' ? (
       <>
-        <Contents items={contents} />
+        <Contents items={contents} collect={Astro.props.contents} />
         <FeatureTimeline features={traits} level={level + 1} refs={refs} compact size="dot" />
       </>
     ) : (

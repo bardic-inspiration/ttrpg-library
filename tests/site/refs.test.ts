@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ruleset } from '#rulesets/dnd-5e-2024/index.ts';
-import { groupRefs, splitHomebrew, type RefTarget } from '#site/lib/entries/ref-groups.ts';
+import { groupRefs, splitHomebrew, zoneRefs, type RefTarget } from '#site/lib/entries/ref-groups.ts';
 
 const targets = new Map<string, RefTarget>([
   ['spell/frost-lance', { type: 'spell', name: 'Frost Lance', path: 'dnd-5e-2024/spell/frost-lance/', official: false }],
@@ -22,6 +22,20 @@ describe('dnd-5e-2024 ref labels (docs/content-model.md#references)', () => {
 });
 
 describe('groupRefs (docs/site/detail.md#detail-page)', () => {
+  it('prefers a specific relationship within a zone and keeps references to other zones', () => {
+    const key = 'encounter/guard';
+    const guard = { type: 'encounter', name: 'Guard', official: false, path: 'encounter/guard/' };
+    const refs = zoneRefs(['bridge', 'gate'], [
+      { key, zone: 'bridge', path: 'stats.parts[0].map' },
+      { key, zone: 'bridge', path: 'stats.setIn' },
+      { key, zone: 'gate', path: 'stats.parts[1].map' },
+    ], new Map([[key, guard]]), labels);
+    expect(refs[0]!.groups).toEqual([{ label: labels('encounter', 'stats.setIn').back, targets: [guard] }]);
+    expect(refs[1]!.groups).toEqual([{ label: labels('encounter', 'stats.parts[1].map').back, targets: [guard] }]);
+    expect(groupRefs('map', [], [{ key, path: 'stats.parts[0].map' }, { key, path: 'requires[0]' }], new Map([[key, guard]]), labels).back)
+      .toEqual([{ label: labels('encounter', 'requires[0]').back, targets: [guard] }]);
+  });
+
   it('shows the wand casting Frost Lance, and Frost Lance cast by the wand and a creature', () => {
     expect(groupRefs('item', [{ path: 'stats.spells[0].spell', key: 'spell/frost-lance' }], [], targets, labels)).toEqual({
       forward: [{ label: 'Casts', targets: [targets.get('spell/frost-lance')] }],

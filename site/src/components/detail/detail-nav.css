@@ -6,10 +6,10 @@
 @layer components {
   .detail-nav {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3xs) var(--space-m);
+    gap: var(--space-xs);
     min-block-size: var(--detail-pager-height);
     /* Taller than its text to press, but no lower on the page than any other page's breadcrumb. */
     margin-block: calc((var(--breadcrumb-size) * var(--leading-ui) - var(--detail-pager-height)) / 2);
@@ -21,6 +21,18 @@
 
   .detail-nav .breadcrumb__list {
     align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .detail-nav .breadcrumb__item:not(:last-child) {
+    flex-shrink: 0;
+    max-inline-size: 100%;
+  }
+
+  .detail-nav [aria-current='page'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* On a phone, only the list the entry is in, as a way back. */
@@ -38,12 +50,6 @@
       align-items: center;
       min-block-size: var(--detail-pager-height);
     }
-
-    & > a::before {
-      content: '‹' / '';
-      margin-inline-end: var(--space-3xs);
-      display: var(--detail-nav-back-display);
-    }
   }
 
   /* Let the hydrated island's pager take its place in .detail-nav's row. */
@@ -51,10 +57,14 @@
     display: contents;
   }
 
+  /* Keep a column for either neighbour, including at the ends of a set. */
   .entry-pager {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(var(--detail-pager-min-width), 1fr) fit-content(50%) minmax(var(--detail-pager-min-width), 1fr);
+    inline-size: var(--detail-pager-width);
+    flex: none;
     align-items: center;
-    gap: var(--space-2xs) var(--space-s);
+    gap: var(--detail-pager-gap);
     min-inline-size: 0;
     margin-inline-start: auto;
     font-family: var(--font-ui);
@@ -78,6 +88,16 @@
     }
   }
 
+  .entry-pager__prev {
+    grid-column: 1;
+    justify-self: end;
+  }
+
+  .entry-pager__next {
+    grid-column: 3;
+    justify-self: start;
+  }
+
   .entry-pager__name {
     display: var(--detail-pager-name-display);
     min-inline-size: 0;
@@ -87,13 +107,24 @@
   }
 
   .entry-pager__place {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--detail-pager-height);
     min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+    white-space: var(--detail-pager-wrap);
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
   }
 
   .entry-pager__narrowed {
     display: var(--detail-pager-name-display);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .entry-set-line {

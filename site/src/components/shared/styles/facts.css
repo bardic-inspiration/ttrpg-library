@@ -26,6 +26,23 @@
     }
   }
 
+  /* Related groups on a screen share a bounded label track. Very narrow sheets stack each pair. */
+  .statblock[data-mode='screen'] .facts[data-layout='lines'] {
+    grid-template-columns: min(38%, var(--statblock-label-width)) minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+
+  @container (width < 30rem) {
+    .statblock[data-mode='screen'] .facts[data-layout='lines'] {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+
+      & dd + dt {
+        margin-block-start: var(--flow-text);
+      }
+    }
+  }
+
   .facts[data-layout='tiles'] {
     display: grid;
     /* A strip may set its own columns (a character's six combat lines); else as many as fit. */

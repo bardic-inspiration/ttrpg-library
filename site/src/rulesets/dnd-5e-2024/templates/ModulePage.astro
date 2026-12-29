@@ -75,7 +75,7 @@ const cardContext: ArrangementContext = { ...context, nested: true };
       {travel && <Chip as="link" tone="type" href={url(`${entry.ruleset}/${ref}/#hex-crawl`)} text="Overland travel" />}
     </nav>
   ))}
-  <Contents items={summary} />
+  <Contents items={summary} collect={Astro.props.contents} />
   {mode === 'screen' ? (
     <>
       {s.parts.slice(0, start).map((part, index) => <Part part={part} context={context} id={ids[index]} />)}

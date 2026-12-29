@@ -73,6 +73,7 @@
     --next-notice-rule: var(--border-width-strong) solid var(--color-accent);
     /* Account controls: in the mobile contents drawer below 56rem, in the top bar from 56rem up. */
     --header-account-display: none;
+    --account-control-height: var(--size-touch);
     --drawer-account-display: block;
     --auth-avatar-size: var(--size-badge);
     --auth-trigger-max-width: var(--size-filters);
@@ -168,9 +169,11 @@
     --detail-margin-min: var(--size-detail-margin-min);
     --detail-columns: minmax(0, 1fr);
     --detail-margin-position: static;
+    --detail-margin-contents-display: none;
+    --detail-contents-display: block;
     --detail-margin-max-height: none;
     --detail-margin-overflow: visible;
-    --detail-margin-columns: repeat(auto-fit, minmax(min(100%, var(--detail-margin-min)), 1fr));
+    --detail-margin-columns: 2 var(--detail-margin-min);
     --detail-sheet-padding-top: var(--size-sheet-pad-top);
     --detail-sheet-padding-inline: var(--size-sheet-pad-inline);
     --detail-sheet-padding-bottom: var(--size-sheet-pad-bottom);
@@ -184,9 +187,14 @@
     --detail-ghost-label-size: 1px;
     --detail-ghost-label-clip: inset(50%);
     --detail-nav-crumb-display: none;
-    --detail-nav-back-display: inline;
+    --detail-nav-back-display: inline-block;
     --detail-pager-name-display: none;
     --detail-pager-min-width: var(--size-touch);
+    --detail-collect-width: 10.5rem;
+    --detail-collect-compact: 8rem;
+    --detail-pager-width: auto;
+    --detail-pager-gap: var(--space-2xs);
+    --detail-pager-wrap: nowrap;
     --detail-pager-max-width: var(--size-pager-max);
     --detail-pager-height: var(--size-touch);
     --detail-column-gap: var(--size-detail-column-gap);
@@ -241,6 +249,7 @@
     --class-progression-level-size: var(--font-size-4);
     --class-progression-stat-size: var(--font-size-control);
     --class-subclass-min-width: var(--size-card-min);
+    --class-toggle-width: 9rem;
     --class-subclass-selected-border: var(--amber-700);
     --class-subclass-selected-bg: color-mix(in srgb, var(--amber-50) 45%, var(--sheet-bg));
     --level-badge-bg: var(--amber-50);
@@ -339,6 +348,7 @@
     --statblock-rule-width: var(--border-width-strong);
     --statblock-padding: var(--space-s);
     --statblock-gap: var(--space-xs);
+    --statblock-label-width: 7.5rem;
     --statblock-column-gap: var(--space-l);
 
     /* Ability strip on screen: six boxes across, three in two-column creature mode or on narrow sheets. */
@@ -350,7 +360,7 @@
     --ability-label-tracking: var(--tracking-ability);
     --ability-score-size: var(--font-size-ability-score);
     --ability-mod-size: var(--font-size-ability-mod);
-    /* The ability strip with skills: six boxes across, three on a narrower sheet; dots hidden on a phone. */
+    /* The ability strip with skills: six boxes across, three on a narrower sheet. */
     --ability-skills-columns: 6;
     --ability-skills-gap: var(--space-xs);
     --ability-skills-score-size: var(--font-size-ability-skills-score);
@@ -360,7 +370,7 @@
     --ability-skills-expertise-ring: 0 0 0 var(--border-width-strong) var(--sheet-bg), 0 0 0 calc(2 * var(--border-width-strong)) var(--accent);
     --ability-skills-list-padding-inline: var(--space-xs);
     --ability-skills-proficient-border: color-mix(in srgb, var(--accent) 45%, var(--color-rule));
-    --ability-save-size: var(--font-size-ability-save);
+    --ability-save-size: var(--ability-mod-size);
 
     /* Tables in rules text and lore (pipe tables, docs/content-model.md#tables-in-text). */
     --table-caption-font: var(--font-heading);
@@ -473,7 +483,7 @@
     --segmented-radius: var(--control-radius);
     --segmented-bg: var(--sheet-bg);
     --segmented-divider: var(--border-width) solid var(--color-rule);
-    --segmented-min-height: var(--size-segmented-height);
+    --segmented-min-height: calc(var(--size-touch) - 2 * var(--border-width));
     --segmented-option-padding: var(--space-3xs) var(--space-xs);
     --segmented-option-font: var(--font-ui);
     --segmented-option-size: var(--font-size-cell);
@@ -703,33 +713,32 @@
     /* The title leads: brighter gilt, stamped into the label; the series and number are dimmer. */
     --volume-title-color: color-mix(in oklab, var(--color-gilt), white 30%);
     --volume-title-shadow: 0 1px 1px rgb(0 0 0 / 0.55);
-    --volume-label-mix: 85%;
     /*
      * A clicked book tips (docs/site/landing.md#the-shelf): the books either side slide apart, it
      * falls about its foot onto its neighbour and rebounds, then it's pulled out and grows toward
      * the middle of the page as everything else fades, and its page opens. Under reduced motion,
      * the link opens at once.
      */
-    --shelf-slide-duration: 420ms;
+    --shelf-slide-duration: 180ms;
     --shelf-slide-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --tip-spread: 10px;
     --tip-min-gap: 8px;
-    --tip-delay: 294ms;
-    --tip-duration: 380ms;
+    --tip-delay: 120ms;
+    --tip-duration: 160ms;
     --tip-angle: 10deg;
     --tip-ease: cubic-bezier(0.55, 0, 1, 0.45);
     --tip-rebound: 1.5deg;
-    --tip-rebound-duration: 220ms;
+    --tip-rebound-duration: 90ms;
     --tip-impact: 3px;
-    --tip-pause: 250ms;
-    --pull-duration: 700ms;
+    --tip-pause: 60ms;
+    --pull-duration: 260ms;
     --pull-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --pull-scale: 1.6;
     --pull-angle: -3deg;
     --pull-others-scale: 0.9;
-    --pull-others-duration: 450ms;
-    --pull-fade-delay: 350ms;
-    --pull-fade-duration: 450ms;
+    --pull-others-duration: 180ms;
+    --pull-fade-delay: 140ms;
+    --pull-fade-duration: 180ms;
     /*
      * Stacked (docs/site/landing.md#the-shelf): on a narrow shelf each group is a stack of books lying
      * on their sides, head to the left. A spine stretches lengthwise to the column, up to its unit's
@@ -880,6 +889,8 @@
     --gallery-placeholder-row-height: 3.5rem;
     --gallery-placeholder-opacity: 0.35;
     --header-search-kbd-display: none;
+    --header-search-position: static;
+    --search-sheet-height: var(--search-max-height);
     --search-width: 100%;
     --search-max-height: 100dvb;
     --search-top: 0;
@@ -939,8 +950,8 @@
 }
 
 /*
- * A type list's narrow tables (docs/site/gallery.md#gallery "The table"): below a 46rem container, priority 2
- * columns hide; below 34rem, every column but Name and the one picked, so the table never scrolls sideways.
+ * A type list's narrow tables (docs/site/gallery.md#gallery "The table"): below a 52rem container, priority 2
+ * columns hide; below 46rem, every column but Name and the one picked, so the table never scrolls sideways.
  * Below 60rem a cell's pills wrap after two, which leaves the width to Name.
  */
 @layer tokens {
@@ -950,13 +961,13 @@
     }
   }
 
-  @container type-list (width < 46rem) {
+  @container type-list (width < 52rem) {
     .list-table {
       --list-p2-display: none;
     }
   }
 
-  @container type-list (width < 34rem) {
+  @container type-list (width < 46rem) {
     .list-table {
       --list-rest-display: none;
       --list-shown-display: table-cell;
@@ -990,7 +1001,6 @@
     .ability-strip--skills {
       --ability-skills-gap: var(--space-3xs);
       --ability-skills-text-size: var(--font-size-ability-save);
-      --ability-skills-pip-display: none;
       --ability-skills-list-padding-inline: var(--space-3xs);
     }
   }
@@ -1034,6 +1044,8 @@
   @media (width >= 35rem) {
     :root {
       --header-search-kbd-display: inline-flex;
+      --header-search-position: relative;
+      --search-sheet-height: auto;
       --search-width: min(var(--size-search-width), calc(100vw - var(--space-l)));
       --search-max-height: min(var(--size-search-max-height), 80vh);
       --search-top: 8vh;
@@ -1045,15 +1057,14 @@
 /*
  * A type list's and detail hero's phone breakpoint (docs/site/gallery.md#gallery "Phones",
  * docs/site/detail.md#detail-page): from 40rem up, the name field sits beside Sort over the filter
- * buttons, which wrap, the active filters bar holds one row, and detail hero actions size to their labels.
+ * buttons. The active filters bar holds one row, and detail hero actions size to their labels.
  */
 @layer tokens {
   @media (width >= 40rem) {
     :root {
       --toolbar-name-width: var(--size-filters);
-      --toolbar-filters-wrap: wrap;
+      --segmented-min-height: var(--size-segmented-height);
       --toolbar-sort-flex: none;
-      --toolbar-filters-overflow: visible;
       --active-empty-display: flex;
       --active-filters-wrap: nowrap;
       --active-chips-display: flex;
@@ -1083,10 +1094,13 @@
       --detail-ghost-label-position: static;
       --detail-ghost-label-size: auto;
       --detail-ghost-label-clip: none;
-      --detail-nav-crumb-display: inline-block;
+      --detail-nav-crumb-display: flex;
       --detail-nav-back-display: none;
       --detail-pager-name-display: inline;
       --detail-pager-min-width: 0;
+      --detail-pager-width: min(62%, 2 * var(--detail-pager-max-width) + var(--size-slider-min-width));
+      --detail-pager-gap: var(--space-xs);
+      --detail-pager-wrap: normal;
       --detail-pager-height: var(--size-button-small);
     }
   }
@@ -1103,6 +1117,7 @@
       --shell-columns: var(--contents-width) minmax(0, 1fr);
       --menu-button-display: none;
       --header-account-display: flex;
+      --account-control-height: var(--size-button);
       --drawer-account-display: none;
       --contents-order: 0;
       --user-library-target: auto;
@@ -1164,9 +1179,11 @@
     :root {
       --detail-columns: minmax(0, 1fr) var(--detail-margin-width);
       --detail-margin-position: sticky;
-      --detail-margin-max-height: calc(100dvb - var(--top-bar-block-size) - var(--space-l));
+      --detail-margin-contents-display: block;
+      --detail-contents-display: none;
+      --detail-margin-max-height: calc(100dvb - var(--header-scroll-padding) - var(--detail-pager-height) - 2 * var(--space-l));
       --detail-margin-overflow: auto;
-      --detail-margin-columns: minmax(0, 1fr);
+      --detail-margin-columns: auto;
     }
   }
 }
@@ -1269,6 +1286,14 @@
   @media (width < 22.5rem) {
     :root {
       --create-bar-rows: 2;
+    }
+  }
+}
+
+@layer tokens {
+  @media (width < 30rem) {
+    :root {
+      --md-table-phone-padding: var(--space-3xs);
     }
   }
 }

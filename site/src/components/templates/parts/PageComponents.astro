@@ -7,7 +7,7 @@
 import { anchorId } from '#lib/rules.ts';
 import { genericLines } from '#site/lib/entries/generic.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
-import type { TemplateMode } from '#site/lib/entries/template.ts';
+import type { TemplateMode, TemplateProps } from '#site/lib/entries/template.ts';
 import Accordion from './Accordion.astro';
 import Facts from '#site/components/shared/Facts.tsx';
 import RulesText from './RulesText.astro';
@@ -19,6 +19,7 @@ interface Props {
   /** The components' heading level: one below the entry's name. */
   level: number;
   mode?: TemplateMode;
+  contents?: TemplateProps['contents'];
 }
 
 const { components, refs, level, mode = 'screen' } = Astro.props;
@@ -27,7 +28,7 @@ const onlyText = (stats: unknown): stats is { text: string } =>
   typeof stats === 'object' && stats !== null && Object.keys(stats).length === 1 && typeof (stats as { text?: unknown }).text === 'string';
 ---
 <div class="page-components">
-  {mode === 'screen' && <Contents items={components.map(({ entry }) => ({ id: id(entry), label: entry.name }))} />}
+  {mode === 'screen' && <Contents collect={Astro.props.contents} items={components.map(({ entry }) => ({ id: id(entry), label: entry.name }))} />}
   <div>
   {components.map(({ entry }) => (
     <Accordion class="page-component" id={id(entry)} type={entry.type} level={level} mode={mode}>

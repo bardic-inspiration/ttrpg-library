@@ -4,7 +4,7 @@
 
 import licenses from '#config/licenses.json' with { type: 'json' };
 import type { Licenses } from '#lib/licenses.ts';
-import { sectionId } from '../entries/accordion.ts';
+import { sectionId, type TocItem } from '../entries/accordion.ts';
 import { fold } from '#lib/text.ts';
 import { present } from '../entries/display.ts';
 import { renderMarkdown, type TextRefs } from '../entries/markdown.ts';
@@ -103,6 +103,26 @@ export function bodyHeadings(html: string): { body: string; headings: PageHeadin
     return `<h2 id="${id}"${attrs}>${inner}</h2>`;
   });
   return { body, headings };
+}
+
+/**
+ * The template's links include features inside accordions and arrangements on other pages.
+ * Keep those links in order, then add any remaining headings, including Lore and Reviews.
+ * A Library card's title and the part that holds it are the same stop in the timeline.
+ */
+export function entryContents(headings: PageHeading[], structured: TocItem[]): TocItem[] {
+  if (structured.length === 0) return headings.length >= 2 ? headings : [];
+  const ids = new Set<string>();
+  const titles = new Set<string>();
+  const visit = (items: TocItem[]) => {
+    for (const item of items) {
+      if (item.id) ids.add(item.id);
+      titles.add(item.label);
+      if (item.children) visit(item.children);
+    }
+  };
+  visit(structured);
+  return [...structured, ...headings.filter(({ id, label }) => !ids.has(id) && !(id.startsWith('card-') && titles.has(label)))];
 }
 
 /** The hero's subtitle HTML when it says more than the type's label and isn't the summary. */
