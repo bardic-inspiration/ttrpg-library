@@ -3,6 +3,7 @@
 // a polite live region as the level slider moves or a subclass card toggles on the timeline.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ClassProgressionLabels, ProgressionLevel, ProgressionSubclass } from '#site/rulesets/dnd-5e-2024/lib/class.ts';
+import Button from '#site/components/shared/Button.tsx';
 import Slider from '#site/components/shared/Slider.tsx';
 import Tag from '#site/components/shared/Tag.tsx';
 import './class-progression.css';
@@ -114,6 +115,17 @@ export default function ClassProgression({
           markers={markers.map((m) => ({ value: m.level, label: m.label }))}
           onChange={setLevel}
         />
+        {markers.map((marker) => (
+          <Button
+            key={marker.level}
+            class="class-progression__return"
+            variant="link"
+            aria-disabled={marker.level === current.level}
+            onClick={() => setLevel(marker.level)}
+          >
+            Return to {marker.label} · {levels.find((item) => item.level === marker.level)?.levelLabel}
+          </Button>
+        ))}
         <div class="class-progression__panel" aria-live="polite">
           <div class="class-progression__stats">
             <p class="class-progression__level">{current.levelLabel}</p>

@@ -45,6 +45,7 @@ export default function Slider({
   disabled,
   class: extra,
 }: SliderProps) {
+  const numeric = ticks?.every((tick) => typeof tick === 'number');
   const handle = (event: Event) => {
     const next = Number((event.currentTarget as HTMLInputElement).value);
     if (!Number.isNaN(next)) onChange?.(next);
@@ -59,7 +60,13 @@ export default function Slider({
         {markers.length > 0 && (
           <div class="slider__markers" aria-hidden="true">
             {markers.map((marker) => (
-              <span key={`${marker.value}:${marker.label}`} class="slider__marker" data-value={marker.value} style={{ insetInlineStart: markerPosition(marker.value, min, max) }}>
+              <span
+                key={`${marker.value}:${marker.label}`}
+                class="slider__marker"
+                data-value={marker.value}
+                data-edge={marker.value - min < (max - min) / 6 ? 'start' : max - marker.value < (max - min) / 6 ? 'end' : undefined}
+                style={{ insetInlineStart: markerPosition(marker.value, min, max) }}
+              >
                 {marker.label}
               </span>
             ))}
@@ -79,9 +86,9 @@ export default function Slider({
           onChange={handle}
         />
         {ticks && ticks.length > 0 && (
-          <div class="slider__ticks" aria-hidden="true">
+          <div class="slider__ticks" data-numeric={numeric || undefined} aria-hidden="true">
             {ticks.map((tick) => (
-              <span>{tick}</span>
+              <span style={numeric && typeof tick === 'number' ? { insetInlineStart: markerPosition(tick, min, max) } : undefined}>{tick}</span>
             ))}
           </div>
         )}

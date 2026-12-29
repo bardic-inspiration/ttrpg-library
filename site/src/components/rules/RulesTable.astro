@@ -33,7 +33,7 @@ const [nameHeader, ...columns] = headers;
     attrs={{ 'data-type': rows.find((row): row is Exclude<typeof row, { divider: string }> => !('divider' in row) && !row.cross)?.primitive.type }}
     columns={[
       { key: nameHeader, label: nameHeader, class: 'rules-table__name' },
-      ...columns.map((header) => ({ key: header, label: header, ...(isProseColumn(header) ? { class: 'rules-table__prose' } : { nowrap: true }) })),
+      ...columns.map((header) => ({ key: header, label: header, ...(isProseColumn(header) ? { class: 'rules-table__prose' } : { nowrap: header !== 'Damage' }) })),
     ]}
     rows={rows.map((row) => {
       if ('divider' in row) return { key: row.key, id: row.key, divider: row.divider, cells: {} };

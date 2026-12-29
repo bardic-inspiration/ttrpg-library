@@ -26,6 +26,7 @@ const columns = [
 ---
 <Tabs
   variant="chips"
+  class="spell-list-tabs"
   id={id}
   label={label}
   items={tabs.map((tab) => ({ id: tab.id, label: tab.label, sublabel: tab.sublabel, count: tab.count, ...(tab.dots && { dots: tab.dots }) }))}
@@ -34,6 +35,7 @@ const columns = [
     <Fragment slot={`panel-${tab.id}`}>
       <DataTable
         layout="static"
+        class="spell-list-table"
         scroll
         zebra
         label={tab.tableLabel}
@@ -41,14 +43,64 @@ const columns = [
         rows={tab.spells.map((spell) => ({
           key: spell.href,
           cells: {
-            spell: { kind: 'link', href: spell.href, text: spell.name },
+            spell: { kind: 'link', href: spell.href, text: spell.name, flags: spell.tags },
             school: { kind: 'school', school: spell.schoolKey, letter: spell.school.slice(0, 1).toUpperCase(), text: spell.school, small: true },
             castingTime: spell.castingTime,
             range: spell.range,
-            tags: spell.tags.length > 0 ? { kind: 'flags', flags: spell.tags } : { kind: 'missing' },
+            tags: spell.tags.length > 0 ? { kind: 'flags', flags: spell.tags } : '',
           },
         }))}
       />
     </Fragment>
   ))}
 </Tabs>
+
+<style is:global>
+  @layer components {
+    .spell-list-tabs {
+      --tabs-chip-min-size: var(--class-spells-chip-width);
+    }
+
+    .spell-list-table {
+      & .data-table__inline-flags {
+        display: none;
+      }
+
+      & td:nth-child(4) {
+        white-space: nowrap;
+      }
+    }
+
+    @media screen {
+      @container entry-sheet (width < 40rem) {
+        .spell-list-table {
+          --class-spells-scroll-max: none;
+
+          & :is(th, td) {
+            padding-inline: var(--space-3xs);
+          }
+
+          & :is(td:first-child, td:nth-child(3)) {
+            overflow-wrap: anywhere;
+            hyphens: auto;
+          }
+
+          & :is(th, td):last-child {
+            display: none;
+          }
+
+          & .data-table__inline-flags {
+            display: inline;
+            margin-inline-start: var(--space-3xs);
+          }
+        }
+      }
+
+      @container entry-sheet (width < 18rem) {
+        .spell-list-table :is(th, td) {
+          padding-inline: calc(var(--space-3xs) / 2);
+        }
+      }
+    }
+  }
+</style>

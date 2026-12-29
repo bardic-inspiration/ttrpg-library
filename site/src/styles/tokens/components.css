@@ -154,6 +154,8 @@
     --map-feature-fill: var(--ink-400);
     --map-label-fill: var(--color-text);
     --map-label-size: 11px;
+    --map-viewport-height: 60svb;
+    --map-zoom-factor: 1.5;
     --map-zone-target-fill: color-mix(in srgb, var(--accent) 25%, var(--color-surface));
     --map-zone-target-bg: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
 
@@ -243,6 +245,7 @@
     --class-glance-badge-block: calc(var(--tag-badge-size) * var(--leading-tight) + 2 * var(--space-3xs));
     --class-glance-text-size: var(--font-size-control);
     --class-glance-skills-size: var(--font-size-detail);
+    --class-progression-panel-min: 24rem;
     --class-progression-panel-bg: var(--color-sheet-raised);
     --class-progression-panel-radius: var(--radius-card);
     --class-progression-panel-padding: var(--space-s) var(--space-m);
@@ -266,6 +269,7 @@
     --class-equip-gp-total-size: var(--font-size-4);
     --class-equip-pill-size: var(--font-size-detail);
     --class-equip-or-size: var(--font-size-1);
+    --class-spells-chip-width: calc(4 * var(--tabs-dot-size) + 3 * var(--tabs-dot-gap) + 2 * (var(--space-xs) + var(--border-width)));
     --class-spells-scroll-max: var(--size-hover-preview-height);
 
     /* Subclass detail hero band, siblings, level track, and level-medal timeline (docs/site/detail.md#detail-page). */
@@ -460,6 +464,7 @@
     --tabs-page-active-bg: var(--sheet-bg);
     --tabs-page-active-bar: inset 0 var(--border-width-strong) 0 var(--accent);
     /* A sticky tab bar's band, and a nested sticky bar's offset under its parent's (set by initTabs). */
+    --campaign-subtab-position: static;
     --tabs-sticky-bg: var(--sheet-bg);
     --tabs-sticky-offset: 0rem;
     --tabs-sticky-z: 3;
@@ -491,6 +496,7 @@
     --segmented-active-bg: var(--color-text);
     --segmented-active-color: var(--sheet-bg);
     /* Slider: native range input with label and optional ticks. */
+    --slider-hit-height: var(--size-touch);
     --slider-min-width: var(--size-slider-min-width);
     --slider-gap: var(--space-2xs);
     --slider-label-font: var(--font-ui);
@@ -828,13 +834,13 @@
     --popover-radius: var(--radius-filter-popover);
     --popover-border: var(--border-width) solid var(--color-rule-strong);
     /* On phones, the filter buttons are one row that scrolls sideways; the active filters bar wraps, and hides while it's empty. */
-    --toolbar-name-width: 100%;
+    --toolbar-name-width: 0px;
     --toolbar-filters-wrap: nowrap;
-    --toolbar-sort-flex: 1 0 100%;
+    --toolbar-sort-flex: none;
     --toolbar-filters-overflow: auto;
     --active-empty-display: none;
-    --active-filters-wrap: wrap;
-    --active-chips-display: contents;
+    --active-filters-wrap: nowrap;
+    --active-chips-display: flex;
     --active-filters-height: calc(var(--button-height) + 2 * var(--space-3xs));
     --list-card-diagram-height: var(--size-card-diagram);
 
@@ -940,6 +946,9 @@
     --chapter-mark-on-border: color-mix(in srgb, var(--accent) 45%, transparent);
     --chapter-mark-on-text: var(--accent);
     --hex-crawl-band-on-bg: color-mix(in srgb, var(--accent) 14%, transparent);
+    --map-zone-target-fill: color-mix(in srgb, var(--accent) 25%, var(--color-surface));
+    --map-zone-target-bg: color-mix(in srgb, var(--accent) 10%, var(--color-surface));
+    --slider-marker-color: var(--accent);
     --slider-accent: var(--accent);
     --die-color: var(--accent);
     --subclass-track-subclass-bg: var(--accent);
@@ -1056,18 +1065,15 @@
 
 /*
  * A type list's and detail hero's phone breakpoint (docs/site/gallery.md#gallery "Phones",
- * docs/site/detail.md#detail-page): from 40rem up, the name field sits beside Sort over the filter
- * buttons. The active filters bar holds one row, and detail hero actions size to their labels.
+ * docs/site/detail.md#detail-page): the filter and active strips stay on one line. An empty active
+ * strip collapses on phones. From 40rem up, detail hero actions size to their labels.
  */
 @layer tokens {
   @media (width >= 40rem) {
     :root {
       --toolbar-name-width: var(--size-filters);
       --segmented-min-height: var(--size-segmented-height);
-      --toolbar-sort-flex: none;
       --active-empty-display: flex;
-      --active-filters-wrap: nowrap;
-      --active-chips-display: flex;
       --class-legend-flow: row wrap;
       --class-legend-align: center;
       --hero-columns: minmax(0, 1fr) auto;
@@ -1102,6 +1108,8 @@
       --detail-pager-gap: var(--space-xs);
       --detail-pager-wrap: normal;
       --detail-pager-height: var(--size-button-small);
+      --slider-hit-height: var(--size-5);
+      --class-progression-panel-min: 16rem;
     }
   }
 }
@@ -1114,6 +1122,7 @@
 @layer tokens {
   @media (width >= 56rem) {
     :root {
+      --campaign-subtab-position: sticky;
       --shell-columns: var(--contents-width) minmax(0, 1fr);
       --menu-button-display: none;
       --header-account-display: flex;

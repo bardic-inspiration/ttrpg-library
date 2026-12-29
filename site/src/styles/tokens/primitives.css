@@ -143,7 +143,7 @@
     /* The medal's word and number shrink in step with --size-feature-medal, so the word stays inside it. */
     --font-size-feature-medal-top: clamp(0.475rem, 1.3333vw, 0.625rem);
     --font-size-feature-medal: clamp(1.14rem, 3.2vw, 1.5rem);
-    --font-size-feature-medal-top-compact: 0.5rem;
+    --font-size-feature-medal-top-compact: 0.625rem;
     --font-size-feature-medal-compact: 1.05rem;
     /* Spell library glyphs, seal, and table group titles. */
     --font-size-school-glyph: 0.95rem;

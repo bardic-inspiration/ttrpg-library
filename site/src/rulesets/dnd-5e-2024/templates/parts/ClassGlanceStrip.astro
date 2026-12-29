@@ -59,7 +59,10 @@ const glance = classGlanceData(entry.stats as ClassStats, {
 
 <style>
   @layer components {
-    :global(.class-glance) {
+    :global(.page-hero > .facts.class-glance[data-layout='tiles']) {
+      padding-inline-start: 0;
+      clip-path: inset(0);
+      overflow-wrap: anywhere;
       --glance-text-min-width: var(--class-glance-text-basis);
     }
 

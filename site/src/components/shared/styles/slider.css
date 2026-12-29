@@ -24,6 +24,7 @@
 
   .slider__input {
     inline-size: 100%;
+    min-block-size: var(--slider-hit-height);
     margin: 0;
     accent-color: var(--slider-accent);
     cursor: pointer;
@@ -36,6 +37,19 @@
     font-size: var(--slider-tick-size);
     font-variant-numeric: tabular-nums;
     color: var(--slider-tick-color);
+  }
+
+  /* All five labels share the whole track as their containing block, including its thumb insets. */
+  .slider__ticks[data-numeric] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > span {
+      grid-area: 1 / 1;
+      justify-self: start;
+      position: relative;
+      translate: -50% 0;
+    }
   }
 
   /* Markers sit in their own row above the track, clear of the ticks below it. */
@@ -57,6 +71,18 @@
     line-height: var(--leading-tight);
     color: var(--slider-marker-color);
     white-space: nowrap;
+
+    &[data-edge='start'] {
+      align-items: start;
+      translate: 0;
+      &::after { translate: -50% 0; }
+    }
+
+    &[data-edge='end'] {
+      align-items: end;
+      translate: -100% 0;
+      &::after { translate: 50% 0; }
+    }
 
     &::after {
       content: '';

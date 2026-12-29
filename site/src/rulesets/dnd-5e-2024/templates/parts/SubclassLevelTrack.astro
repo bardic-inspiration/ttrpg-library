@@ -17,7 +17,7 @@ const track = subclassTrackData(parent, features, ruleset);
 ---
 <div class="subclass-track">
   <p class="subclass-track__title">{track.title}</p>
-  <div class="subclass-track__scroll">
+  <div class="subclass-track__scroll scroll-cue-inline">
     <div class="subclass-track__cells">
       {track.cells.map((cell) => <LevelBadge variant="cell" level={cell.level} kind={cell.kind} href={cell.href} label={cell.href ? cell.label : undefined} />)}
     </div>
@@ -77,6 +77,10 @@ const track = subclassTrackData(parent, features, ruleset);
       color: var(--accent);
       line-height: var(--leading-snug);
       overflow-wrap: break-word;
+    }
+
+    .subclass-track__label:not(:last-child) {
+      padding-inline-end: var(--space-xs);
     }
 
     .subclass-track__label--end {

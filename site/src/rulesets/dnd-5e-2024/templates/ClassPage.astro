@@ -197,7 +197,7 @@ const contents: TocItem[] = [
           <SpellListTabs id={`class-spells-${entry.id}`} label={words.spellList} tabs={spellTabs} />
         </section>
       )}
-      <Callout>
+      <Callout class="class-multiclass">
         <section class="class-section" id={multiclassId}>
           <Heading level={level + 1} class="statblock-heading">{words.multiclassSection}</Heading>
           <RulesText text={s.multiclass} refs={refs} />
@@ -307,6 +307,10 @@ const contents: TocItem[] = [
 
 <style>
   @layer components {
+    :global(.statblock[data-mode='screen'] > .callout.class-multiclass) {
+      padding-block-start: var(--space-xs);
+    }
+
     section.class-section > :global(* + *) {
       margin-block-start: var(--flow-text);
     }

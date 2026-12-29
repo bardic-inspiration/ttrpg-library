@@ -26,7 +26,7 @@ import Count from '#site/components/shared/Count.tsx';
 import Rating from '#site/components/shared/Rating.tsx';
 import RatingInput from '#site/components/shared/RatingInput.tsx';
 import Callout from '#site/components/shared/Callout.tsx';
-import Slider from '#site/components/shared/Slider.tsx';
+import Slider, { markerPosition } from '#site/components/shared/Slider.tsx';
 import RepeatList, { move } from '#site/components/shared/RepeatList.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
 import PageFormDemo from '#site/styleguide/PageFormDemo.tsx';
@@ -409,9 +409,15 @@ describe('the shared components (docs/site/components.md#component-reference)', 
   });
   it('renders a slider: its label, its range input, and its ticks', () => {
     const html = renderToString(h(Slider, { id: 'lvl', label: 'Level', min: 1, max: 20, value: 5, ticks: [1, 10, 20] }));
+    const ticks = [1, 10, 20].map((tick) => `<span style="inset-inline-start:${markerPosition(tick, 1, 20)};">${tick}</span>`).join('');
     expect(html).toBe(
-      '<div class="slider"><label class="slider__label" for="lvl">Level</label><div class="slider__control"><input id="lvl" class="slider__input" type="range" min="1" max="20" value="5"/><div class="slider__ticks" aria-hidden="true"><span>1</span><span>10</span><span>20</span></div></div></div>',
+      `<div class="slider"><label class="slider__label" for="lvl">Level</label><div class="slider__control"><input id="lvl" class="slider__input" type="range" min="1" max="20" value="5"/><div class="slider__ticks" data-numeric="true" aria-hidden="true">${ticks}</div></div></div>`,
     );
+  });
+
+  it('leaves text ticks distributed in their supplied order', () => {
+    const html = renderToString(h(Slider, { id: 'pace', label: 'Pace', min: 0, max: 1, value: 0, ticks: ['Slow', 'Fast'] }));
+    expect(html).toContain('<div class="slider__ticks" aria-hidden="true"><span>Slow</span><span>Fast</span></div>');
   });
 
   it('renders Tabs.astro with hidden tablist, visible panels, and named slots for no-JS and print', async () => {
