@@ -77,7 +77,7 @@ serve. Details of each are in [Component reference](#component-reference).
 | Media | `Media.tsx` | `art`, `thumbnail` | Hero art, card art, map and part thumbnails |
 | DataTable | `DataTable.tsx` | `list`, `static`, `ability-strip` | Library table, rules tables, spell, spawn, and level tables, ability scores |
 | Facts | `Facts.tsx`, `FactsCell.tsx` | `lines`, `tiles` | Stat block lines, hero strips, preview traits, loot parts |
-| Contents | `Contents.astro` | `box`, `rail` | The Contents box, the margin's "On this page", a rules page's side list |
+| Contents | `Contents.astro` | `box`, `foot`, `rail` | The Contents box, the margin's "On this page", a rules page's side list |
 | Volume | `Volume.astro` | `width` `xs`–`xl`; `tone` `type`, `binding`, `rule` | The landing page's shelf of chapters and rules pages |
 | SectionHeading | `SectionHeading.astro` | `page`, `margin`; optional action | Every section title on landing, source, rules, and detail pages |
 | CopyLinkButton | `CopyLinkButton.tsx` | `icon`, `labeled` | Every copy-link control |
@@ -160,23 +160,27 @@ caller styles it.
   `PropertyLine[]`. `lines` is the stat block's definition list; `tiles` is an
   auto-fit grid of cells (hero strips, preview traits, module facts). A tile's value is a
   figure in the display face in the accent, or, past 24 characters, text in
-  the interface face in a wider cell. In a hero's foot the first cell lines up
-  with the title and the last row stretches to the edge. Its children are
+  the interface face in a wider cell. A class strip fits five cells across
+  when space permits. A character's strip shares the label and value rows
+  across each group of cells so wrapped labels keep the values aligned. Its children are
   rows of its own content. It renders from Astro and from Preact alike.
 - **DataTable** (`DataTable.tsx`). The one table, configured by `columns`.
   `layout` picks one of three: `list` is the Library's table (sortable,
   selectable rows, bookmarks, grouping; columns are the registry's
   `ColumnDef`); `static` is a read-only table of `columns` and `rows`, in the
-  markdown tables' box and head, with optional `zebra`, `hover`, `compact`
+  markdown tables' box and head. A visible `caption` also names the scroll
+  region unless a separate `label` is supplied. It accepts `zebra`, `hover`, `compact`
   density, and `scroll` row and box styles, and a `divider` row (one cell across
   the table, on its own background, naming the rows after it), used by rules, spell, spawn,
   level, and calculator tables; `ability-strip` is a creature's or
   character's six scores as a strip of boxes on screen, keeping the plain
   table for print; with `skills` (`AbilityTable`'s `skills` layout, a
   character's page), each box also lists the skills that use its ability,
-  proficiency in bold with a filled dot and Expertise ringed, under a
-  one-line legend, six across, three on a narrower sheet, the dots hidden on a
-  phone. A cell renders by its `kind` through one map in
+  proficiency in bold with a filled dot and Expertise ringed, with a matching
+  legend. The six boxes run three across below `46rem`. A narrow box wraps
+  the skill name and can move the bonus below it, keeping the marks visible.
+  A static link cell can include flags, as a spell table does when its Tags
+  column is hidden. A cell renders by its `kind` through one map in
   `DataTable.tsx` (`text`, `missing`, `flags`, `school`, `rarity`, `die`,
   `cast`, `abbrs`, `link`, `html`), so a new kind of cell is a map entry. A
   static table renders from Astro with no client code. Every table head,
@@ -199,8 +203,10 @@ caller styles it.
   `layout` `grid` (as many columns as fit `--card-min-width`) or `carousel`
   (a `Carousel` named by `label`). Given `cards` (the Library's card data) it
   renders Library cards with their names at heading `level` and bookmarks
-  kept in step with the Collection when `bookmarks` is set; given children,
-  they are its `<li>` items. `narrow` sets the grid's columns to
+  kept in step with the Collection when `bookmarks` is set. An item can
+  supply a separate `nameId` for a repeated card and `referenceLines` of
+  rendered inline Markdown above the card. Given children, they are its
+  `<li>` items. `narrow` sets the grid's columns to
   `--card-narrow-min-width`, so a short set fits one row of a sheet (a
   character's species, background, and subclass).
   With `cycle` and `cards`, the cards are a pool and the collection is one
@@ -241,8 +247,9 @@ caller styles it.
 - **Carousel** (`Carousel.tsx`). One row of items (its children, each an
   `<li>`) that scrolls sideways, snapping to each item's start and swiped on
   touch, at `--carousel-item-width` per item and `--carousel-gap` apart. It's
-  a region named by its `label`, described as a carousel. It has no scrollbar
-  and no buttons. A swipe or an arrow key in the row doesn't page the detail
+  a region named by its `label`, described as a carousel. Its scrollbar
+  is hidden. With `controls`, Previous and Next appear when the row
+  overflows. A swipe or an arrow key in the row doesn't page the detail
   page's set. A module's preset characters use it
   ([Parts](../site/templates.md#parts)).
 - **Buttons** (`Button.tsx`). A fixed set
@@ -297,8 +304,10 @@ caller styles it.
   optional `valueText`, optional `ticks` marks, and optional `markers`: each a
   triangle and a short label in a row above the track, centered on the thumb's
   position at its value (`markerPosition`, inset half of `--slider-thumb-size`
-  at either end) and hidden from assistive technology. Styled with `--slider-*`
-  and taking the enclosing `--accent`. `ClassProgression` uses it.
+  at either end) and hidden from assistive technology. Numeric ticks use the
+  same position calculation. Text ticks spread across the track in order.
+  A character's `ClassProgression` supplies a separate button to return
+  to the marked level.
 - **RepeatList** (`RepeatList.tsx`). An ordered list of editable items: `items`,
   `render(item)` for its fields, `summary(item)` for its line, `onChange`, and `create` for the add button.
   Each item is a `Details` whose summary is the item's line, so a collapsed item reads as it prints; the
@@ -401,6 +410,7 @@ caller styles it.
 - **Number field** (`NumberField.tsx`). A label (or a `shortLabel` shown in its place, with the label kept as the accessible name) and a boxed whole-number
   input (`type="number"`) held to a `min` and `max`, reporting each valid entry
   at once, held to the range: below it is the minimum, above it the maximum.
+  With `steppers`, the browser's increment and decrement controls stay visible.
   Text that holds no number reports nothing. The box shows what was typed until
   focus leaves it, then the value in force. Dragging the label or the box up or
   down scrubs the value (a press that doesn't move still focuses the box); on touch
@@ -413,7 +423,9 @@ caller styles it.
   printed numbers share ([`Scrub`](../site/create.md#page-forms)).
 - **Popover** (`Popover.tsx`). A button (`aria-expanded`, `aria-controls`,
   `data-active` while its setting is in force) that opens a `Floating` panel
-  named by its `label`, which heads it as a small uppercase label. Escape
+  named by its `label`, which heads it as a small uppercase label. The panel
+  opens below the button by default. `placement` passes the floating panel's
+  other placement choices through. Escape
   returns focus to its button, and a click outside closes it. Changing a
   value inside keeps it open, unless its content takes `children` as a
   function and calls the `close` it's given, which closes it and returns
@@ -475,7 +487,8 @@ caller styles it.
   ([Source pages](../site/landing.md#source-pages)).
 - **Contents** (`Contents.astro`), the one in-page table of contents, from
   `items`. `box`: the page's structured summary, its title a Label, its
-  chips Chips and its levels LevelBadges
+  chips Chips and its levels LevelBadges. With `disclosure`, the box opens
+  from a native summary before a detail page's body
   ([Accordion pages](../site/rules.md#accordion-pages)). `foot`: one run of links
   across a hero's foot, a list-layout rules page's contents. `rail`: the list of links
   down a rule that the detail margin's "On this page" and a rules page's side
@@ -512,9 +525,9 @@ caller styles it.
   ([User library](../site/user-library.md#the-page)): the type swatch and name
   (a link, or a button when the caller passes `onOpen`) with a line under them, a status (usually a `Tag`), and actions at
   the right in `--entry-row-ledger-status` and `--entry-row-ledger-actions`
-  columns, with any panel the caller passes under the row. Narrower than
-  `40rem`, the status goes under the line and the actions span the rows at the
-  right. `ref` is an object a part
+  columns, with any panel the caller passes under the row. In a narrow
+  layout the name and metadata can wrap across the full row, followed
+  by status and actions. The panel always comes last. `ref` is an object a part
   refers to: an optional thumbnail and a line of inline Markdown, in a
   `RowList` of `variant="ref"` (`entry-rows--ref`), as a roster, a hook, a
   map part, and a spawn-table cell show them. `option` is a listbox row
@@ -522,17 +535,19 @@ caller styles it.
   query's match underlined, its key line at the right, and the active one
   inverted (`--search-selected-*`): the header search's suggestions and
   Recent Searches' results.
-- **Rating** (`Rating.tsx`). A mean out of five stars, computed elsewhere
-  (`site/src/lib/reviews/summary.ts`). `compact`: a star in `--rating-star`, the
+- **Rating** (`Rating.tsx`). An individual review supplies a whole-star
+  `value`. A summary supplies its `mean` out of five and an optional `count`,
+  computed in `site/src/lib/reviews/summary.ts`. `compact`: a star in `--rating-star`, the
   mean to one decimal, and the count in muted ink. `large`: five filled and
   outline stars, rounded to the nearest whole star, with its text beside it
   when `label` is set. A null mean is a muted dash with a `title`. Each form
   carries its text name for assistive technology ("4.2 out of 5, 5 reviews")
   and hides the glyphs.
-- **Rating input** (`RatingInput.tsx`). A named `role="group"` of five
-  `aria-pressed` buttons, each `--rating-input-size` square, the stars filled
-  up to the value. Click sets the value; the arrow keys move it between one
-  and five.
+- **Rating input** (`RatingInput.tsx`). A visibly labeled `role="group"` of
+  five `aria-pressed` buttons, each `--rating-input-size` square. Click or
+  arrow keys choose the value from one to five. Pointer hover previews a
+  rating until the pointer leaves, keeping the pressed state and keyboard
+  tab stop on the chosen value.
 - **Dialog** (`Dialog.tsx`). The one modal base, a `<dialog>` over the ink
   scrim, named by its heading (`labelledBy`) or a `label`. `placement` is
   `center` (the caller's own markup, as Recent Searches draws it
