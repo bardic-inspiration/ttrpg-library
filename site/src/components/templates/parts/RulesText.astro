@@ -91,10 +91,10 @@ if (directives || lists) {
           ))}
         </Timeline>
       ) : view.kind === 'preview-list' ? (
-        <>
+        <div class="rules-text__preview">
           <PreviewList client:load items={view.items} config={previewListConfig(view.noun, false, undefined, view.noun)} base={url()} sourceLabel="" />
           <noscript><Fragment set:html={view.html} /></noscript>
-        </>
+        </div>
       ) : (
         <Callout variant="note" title={view.title}>
           <Fragment set:html={view.html} />

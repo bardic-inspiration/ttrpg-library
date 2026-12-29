@@ -114,6 +114,36 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     expect(cards).toEqual(['Goblin Warren-King', 'Goblin Hexer']);
   });
 
+  it('keeps every repeated count with the matching card and link-only creatures in the list', async () => {
+    const changed = structuredClone(court);
+    const { parts } = changed.entry.stats as { parts: Part[] };
+    const roster = parts.find((part) => part.part === 'roster')!;
+    roster.creatures.push({ ref: 'creature/goblin-warren-king', count: 2, show: 'card' });
+    const body = section(await render(changed), 'roster');
+    const [list, row] = body.split('<ul class="carousel__track">');
+    expect(list).toContain('1 × <a class="ref-link" href="/dnd-5e-2024/creature/goblin-boss/">Goblin Boss</a>');
+    const groups = row!.split('</article>');
+    expect(groups).toHaveLength(3);
+    expect(textOf(groups[0]!)).toContain('1 × Goblin Warren-King 2 × Goblin Warren-King');
+    expect(textOf(groups[0]!)).not.toContain('Goblin Hexer');
+    expect(textOf(groups[1]!)).toContain('1 × Goblin Hexer');
+    expect(textOf(section(await render(changed, 'print'), 'roster'))).toContain('2 × Goblin Warren-King');
+  });
+
+  it('omits a matching stage number only alongside its marker and keeps titles intact on paper', async () => {
+    const changed = structuredClone(court);
+    const { parts } = changed.entry.stats as { parts: Part[] };
+    const stages = parts.find((part) => part.part === 'sequence')!.stages!;
+    stages[0]!.name = '1. The Audience';
+    stages[1]!.name = '3. The Brawl';
+    stages[2]!.name = '3.5 miles';
+    const body = section(await render(changed), 'sequence');
+    expect(body).toContain('>The Audience</h4>');
+    expect(body).toContain('>3. The Brawl</h4>');
+    expect(body).toContain('>3.5 miles</h4>');
+    expect(section(await render(changed, 'print'), 'sequence')).toContain('>1. The Audience</h4>');
+  });
+
   it('runs the structured sequence: the trigger, each stage with its loop and transition, then victory', () => {
     const sequence = textOf(section(html, 'sequence'));
     const order = ['Trigger. The party steps', 'The Audience', 'The king demands tribute', 'Transition. Steel is drawn', 'The Brawl', 'The Flight', 'Victory. The king is caught'];

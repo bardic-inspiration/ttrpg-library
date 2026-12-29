@@ -9,10 +9,14 @@ import RulesText from '#site/components/templates/parts/RulesText.astro';
 interface Props {
   stage: { name: string; loop: string; transition?: string | undefined };
   context: ArrangementContext;
+  /** The number displayed beside this title on a timeline. */
+  number?: number;
 }
 
-const { stage, context } = Astro.props;
+const { stage, context, number } = Astro.props;
+const prefix = /^(\d+)\.\s+(?=\S)/.exec(stage.name);
+const title = prefix && prefix[1] === String(number) ? stage.name.slice(prefix[0].length) : stage.name;
 ---
-<Heading level={context.level + 1} class="statblock-heading statblock-heading--nested">{stage.name}</Heading>
+<Heading level={context.level + 1} class="statblock-heading statblock-heading--nested">{title}</Heading>
 <RulesText text={stage.loop} refs={context.refs} />
 {stage.transition !== undefined && <RulesText label={sayText('part.transition')} text={stage.transition} refs={context.refs} />}

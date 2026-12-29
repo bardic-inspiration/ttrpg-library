@@ -7,6 +7,7 @@
 // item, and the gallery owns only the arrangement.
 import type { ComponentChildren } from 'preact';
 import Card from './Card.tsx';
+import EntryRow, { RowList } from './EntryRow.tsx';
 import CardCycle from './CardCycle.tsx';
 import Carousel from './Carousel.tsx';
 import { phraseBook } from '#site/lib/data/phrases.ts';
@@ -15,6 +16,9 @@ import { collectionKey } from '#site/lib/collection/store.ts';
 import { collect } from '#site/lib/collection/view.ts';
 import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
 import './card.css';
+
+/** An arrangement can put its linked reference lines (rendered inline Markdown) above their card. */
+type GalleryItem = EntryCardData & { referenceLines?: string[] };
 
 export interface CardGalleryProps {
   layout?: 'grid' | 'carousel';
@@ -25,7 +29,7 @@ export interface CardGalleryProps {
   /** The cards' name heading level, with `cards`. */
   level?: number;
   /** The Library's card data to show as Library cards. */
-  cards?: EntryCardData[];
+  cards?: GalleryItem[];
   /** Whether those cards have bookmarks; a static copy, as a preview fragment is, has none. */
   bookmarks?: boolean;
   /** With `cycle`, where the row sits: `left` (the default is `center`) or `right`; a phone's single card is always centered. */
@@ -43,12 +47,17 @@ export interface CardGalleryProps {
   children?: ComponentChildren;
 }
 
-function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; level: number; bookmarks: boolean }) {
+function LibraryItems({ cards, level, bookmarks }: { cards: GalleryItem[]; level: number; bookmarks: boolean }) {
   const collected = new Set(useCollection());
   return (
     <>
-      {cards.map((card) => (
-        <li key={card.record.url}>
+      {cards.map(({ referenceLines, ...card }) => (
+        <li key={card.record.url} class={referenceLines?.length ? 'card-with-refs' : undefined}>
+          {referenceLines && referenceLines.length > 0 && (
+            <RowList variant="ref">
+              {referenceLines.map((html, index) => <EntryRow key={index} variant="ref" html={html} />)}
+            </RowList>
+          )}
           <Card
             {...card}
             book={phraseBook(card.record.ruleset)}

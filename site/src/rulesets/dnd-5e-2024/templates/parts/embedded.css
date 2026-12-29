@@ -6,7 +6,8 @@
     border-block-start: var(--border-width) solid var(--statblock-rule-color);
   }
 
-  .statblock[data-mode='screen'] .embedded-statblock {
+  .statblock[data-mode='screen'] .embedded-statblock,
+  .part-card > .statblock[data-mode='screen'] {
     --ability-box-bg: var(--color-sheet);
     background: var(--color-sheet-raised);
     border: var(--border-width) solid var(--color-rule);

@@ -103,6 +103,10 @@ const cardContext: ArrangementContext = { ...context, nested: true };
       gap: var(--space-xs);
     }
 
+    :global(.feature-timeline.module-timeline) {
+      --feature-title-size: var(--statblock-screen-heading-size);
+    }
+
     /* A part's heading on the timeline reads as a feature card's title, with no rule under it. */
     :global(.statblock[data-mode='screen'] .module-timeline .feature-timeline__card > .part > .statblock-heading) {
       font-size: var(--feature-title-size);

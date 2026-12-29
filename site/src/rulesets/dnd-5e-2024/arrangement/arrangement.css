@@ -1,4 +1,6 @@
 /* Parts' shared pieces (docs/site/templates.md#parts). */
+@import '../templates/parts/embedded.css';
+
 @layer components {
   .part-ref {
     display: inline-flex;
@@ -7,8 +9,23 @@
     align-items: center;
   }
 
-  /* A card is its target's own stat block, framed apart from the arrangement around it. */
-  .part-card .statblock {
+  .part-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .part-gallery {
+    min-inline-size: 0;
+  }
+
+  .statblock[data-mode='screen'] .part .rules-text a.ref-link {
+    text-decoration-line: underline;
+  }
+
+  .part-card > .statblock[data-mode='screen'] > .statblock-header .statblock-header__name {
+    font-size: var(--statblock-screen-subheading-size);
+  }
+
+  .part-card > .statblock:not([data-mode='screen']) {
     max-inline-size: none;
     border-inline: var(--border-width) solid var(--statblock-rule-color);
   }

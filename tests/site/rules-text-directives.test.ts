@@ -99,6 +99,15 @@ describe('RulesText directives and the list default (docs/content-model.md#direc
     expect(off).not.toContain('astro-island');
   });
 
+  it('keeps each of two adjacent preview lists with its own fallback', async () => {
+    const list = (item: string) => `:::preview-list noun="anomaly"\n| Anomaly | Symptom |\n|---|---|\n| ${item} | A short line. |\n:::`;
+    const html = await render([list('Rain'), list('Wind')].join('\n\n'), { refs: screen, directives: true });
+    const groups = [...html.matchAll(/<div class="rules-text__preview"[^>]*>([\s\S]*?)<noscript>([\s\S]*?)<\/noscript>\s*<\/div>/g)];
+    expect(groups.map((group) => group[1]!.includes('<astro-island'))).toEqual([true, true]);
+    expect(groups[0]![2]).toContain('Rain');
+    expect(groups[1]![2]).toContain('Wind');
+  });
+
   it('renders :::preview-list as its table in an embedded template, which opens no preview of its own', async () => {
     const text = ':::preview-list noun="anomaly"\n| Anomaly | Symptom |\n|---|---|\n| The Short Dash | A dash prints short. |\n:::';
     const html = await render(text, { refs: screen, directives: true, embedded: true });

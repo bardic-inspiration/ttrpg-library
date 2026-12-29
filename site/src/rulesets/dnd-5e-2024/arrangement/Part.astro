@@ -2,7 +2,7 @@
 // One part (docs/site/templates.md#parts, docs/content-model.md#arrangements) by its shared component,
 // under its heading, so every arrangement reads alike, with its anchor when the page lists it in a
 // summary.
-import { listedRef, partHeading, refView, type ArrangementContext, type PartRef } from '../lib/arrangement.ts';
+import { libraryCard, listedRef, partHeading, refView, type ArrangementContext, type PartRef } from '../lib/arrangement.ts';
 import type { Part } from '#rulesets/dnd-5e-2024/types.ts';
 import Heading from '#site/components/templates/parts/Heading.tsx';
 import ArrangementPart from './ArrangementPart.astro';
@@ -17,7 +17,7 @@ interface Props {
   part: Part;
   context: ArrangementContext;
   id?: string | undefined;
-  /** A creature part's label, from `creaturePartLabels`. */
+  /** A roster's, map's or hook's display label, independent of the section id. */
   label?: string | undefined;
 }
 
@@ -25,6 +25,8 @@ const { part, context, id, label } = Astro.props;
 const heading = partHeading(part, context.arrangement, label);
 /** The refs whose line says more than their Library card would. */
 const listed = (refs: PartRef[]) => refs.filter((ref) => listedRef(ref, context));
+const roster = part.part === 'roster' ? part.creatures.map(refView) : [];
+const standalone = roster.filter((view) => !libraryCard(view, context));
 ---
 <section class="part flow" data-part={part.part} id={id}>
   {heading !== undefined && <Heading level={context.level} class="statblock-heading">{heading}</Heading>}
@@ -34,8 +36,8 @@ const listed = (refs: PartRef[]) => refs.filter((ref) => listedRef(ref, context)
     <TextPart text={part.text} kind={part.part} readAloud context={context} />
   ) : part.part === 'roster' ? (
     <>
-      {listed(part.creatures).length > 0 && <PartRefs views={listed(part.creatures).map(refView)} context={context} />}
-      <PartCards part={part} context={context} />
+      {standalone.length > 0 && <PartRefs views={standalone} context={context} />}
+      <PartCards part={part} context={context} roster={roster.filter((view) => libraryCard(view, context))} />
     </>
   ) : part.part === 'spawn-table' ? (
     <SpawnTablePart roll={part.roll} rows={part.rows} context={context} />

@@ -19,6 +19,22 @@
     --card-min-width: var(--card-narrow-min-width);
   }
 
+  /* Keep a roster's count and any repeated references with their card when the row scrolls. */
+  .card-with-refs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--flow-text);
+
+    & > .entry-rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & > .card {
+      flex: 1;
+      block-size: auto;
+    }
+  }
+
   .card {
     display: flex;
     flex-direction: column;

@@ -3,22 +3,35 @@ import './arrangement.css';
 // The cards a part shows after it (docs/site/templates.md#parts): each ref shown as a card embeds
 // its target's type template, one heading level below the part's, in the page's mode. Where the
 // part shows the Library's cards, its cards and thumbnails are those instead (CardGallery).
-import { partCards, type ArrangementContext } from '../lib/arrangement.ts';
+import { partCards, type ArrangementContext, type PartRefView } from '../lib/arrangement.ts';
 import type { Part } from '#rulesets/dnd-5e-2024/types.ts';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import CardGallery from '#site/components/shared/CardGallery.tsx';
+import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
+import { entryKey } from '#lib/refs.ts';
 import { partGallery } from '#site/lib/gallery/entry-card.ts';
 
 interface Props {
   part: Part;
   context: ArrangementContext;
+  /** Every roster count, even when two lines share one card. */
+  roster?: PartRefView[];
 }
 
-const { part, context } = Astro.props;
+const { part, context, roster = [] } = Astro.props;
 const cards = partCards(part, context).flatMap((view) => context.shown.get(view.entry) ?? []);
+const gallery = context.libraryCards && cards.length > 0 ? partGallery(cards, context) : undefined;
+if (gallery && roster.length > 0) {
+  gallery.cards = gallery.cards.map((card, index) => ({
+    ...card,
+    referenceLines: roster.filter((view) => view.entry === entryKey(cards[index]!.entry)).map((view) => renderInlineMarkdown(view.line, context.refs)),
+  }));
+}
 ---
-{cards.length > 0 && context.libraryCards ? (
-  context.libraryCards.bookmarks ? <CardGallery client:visible {...partGallery(cards, context)} bookmarks /> : <CardGallery {...partGallery(cards, context)} />
+{gallery && context.libraryCards ? (
+  <div class="part-gallery">
+    {context.libraryCards.bookmarks ? <CardGallery client:visible {...gallery} bookmarks /> : <CardGallery {...gallery} />}
+  </div>
 ) : cards.length > 0 && (
   <CardGallery class="part-cards">
     {cards.map((loaded) => (
@@ -41,12 +54,3 @@ const cards = partCards(part, context).flatMap((view) => context.shown.get(view.
     ))}
   </CardGallery>
 )}
-
-<style>
-  @layer components {
-    /* A template's cards are wide, so they take one column. */
-    :global(.part-cards) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>
