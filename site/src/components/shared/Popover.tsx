@@ -3,7 +3,7 @@
 // and leaves focus where the reader put it.
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import Floating from './Floating.tsx';
+import Floating, { type FloatingProps } from './Floating.tsx';
 
 export interface PopoverProps {
   id: string;
@@ -14,6 +14,8 @@ export interface PopoverProps {
   buttonClass: string;
   /** A class for the panel, such as a named layout. */
   panelClass?: string;
+  /** By default the panel sits below its button. A long list can use the side with more room. */
+  placement?: FloatingProps['placement'];
   /** Whether the button shows as active: its setting is in force. */
   active?: boolean;
   /** The button's content. */
@@ -23,7 +25,7 @@ export interface PopoverProps {
 }
 
 /** A button and its popover. Changing a value inside keeps it open, unless the content closes it. */
-export default function Popover({ id, label, class: wrapper, buttonClass, panelClass, active, trigger, children }: PopoverProps) {
+export default function Popover({ id, label, class: wrapper, buttonClass, panelClass, placement = 'below', active, trigger, children }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const byKey = useRef(false);
@@ -53,6 +55,7 @@ export default function Popover({ id, label, class: wrapper, buttonClass, panelC
       <Floating
         id={popoverId}
         anchor={button}
+        placement={placement}
         open={open}
         trigger="click"
         topLayer

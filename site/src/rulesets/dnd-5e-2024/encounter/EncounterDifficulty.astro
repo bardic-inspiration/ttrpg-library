@@ -16,10 +16,12 @@ interface Props {
 }
 
 const { stats, derived, characters } = Astro.props;
+const { fallback, persistent } = difficultyLines(stats, derived);
 ---
 <section class="encounter-difficulty" aria-labelledby="difficulty-heading">
   <SectionHeading id="difficulty-heading" title="Difficulty" />
-  <Facts lines={difficultyLines(stats, derived)} />
+  <Facts class="encounter-difficulty__fallback" lines={fallback} />
+  <Facts lines={persistent} />
   <DifficultyCalculator client:load {...calculatorProps(derived, stats, characters)} />
 </section>
 
@@ -30,6 +32,9 @@ const { stats, derived, characters } = Astro.props;
       /* The column takes the section's width, never its content's: a long line wraps inside it. */
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-s);
+    }
+    .encounter-difficulty:has(:global(.calculator)) > :global(.encounter-difficulty__fallback) {
+      display: none;
     }
   }
 </style>

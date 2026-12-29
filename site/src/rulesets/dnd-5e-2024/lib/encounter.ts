@@ -24,15 +24,17 @@ export function environmentText(stats: EncounterStats | undefined, derived: Deri
   return note ? sayText('encounter.multiplierWithNote', { multiplier, note }) : sayText('encounter.multiplier', { multiplier });
 }
 
-/** The section's lines without JavaScript: the encounter's total XP, its base XP and E when set. */
-export function difficultyLines(stats: EncounterStats, derived: DerivedEncounter): PropertyLine[] {
+/** The calculator repeats the total and environment once mounted. Base XP always stays in the facts. */
+export function difficultyLines(stats: EncounterStats, derived: DerivedEncounter): { fallback: PropertyLine[]; persistent: PropertyLine[] } {
   const { min, max } = derived.xp;
   const xp = sayText('encounter.xp', { xp: formatXp([min, max]) });
-  return [
-    { label: 'XP', value: xp },
-    ...(stats.baseXp !== undefined ? [{ label: 'Base XP', value: sayText('encounter.baseXp', { xp: formatXp(stats.baseXp) }) }] : []),
-    ...(stats.environment ? [{ label: 'Environment', value: environmentText(stats, derived) }] : []),
-  ];
+  return {
+    fallback: [
+      { label: 'XP', value: xp },
+      ...(stats.environment ? [{ label: 'Environment', value: environmentText(stats, derived) }] : []),
+    ],
+    persistent: stats.baseXp !== undefined ? [{ label: 'Base XP', value: sayText('encounter.baseXp', { xp: formatXp(stats.baseXp) }) }] : [],
+  };
 }
 
 /** The library's characters, by name, as the party can take them: each one's total level. */

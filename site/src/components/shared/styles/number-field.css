@@ -28,14 +28,7 @@
 
       box-sizing: border-box;
       inline-size: var(--number-field-width);
-      appearance: textfield;
       cursor: inherit;
-
-      &::-webkit-inner-spin-button,
-      &::-webkit-outer-spin-button {
-        appearance: none;
-        margin: 0;
-      }
 
       block-size: var(--filter-button-height);
       padding-inline: var(--space-2xs);
@@ -45,6 +38,20 @@
       color: var(--control-text);
       font: inherit;
       text-align: center;
+    }
+    &:not([data-steppers]) input {
+      appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+    }
+
+    &[data-steppers] input::-webkit-inner-spin-button {
+      opacity: 1;
+      cursor: pointer;
     }
   }
 }
