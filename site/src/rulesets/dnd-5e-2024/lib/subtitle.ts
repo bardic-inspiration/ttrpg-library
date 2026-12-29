@@ -8,7 +8,7 @@ import { classLevels } from './character.ts';
 import { sizeTypeLine } from './creature.ts';
 import { featHeading } from './feat.ts';
 import { formatTitle } from '#lib/format.ts';
-import { subtitleLine } from './item.ts';
+import { subtitleLine, withEquipmentNames } from './item.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import { renderInlineMarkdown } from '#site/lib/entries/markdown.ts';
 import { baseLookup } from '#site/lib/rules/data.ts';
@@ -54,7 +54,7 @@ export function entrySubtitle(
     case 'spell-card':
       return plainMarkdown(levelLine(s as SpellStats), names, entry.ruleset);
     case 'item-card':
-      return subtitleLine(s as ItemStats, baseLookup(rules), omit);
+      return subtitleLine(s as ItemStats, withEquipmentNames(baseLookup(rules), names), omit);
     case 'feat-card':
       return plainMarkdown(featHeading(s as FeatStats), names, entry.ruleset);
     case 'equipment-card': {

@@ -15,6 +15,7 @@ import { loadLookupEntries } from '#site/lib/create/lookups.ts';
 import { loadRules } from '#site/lib/rules/data.ts';
 import { lookupEntries, lookupsFrom } from '#site/lib/rules/lookups.ts';
 import { templateFor } from '#site/lib/entries/template.ts';
+import { entrySubtitle } from '#site/rulesets/dnd-5e-2024/lib/subtitle.ts';
 import type { StatBlockName } from '#site/rulesets/dnd-5e-2024/lib/stat-block-configs.ts';
 import { createContainer } from '#tests/support/container.ts';
 
@@ -34,6 +35,8 @@ const FIXTURES = [
   ['creature', 'troll'],
   ['spell', 'fireball'],
   ['item', 'vorpal-sword'],
+  ['item', 'ashwood-stake'],
+  ['item', 'wand-of-coffin-nails'],
   ['item', 'figurine-of-wondrous-power'], // embedded stat blocks
   ['item', 'weapon-1-2-or-3'], // rarity variants
 ] as const;
@@ -60,6 +63,37 @@ describe('StatBlockView', () => {
     const html = renderToString(h(StatBlockView, { template: 'item-card', entry, derived, refs: { names, ruleset: entry.ruleset, paths }, lookups, module }));
     const without = renderToString(h(StatBlockView, { template: 'item-card', entry, derived, refs: { names, ruleset: entry.ruleset, paths }, lookups: { base: () => undefined, equipmentGroup: () => undefined }, module }));
     expect(html).not.toBe(without);
+  });
+
+  it('resolves a base equipment entry outside the rules primitives in both the subtitle and the linked header', () => {
+    const { entry, derived } = find('item', 'ashwood-stake');
+    const target = find('equipment', 'wooden-stake').entry;
+    expect(entrySubtitle(entry, 'item-card', names, rules)).toContain(target.name);
+    const html = renderToString(h(StatBlockView, { template: 'item-card', entry, derived, refs: { names, ruleset: entry.ruleset, paths }, lookups, module }));
+    expect(html).toContain(`/equipment/${target.id}/">${target.name}</a>`);
+  });
+
+  it.each(['screen', 'print', 'capture'] as const)('keeps each spell’s costs and modifiers, with charges before the effect in %s', (mode) => {
+    const { entry, derived } = find('item', 'wand-of-coffin-nails');
+    const html = renderToString(h(StatBlockView, { template: 'item-card', entry, derived, refs: { names, ruleset: entry.ruleset, paths }, mode, lookups, module }));
+    expect(html.indexOf('<dl')).toBeGreaterThan(0);
+    expect(html.indexOf('<dl')).toBeLessThan(html.indexOf('class="rules-text"'));
+    expect(html).toMatch(/2 charges; \+7 to hit/);
+    expect(html).toMatch(/4 charges; save DC 15/);
+    expect(html.match(/\/spell\/stake-of-dawn\//g)).toHaveLength(2);
+    expect(html.match(/\/spell\/coffin-nail\//g)).toHaveLength(2);
+    expect(html.includes('<details')).toBe(mode === 'screen');
+    expect(html).not.toMatch(/<details\b[^>]*\bopen\b/);
+  });
+
+  it('keeps the whole spell list expanded for partial links and plain text spells', () => {
+    const { entry, derived } = find('item', 'wand-of-coffin-nails');
+    for (const spell of ['Unlinked', { ref: 'spell/coffin-nail' }]) {
+      const stats = { ...entry.stats, effect: '{ref:spell/stake-of-dawn}', spells: [{ spell: { ref: 'spell/stake-of-dawn' } }, { spell, saveDc: 15 }] };
+      const html = renderToString(h(StatBlockView, { template: 'item-card', entry: { ...entry, stats }, derived, refs: { names, ruleset: entry.ruleset, paths }, lookups, module }));
+      expect(html).not.toContain('<details');
+      expect(html).toContain('save DC 15');
+    }
   });
 
   it('fetches the lookups file once and reads it as the build does', async () => {

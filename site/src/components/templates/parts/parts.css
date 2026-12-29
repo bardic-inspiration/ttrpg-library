@@ -22,6 +22,10 @@
     margin-block-start: var(--flow-line);
   }
 
+  .statblock[data-mode='screen'] .action-list__item + .action-list__item {
+    margin-block-start: var(--flow-text);
+  }
+
   .ref-list .ref-list__heading {
     margin-block-end: var(--flow-line);
   }
@@ -45,6 +49,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
+  }
+
+  .ability-legend__item[data-proficiency='expertise'] .ability-strip__pip {
+    margin-inline: calc(2 * var(--border-width-strong));
   }
 
   .ability-legend__save {

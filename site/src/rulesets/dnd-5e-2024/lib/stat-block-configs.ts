@@ -36,7 +36,7 @@ import {
 import { genericLines } from '#site/lib/entries/generic.ts';
 import { present, whenPresent } from '#site/lib/entries/display.ts';
 import { FEAT_BENEFITS_INTRO, FEAT_REPEATABLE, featHeading } from './feat.ts';
-import { chargesLine, spellLine, subtitleMarkdown } from './item.ts';
+import { chargesLine, effectLinksSpells, spellLine, subtitleMarkdown, withEquipmentNames } from './item.ts';
 import type { Entry } from '#site/lib/data/library.ts';
 import type { TextRefs } from '#site/lib/entries/markdown.ts';
 import type { Lookups } from '#site/lib/rules/lookups.ts';
@@ -194,9 +194,8 @@ const spell: StatBlockConfig = {
 const item: StatBlockConfig = {
   block: (ctx) => ({ name: `${ctx.entry.name} magic item`, type: 'item', rarity: stats<ItemStats>(ctx).rarity }),
   // The base item's targets link to their anchors on the equipment pages.
-  subtitle: (ctx) => ({ markdown: subtitleMarkdown(stats<ItemStats>(ctx), ctx.lookups.base), refs: ctx.refs }),
+  subtitle: (ctx) => ({ markdown: subtitleMarkdown(stats<ItemStats>(ctx), withEquipmentNames(ctx.lookups.base, ctx.names)), refs: ctx.refs }),
   parts: [
-    { part: 'rules-text', props: (ctx) => ({ text: stats<ItemStats>(ctx).effect, refs: ctx.refs }) },
     {
       part: 'facts',
       props: (ctx) => {
@@ -213,6 +212,7 @@ const item: StatBlockConfig = {
         return present(chargesLine(s)) || present(s.cursed);
       },
     },
+    { part: 'rules-text', props: (ctx) => ({ text: stats<ItemStats>(ctx).effect, refs: ctx.refs }) },
     {
       part: 'rules-text',
       when: (ctx) => present(stats<ItemStats>(ctx).charges?.depletion),
@@ -223,6 +223,7 @@ const item: StatBlockConfig = {
       when: (ctx) => present(stats<ItemStats>(ctx).spells),
       props: (ctx) => ({
         title: 'Spells',
+        collapsible: ctx.mode === 'screen' && effectLinksSpells(stats<ItemStats>(ctx)),
         level: ctx.level + 1,
         refs: ctx.refs,
         items: stats<ItemStats>(ctx).spells!.map((entry) => spellLine(entry, ctx.names)),

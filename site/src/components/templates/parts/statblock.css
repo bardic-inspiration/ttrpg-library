@@ -78,8 +78,9 @@
       break-inside: avoid;
     }
 
-    & > .action-list {
-      margin-block-start: var(--space-m);
+    & > .action-list,
+    & > .ref-list {
+      margin-block-start: var(--flow-block);
     }
   }
 
