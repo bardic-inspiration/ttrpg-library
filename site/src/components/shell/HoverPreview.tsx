@@ -97,7 +97,11 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     pending.current = null;
     const prev = openRef.current;
     setOpen(null);
-    if (refocus && prev?.mode === 'dialog' && prev.anchor.isConnected) prev.anchor.focus({ preventScroll: true });
+    if (refocus && prev?.mode === 'dialog' && prev.anchor.isConnected) {
+      prev.anchor.focus({ preventScroll: true });
+      // Reflow can move the link beyond the viewport. Leave a visible link where it is.
+      prev.anchor.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
   };
 
   const resolveTarget = async (target: PreviewTarget): Promise<RuleContent | EntryContent | undefined> => {

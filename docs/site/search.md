@@ -77,7 +77,8 @@ preview (`components/shell/HoverPreview.tsx`, logic in
   preview.
 - **Click or tap** on a rule link opens the preview as a non-modal dialog
   (`role="dialog"`), moving focus into it. Close, Escape or clicking outside
-  dismisses it and restores focus to the original link if still present.
+  dismisses it and restores focus to the original link if still present,
+  scrolling just enough to reveal it if the layout has moved it off screen.
   Hovering another link while the clicked rule loads keeps the click in control.
   A dismissed request cannot reopen the dialog. Following a nested rule link
   replaces the content and adds "← Back to <rule>". In either direction the

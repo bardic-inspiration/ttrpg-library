@@ -209,6 +209,17 @@ describe('the click dialog', () => {
     expect(document.activeElement).toBe(link);
   });
 
+  it('reveals the original link on Escape if resizing has moved it out of sight', async () => {
+    const reveal = vi.fn();
+    link.scrollIntoView = reveal;
+    await click(link);
+    vi.spyOn(link, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, window.innerHeight + 300, 100, 20));
+    await act(() => void window.dispatchEvent(new Event('resize')));
+    await act(() => void panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(document.activeElement).toBe(link);
+    expect(reveal).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+  });
+
   it('moves with its link when the page scrolls', async () => {
     const rect = (bottom: number) => ({ top: bottom - 20, bottom, left: 40, right: 140, width: 100, height: 20, x: 40, y: bottom - 20, toJSON() {} }) as DOMRect;
     const spy = vi.spyOn(link, 'getBoundingClientRect').mockReturnValue(rect(100));
