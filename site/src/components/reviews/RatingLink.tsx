@@ -13,7 +13,7 @@ export default function RatingLink({ entryKey }: { entryKey: string }) {
       variant="link"
       class="entry-detail__rating"
       href="#reviews"
-      aria-label={summary?.count ? ratingText(summary.mean, summary.count) : undefined}
+      title={summary?.count ? ratingText(summary.mean, summary.count) : undefined}
     >
       {summary && summary.count > 0 && <span class="rating__star" data-filled="" aria-hidden="true">★</span>}
       <span class="entry-detail__rating-label">

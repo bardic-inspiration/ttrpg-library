@@ -73,6 +73,16 @@ describe('rating link', () => {
     expect(before.textContent).not.toBe(link());
   });
 
+  it('keeps the visible mean and count together in the accessible name for voice control', async () => {
+    await signIn('pip');
+    await mount();
+    await post(4, text);
+    const anchor = root.querySelector<HTMLAnchorElement>('.entry-detail__rating')!;
+    const visible = anchor.querySelector(':not([aria-hidden])')!.textContent!.trim();
+    expect(visible).toContain('4.0');
+    expect(anchor.getAttribute('aria-label') ?? anchor.textContent).toContain(visible);
+  });
+
   it('links to the section', async () => {
     await act(async () => render(h(RatingLink, { entryKey: key }), root));
     await flush();
