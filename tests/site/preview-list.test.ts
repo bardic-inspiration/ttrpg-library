@@ -357,6 +357,25 @@ describe('PreviewList', () => {
     expect(scrollSpy).toHaveBeenCalled();
   });
 
+  it('resolves encoded embedded-list nouns on arrival and later hashes, ignoring malformed escapes', async () => {
+    const type = 'called shot';
+    const items = [{ ...conditions[0]!, id: 'disarm', name: 'Disarm' }, { ...conditions[1]!, id: 'blind', name: 'Blind' }];
+    history.replaceState(null, '', '#called%20shot-disarm');
+    await act(() => {
+      render(h(PreviewList, { items, config: { ...config, type }, base: '/', sourceLabel: '', modal: true }), root);
+    });
+    expect(paneName()).toBe('Disarm');
+    await key(pane()!, 'Escape');
+    const arrive = (hash: string) => act(() => {
+      history.replaceState(null, '', hash);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await arrive('#called%shot-blind');
+    expect(pane()).toBeNull();
+    await arrive('#called%20shot-blind');
+    expect(paneName()).toBe('Blind');
+  });
+
   it('opens a modal dialog over a list with no room for a pane, on hash or click, and restores focus on Escape and Close', async () => {
     await mount(true);
     // Closed at first, with no hash

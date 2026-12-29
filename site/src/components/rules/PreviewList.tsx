@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
 import { sectionId } from '#site/lib/entries/accordion.ts';
+import { hashId } from '#site/lib/detail/hash-target.ts';
 import { fold } from '#lib/text.ts';
 import { bracketed } from '#site/lib/rules/name-tag.ts';
 import { railLetter, type PreviewListConfig, type PreviewListItem } from '#site/lib/rules/list.ts';
@@ -40,8 +41,9 @@ export interface PreviewListProps {
 
 /** Extracts a known item id from `#<type>-<id>`, or undefined. */
 export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string>): string | undefined {
-  const prefix = `#${type}-`;
-  const id = hash.startsWith(prefix) ? hash.slice(prefix.length) : undefined;
+  const target = hashId(hash);
+  const prefix = `${type}-`;
+  const id = target.startsWith(prefix) ? target.slice(prefix.length) : undefined;
   return id !== undefined && ids.has(id) ? id : undefined;
 }
 
@@ -187,7 +189,7 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
 
   const updateHash = (id: string) => {
     if (typeof window === 'undefined') return;
-    const nextHash = `#${prefix}${id}`;
+    const nextHash = `#${encodeURIComponent(prefix + id)}`;
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
     }

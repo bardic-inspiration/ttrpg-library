@@ -16,9 +16,9 @@ export function revealEntryTarget(root: HTMLElement, id: string): void {
 }
 
 /** The id the URL's hash names, decoded; empty when there's none. */
-export function hashId(): string {
+export function hashId(hash = location.hash): string {
   try {
-    return decodeURIComponent(location.hash.slice(1));
+    return decodeURIComponent(hash.slice(1));
   } catch {
     return '';
   }
