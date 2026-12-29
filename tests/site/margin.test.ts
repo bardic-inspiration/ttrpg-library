@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bodyHeadings, entryContents, initMarginMore } from '#site/lib/detail/detail.ts';
 import { hashId, revealEntryTarget } from '#site/lib/detail/hash-target.ts';
+import { initAccordionPrint } from '#site/lib/entries/accordion.ts';
 import { isDifferentSource, marginLinkSections } from '#site/lib/detail/margin.ts';
 import type { RefGroup, RefTarget } from '#site/lib/entries/ref-groups.ts';
 
@@ -38,6 +39,16 @@ describe('bodyHeadings (docs/site/detail.md#detail-page)', () => {
 });
 
 describe('entry section navigation', () => {
+  it('prints collapsed item references and restores only disclosures the reader left closed', () => {
+    document.body.innerHTML = '<details class="accordion ref-list"><summary>Spells</summary><p>DC 15</p></details><details class="accordion" open></details><details></details>';
+    initAccordionPrint();
+    const states = () => [...document.querySelectorAll('details')].map((el) => el.open);
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(states()).toEqual([true, true, false]);
+    window.dispatchEvent(new Event('afterprint'));
+    expect(states()).toEqual([false, true, false]);
+  });
+
   it('keeps a short generated list out and preserves distinct destinations inside a structured one', () => {
     const one = { id: 'section-one', label: 'First' };
     const nested = { id: 'feature', label: 'Feature' };

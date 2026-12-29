@@ -89,6 +89,21 @@
     }
   }
 
+  @media screen {
+    /* A short lookup table only needs room for its columns. Prose and feature tables use the full measure. */
+    .statblock[data-mode='screen'] > .rules-text > .md-table:not(:has(.md-table__cell--prose)) {
+      inline-size: fit-content;
+    }
+  }
+
+  @media print {
+    /* Native disclosure contents also print when scripts are disabled. */
+    details.accordion::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
+
   /* On paper and in a PNG, an encounter's or module's link reads as its name (docs/site/templates.md#parts). */
   .statblock:is([data-type='encounter'], [data-type='module']):is([data-mode='print'], [data-mode='capture']) a {
     color: inherit;

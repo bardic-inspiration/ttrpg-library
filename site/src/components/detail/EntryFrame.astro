@@ -73,10 +73,14 @@ const hero = { entry, eyebrow: heroEyebrow(typeLabel, keyLine, [subtitle ?? '', 
 </div>
 
 <script>
+  import { initAccordionPrint } from '#site/lib/entries/accordion.ts';
   import { onHashTarget, revealEntryTarget } from '#site/lib/detail/hash-target.ts';
 
   const entry = document.querySelector<HTMLElement>('.entry-detail');
-  if (entry) onHashTarget((id) => revealEntryTarget(entry, id), { again: true });
+  if (entry) {
+    initAccordionPrint();
+    onHashTarget((id) => revealEntryTarget(entry, id), { again: true });
+  }
 </script>
 
 <style>

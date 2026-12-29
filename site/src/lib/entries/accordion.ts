@@ -76,3 +76,18 @@ export function openAround(element: Node | null): void {
     if (node.tagName === 'DETAILS') node.open = true;
   }
 }
+
+/** Browser print includes every rules section. Restore the reader's own disclosure choices afterwards. */
+export function initAccordionPrint(): void {
+  const closed = new Set<HTMLDetailsElement>();
+  addEventListener('beforeprint', () => {
+    for (const section of document.querySelectorAll<HTMLDetailsElement>('details.accordion:not([open])')) {
+      closed.add(section);
+      section.open = true;
+    }
+  });
+  addEventListener('afterprint', () => {
+    for (const section of closed) section.open = false;
+    closed.clear();
+  });
+}

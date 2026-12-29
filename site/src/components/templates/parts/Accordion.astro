@@ -35,29 +35,21 @@ const { id, level, mode = 'screen', type, class: className, headingClass, open }
 )}
 
 <script>
-  import { openAround } from '#site/lib/entries/accordion.ts';
+  import { initAccordionPrint, openAround } from '#site/lib/entries/accordion.ts';
   import { onHashTarget } from '#site/lib/detail/hash-target.ts';
 
   // A link's target may sit in a collapsed section: open it, and the ones around it, then scroll
   // to it. Runs on load, on every new hash, and on a click on a link to the hash already
   // showing, which fires no hashchange.
-  if (!document.querySelector('.entry-detail')) onHashTarget((id) => {
-    const target = id ? document.getElementById(id) : null;
-    if (!target) return;
-    openAround(target);
-    target.scrollIntoView();
-  }, { again: true });
-
-  // Printing the page prints every section, then closes the ones that were closed.
-  let closed: HTMLDetailsElement[] = [];
-  addEventListener('beforeprint', () => {
-    closed = [...document.querySelectorAll<HTMLDetailsElement>('details.accordion:not([open])')];
-    for (const section of closed) section.open = true;
-  });
-  addEventListener('afterprint', () => {
-    for (const section of closed) section.open = false;
-    closed = [];
-  });
+  if (!document.querySelector('.entry-detail')) {
+    initAccordionPrint();
+    onHashTarget((id) => {
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      openAround(target);
+      target.scrollIntoView();
+    }, { again: true });
+  }
 </script>
 
 <style>
