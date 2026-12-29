@@ -8,9 +8,24 @@
     max-inline-size: var(--profile-max-width);
   }
 
-  .profile-page {
+  .profile-page,
+  .profile-section,
+  .profile-summary-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-page {
     gap: var(--flow-section);
+    overflow-wrap: anywhere;
+
+    & :is(h1, p, code) {
+      overflow-wrap: anywhere;
+    }
+
+    & code {
+      font-size: var(--label-size);
+    }
   }
 
   .profile-avatar {
@@ -32,7 +47,6 @@
   }
 
   .profile-section {
-    display: grid;
     gap: var(--space-s);
   }
 
@@ -68,7 +82,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
     gap: var(--space-xs);
   }
 
@@ -104,13 +117,23 @@
     gap: var(--space-xs);
   }
 
+  @container (inline-size < 40rem) {
+    .profile-summary-item {
+      align-items: start;
+      flex-direction: column;
+    }
+  }
+
   .profile-danger {
+    --button-primary-bg: var(--color-accent);
+    --button-primary-text: var(--color-on-accent);
+
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs);
     padding: var(--space-xs) var(--space-s);
-    border: var(--border-width) solid var(--color-rule-strong);
+    border: var(--border-width) solid var(--color-accent);
     border-radius: var(--radius-sheet);
     background: var(--color-sheet-raised);
   }

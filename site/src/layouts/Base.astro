@@ -3,7 +3,7 @@
 // cascade-layer order, and wraps every page in the frame: the contents sidebar
 // (docs/site/shell.md#contents-sidebar) beside a main column that holds the sticky top bar and the page.
 // The top bar holds the menu button that opens the sidebar as a drawer below the breakpoint, then
-// search (off a landing page and a type's page), then the Collection and Export (docs/site/shell.md#page-header).
+// search (off a landing page), then the Collection and Export (docs/site/shell.md#page-header).
 // A page below a landing page opens with its breadcrumb (docs/site/shell.md#breadcrumbs). Every page carries
 // the capture fragments' styles, since Export can capture the Collection's entries as PNG anywhere
 // (docs/export.md#png).
@@ -16,6 +16,7 @@ import '@fontsource/alegreya-sc/400.css';
 import '@fontsource/alegreya-sc/500.css';
 import '@fontsource/alegreya-sc/700.css';
 import '@fontsource/alegreya-sans/400.css';
+import uiFont from '@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2?url';
 import '@fontsource/alegreya-sans/500.css';
 import '@fontsource/alegreya-sans/700.css';
 import '../styles/layers.css';
@@ -68,15 +69,14 @@ interface Props {
 const { title: pageName, noindex = false, og, redirect, redirectWith, headScript, crumb } = Astro.props;
 const title = pageName ? `${pageName} - ${SITE_NAME}` : SITE_NAME;
 // Search opens the `defaultType` page of the page's ruleset, or of the home ruleset off every
-// ruleset's pages (docs/site/shell.md#page-header). A landing page leads with its own search, and a
-// type's page has its gallery's, so the top bar leaves search out on both; on a type's page it
-// reads the gallery's records.
+// ruleset's pages (docs/site/shell.md#page-header). A landing page leads with its own search, and the top bar reads
+// the gallery’s records on a type’s page.
 const registry = registryJson as unknown as Registry;
 const here = Astro.url.pathname;
 const path = here.startsWith(url()) ? here.slice(url().length) : '';
 const ruleset = pageRuleset(registry, path) || homeRuleset(registry);
 const landing = path === libraryPath(ruleset);
-const gallery = pageType(registry, path) !== undefined;
+const gallery = pageType(registry, path);
 const detail = !redirect && isDetailPage(registry, path);
 const search = landing ? undefined : url(typePath(ruleset, defaultType(registry, ruleset)));
 const detailKey = detail ? path.replace(/\/$/, '') : undefined;
@@ -100,6 +100,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!redirect && <link rel="preload" href={uiFont} as="font" type="font/woff2" crossorigin="anonymous" />}
     {(noindex || redirect || next) && <meta name="robots" content="noindex" />}
     {headScript && !redirect && <script is:inline set:html={headScript} />}
     {redirect && (
@@ -142,7 +143,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
         <header class="site-header">
           <div class="site-header__inner">
             <Button variant="ghost" class="site-header__menu" label="Contents" aria-controls="contents" hidden><MenuIcon /></Button>
-            <HeaderActions client:load base={url()} ruleset={ruleset} search={search} library={gallery} pageTypes={pageTypes} facetData={headerFacetData()} />
+            <HeaderActions client:load base={url()} ruleset={ruleset} search={search} library={gallery !== undefined} galleryType={gallery} pageTypes={pageTypes} facetData={headerFacetData()} />
           </div>
         </header>
         <main class="site-main">

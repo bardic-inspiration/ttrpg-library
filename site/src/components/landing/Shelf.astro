@@ -18,6 +18,7 @@ const { groups } = Astro.props;
 <ul class="shelves" data-shelf>
   {groups.map((group) => (
     <li id={group.id}>
+      {group.id && <h3 class="label shelf__label">{group.label}</h3>}
       <ul class="shelf" aria-label={group.label}>
         {group.volumes.map((volume) => (
           <li><Volume {...volume} /></li>

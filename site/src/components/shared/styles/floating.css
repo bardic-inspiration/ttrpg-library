@@ -71,7 +71,7 @@
     display: flex;
     flex-direction: column;
     inline-size: min(var(--hover-preview-width), calc(100vw - var(--space-l)));
-    max-block-size: var(--hover-preview-max-height);
+    max-block-size: min(var(--hover-preview-max-height), var(--floating-room, 100dvb));
     overflow: hidden;
 
     /* The browser's own popover padding stands down. */
@@ -84,12 +84,12 @@
   .floating--card {
     background: none;
     border: 0;
-    box-shadow: none;
-    overflow: visible;
-    max-block-size: none;
+    overflow: auto;
+    max-block-size: var(--floating-room, 100dvb);
+    box-shadow: var(--shadow-float);
 
     & > .card {
-      box-shadow: var(--shadow-float);
+      flex-shrink: 0;
     }
   }
 

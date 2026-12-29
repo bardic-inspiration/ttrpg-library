@@ -69,6 +69,7 @@
   [data-type='subclass'] { --accent: var(--accent-subclass); }
   [data-type='variant-rule'] { --accent: var(--accent-variant-rule); }
 
+  [data-rarity='varies'],
   [data-rarity='common'] { --accent: var(--rarity-common); }
   [data-rarity='uncommon'] { --accent: var(--rarity-uncommon); }
   [data-rarity='rare'] { --accent: var(--rarity-rare); }

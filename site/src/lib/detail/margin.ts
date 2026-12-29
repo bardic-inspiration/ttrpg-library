@@ -50,11 +50,17 @@ export const isRuleTarget = (target: RefTarget): boolean => target.rule ?? targe
 export const isDifferentSource = (target: RefTarget, page: PageSource): boolean =>
   target.sourceKey !== undefined && page.sourceKey !== undefined ? target.sourceKey !== page.sourceKey : target.official !== page.official;
 
-/** Orders a label's entry targets with the page's own source first, preserving relative order within each side. */
-export const orderSourceFirst = (targets: RefTarget[], page: PageSource): RefTarget[] => [
-  ...targets.filter((t) => !isDifferentSource(t, page)),
-  ...targets.filter((t) => isDifferentSource(t, page)),
-];
+/** Groups rows by source, the page’s first, and alphabetizes each source after merges. */
+export function orderSourceFirst(targets: RefTarget[], page: PageSource): RefTarget[] {
+  const groups = new Map<string, RefTarget[]>([['', []]]);
+  for (const target of targets) {
+    const source = isDifferentSource(target, page) ? target.sourceKey ?? target.sourceName ?? String(target.official) : '';
+    const group = groups.get(source) ?? [];
+    group.push(target);
+    groups.set(source, group);
+  }
+  return [...groups.values()].flatMap((group) => group.sort((a, b) => a.name.localeCompare(b.name)));
+}
 
 const slug = (label: string): string =>
   label
@@ -69,8 +75,6 @@ type RulesetConfig = Registry[string];
 const DEFAULT_CONFIG = (registryJson as unknown as Registry)['dnd-5e-2024'];
 const COMPONENT_TYPES = new Set(['class-feature', 'class-option', 'species-trait']);
 const BACK_CONSOLIDATED = new Set(['Cast by', 'Referenced by']);
-const CHARACTER_CATEGORY = 'Character';
-const ADVENTURES_CATEGORY = 'Adventures';
 const REFERENCED_BY = 'Referenced by';
 const REQUIRED_BY = 'Required by';
 
@@ -87,14 +91,11 @@ const dedupeTargets = (targets: RefTarget[]): RefTarget[] => {
 
 /** Maps a target's type to its display category in `Referenced by` tabs using `config/types.json` metadata. */
 function refCategory(type: string, config: RulesetConfig | undefined): { id: string; label: string } {
-  if (type === 'character' || COMPONENT_TYPES.has(type)) {
-    return { id: 'character', label: CHARACTER_CATEGORY };
-  }
-  const chapter = config?.chapters?.find((group) => group.types.includes(type));
-  if (chapter) {
-    if (chapter.label.startsWith(CHARACTER_CATEGORY)) return { id: 'character', label: CHARACTER_CATEGORY };
-    if (chapter.label === ADVENTURES_CATEGORY) return { id: 'adventures', label: ADVENTURES_CATEGORY };
-  }
+  // Character entries share the tab with the features and options they refer to.
+  const categoryType = type === 'character' || COMPONENT_TYPES.has(type) ? 'class' : type;
+  const chapter = config?.chapters?.find((group) => group.types.includes(categoryType));
+  if (chapter?.types.includes('class')) return { id: 'character', label: chapter.label };
+  if (chapter?.types.includes('encounter')) return { id: 'adventures', label: chapter.label };
   const label = config?.types[type]?.plural ?? type;
   return { id: slug(label), label };
 }
@@ -126,7 +127,12 @@ function tabbedCategories(entries: RefTarget[], page: PageSource, config: Rulese
   const order = categoryOrder(config);
   return [...buckets.values()]
     .sort((a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER))
-    .map((tab) => ({ ...tab, entries: orderSourceFirst(tab.entries, page) }));
+    .map((tab) => {
+      const type = tab.entries[0]!.type;
+      const single = tab.entries.every((entry) => entry.type === type);
+      const label = (single && config?.types[type]?.plural) || tab.label;
+      return { ...tab, label, entries: orderSourceFirst(tab.entries, page) };
+    });
 }
 
 /**

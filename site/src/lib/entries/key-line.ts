@@ -4,6 +4,9 @@
 // reads as the type's label.
 
 import { list, sentence, sentenceSlots, toPlain, type PhraseBook } from '#lib/wording/index.ts';
+import { costInGp } from '#rulesets/dnd-5e-2024/equipment.ts';
+import { costText } from '#site/rulesets/dnd-5e-2024/lib/equipment.ts';
+import { formatXp } from '#site/rulesets/dnd-5e-2024/lib/xp.ts';
 import type { FilterDef } from '../gallery/config.ts';
 import { displayValue, isSpan } from '../gallery/values.ts';
 
@@ -25,6 +28,17 @@ function slotValue(def: FilterDef, stored: unknown): string | undefined {
   if (Array.isArray(stored)) {
     const items = stored.map((item) => slotValue(def, item)).filter((item): item is string => item !== undefined);
     return items.length > 0 ? toPlain(list(items, 'and')) : undefined;
+  }
+  if (def.path === 'derived.xp') {
+    if (isSpan(stored)) return formatXp([stored.min, stored.max]);
+    if (typeof stored === 'number') return formatXp(stored);
+  }
+  if (def.path === 'derived.costGp' && typeof stored === 'number') {
+    // Only the GP value travels in the index. Use the largest ordinary coin that needs no fraction.
+    for (const unit of ['gp', 'sp', 'cp'] as const) {
+      const cost = { unit, amount: Math.round(stored / costInGp({ amount: 1, unit })) };
+      if (costInGp(cost) === stored) return costText(cost);
+    }
   }
   if (def.format === undefined && def.labels === undefined) {
     if (typeof stored === 'number') return grouped(stored);
@@ -54,8 +68,10 @@ export function keyLine(book: PhraseBook | undefined, info: KeyLineType, facets:
     if (value !== undefined && !slots.has(slotName(def.path))) slots.set(slotName(def.path), { value, stored: facets[def.path] });
   }
   const variant = [...slots]
-    .filter(([, { stored }]) => ['string', 'number', 'boolean'].includes(typeof stored))
-    .map(([slot, { stored }]) => `${key}.${slot}.${String(stored)}`)
+    .flatMap(([slot, { stored }]) => {
+      if (isSpan(stored)) return stored.min === stored.max ? [`${key}.${slot}.single`] : [];
+      return ['string', 'number', 'boolean'].includes(typeof stored) ? [`${key}.${slot}.${String(stored)}`] : [];
+    })
     .find((k) => book.sentences[k] !== undefined);
   const chosen = variant ?? key;
   const wanted = sentenceSlots(book, chosen);

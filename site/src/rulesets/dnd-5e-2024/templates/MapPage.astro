@@ -9,13 +9,14 @@ import { pageDiagram } from '#lib/diagram/markup.ts';
 import { present } from '#site/lib/entries/display.ts';
 import { formatTitle } from '#lib/format.ts';
 import { rulesetModule } from '#site/lib/data/library.ts';
-import { diagramSource, mapZones } from '../lib/map.ts';
+import { diagramSource, mapGuide, mapZones } from '../lib/map.ts';
 import { renderMarkdown } from '#site/lib/entries/markdown.ts';
 import { refObjectKey } from '#lib/refs.ts';
 import type { PropertyLine, TemplateProps } from '#site/lib/entries/template.ts';
 import { url } from '#site/lib/url.ts';
 import DieTable from './parts/DieTable.tsx';
 import Heading from '#site/components/templates/parts/Heading.tsx';
+import { Checkbox } from '#site/components/shared/Controls.tsx';
 import Facts from '#site/components/shared/Facts.tsx';
 import LoreBlock from '#site/components/templates/parts/LoreBlock.astro';
 import StatBlock from '#site/components/templates/parts/StatBlock.tsx';
@@ -28,7 +29,9 @@ const refs = { names, ruleset: entry.ruleset, paths };
 const s = entry.stats as MapStats;
 const module = rulesetModule(entry.ruleset);
 const zones = mapZones(entry, refBy, names, paths, (type, path) => module.refLabels(type, path));
-const diagram = pageDiagram(Astro.props.diagram ?? diagramSource(entry), s.zones, entry.name);
+const source = Astro.props.diagram ?? diagramSource(entry);
+const diagram = pageDiagram(source, s.zones, entry.name);
+const guide = mode === 'screen' && !Astro.props.embedded ? mapGuide(source, s.zones) : undefined;
 const lines: PropertyLine[] = s.within ? [{ label: 'Within', value: `{ref:${refObjectKey(s.within)}}`, markdown: true }] : [];
 const sub = level + 1;
 // Only the page's own copy carries the anchors: the PNG capture's copy sits on the same page, and a
@@ -38,7 +41,29 @@ const anchors = mode === 'screen';
 <StatBlock name={`${entry.name} map`} type="map" mode={mode}>
   <StatBlockHeader name={entry.name} subtitle={`${formatTitle(s.scale)} map`} level={level} />
   <Facts lines={lines} refs={refs} />
-  <figure class="map-diagram" set:html={diagram} />
+  {guide ? (
+    <figure class="map-diagram map-diagram--interactive">
+      <figcaption class="map-diagram__controls">
+        <div class="map-diagram__zoom">
+          <Checkbox id={`map-${entry.id}-zoom`} checked={false} disabled={false}>Enlarge map</Checkbox>
+        </div>
+        <ul class="map-diagram__legend" aria-label="Map key">
+          {guide.marks.map(({ kind, label }) => <li data-mark={kind}>{label}</li>)}
+        </ul>
+      </figcaption>
+      <div class="map-diagram__viewport scroll-cue-inline" role="region" tabindex="0" aria-label={entry.name}>
+        <div class="map-diagram__canvas" style={{ '--map-native-width': `${guide.width}px`, '--map-ratio': guide.ratio }}>
+          <Fragment set:html={diagram} />
+          {guide.keys.map((key) => (
+            <span class="map-diagram__marker" aria-hidden="true" style={{ left: `${key.x}%`, top: `${key.y}%` }}>{key.number}</span>
+          ))}
+        </div>
+      </div>
+      {guide.keys.length > 0 && <ol class="map-diagram__names">
+        {guide.keys.map((key) => <li><a href={`#zone-${key.id}`}>{key.number}. {key.name}</a></li>)}
+      </ol>}
+    </figure>
+  ) : <figure class="map-diagram" set:html={diagram} />}
   {s.hexTerrain && <DieTable label="Overland terrain" prompts={s.hexTerrain} />}
   <section class="map-zones flow">
     <Heading level={sub} class="statblock-heading">Zones</Heading>
@@ -96,6 +121,127 @@ const anchors = mode === 'screen';
 
       & :global(.map-diagram__zone:focus-visible) {
         outline: var(--focus-ring);
+      }
+    }
+
+    @media screen {
+      .map-diagram--interactive {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-s);
+        margin-block: var(--flow-block);
+      }
+
+      .map-diagram__controls,
+      .map-diagram__legend,
+      .map-diagram__names {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--space-2xs) var(--space-s);
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        font-family: var(--font-ui);
+      }
+
+      .map-diagram__controls {
+        justify-content: space-between;
+      }
+
+      .map-diagram__zoom,
+      .map-diagram__names a {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2xs);
+        min-block-size: var(--button-height);
+      }
+
+      .map-diagram__zoom :global(input) {
+        accent-color: var(--accent);
+      }
+
+      .map-diagram__zoom :global(label) {
+        cursor: pointer;
+      }
+
+      .map-diagram__legend {
+        font-size: var(--meta-size);
+        color: var(--color-text-secondary);
+
+        & li {
+          display: inline-flex;
+          gap: var(--space-3xs);
+          align-items: center;
+        }
+
+        & li::before {
+          content: '';
+          inline-size: var(--space-xs);
+          block-size: var(--space-xs);
+          background: var(--map-zone-fill);
+          border: var(--border-width) solid var(--map-zone-stroke);
+        }
+
+        & [data-mark='wall']::before {
+          background: var(--map-wall-fill);
+          border-color: var(--map-wall-stroke);
+        }
+
+        & [data-mark='door']::before {
+          border: 0;
+          block-size: var(--map-door-width);
+          background: var(--map-door-stroke);
+        }
+
+        & [data-mark='feature']::before {
+          border: 0;
+          border-radius: 50%;
+          background: var(--map-feature-fill);
+        }
+      }
+
+      .map-diagram__viewport {
+        max-block-size: var(--map-viewport-height);
+        overflow: auto;
+      }
+
+      .map-diagram__canvas {
+        position: relative;
+        margin-inline: auto;
+        inline-size: min(100%, var(--map-viewport-height) * var(--map-ratio), var(--map-native-width) * var(--map-zoom-factor));
+      }
+
+      .map-diagram:has(:checked) .map-diagram__canvas {
+        /* Enlarge from at least the native viewBox width, stopping at twice that width for small maps. */
+        inline-size: min(max(100%, var(--map-native-width)) * var(--map-zoom-factor), var(--map-native-width) * 2);
+      }
+
+      .map-diagram__marker {
+        position: absolute;
+        translate: -50% -50%;
+        display: grid;
+        place-items: center;
+        inline-size: var(--size-button-small);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--color-on-accent);
+        font-family: var(--font-ui);
+        font-weight: var(--font-weight-strong);
+        pointer-events: none;
+      }
+
+      .map-diagram--interactive + :global(.md-table) {
+        margin-block-end: var(--flow-block);
+      }
+    }
+
+    @media print {
+      .map-diagram__controls,
+      .map-diagram__marker,
+      .map-diagram__names {
+        display: none;
       }
     }
 

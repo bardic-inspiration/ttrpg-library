@@ -26,6 +26,8 @@ interface Props {
   label?: string;
   class?: string;
   refs?: TextRefs;
+  /** The heading above the text, when a matching table caption would repeat it. */
+  sectionHeading?: string;
   /** Render `:::` directives (a type that allows them). */
   directives?: boolean;
   /** Render lists of two or more items as a timeline (a part type that takes the list default). */
@@ -36,7 +38,7 @@ interface Props {
   embedded?: boolean;
 }
 
-const { text, label, class: className, refs, directives = false, lists = false, tableDice = false, embedded = false } = Astro.props;
+const { text, label, class: className, refs, sectionHeading, directives = false, lists = false, tableDice = false, embedded = false } = Astro.props;
 const source = label ? runIn(label, text) : text;
 const plain = refs?.plain === true;
 
@@ -52,7 +54,7 @@ if (directives || lists) {
   const segments = lists ? base.flatMap((segment) => (segment.kind === 'markdown' ? listTimelines(segment.text) : [segment])) : base;
   for (const segment of segments) {
     if (segment.kind === 'markdown') {
-      views.push({ kind: 'html', html: renderMarkdown(segment.text, refs, { tableDice }) });
+      views.push({ kind: 'html', html: renderMarkdown(segment.text, refs, { tableDice, sectionHeading }) });
     } else if (segment.name === 'timeline') {
       const numbers = segment.options.numbers === true;
       if (plain) {
@@ -91,10 +93,10 @@ if (directives || lists) {
           ))}
         </Timeline>
       ) : view.kind === 'preview-list' ? (
-        <>
+        <div class="rules-text__preview">
           <PreviewList client:load items={view.items} config={previewListConfig(view.noun, false, undefined, view.noun)} base={url()} sourceLabel="" />
           <noscript><Fragment set:html={view.html} /></noscript>
-        </>
+        </div>
       ) : (
         <Callout variant="note" title={view.title}>
           <Fragment set:html={view.html} />
@@ -103,5 +105,5 @@ if (directives || lists) {
     )}
   </div>
 ) : (
-  <RulesTextBody text={text} label={label} class={className} refs={refs} />
+  <RulesTextBody text={text} label={label} class={className} refs={refs} sectionHeading={sectionHeading} />
 )}

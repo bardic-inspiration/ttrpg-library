@@ -25,7 +25,7 @@ const Name = `h${level}` as 'h1';
   <Tag official={official} />
   <Name class="source-summary__name">{href ? <CardLink href={href}>{name}</CardLink> : name}</Name>
   <p class="source-summary__line">{line}</p>
-  <p class="source-summary__types">{parts.map((part) => part.words).join(' · ')}</p>
+  <p class="source-summary__types">{parts.map((part, i) => <><span>{part.words}{i < parts.length - 1 && ' ·'}</span>{' '}</>)}</p>
 </div>
 
 <style>
@@ -38,6 +38,8 @@ const Name = `h${level}` as 'h1';
     }
 
     .source-summary__name {
+      font-family: var(--font-display);
+      font-size: var(--card-title-size);
       margin: 0;
       overflow-wrap: anywhere;
     }
@@ -51,6 +53,10 @@ const Name = `h${level}` as 'h1';
 
     .source-summary__types {
       font-size: var(--source-card-detail-size);
+
+      & span {
+        white-space: nowrap;
+      }
     }
   }
 </style>

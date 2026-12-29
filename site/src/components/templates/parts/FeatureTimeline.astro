@@ -32,7 +32,7 @@ const medalTop = sayText('classFeature.medalTop');
       size={size}
     >
       <Heading level={level} id={feature.id} class="feature-timeline__title">{feature.name}</Heading>
-      <RulesText text={feature.text} refs={refs} />
+      <RulesText text={feature.text} refs={refs} sectionHeading={feature.name} />
     </TimelineItem>
   ))}
 </Timeline>

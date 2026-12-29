@@ -8,7 +8,7 @@ import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
-import { sectionId } from '#site/lib/entries/accordion.ts';
+import { hashId } from '#site/lib/detail/hash-target.ts';
 import { fold } from '#lib/text.ts';
 import { bracketed } from '#site/lib/rules/name-tag.ts';
 import { railLetter, type PreviewListConfig, type PreviewListItem } from '#site/lib/rules/list.ts';
@@ -40,8 +40,9 @@ export interface PreviewListProps {
 
 /** Extracts a known item id from `#<type>-<id>`, or undefined. */
 export function itemFromHash(hash: string, type: string, ids: ReadonlySet<string>): string | undefined {
-  const prefix = `#${type}-`;
-  const id = hash.startsWith(prefix) ? hash.slice(prefix.length) : undefined;
+  const target = hashId(hash);
+  const prefix = `${type}-`;
+  const id = target.startsWith(prefix) ? target.slice(prefix.length) : undefined;
   return id !== undefined && ids.has(id) ? id : undefined;
 }
 
@@ -51,7 +52,7 @@ export const PANE_MIN_REM = 49;
 const scroller = (): HTMLElement => (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 /** How far, in pixels, a press on the rail travels before it is a drag instead of a click or tap. */
 const GLIDE_SLOP = 4;
-const matches = (item: PreviewListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query);
+const matches = (item: PreviewListItem, query: string) => fold(item.name).includes(query) || fold(item.summary ?? '').includes(query) || (item.tag !== undefined && fold(bracketed(item.tag)).includes(query));
 
 export default function PreviewList({ items, config, base, sourceLabel, modal: modalOverride, accordion = false, ready: initialReady = false }: PreviewListProps) {
   // Whether the list has room for the pane: unknown until it's measured, and the preview waits for it.
@@ -70,8 +71,6 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
   const shut = collapsible && !listOpen;
   const [query, setQuery] = useState('');
   const [pickedId, setSelectedId] = useState<string | undefined>(initialHash);
-  // Beside the list a preview is always open: the first row's until another is picked.
-  const selectedId = pickedId ?? (modal ? undefined : items.find((c) => !c.href)?.id);
   const [focusedId, setFocusedId] = useState<string | undefined>(() => initialHash ?? items[0]?.id);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(() => initialHash !== undefined);
   const [scrollNonce, setScrollNonce] = useState(0);
@@ -82,6 +81,7 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
   const pendingScroll = useRef<string | undefined>(initialHash);
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
   const rowButtons = useRef(new Map<string, HTMLElement>());
+  const searchRef = useRef<HTMLInputElement>(null);
   const rowsRef = useRef<HTMLUListElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const pressed = useRef<{ x: number; y: number } | undefined>(undefined);
@@ -90,6 +90,10 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
 
   const foldedQuery = fold(query.trim());
   const filtered = useMemo(() => (foldedQuery === '' ? items : items.filter((c) => matches(c, foldedQuery))), [items, foldedQuery]);
+  // Filtering can hide the selected row. Keep its hash and pick for when the query clears.
+  const picked = pickedId && filtered.find((c) => c.id === pickedId);
+  const selected = picked || (modal ? undefined : filtered.find((c) => !c.href));
+  const selectedId = selected?.id;
   const railOn = config.rail && filtered.length > 0;
   const letters = useMemo(() => {
     const first = new Map<string, string>();
@@ -118,6 +122,11 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     return () => observer.disconnect();
   }, [ready, modalOverride]);
 
+  // A wide pane keeps its selection but carries no modal request into a narrower layout.
+  useEffect(() => {
+    if (!modal) setDrawerOpen(false);
+  }, [modal]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onHashChange = () => {
@@ -130,12 +139,12 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
       if (q !== '' && item && !matches(item, q)) setQuery('');
       setSelectedId(id);
       setFocusedId(id);
-      setDrawerOpen(true);
+      setDrawerOpen(modal);
       setListOpen(true);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [ids, items, query, config.type]);
+  }, [ids, items, query, config.type, modal]);
 
   useEffect(() => {
     if (!ready || !pendingScroll.current) return;
@@ -184,7 +193,7 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
 
   const updateHash = (id: string) => {
     if (typeof window === 'undefined') return;
-    const nextHash = `#${prefix}${id}`;
+    const nextHash = `#${encodeURIComponent(prefix + id)}`;
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
     }
@@ -198,7 +207,7 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     }
     setSelectedId(id);
     setFocusedId(id);
-    setDrawerOpen(true);
+    setDrawerOpen(modal);
     updateHash(id);
   };
 
@@ -285,7 +294,6 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     event.stopPropagation();
   };
 
-  const selected = selectedId ? items.find((c) => c.id === selectedId) : undefined;
   const previewOpen = measured && selected !== undefined && !shut && (modal ? drawerOpen : true);
   const tabTarget = filtered.some((c) => c.id === focusedId) ? focusedId : filtered[0]?.id;
   const related = selected?.related;
@@ -307,10 +315,10 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     );
 
   return (
-    <div ref={rootRef} class="preview-list" data-type={config.type} data-preview={!modal && previewOpen ? 'pane' : undefined}>
+    <div ref={rootRef} class="preview-list" data-type={config.type} data-preview={!modal && !shut ? 'pane' : undefined}>
       <Sheet as="section" class="preview-list__sheet" label={`${config.nouns} list`}>
         {config.heading && (
-          <header class="preview-list__heading" id={collapsible ? sectionId(config.heading.title) : undefined} data-shut={shut || undefined}>
+          <header class="preview-list__heading" data-shut={shut || undefined}>
             <h2 class="preview-list__title">
               {collapsible ? (
                 <DisclosureButton class="preview-list__toggle" controls={`${prefix}toolbar`} open={listOpen} onToggle={setListOpen} label={config.heading.title} />
@@ -322,13 +330,16 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
           </header>
         )}
         <div class="preview-list__toolbar" id={`${prefix}toolbar`} role="search" hidden={shut}>
-          <SearchField class="preview-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
+          <SearchField inputRef={searchRef} class="preview-list__search" id={searchId} label={`Find ${config.a}`} placeholder={`Find ${config.a}…`} value={query} onInput={setQuery} />
         </div>
 
         {filtered.length === 0 ? (
           <div class="preview-list__empty" hidden={shut}>
-            <p class="preview-list__empty-text">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
-            <Button variant="secondary" onClick={() => setQuery('')}>
+            <p class="preview-list__empty-text" role="status">{sayText('list.noMatches', { nouns: config.nouns, query: query.trim() })}</p>
+            <Button variant="secondary" onClick={() => {
+              setQuery('');
+              searchRef.current?.focus();
+            }}>
               {sayText('list.clearSearch')}
             </Button>
           </div>
@@ -450,13 +461,14 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
       </Sheet>
 
       {glide && railOn && (
-        <div class="preview-list__bubble" aria-hidden="true" style={{ insetInlineStart: `${glide.x}px`, insetBlockStart: `${glide.y}px` }}>
+        <div class="preview-list__bubble" aria-hidden="true" style={{ '--glide-x': `${glide.x}px`, '--glide-y': `${glide.y}px` }}>
           {currentLetter}
         </div>
       )}
 
       <PreviewShell
         id={`${prefix}preview`}
+        class="rules-preview"
         labelledBy={nameId}
         open={previewOpen}
         modal={modal}

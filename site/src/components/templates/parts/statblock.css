@@ -67,6 +67,11 @@
       padding-block-end: 0;
     }
 
+    & .accordion__summary {
+      border-block-end: var(--border-width) solid var(--statblock-heading-rule);
+      margin-block-end: var(--space-2xs);
+    }
+
     & .accordion__summary .statblock-heading {
       border-block-end: 0;
       padding-block-end: 0;
@@ -78,8 +83,24 @@
       break-inside: avoid;
     }
 
-    & > .action-list {
-      margin-block-start: var(--space-m);
+    & > .action-list,
+    & > .ref-list {
+      margin-block-start: var(--flow-block);
+    }
+  }
+
+  @media screen {
+    /* A short lookup table only needs room for its columns. Prose and feature tables use the full measure. */
+    .statblock[data-mode='screen'] > .rules-text > .md-table:not(:has(.md-table__cell--prose)) {
+      inline-size: fit-content;
+    }
+  }
+
+  @media print {
+    /* Native disclosure contents also print when scripts are disabled. */
+    details.accordion::details-content {
+      display: block;
+      content-visibility: visible;
     }
   }
 

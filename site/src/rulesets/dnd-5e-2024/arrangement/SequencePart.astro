@@ -28,7 +28,7 @@ const { trigger, stages = [], victory, example } = sequence;
       <Timeline compact>
         {stages.map((stage, i) => (
           <TimelineItem as="div" medal={{ num: i + 1 }} size={context.nested ? 'dot' : 'medal'} bare>
-            <SequenceStage stage={stage} context={context} />
+            <SequenceStage stage={stage} context={context} number={i + 1} />
           </TimelineItem>
         ))}
       </Timeline>

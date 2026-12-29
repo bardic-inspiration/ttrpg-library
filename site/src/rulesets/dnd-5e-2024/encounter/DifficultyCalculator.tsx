@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { DIFFICULTIES, difficultyOf, partyBudget } from '#rulesets/dnd-5e-2024/difficulty.ts';
 import type { Budget, Difficulty, DifficultyResult, XpSpan } from '#rulesets/dnd-5e-2024/types.ts';
+import { formatXp } from '../lib/xp.ts';
 import { clampLevel, MAX_LEVEL, MAX_PARTY, onPartyChange, readParty, writeParty, type PartyCharacter } from '../lib/party.ts';
 import Button, { buttonClass } from '#site/components/shared/Button.tsx';
 import { Details } from '#site/components/shared/Disclosure.tsx';
@@ -46,11 +47,9 @@ export interface DifficultyCalculatorProps {
   ready?: boolean;
 }
 
-/** XP as the page shows it: whole, with thousands separators. The comparison uses the unrounded value. */
-export const formatXp = (xp: number): string => `${Math.round(xp).toLocaleString('en-US')} XP`;
-
-/** The same, as a span: "75 – 150 XP". */
-const formatSpan = ({ min, max }: { min: number; max: number }): string => `${Math.round(min).toLocaleString('en-US')} – ${formatXp(max)}`;
+/** Whole grouped values for display only. Difficulty comparisons still use the unrounded XP. */
+const xpText = (value: number | { min: number; max: number }): string =>
+  `${formatXp(typeof value === 'number' ? value : [value.min, value.max])} XP`;
 
 export default function DifficultyCalculator({ budgets, encounter, environment, labels, characters = [], level = 3, ready = false }: DifficultyCalculatorProps) {
   const [party, setParty] = useState<number[] | null>(ready ? readParty() : null);
@@ -87,7 +86,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
       <section class="calculator__result" aria-label="Encounter XP for your party">
         <div aria-live="polite">
           <p class="calculator__xp">
-            <strong>{total.min === total.max ? formatXp(total.min) : formatSpan(total)}</strong>
+            <strong>{xpText(total)}</strong>
             {environment && <span class="calculator__environment">Environment {environment}</span>}
           </p>
           {total.min === total.max && (
@@ -108,7 +107,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
                         <span class="label">{part.label}</span>
                         {!part.rows && (
                           <>
-                            <strong>{formatXp(part.xp.min)}</strong>
+                            <strong>{xpText(part.xp.min)}</strong>
                             <strong class="calculator__verdict">{reads(part.xp.min)}</strong>
                           </>
                         )}
@@ -118,8 +117,8 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
                           {part.rows.map((row) => (
                             <li key={row.difficulty}>
                               <span class="label">{labels[row.difficulty]} row</span>
-                              <strong>{formatXp(row.xp.average)}</strong>
-                              <span class="calculator__span">{formatSpan(row.xp)}</span>
+                              <strong>{xpText(row.xp.average)}</strong>
+                              <span class="calculator__span">{xpText(row.xp)}</span>
                               <strong class="calculator__verdict">{reads(row.xp.average)}</strong>
                             </li>
                           ))}
@@ -143,7 +142,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
           {DIFFICULTIES.map((d) => (
             <div key={d}>
               <dt>{labels[d]}</dt>
-              <dd>{formatXp(budget[d])}</dd>
+              <dd>{xpText(budget[d])}</dd>
             </div>
           ))}
         </dl>
@@ -151,7 +150,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
 
       <section aria-labelledby="calculator-party">
         <Heading id="calculator-party">Your party</Heading>
-        <NumberField id="calculator-size" label="Party size" value={party.length} min={1} max={MAX_PARTY} onChange={setSize} />
+        <NumberField steppers id="calculator-size" label="Party size" value={party.length} min={1} max={MAX_PARTY} onChange={setSize} />
         <ol class="calculator__characters">
           {party.map((characterLevel, i) => {
             const picked = picks[i]?.level === characterLevel ? picks[i] : undefined;
@@ -161,6 +160,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
                   <Popover
                     id={`calculator-library-${i}`}
                     label="Characters library"
+                    placement="auto"
                     class="calculator__library"
                     buttonClass={buttonClass('secondary')}
                     active={picked !== undefined}
@@ -209,6 +209,7 @@ export default function DifficultyCalculator({ budgets, encounter, environment, 
                   </Popover>
                 )}
                 <NumberField
+                  steppers
                   id={`calculator-level-${i}`}
                   label={characters.length > 0 ? `${picked ? picked.name : `Character ${i + 1}`} level` : `Character ${i + 1}`}
                   {...(characters.length > 0 && { shortLabel: 'Level' })}

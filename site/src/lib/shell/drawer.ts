@@ -17,6 +17,7 @@ export interface DrawerParts {
 
 /** Wires the drawer up, returning a function that undoes it. */
 export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts): () => void {
+  const skipLink = shell.ownerDocument.querySelector<HTMLElement>('.skip-link');
   const isOpen = () => contents.hasAttribute('data-open');
   // From the breakpoint up the button is hidden and the sidebar is a column, so a drawer left
   // open by widening the window closes without sliding.
@@ -27,11 +28,20 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
     contents.toggleAttribute('data-open', open);
     scrim.hidden = !open;
     main.inert = open;
+    if (skipLink) skipLink.inert = open;
     button.setAttribute('aria-expanded', String(open));
     if (open) contents.querySelector<HTMLElement>('a[href], button')?.focus();
     else if (refocus) button.focus();
   };
 
+  // Move only the sidebar. scrollIntoView would also move the article away from its hash.
+  const revealCurrent = () => {
+    const active = contents.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+    if (!active) return;
+    const box = contents.getBoundingClientRect();
+    if (active.bottom > box.bottom) contents.scrollTop += Math.ceil(active.bottom - box.bottom);
+    else if (active.top < box.top) contents.scrollTop += Math.floor(active.top - box.top);
+  };
   const onButton = () => set(!isOpen(), true);
   const onScrim = () => set(false, true);
   const onKey = (event: KeyboardEvent) => {
@@ -41,13 +51,20 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
     }
   };
   const onLink = (event: MouseEvent) => {
-    if (isOpen() && (event.target as Element).closest('a[href]')) set(false, false);
+    if (!isOpen() || !(event.target instanceof Element)) return;
+    if (event.target.closest('.contents__close')) set(false, true);
+    else if (event.target.closest('a[href]')) set(false, false);
   };
   const onAuthDialog = () => {
     if (isOpen()) set(false, false);
   };
+  let narrow = false;
   const onResize = () => {
-    if (!shown()) {
+    const wasNarrow = narrow;
+    narrow = shown();
+    if (narrow && !wasNarrow && contents.contains(document.activeElement)) button.focus({ preventScroll: true });
+    if (!narrow) {
+      if (wasNarrow) revealCurrent();
       if (isOpen()) set(false, false, false);
       else contents.removeAttribute('data-closing');
     }
@@ -61,6 +78,8 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
   shell.setAttribute('data-drawer', '');
   button.hidden = false;
   button.setAttribute('aria-expanded', 'false');
+  narrow = shown();
+  if (!narrow) revealCurrent();
   button.addEventListener('click', onButton);
   scrim.addEventListener('click', onScrim);
   document.addEventListener('keydown', onKey);

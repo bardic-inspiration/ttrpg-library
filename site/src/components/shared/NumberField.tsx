@@ -19,10 +19,12 @@ export interface NumberFieldProps {
   min: number;
   max: number;
   onChange: (value: number) => void;
+  /** Show the native increment and decrement controls alongside scrubbing. */
+  steppers?: boolean;
   class?: string;
 }
 
-export default function NumberField({ id, label, shortLabel, value, min, max, onChange, class: extra }: NumberFieldProps) {
+export default function NumberField({ id, label, shortLabel, value, min, max, onChange, steppers, class: extra }: NumberFieldProps) {
   // What the reader has typed, until focus leaves the box.
   const [draft, setDraft] = useState<string | null>(null);
   const { scrubbing, handlers } = useScrub({
@@ -37,6 +39,7 @@ export default function NumberField({ id, label, shortLabel, value, min, max, on
   return (
     <div
       class={['number-field', extra].filter(Boolean).join(' ')}
+      data-steppers={steppers || undefined}
       data-scrubbing={scrubbing ? '' : undefined}
       {...handlers}
     >

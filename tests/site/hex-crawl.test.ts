@@ -99,6 +99,34 @@ describe('the 3D6 Hex Crawl tool', () => {
     expect(root.querySelector('.hex-crawl__combination')).toBeNull();
   });
 
+  it('selects maps by keyboard and retains the active one on an empty blur', () => {
+    const box = root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const type = (words: string) => act(() => {
+      box.value = words;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => box.focus());
+    type('hil');
+    act(() => { box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+    expect(root.querySelector('.hex-crawl__map')!.textContent).toBe('Hills');
+    type('');
+    act(() => box.blur());
+    expect(box.value).toBe('Hills');
+    expect(root.querySelector('caption')!.textContent).toContain('Hills');
+  });
+
+  it('keeps the recorded pace when the next hex uses different settings', () => {
+    const normal = root.querySelector('.hex-crawl__pace-line')!.textContent!;
+    enter();
+    const head = () => root.querySelector('.hex-crawl__hex-head')!.textContent!;
+    expect(head()).not.toContain(normal);
+    act(() => button('Slow').click());
+    expect(head()).toContain(normal);
+    enter();
+    act(() => (journey()[0] as HTMLButtonElement).click());
+    expect(head()).toContain(normal);
+  });
+
   it('selects the map a chapter travels on', () => {
     act(() => {
       document.dispatchEvent(new CustomEvent('campaign:travel', { detail: { map: 'map/hills' } }));

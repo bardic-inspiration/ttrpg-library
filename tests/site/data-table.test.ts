@@ -46,6 +46,29 @@ describe('static layout', () => {
     expect(html).toContain('class="school-glyph" data-school="evocation"');
   });
 
+  it('can show spell flags beside a link without changing its accessible name', () => {
+    const flags = [{ letter: 'R', label: 'Ritual' }];
+    const out = render({
+      layout: 'static',
+      columns: [{ key: 'spell', label: 'Spell' }],
+      rows: [
+        { key: '1', cells: { spell: { kind: 'link', href: '/a/', text: 'Alarm', flags } } },
+        { key: '2', cells: { spell: { kind: 'link', href: '/b/', text: 'Bane', flags: [] } } },
+      ],
+    });
+    expect(out.match(/class="data-table__inline-flags"/g)).toHaveLength(1);
+    expect(out).toContain('>Alarm</a><span class="data-table__inline-flags">');
+    expect(out).toContain('<span class="visually-hidden">Ritual</span>');
+    expect(out).toContain('>Bane</a></td>');
+  });
+
+  it('names the table itself when its two parts need distinct captions', () => {
+    const out = render({ layout: 'static', caption: 'Travel', columns: [{ key: 'n', label: 'Step' }], rows: [] });
+    expect(out).toContain('aria-label="Table: Travel"');
+    expect(out).toContain('<table><caption>Travel</caption><thead>');
+    expect(html).not.toContain('<caption>');
+  });
+
   it('keeps the row’s id and data hooks', () => {
     expect(html).toContain('<tr id="row-1" data-rules-row>');
   });
@@ -87,6 +110,12 @@ describe('narrowColumn: the column a narrow list shows beside Name', () => {
   it('shows the sorted column, else the first', () => {
     expect(narrowColumn(choices, 'type')).toBe('type');
     expect(narrowColumn(choices, 'name')).toBe('cr');
+  });
+
+  it('skips the current group heading without overriding a manual pick', () => {
+    expect(narrowColumn(choices, 'cr', undefined, 'cr')).toBe('type');
+    expect(narrowColumn(choices, 'type', undefined, 'type')).toBe('cr');
+    expect(narrowColumn(choices, 'cr', { path: 'cr', sort: 'cr' }, 'cr')).toBe('cr');
   });
 
   it('shows the reader’s pick until the sort moves to another column', () => {

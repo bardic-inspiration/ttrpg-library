@@ -186,6 +186,10 @@ computed numbers, so translators read `derived` rather than recomputing.
   attribution only; it names no entry. The print view carries the full
   statement itself, after the last entry, and it prints there. The contents
   sidebar, the top bar, and the print controls don't print, and print has no art.
+- A class’s progression spans the printable width. Where the combined table
+  is too wide, features and spellcasting print as separate tables with a level
+  column in each. Long tables can continue on another page with repeated
+  headings. The on-screen preview keeps the full table in a scrolling region.
 - The reader saves as PDF from the browser's print dialog, which opens once the
   entries are in and fonts load.
 - The print exporter (entry and set scope) opens the print view in a new tab

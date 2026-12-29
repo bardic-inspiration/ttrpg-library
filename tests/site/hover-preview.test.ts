@@ -62,6 +62,15 @@ describe('previewTargetFor and exclusions', () => {
 });
 
 describe('computePreviewPosition', () => {
+  it('keeps the panel between the sticky header and the bottom edge as its anchor scrolls out of sight', () => {
+    for (const top of [-50, 310, 950]) {
+      const pos = computePreviewPosition({ top, bottom: top + 20, left: 40 }, { width: 300, height: 400 }, { width: 390, height: 700 - 65, top: 65, left: 50 });
+      expect(pos.left).toBeGreaterThanOrEqual(50 + PREVIEW_MARGIN);
+      expect(pos.top).toBeGreaterThanOrEqual(65 + PREVIEW_MARGIN);
+      expect(pos.top + 400).toBeLessThanOrEqual(700 - PREVIEW_MARGIN);
+    }
+  });
+
   it('places below the link when room allows and clamps 12px inside the viewport', () => {
     const pos = computePreviewPosition(
       { top: 100, bottom: 120, left: 40 },

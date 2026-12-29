@@ -52,6 +52,9 @@ export function partHeading(part: Part, arrangement = 'encounter', label?: strin
     case 'roster':
     case 'spawn-table':
       return label ?? part.title ?? sayText('part.heading.roster');
+    case 'map':
+    case 'hook':
+      return label ?? sayText(`part.heading.${part.part}`);
     case 'prose':
       return part.title;
     case 'arrangement':
@@ -175,6 +178,8 @@ export interface ArrangementContext {
    * bookmarks when the page runs islands: a module's page on screen.
    */
   libraryCards?: { bookmarks: boolean };
+  /** Heading ids for cards already shown by an earlier part of the same arrangement. */
+  repeatedCards?: ReadonlyMap<string, string>;
   /** The parts sit inside a card (an embedded encounter, a module's timeline card), so a sequence's steps take the small marker. */
   nested?: boolean;
   /** The template is embedded (a preview fragment or a card), so a text's `:::preview-list` is its table. */

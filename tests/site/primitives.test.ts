@@ -242,6 +242,24 @@ describe('Tabs with hash links', () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 
+  it('brings a non-sticky chapter selector back into view when choosing its pinned parent', () => {
+    const primary = root.querySelector<HTMLElement>('#campaign')!;
+    primary.classList.add('tabs--sticky');
+    const nested = root.querySelector<HTMLElement>('#campaign-chapters > [role="tablist"]')!;
+    nested.style.position = 'static';
+    vi.spyOn(primary, 'getBoundingClientRect').mockReturnValue(rect(-500));
+    vi.spyOn(nested, 'getBoundingClientRect').mockReturnValue(rect(-400));
+    const scroll = vi.fn();
+    primary.scrollIntoView = scroll;
+    initTabs(root);
+    primary.querySelector<HTMLButtonElement>('#campaign-tab-chapters')!.click();
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    scroll.mockClear();
+    nested.style.position = 'sticky';
+    primary.querySelector<HTMLButtonElement>('#campaign-tab-chapters')!.click();
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
   it('treats a malformed hash as naming no tab', () => {
     history.replaceState(null, '', '#%');
     expect(() => initTabs(root)).not.toThrow();

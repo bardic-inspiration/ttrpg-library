@@ -13,7 +13,7 @@ import SetActions from '#site/components/export/SetActions.tsx';
 import { modules, type ExportOptions, type Exporter } from '#site/exporters/index.ts';
 import { collectionTarget } from '#site/lib/collection/selection.ts';
 import { collectionKey, readCollection, resetPageCollection, writeCollection } from '#site/lib/collection/store.ts';
-import { resetView } from '#site/lib/data/library-view.ts';
+import { publishView, resetView } from '#site/lib/data/library-view.ts';
 import { fixtureRecords, whole } from './gallery/helpers.ts';
 
 const BASE = '/ttrpg-library/';
@@ -133,11 +133,41 @@ describe('the search field’s dropdown (docs/site/search.md#search)', () => {
     expect(suggested.every((n) => classes.has(n!))).toBe(true);
   });
 
+  it('keeps a gallery scoped while its first view loads and when filters match nothing', async () => {
+    const fetch = vi.mocked(globalThis.fetch);
+    await act(() => render(h(HeaderActions, { base: BASE, search: SEARCH, library: true, galleryType: 'class' }), root));
+    await act(() => field().focus());
+    await type(field(), 'wiz');
+    await settle();
+    expect(field().getAttribute('aria-label')?.toLowerCase()).toContain('classes');
+    expect(fetch).not.toHaveBeenCalled();
+    await act(() => publishView({ records, filtered: [] }));
+    await settle();
+    expect(options()).toHaveLength(1);
+    await act(() => publishView({ records, filtered: records.filter((r) => r.type === 'class') }));
+    await settle();
+    expect(options().some((o) => o.textContent?.includes('Wizard'))).toBe(true);
+  });
+
   it('offers only Recent Searches before any text', async () => {
     await act(() => library('?f.type=class'));
     await act(() => field().focus());
     await settle();
     expect(options().map((o) => o.textContent)).toEqual(['Recent Searches']);
+  });
+
+  it('returns from Recent Searches with suggestions closed until the next interaction', async () => {
+    await act(() => library('?f.type=class'));
+    await act(() => field().focus());
+    await settle();
+    await act(() => options().at(-1)!.click());
+    await settle();
+    const dialog = root.querySelector<HTMLDialogElement>('dialog#recent-searches')!;
+    await act(() => void dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(document.activeElement).toBe(field());
+    expect(field().getAttribute('aria-expanded')).toBe('false');
+    await act(() => field().click());
+    expect(field().getAttribute('aria-expanded')).toBe('true');
   });
 
   it('opens the Recent Searches modal from its last row', async () => {

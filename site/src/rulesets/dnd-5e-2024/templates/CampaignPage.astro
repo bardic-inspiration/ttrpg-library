@@ -99,8 +99,10 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
         const image = thumb(ref);
         return (
           <figure class="campaign-world">
-            {image && <a href={href(ref)} set:html={image} />}
-            <figcaption><a class="ref-link" href={href(ref)}>{label(ref)}</a></figcaption>
+            <a href={href(ref)}>
+              {image && <Fragment set:html={image} />}
+              <span class="ref-link">{label(ref)}</span>
+            </a>
           </figure>
         );
       })}
@@ -290,10 +292,43 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
       padding-block-start: var(--space-s);
     }
 
+    /* On a phone only the campaign's primary tabs stay pinned. */
+    .campaign-panel :global(.tabs--sticky > .tabs__list) {
+      position: var(--campaign-subtab-position);
+    }
+
+    .campaign-panel :global(#campaign-chapters > .tabs__list:not([hidden])) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-button-small) * 3.5), 1fr));
+    }
+
+    .campaign-panel :global(#campaign-chapters .tabs__tab) {
+      justify-content: center;
+    }
+
     .campaign-world {
       margin: 0;
-      max-inline-size: var(--size-card-min);
-      text-align: center;
+      max-inline-size: var(--measure);
+
+      & > a {
+        display: grid;
+        gap: var(--space-3xs);
+        justify-items: start;
+        text-decoration: none;
+      }
+
+      & :global(svg) {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+      }
+    }
+
+    .campaign-modules a,
+    .campaign-sections a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--size-button-small);
     }
 
     .campaign-chapter-head {

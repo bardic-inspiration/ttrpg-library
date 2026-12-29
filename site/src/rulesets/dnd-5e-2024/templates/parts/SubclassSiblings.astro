@@ -34,12 +34,19 @@ const words = subclassWords(className);
       margin-block-start: var(--space-2xs);
 
       & ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: var(--hero-corner-justify);
+        gap: var(--space-3xs) var(--space-xs);
         margin: 0;
         padding: 0;
         list-style: none;
       }
 
       & a {
+        display: inline-block;
+        min-block-size: var(--size-5);
+        line-height: var(--leading-ui);
         color: var(--color-text);
         font-weight: var(--font-weight-strong);
       }

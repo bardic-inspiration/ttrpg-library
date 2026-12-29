@@ -19,6 +19,7 @@ const ROOT = join(import.meta.dirname, '../../..');
 
 let records: LibraryRecord[];
 let facetData: FacetData;
+let tableSubtitles: Record<string, string>;
 let subtitles: Record<string, string>;
 beforeAll(async () => {
   const built = await buildIndex(join(ROOT, 'content'));
@@ -28,13 +29,19 @@ beforeAll(async () => {
   const all = loadEntries(rules);
   facetData = libraryFacetData(rules, all);
   const names = entryNames(all, rules);
+  tableSubtitles = Object.fromEntries(
+    all.filter(({ entry }) => entry.type === 'equipment').map(({ entry }) => [
+      `/${entryPath(entry)}`,
+      entrySubtitle(entry, registry[entry.ruleset]?.types[entry.type]?.template, names, rules, ['stats.group']),
+    ]),
+  );
   subtitles = Object.fromEntries(
     all.map(({ entry }) => [`/${entryPath(entry)}`, entrySubtitle(entry, registry[entry.ruleset]?.types[entry.type]?.template, names, rules)]),
   );
 }, 60_000);
 
 const list = (type: string, initialQuery = '') =>
-  renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, subtitles, ruleset: 'dnd-5e-2024', type, initialQuery }));
+  renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, subtitles, tableSubtitles: type === 'equipment' ? tableSubtitles : subtitles, ruleset: 'dnd-5e-2024', type, initialQuery }));
 /** A row's cells as text, by the entry's name. */
 const cells = (html: string, name: string): string[] => {
   const row = html.split('<tr').find((part) => part.includes(`>${name}</a>`)) ?? '';
@@ -59,10 +66,25 @@ describe('the library’s type lists (spec cases)', () => {
     expect(row).toContain('title="Wizard"');
     const [, name, ...rest] = cells(html, 'Acid Arrow');
     expect(name).toMatch(/^Acid Arrow Level 2 Evocation \(Wizard\)$/);
-    expect(rest).toEqual(['2', 'E Evocation', 'Action', '—', 'Wz Wizard', NOT_REVIEWED, 'SRD 5.2']);
+    expect(rest).toEqual(['2', 'Ev Evocation', 'Action', '—', 'Wz Wizard', NOT_REVIEWED, 'SRD 5.2']);
   });
 
-  it('item/flame-tongue shows its rarity dot', () => {
+  it('keeps the full equipment group once on each row, and resolves extension names in Magic Items', () => {
+    const record = records.find((r) => r.type === 'equipment' && r.id === 'wooden-stake')!;
+    const equipment = list('equipment');
+    const [, name, group] = cells(equipment, record.name);
+    for (const item of records.filter((r) => r.type === 'equipment')) {
+      expect(cells(equipment, item.name)[2], item.name).toBe(subtitles[item.url]);
+    }
+    expect(name).toBe(record.name);
+    expect(group).toBe('Simple Melee Weapons');
+    expect(subtitles[record.url]).toBe(group);
+    const [, stake] = cells(list('item'), 'Ashwood Stake');
+    expect(stake).toContain(`Weapon (${record.name})`);
+    expect(stake).not.toContain('wooden-stake');
+  });
+
+  it('item/flame-tongue shows its rarity as text', () => {
     const html = list('item');
     const row = html.split('<tr').find((part) => part.includes('>Flame Tongue</a>'))!;
     expect(row).toMatch(/<span class="list-table__rarity" data-rarity="rare">Rare<\/span>/);

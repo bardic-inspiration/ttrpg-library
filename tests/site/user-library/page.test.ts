@@ -110,7 +110,26 @@ describe('the page', () => {
     expect(text()).toContain('Sign in to keep a library.');
     expect(text()).toContain('guesty');
     expect(text()).toContain('moves into the first profile you sign in to');
-    expect([...root.querySelectorAll('.user-library__drafts > li')].map((li) => li.textContent)).toEqual(['guestyCreature · autosaved 1 h ago×', 'keptCreature · saved 4 min ago×']);
+    const rows = [...root.querySelectorAll('.user-library__drafts > li')];
+    expect(rows.map((li) => li.textContent)).toEqual(['guestyCreature · autosaved 1 h ago', 'keptCreature · saved 4 min ago']);
+    expect(rows.map((li) => li.querySelector('button')?.getAttribute('aria-label'))).toEqual(['Delete draft guesty', 'Delete entry kept']);
+    expect(rows.every((li) => li.querySelector('button svg[aria-hidden=true]'))).toBe(true);
+  });
+
+  it('distinguishes an empty library from a filter with no matching saved entries', async () => {
+    await getAuthProvider().switchProfile!('demo-user');
+    await mount();
+    const notice = () => [...root.querySelectorAll('.user-library__empty')].at(-1)?.textContent;
+    const empty = notice();
+    expect(empty).toBeTruthy();
+    await put([rec('kept', { saved: '2026-05-31T00:00:00Z' })]);
+    const show = root.querySelector<HTMLSelectElement>('.user-library__filter-narrow')!;
+    await act(async () => {
+      show.value = 'review';
+      show.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(notice()).toBeTruthy();
+    expect(notice()).not.toBe(empty);
   });
 
   it('shows the header, drafts, and the ledger for a signed-in author', async () => {
@@ -182,7 +201,7 @@ describe('the page', () => {
 });
 
 describe('ways in', () => {
-  it('links Your library from the account menu and the drawer', async () => {
+  it('links Your library from the account menu and leaves the drawer link to the sidebar', async () => {
     await getAuthProvider().switchProfile!('demo-user');
     await act(async () => render(h(AccountMenu, { base: '/' }), root));
     await flush();
@@ -190,7 +209,7 @@ describe('ways in', () => {
     expect(root.querySelector('a[href="/your-library/"]')!.textContent).toContain('Your library');
     await act(async () => render(h(DrawerAccount, { base: '/' }), root));
     await flush();
-    expect(root.querySelector('a[href="/your-library/"]')!.textContent).toContain('Your library');
+    expect(root.querySelector('a[href="/profile/"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/your-library/"]')).toBeNull();
   });
-
 });

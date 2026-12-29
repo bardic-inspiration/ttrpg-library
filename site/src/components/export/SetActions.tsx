@@ -38,7 +38,8 @@ export interface SetActionsProps {
 const PAGE_SKIP = 'A page type has no image.';
 
 export default function SetActions({ target, base, resolve, pageTypes = [], choices = configuredChoices(), onClear, id = 'collection-export' }: SetActionsProps) {
-  const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState<string>();
+  const busy = running !== undefined;
   const [status, setStatus] = useState('');
   const [report, setReport] = useState<Report | undefined>();
   const [names, setNames] = useState<Map<string, string>>(new Map());
@@ -48,7 +49,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
   const titleId = `${id}-title`;
 
   const run = async (exporter: Exporter) => {
-    setBusy(true);
+    setRunning(exporter.id);
     setStatus('');
     setReport(undefined);
     let known = names;
@@ -72,7 +73,7 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
           : `${exporter.label} failed. Try again.`,
       );
     } finally {
-      setBusy(false);
+      setRunning(undefined);
     }
   };
 
@@ -88,7 +89,13 @@ export default function SetActions({ target, base, resolve, pageTypes = [], choi
       </p>
       <div class="set-actions__formats" role="group" aria-labelledby={titleId}>
         {offered.map((exporter) => (
-          <Button key={exporter.id} variant={exporter.kind === 'print' ? 'primary' : 'secondary'} disabled={empty || busy} onClick={() => void run(exporter)}>
+          <Button
+            key={exporter.id}
+            variant={exporter.kind === 'print' ? 'primary' : 'secondary'}
+            disabled={empty || busy}
+            aria-busy={running === exporter.id || undefined}
+            onClick={() => void run(exporter)}
+          >
             {exporter.label}
           </Button>
         ))}

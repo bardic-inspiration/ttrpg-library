@@ -157,6 +157,17 @@ describe('the rules pages’ presentation', async () => {
     expect(html).toMatch(/<ul class="throughline">\s*<li><em><strong>Category\.<\/strong><\/em> Every weapon/);
   });
 
+  it('keep the guide and group links to a flat list available before hydration', async () => {
+    for (const [chapter, targets] of Object.entries({
+      weapons: ['section-properties', 'section-mastery-properties', 'section-weapons', 'equipment-weapons', 'equipment-simple-weapons', 'equipment-martial-melee-weapons'],
+      tools: ['section-tools', 'equipment-tools', 'equipment-artisans-tools', 'equipment-other-tools'],
+      'adventuring-gear': ['section-adventuring-gear', 'equipment-adventuring-gear'],
+    })) {
+      const html = await render(RulesPage, { ctx, page: page(chapter) });
+      for (const id of targets) expect(html.split(` id="${id}"`).length - 1, id).toBe(1);
+    }
+  });
+
   it('list the weapons as a selectable list with a preview, with no table', async () => {
     const html = await render(RulesPage, { ctx, page: page('weapons') });
     expect(html).toContain('rules-list-page');

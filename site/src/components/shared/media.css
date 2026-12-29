@@ -50,12 +50,9 @@
   .card .media--diagram {
     inline-size: 100%;
     aspect-ratio: auto;
-    max-block-size: var(--list-card-diagram-height);
+    block-size: var(--list-card-diagram-height);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     padding: var(--space-2xs);
     border: var(--sheet-border);
-
-    & .card__diagram {
-      max-block-size: calc(var(--list-card-diagram-height) - var(--space-xs));
-    }
   }
 }

@@ -7,22 +7,29 @@
 // item, and the gallery owns only the arrangement.
 import type { ComponentChildren } from 'preact';
 import Card from './Card.tsx';
+import EntryRow, { RowList } from './EntryRow.tsx';
 import CardCycle from './CardCycle.tsx';
 import Carousel from './Carousel.tsx';
+import { phraseBook } from '#site/lib/data/phrases.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
 import { collectionKey } from '#site/lib/collection/store.ts';
 import { collect } from '#site/lib/collection/view.ts';
 import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
 import './card.css';
 
+/** Repeated cards can have their own title ids and linked reference lines (rendered inline Markdown). */
+type GalleryItem = EntryCardData & { nameId?: string; referenceLines?: string[] };
+
 export interface CardGalleryProps {
   layout?: 'grid' | 'carousel';
   /** What the cards are: a carousel's region name, and a grid's list name for assistive technology. */
   label?: string;
+  /** A carousel of samples can opt into Previous and Next. */
+  controls?: boolean;
   /** The cards' name heading level, with `cards`. */
   level?: number;
   /** The Library's card data to show as Library cards. */
-  cards?: EntryCardData[];
+  cards?: GalleryItem[];
   /** Whether those cards have bookmarks; a static copy, as a preview fragment is, has none. */
   bookmarks?: boolean;
   /** With `cycle`, where the row sits: `left` (the default is `center`) or `right`; a phone's single card is always centered. */
@@ -40,14 +47,20 @@ export interface CardGalleryProps {
   children?: ComponentChildren;
 }
 
-function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; level: number; bookmarks: boolean }) {
+function LibraryItems({ cards, level, bookmarks }: { cards: GalleryItem[]; level: number; bookmarks: boolean }) {
   const collected = new Set(useCollection());
   return (
     <>
-      {cards.map((card) => (
-        <li key={card.record.url}>
+      {cards.map(({ referenceLines, ...card }) => (
+        <li key={card.record.url} class={referenceLines?.length ? 'card-with-refs' : undefined}>
+          {referenceLines && referenceLines.length > 0 && (
+            <RowList variant="ref">
+              {referenceLines.map((html, index) => <EntryRow key={index} variant="ref" html={html} />)}
+            </RowList>
+          )}
           <Card
             {...card}
+            book={phraseBook(card.record.ruleset)}
             level={level}
             collected={collected.has(collectionKey(card.record))}
             onCollect={bookmarks ? (on) => collect(collectionKey(card.record), card.record.name, on) : undefined}
@@ -58,12 +71,12 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
   );
 }
 
-export default function CardGallery({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
+export default function CardGallery({ layout = 'grid', label, controls, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
   if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} align={align} class={extra} />;
   const items = cards ? <LibraryItems cards={cards} level={level} bookmarks={bookmarks} /> : children;
   if (layout === 'carousel') {
     return (
-      <Carousel label={label ?? 'Entries'} class={extra}>
+      <Carousel label={label ?? 'Entries'} class={extra} controls={controls}>
         {items}
       </Carousel>
     );

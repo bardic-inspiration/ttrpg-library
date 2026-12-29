@@ -66,6 +66,8 @@
     inset-block-start: calc(100% + var(--space-3xs));
     inset-inline: 0;
     padding-block: var(--space-3xs);
+    max-block-size: min(var(--search-max-height), 60dvb);
+    overflow-y: auto;
 
     &[hidden] {
       display: none;
@@ -79,17 +81,24 @@
   }
 
   /* Recent Searches closes the list, under a rule. */
-  .site-search__recent {
+  .site-search__recent:not(:first-child),
+  .site-search__status + [role='listbox'] .site-search__recent {
     margin-block-start: var(--space-3xs);
     border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .site-search .site-search__recent {
     font-family: var(--font-ui);
     font-size: var(--label-size);
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    color: var(--label-color);
+    &:not([aria-selected='true']) {
+      color: var(--label-color);
+    }
 
     &.entry-row--option .entry-row__name {
       font: inherit;
+      color: inherit;
     }
   }
 }

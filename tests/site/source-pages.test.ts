@@ -9,7 +9,12 @@ import registryJson from '#config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
 import type { ChapterGroup, SourceItem } from '#site/lib/shell/sidebar.ts';
 import { loadContents } from '#site/lib/shell/sidebar-load.ts';
-import { loadSourcePages, type SourcePage } from '#site/lib/landing/load.ts';
+import Card from '#site/components/shared/Card.tsx';
+import CardGallery from '#site/components/shared/CardGallery.tsx';
+import { record } from './gallery/helpers.ts';
+import { phraseBook } from '#site/lib/data/phrases.ts';
+import { sentence, toPlain } from '#lib/wording/index.ts';
+import { landingRecords, loadSourcePages, sectionCards, type SourcePage } from '#site/lib/landing/load.ts';
 import type { LandingRecord } from '#site/lib/landing/landing.ts';
 import { SECTION_ENTRIES, browseQuery, sourceDependencies, sourceSections, type SourceDependencies } from '#site/lib/landing/source-page.ts';
 import { renderPreact } from '#tests/support/container.ts';
@@ -49,6 +54,46 @@ describe('source pages', () => {
         for (const key of shown) expect(keys, label).toContain(key);
       }
     }
+  });
+
+  it('resolves a character’s class and subclass names, and keeps spell classes without repeating the eyebrow', () => {
+    const one = (key: string) => sectionCards(landingRecords(registry).filter((r) => r.path.endsWith(`/${key}/`)), new Map())[0]!;
+    const character = one('character/aldric-marrowquill');
+    expect(character.subtitle).toContain('Wizard');
+    expect(character.subtitle).toContain('Chronicler');
+    const spell = one('spell/acid-arrow');
+    expect(spell.subtitle).toContain('Wizard');
+    expect(spell.subtitle).not.toContain(spell.keyLine);
+  });
+
+  it('shows class metadata through the ruleset phrase book without an empty credit', () => {
+    const wizard = sectionCards(landingRecords(registry).filter((r) => r.path.endsWith('/class/wizard/')), new Map())[0]!;
+    const html = renderToString(h(CardGallery, { cards: [wizard] }));
+    expect(html).toContain(toPlain(sentence(phraseBook(wizard.record.ruleset)!, 'class.casterFooter.full')));
+    expect(html).toContain('card__ability-strip');
+    expect(html).not.toContain('class="card__foot"');
+  });
+
+  it('allows repeated cards in one roster without sharing accessibility IDs', () => {
+    const props = { record: record({ id: 'bandit', name: 'Bandit' }), keyLine: 'Creature', collected: false };
+    const html = renderToString(h('div', null, h(Card, props), h(Card, { ...props, nameId: 'second-bandit' })));
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    const labels = [...html.matchAll(/<article[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+    expect(labels).toEqual(['card-creature-bandit-name', 'second-bandit']);
+    expect(ids).toEqual(expect.arrayContaining(labels));
+  });
+
+  it('keeps each available credit, note and rating and omits a wholly absent footer', () => {
+    const card = (facets = {}, extra = {}) => renderToString(h(Card, { record: record({ id: 'a', facets }), keyLine: 'Key', collected: false, ...extra }));
+    expect(card()).not.toContain('card__footer');
+    expect(card({}, { note: 'Dependency' })).toContain('Dependency');
+    expect(card({ rating: 3.5, reviews: 2 })).toContain('3.5');
+    const full = card({ rating: 3.5, reviews: 2 }, { source: 'Book', note: 'Dependency' });
+    expect(full).toContain('Book');
+    expect(full).toContain('Dependency');
+    expect(full).toContain('3.5');
+    expect(full.match(/bardic-inspiration/g)).toHaveLength(1);
   });
 
   it('take their descriptions from the registry’s sources, each naming a source that has entries', () => {
@@ -195,6 +240,23 @@ describe('a rendered source page', async () => {
       expect(own, type).toContain(`id="section-${type}"><a class="section-heading__link" href="/dnd-5e-2024/${type}/?f.source=Chains%20of%20Kharaxis">${plural}</a></h2>`);
       expect([...own.matchAll(/<article class="card /g)], type).toHaveLength(Math.min(count, SECTION_ENTRIES));
       expect(own, type).not.toContain('card__source');
+    }
+  });
+
+  it('links from both the heading and action to the full set while passing every key to the detail page', async () => {
+    for (const slug of ['srd-5-2', 'uncollected-bardic-inspiration']) {
+      const main = await render(slug);
+      const page = loadSourcePages(registry, 'dnd-5e-2024').find((p) => p.source.slug === slug)!;
+      for (const section of page.sections) {
+        const start = main.indexOf(`id="section-${section.type}"`);
+        const heading = main.slice(start, main.indexOf('</div>', start));
+        expect(heading.split(`href="/${section.browse}"`), section.type).toHaveLength(3);
+        expect(heading).toContain(String(section.cards.length));
+        expect(heading).toContain(String(section.count));
+        if (!page.source.official) expect(heading.slice(heading.indexOf('section-heading__action')).split('>')[1]).toContain(page.source.author);
+        const keys = main.slice(0, start).match(/data-set-keys="([^"]+)"/g)!.at(-1)!;
+        expect(JSON.parse(keys.split('"')[1]!.replaceAll('&quot;', '"'))).toEqual(section.keys);
+      }
     }
   });
 

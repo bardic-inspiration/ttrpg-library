@@ -2,6 +2,7 @@
 // A variant rule's page (registry template `variant-rule-page`): ordered rules sections anchored at
 // `#section-<id>`, directives and capped table dice icons via `RulesText`, optional companion
 // `section.entries` as ref rows or embedded cards, and `LoreBlock` in print/capture mode.
+import '../arrangement/arrangement.css';
 import type { VariantRuleStats } from '#rulesets/dnd-5e-2024/types.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
 import { entryKey } from '#lib/refs.ts';
@@ -41,7 +42,7 @@ const showDirectives = allow.size > 0;
     return (
       <section class="variant-rule-section flow" id={anchored ? `section-${section.id}` : undefined} data-kind={section.kind}>
         <Heading level={sub} class="statblock-heading">{section.title}</Heading>
-        <RulesText text={section.text} refs={refs} directives={showDirectives} tableDice embedded={embedded} />
+        <RulesText text={section.text} refs={refs} sectionHeading={mode === 'screen' ? section.title : undefined} directives={showDirectives} tableDice embedded={embedded} />
         {linkEntries.length > 0 && (
           <RowList variant="ref">
             {linkEntries.map((item) => (
@@ -82,8 +83,5 @@ const showDirectives = allow.size > 0;
       break-after: avoid;
     }
 
-    :global(.part-cards) {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

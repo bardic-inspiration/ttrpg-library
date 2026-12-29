@@ -15,7 +15,9 @@ columns: the **sheet** (the entry, on `--sheet-bg` with `--sheet-border`,
 `--sheet-radius`, and `--sheet-shadow`, padded `--detail-sheet-padding-top`
 above and `--detail-sheet-padding-inline` at the sides) beside a `17.5rem`
 **margin** that sticks under the top bar and scrolls on its own. Below `74rem`,
-the margin follows the sheet, its sections flowing in columns.
+the related lists follow the sheet, with whole sections flowing down columns where they fit.
+The section links move into a native disclosure before the body, so long entries keep
+their navigation near the top even without JavaScript.
 
 - **The hero** (`EntryHero.astro`, the shared
   [PageHero](components.md#component-reference)), tinted in the type's accent, at the head of the sheet, or
@@ -42,13 +44,14 @@ the margin follows the sheet, its sections flowing in columns.
      the entry has a description, it ends with a "Lore ↓" link to the Lore
      heading (`LORE_ID`).
   7. **Actions** (`components/detail/EntryActions.tsx`, one Preact island that
-     renders once hydrated): the Collection button
+     renders once hydrated in space reserved by the hero): the Collection button
      ([The Collection](collection.md#the-collection)) and **Copy link**, a Ghost button with
      a link icon, which copies the page's URL and confirms in the toast
      ([Components](components.md#component-reference) "Toast"): "Link
      copied", or "Copying isn't allowed here" when the browser refuses
      (`copyLink` in `site/src/lib/shared/copy-link.ts`). For a type with a [`form`](../site.md#type-registry), a **Make a copy** button links to the type's [create page](create.md#entry-points) with `?from=<id>`. Below `40rem` the two Ghost buttons show
-     their icons alone, keeping their labels as accessible names. The page has no export controls of its own: the Collection's
+     their icons alone, keeping their labels as accessible names. In the narrowest
+     sheets the Collection button keeps its text and drops its icon. The page has no export controls of its own: the Collection's
      export acts on the Collection alone ([Controls](../export.md#controls)).
   8. **The corner:** the entry's source, the one it counts under in the contents
      sidebar, with its status and who it's by, linking to the source's page
@@ -119,8 +122,9 @@ the margin follows the sheet, its sections flowing in columns.
     capture keep the ability table.
   - **Page types** keep their accordion sections and contents
     ([Accordion pages](rules.md#accordion-pages)); print and PNG capture show every
-    section open, the species page's traits as titled paragraphs. A card
-    entry's page has no sections to collapse.
+    section open, the species page's traits as titled paragraphs. Magic items
+    with a complete set of spell links in their effect can collapse the
+    supplementary list of spells ([Templates](templates.md#templates)).
   - **Lore** (`description`) opens with a drop cap in the type's accent, three
     lines deep in the display face, under a thin rule, in the secondary ink.
   - An encounter's page renders its parts ([Parts](templates.md#parts)), then
@@ -140,18 +144,24 @@ the margin follows the sheet, its sections flowing in columns.
   order, each omitted when empty, each under a small uppercase label
   (Alegreya Sans 700 at `0.74rem`, tracked `0.12em`, muted ink, over a strong
   rule):
-  1. **On this page:** (none on a campaign page, whose tabs are its navigation) links to the body's top-level `h2` section headings
-     (`bodyHeadings` in `site/src/lib/detail/detail.ts`, reusing existing section or
-     accordion ids and adding `section-<slug>` ids to bare headings), then Reviews on a homebrew
-     entry, when there are two or more, with a `2px` strong rule on the start edge that takes the
-     type's accent on hover or focus.
+  1. **On this page** combines the template's structured section links, including
+     nested features, options and contained arrangements, with the remaining
+     top-level headings and Reviews when present. `bodyHeadings` reuses existing
+     anchors and assigns a `section-<slug>` id to a bare heading.
+     `entryContents` in `site/src/lib/detail/detail.ts` merges the links.
+     A generated list needs at least two headings. A campaign keeps its tabs
+     instead. Only one layout is visible at a time. A matching hash marks
+     the current link, opens enclosing disclosures and brings the destination
+     below the top bar, including when the same link is followed again.
   2. **Each label's links** ([content-model.md](../content-model.md#references)):
      forward refs and back-refs grouped under the ruleset's labels; a page
      type's include its components'
      ([content-model.md](../content-model.md#components)), and a back-link into a
      map's zone stays under its zone (`outsideZones` in `site/src/rulesets/dnd-5e-2024/lib/map.ts`).
-     A target listed under a specific label isn't listed again under the generic
-     "References" or "Referenced by"
+     The current entry drops out before counting. Different component
+     anchors and zone paths stay distinct. When a reverse link has several
+     labels, a specific relationship such as "Required by" or "Set here"
+     takes precedence over "Appears in" and the generic "Referenced by"
      ([The ruleset module](../rulesets.md#the-ruleset-module)).
      - Links to rules (primitives and groups of the ruleset) render as term
        chips ([Components](components.md#component-reference) "Chip");
@@ -159,7 +169,9 @@ the margin follows the sheet, its sections flowing in columns.
      - Links to entries render as entry rows with their key lines
        ([Components](components.md#component-reference) "Entry row"), under
        **Mentions** for the generic forward label, with the list's count after
-       the label ("Casts · 5"). Component targets (`class-feature`,
+       the label ("Casts · 5"). The count excludes rule chips and is omitted
+       for fixed singletons such as "Subclass of". Rows omit key lines that
+       repeat only the type. Component targets (`class-feature`,
        `class-option`, `species-trait`) carry their parent's `type` accent and
        key line, labeled `"<Parent> › <Component>"` (`buildMarginIndex` in
        `site/src/lib/detail/margin.ts`). Duplicate section labels across forward and
@@ -169,13 +181,16 @@ the margin follows the sheet, its sections flowing in columns.
        category tabs (`Tabs`), omitting the section-level count because each tab
        carries its own count; **Required by** likewise groups entries into
        category tabs when they span two or more display categories; a
-       single-category back-link stays an untabbed list. Each list or tab holds
-       the page's own source's entries first, then
-       entries from other sources, which read in their source's color (green
+       single-category back-link stays an untabbed list. A tab uses the registry
+       category for a mix of types or the type's plural for a single type.
+       Each list or tab groups rows by source and alphabetizes them within it.
+       The page's own source comes first, then entries from other sources,
+       which read in their source's color (green
        for official, brown for homebrew) with a second line holding an
        "Official" or "Homebrew" tag and the source's name. With JavaScript, the
        first eight rows per list or tab show and a **Show all <n>** link button
-       reveals the rest (`initMarginMore` in `site/src/lib/detail/detail.ts`); without
+       reveals the rest and focuses the first new link
+       (`initMarginMore` in `site/src/lib/detail/detail.ts`). Without
        JavaScript every row stays visible and the button stays hidden.
   3. **Similar <plural>:** up to six entries like this one, computed at build
      time (`buildMarginIndex` in `site/src/lib/detail/margin.ts`, `similarEntries` in
@@ -196,8 +211,8 @@ the margin follows the sheet, its sections flowing in columns.
   - **From a detail page in the set**, by previous or next: the same set. The
     set lasts while the reader moves between detail pages in it; every
     non-detail page clears `ttrpg-library:set` on load (`layouts/Base.astro`),
-    and clicking a link in the margin to another page clears it before
-    navigation (an "On this page" link keeps it).
+    and following a margin link to another page in the same tab clears it
+    before navigation. An in-page link or a rule preview keeps it.
   - **From anywhere else** (search, a margin link, a recent list, a direct
     visit): the type's list under its current filters (the session's saved
     query for the type, else the defaults).
@@ -207,15 +222,17 @@ the margin follows the sheet, its sections flowing in columns.
   - **The pager**, at the end of the breadcrumb's row: a link to the
     **previous** entry, this one's **place** in the set, and a link to the
     **next**. The previous and next links have a chevron and the neighbor's
-    name, ellipsized at `14rem`, titled and labelled "Previous: <name>" or
-    "Next: <name>"; either end leaves its link out. The place links back to
+    name, ellipsized to fit up to `14rem`, titled and labelled "Previous: <name>" or
+    "Next: <name>". Either end reserves the missing link's space. The place links back to
     the set and reads "27 of 45" and what narrowed the set, "· SRD 5.2,
     Dragon" for a list's active filters (the first two then "+n") or the
     source's name; its accessible name is the whole line, "27 of 45 creatures · SRD
     5.2, Dragon" or "2 of 73 creatures in Bardic's Compendium of Test
     Fixtures". The only entry of its type has no pager. Below `40rem` the names
     and what narrowed the set are left out, and the breadcrumb is a link back to the
-    type's list.
+    type's list. A long source trail can wrap between links within its part
+    of the row. The current title and the pager's filter or source label
+    shorten first, keeping the linked crumbs and the position readable.
   - **Outside the set:** when the entry isn't in the type's current filters,
     a line in the pager's place reads "Not in your current filters
     (<the filters>)" in italic with a small secondary **Reset filters** button.
@@ -225,11 +242,10 @@ the margin follows the sheet, its sections flowing in columns.
     entry missing from `library.json` can't join a set, so Reset leaves it
     outside and saves nothing.
   - **Swipe and keys:** a quick horizontal swipe (over 70px, at least twice as
-    far horizontally as vertically, within 0.7s, not starting in a table or a
-    carousel's row that scrolls sideways) goes to the next entry leftward and
-    the previous rightward. ← and → do the same, unless focus is in a field
-    or in a table or carousel's row that scrolls sideways, or an overlay is
-    open.
+    far horizontally as vertically, within 0.7s) goes to the next entry
+    leftward and the previous rightward. ← and → do the same outside
+    fields and overlays. Both gestures leave sideways scrolling to a table,
+    carousel row or enlarged map that overflows its box.
 - `<title>` and Open Graph tags (name, summary, and art when present).
 
 

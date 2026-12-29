@@ -2,6 +2,7 @@
 // text, with a trailing actions slot. A removed review is a tombstone with no author, text, or rating.
 // The moderation page and the profile reuse it.
 import type { ComponentChildren } from 'preact';
+import { ago } from '#site/lib/user-library/view.ts';
 import type { Review } from '#site/lib/reviews/types.ts';
 import Rating from '../shared/Rating.tsx';
 import './reviews.css';
@@ -14,7 +15,11 @@ export interface ReviewItemProps {
   own?: boolean;
 }
 
-const dateOf = (iso: string): string => iso.slice(0, 10);
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+
+export function ReviewDate({ iso }: { iso: string }) {
+  return <time dateTime={iso}>{ago(iso, new Date(), dateFormat)}</time>;
+}
 
 export default function ReviewItem({ review, actions, own = false }: ReviewItemProps) {
   const id = `review-${review.id}`;
@@ -29,12 +34,12 @@ export default function ReviewItem({ review, actions, own = false }: ReviewItemP
   return (
     <li class="review" id={id} tabIndex={-1}>
       <div class="review__head">
-        <Rating mean={review.rating} />
+        <Rating value={review.rating} />
         <span class="review__author">{own ? 'You' : review.authorName}</span>
-        <time class="review__date" dateTime={dateOf(review.updatedAt ?? review.createdAt)}>
-          {dateOf(review.updatedAt ?? review.createdAt)}
+        <span class="review__date">
+          <ReviewDate iso={review.updatedAt ?? review.createdAt} />
           {review.updatedAt ? ' (edited)' : ''}
-        </time>
+        </span>
       </div>
       <p class="review__text">{review.text}</p>
       {actions && <div class="review__actions">{actions}</div>}

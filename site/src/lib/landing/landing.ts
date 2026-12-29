@@ -113,7 +113,7 @@ export function chaptersLine(tiles: { count: number }[], rules: { sections?: num
 
 /** A recent entry's source line: the source it counts under, then its author when it's homebrew. */
 export const recentLine = (record: Pick<LandingRecord, 'source' | 'author'>): string =>
-  record.author === 'publisher' ? record.source : `${record.source} · ${record.author}`;
+  record.author === 'publisher' ? record.source : `${record.source} · by ${record.author}`;
 
 /** How many entries Recently added lists. */
 export const RECENT = 8;
@@ -145,6 +145,6 @@ export interface RatedCandidate {
 export function ratedCandidates(ruleset: string, records: LandingRecord[]): RatedCandidate[] {
   return records
     .filter((r) => r.ruleset === ruleset && isReviewable(r))
-    .map((r) => ({ key: `${r.ruleset}/${r.type}/${r.id}`, type: r.type, name: r.name, path: r.path, keyLine: r.keyLine, line: `${r.source} · by ${r.author}` }))
+    .map((r) => ({ key: `${r.ruleset}/${r.type}/${r.id}`, type: r.type, name: r.name, path: r.path, keyLine: r.keyLine, line: recentLine(r) }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }

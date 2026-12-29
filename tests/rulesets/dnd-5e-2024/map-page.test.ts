@@ -61,6 +61,29 @@ describe('a dungeon map with a room map within its third zone', async () => {
     expect(html).not.toMatch(/<(?!li)[a-z]+ [^>]*id="zone-/);
   });
 
+  it('offers a keyboard reachable, script-free zoom for the same linked diagram only on screen', async () => {
+    expect(html).toMatch(/<input [^>]*type="checkbox"[^>]*id="map-sunken-cistern-zoom"/);
+    expect(html).toMatch(/role="region"[^>]*tabindex="0"[^>]*aria-label="Sunken Cistern"/i);
+    expect(html.match(/class="diagram map-diagram__svg"/g)).toHaveLength(1);
+    expect(html).toContain('data-mark="door"');
+    expect(html).toContain('data-mark="feature"');
+    const paper = await render(cistern, 'print');
+    expect(paper).not.toContain('map-sunken-cistern-zoom');
+    expect(paper).not.toContain('data-mark=');
+  });
+
+  it('numbers an unlabeled diagram by zone order, without adding keys for absent symbols', async () => {
+    const zones = [{ id: 'near', name: 'Near bank' }, { id: 'far', name: 'Far bank' }];
+    const diagram = '<svg viewBox="0 0 100 60"><rect id="zone-far" class="zone" x="50" width="50" height="60"/><rect id="zone-near" class="zone" x="0" width="50" height="60"/></svg>';
+    const entry = { ...cistern.entry, stats: { scale: 'region', zones } };
+    const output = strip(await (await createContainer()).renderToString(EntryTemplate, { props: { ...cistern, entry, names, paths, diagram } }));
+    expect(output).toContain('data-mark="zone"');
+    expect(output).not.toContain('data-mark="door"');
+    expect(output).not.toContain('data-mark="feature"');
+    expect(output).toMatch(/href="#zone-near"[^>]*>1[. ]+Near bank</);
+    expect(output).toMatch(/href="#zone-far"[^>]*>2[. ]+Far bank</);
+  });
+
   it('lists the zones in order, each at its anchor with its note', () => {
     expect([...html.matchAll(/<li class="map-zone" id="zone-([a-z-]+)"/g)].map((m) => m[1])).toEqual(['sluice-gate', 'flooded-hall', 'drowned-shrine', 'keepers-cells', 'overflow']);
     expect(text).toContain('Sluice Gate The way in, down a ladder beside the rusted gate.');

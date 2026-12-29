@@ -1,22 +1,49 @@
-/* Styles for the export report (docs/styling.md#styling-system: a Preact island's styles sit in
-   one stylesheet beside its components). */
+/* The disclosure's heading stays with the export controls. Its grouped entries scroll independently. */
 @layer components {
   .export-report {
     font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+
+  .export-report__scroll {
+    /* Leave room for the disclosure above the list even on a short screen. */
+    max-block-size: clamp(var(--size-target), var(--export-foot-limit, 100dvb) - var(--size-target) - var(--modal-drawer-padding), 40dvb);
+    scroll-margin-block-start: var(--size-target);
+    overflow-y: auto;
+    padding: var(--space-2xs);
+    background: var(--color-sheet);
+    border: var(--border-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
   }
 
   .export-report__entries,
   .export-report__skips {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .export-report__entries {
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .export-report__skips {
     gap: var(--space-3xs);
     padding-inline-start: var(--space-s);
+    list-style: disc;
   }
 
   .export-report__entry {
-    font-weight: var(--font-weight-label);
+    font-weight: var(--font-weight-strong);
   }
 
   .export-report code {
-    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+    font-size: var(--label-size-sm);
   }
 }

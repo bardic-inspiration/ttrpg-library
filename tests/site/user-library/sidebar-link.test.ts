@@ -11,6 +11,8 @@ describe('the sidebar', () => {
   it('links Your library after Library home, current on its page', async () => {
     const container = await createContainer();
     const html = await container.renderToString(Sidebar, { props: { registry, ruleset: 'dnd-5e-2024', path: 'your-library/' } });
+    expect(html.match(/href="[^"]*your-library\/"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="[^"]*your-library\/"[^>]*>\s*<span[^>]*>Your library<\/span>/);
     expect(html.indexOf('Library home')).toBeLessThan(html.indexOf('Your library'));
     expect(html).toMatch(/href="[^"]*your-library\/"[^>]*aria-current="page"/);
     const elsewhere = await container.renderToString(Sidebar, { props: { registry, ruleset: 'dnd-5e-2024', path: 'dnd-5e-2024/' } });

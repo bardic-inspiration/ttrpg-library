@@ -2,6 +2,7 @@
 // The review guidelines (docs/site/reviews.md#moderation): the one home of the policy text.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/shared/PageHero.tsx';
+import ExternalIcon from '../icons/External.tsx';
 import Sheet from '../components/shared/Sheet.tsx';
 import { url } from '../lib/url.ts';
 ---
@@ -11,12 +12,12 @@ import { url } from '../lib/url.ts';
       <Fragment slot="summary">A pre-release draft, which may change before reviews are hosted. See also the <a href={url('content-policy/')}>content policy</a>.</Fragment>
     </PageHero>
     <h2>What to review</h2>
-    <p>Review the entry itself: how it plays, how clear it is, and whether it fits the ruleset. Official (SRD) entries aren't reviewed.</p>
+    <p>Review the entry itself: how it plays, how clear it is, and whether it fits the ruleset. Official (SRD) entries aren’t reviewed.</p>
 
     <h2>Your reviews</h2>
-    <p>You can write one review per entry. It has a rating and a comment of at least 20 characters. You can edit or delete it at any time. You can't review an entry you wrote.</p>
+    <p>You can write one review per entry. It has a rating and a comment of at least 20 characters. You can edit or delete it at any time. You can’t review an entry you wrote.</p>
 
-    <h2>What isn't allowed</h2>
+    <h2>What isn’t allowed</h2>
     <ul>
       <li>Harassment or attacks on an author.</li>
       <li>Slurs.</li>
@@ -29,12 +30,12 @@ import { url } from '../lib/url.ts';
     <p>Any signed-in reader can report a review once.</p>
 
     <h2>What moderators do</h2>
-    <p>Reviews appear at once and are moderated afterward. A moderator keeps a reported review or removes it. A removed review shows "Removed by a moderator." in its place and stops counting toward the entry's rating and ranking.</p>
+    <p>Reviews appear at once and are moderated afterward. A moderator keeps a reported review or removes it. A removed review shows “Removed by a moderator.” in its place and stops counting toward the entry’s rating and ranking.</p>
 
     <h2>Reversals</h2>
     <p>An admin can restore a removed review. In this release there is no in-app appeal; contact the site owner.</p>
 
     <h2>This release</h2>
-    <p>Reviews are stored in this browser only, so they aren't shared with other devices. See <a href="https://github.com/bardic-inspiration/ttrpg-library/blob/main/docs/site/reviews.md">how reviews work</a>.</p>
+    <p>Reviews are stored in this browser only, so they aren’t shared with other devices. See <a href="https://github.com/bardic-inspiration/ttrpg-library/blob/main/docs/site/reviews.md" rel="external">how reviews work&nbsp;<ExternalIcon /></a>.</p>
   </Sheet>
 </Base>

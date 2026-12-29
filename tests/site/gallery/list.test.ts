@@ -43,6 +43,11 @@ describe('cells', () => {
     });
   });
 
+  it('uses the same alternatives as the creature subtitle', () => {
+    const entry = record({ id: 'x', facets: { 'stats.size': ['medium', 'small'] } });
+    expect(cell(column('stats.size'), entry)).toMatchObject({ text: 'Medium or Small' });
+  });
+
   it('read a class’s hit die as its die and its name', () => {
     const klass = galleryConfig(own).types.get('dnd-5e-2024/class')!;
     const hitDie = klass.columns.find((c) => c.path === 'stats.hitDie')!;
@@ -65,7 +70,7 @@ describe('cells', () => {
       type: 'spell',
       facets: { 'stats.school': 'enchantment', 'stats.castingTime.unit': 'bonus-action', 'stats.classes': ['class/bard', 'class/wizard', 'class/artificer'] },
     });
-    expect(cell(school, entry)).toEqual({ kind: 'school', school: 'enchantment', letter: 'E', text: 'Enchantment' });
+    expect(cell(school, entry)).toEqual({ kind: 'school', school: 'enchantment', letter: 'En', text: 'Enchantment' });
     expect(cell(cast, entry)).toEqual({ kind: 'cast', unit: 'bonus-action', text: 'Bonus Action' });
     expect(cell(classes, entry)).toEqual({
       kind: 'abbrs',

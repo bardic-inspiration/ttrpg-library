@@ -62,6 +62,49 @@ const { entry, derived } = loaded;
         column-gap: var(--statblock-column-gap);
       }
 
+      & :global(.class-progression) {
+        column-span: all;
+      }
+
+      & :global(.print-progression__split) {
+        display: none;
+      }
+
+      /* The combined table needs room for both feature names and slots.
+         Decide from the printable area, after the page margins. */
+      @media print {
+        @container (inline-size < 29rem) {
+          & :global(.print-progression__full) {
+            display: none;
+          }
+
+          & :global(.print-progression__split) {
+            display: block;
+          }
+        }
+      }
+
+      /* Preserve the two preview columns, even when a label and its value need separate lines. */
+      @media screen {
+        overflow-x: auto;
+        overflow-wrap: anywhere;
+
+        @container (inline-size < 32rem) {
+          & :global(.facts[data-layout='lines']) {
+            display: block;
+          }
+
+          & :global(.facts dt:not(:first-child)) {
+            margin-block-start: var(--space-3xs);
+          }
+
+          & :global(.statblock) {
+            padding-inline: var(--space-2xs);
+            column-gap: var(--space-xs);
+          }
+        }
+      }
+
       /* A card embedded in an arrangement flows in its columns rather than making its own. */
       & :global(.statblock .statblock) {
         columns: auto;
@@ -75,6 +118,8 @@ const { entry, derived } = loaded;
         break-inside: avoid;
       }
 
+      & :global(.statblock-header),
+      & :global(.statblock-heading),
       & :global(.action-list__heading) {
         break-after: avoid;
       }

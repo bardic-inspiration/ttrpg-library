@@ -4,7 +4,9 @@
 // source first and different sources colored and tagged, first eight then "Show all <n>"), and
 // Similar <plural>. Each section sits under a SectionHeading (a label over a strong rule), omitted
 // when empty.
-import type { PageHeading } from '#site/lib/detail/detail.ts';
+import type { TocItem } from '#site/lib/entries/accordion.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import registry from '@library/config/types.json';
 import { isDifferentSource, MARGIN_VISIBLE, type MarginSection, type PageSource } from '#site/lib/detail/margin.ts';
 import type { RefTarget } from '#site/lib/entries/ref-groups.ts';
 import { url } from '#site/lib/url.ts';
@@ -17,111 +19,117 @@ import Tabs from '../shared/Tabs.astro';
 import { Chip } from '../shared/Controls.tsx';
 
 interface Props {
-  headings: PageHeading[];
+  headings: TocItem[];
+  ruleset?: string;
   sections: MarginSection[];
   similar: RefTarget[];
   typePlural: string;
   pageSource: PageSource;
 }
 
-const { headings, sections, similar, typePlural, pageSource } = Astro.props;
-const showToc = headings.length >= 2;
+const { headings, sections, similar, typePlural, pageSource, ruleset } = Astro.props;
+const types = ruleset ? (registry as unknown as Registry)[ruleset]?.types : undefined;
+const rowKey = (target: RefTarget) => target.keyLine === types?.[target.type]?.label ? undefined : target.keyLine;
+const singletons = new Set(['Subclass of', 'Within', 'Mastery', 'Grants', 'Tool proficiency']);
+const showToc = headings.length > 0;
 const hasContent = showToc || sections.length > 0 || similar.length > 0;
 const crossSource = (target: RefTarget) =>
   isDifferentSource(target, pageSource) ? { official: target.official, ...(target.sourceName !== undefined && { name: target.sourceName }) } : undefined;
 ---
 {hasContent && (
   <aside class="entry-margin" aria-label="About this entry">
-    {showToc && (
-      <div class="entry-margin__section">
-        <SectionHeading variant="margin" id="on-this-page-heading" title="On this page" />
-        <Contents layout="rail" labelledby="on-this-page-heading" items={headings.map(({ id, label }) => ({ id, label }))} />
-      </div>
-    )}
+    <div class="entry-margin__scroll scroll-cue-block">
+      {showToc && (
+        <div class="entry-margin__section entry-margin__contents">
+          <SectionHeading variant="margin" id="on-this-page-heading" title="On this page" />
+          <Contents layout="rail" labelledby="on-this-page-heading" items={headings} />
+        </div>
+      )}
 
-    {sections.map((section) => (
-      <section class="entry-margin__section" aria-labelledby={section.id}>
-        <SectionHeading variant="margin" id={section.id} title={section.label}>
-          {!section.tabs && section.entries.length > 0 && (
+      {sections.map((section) => (
+        <section class="entry-margin__section" aria-labelledby={section.id}>
+          <SectionHeading variant="margin" id={section.id} title={section.label}>
+            {!section.tabs && section.entries.length > 0 && !(section.entries.length === 1 && singletons.has(section.label)) && (
+              <>
+                {' · '}
+                <Count variant="plain" value={section.entries.length.toLocaleString('en')} />
+              </>
+            )}
+          </SectionHeading>
+          {section.rules.length > 0 && (
+            <div class="entry-margin__chips">
+              {section.rules.map((target) => <Chip as="link" tone="rule" href={url(target.path)} text={target.name} />)}
+            </div>
+          )}
+          {section.tabs ? (
+            <Tabs
+              id={`${section.id}-tabs`}
+              label={section.label}
+              items={section.tabs.map((tab) => ({ id: tab.id, label: tab.label, count: tab.entries.length }))}
+            >
+              {section.tabs.map((tab) => (
+                <Fragment slot={`panel-${tab.id}`}>
+                  <ul class="entry-rows entry-margin__rows">
+                    {tab.entries.map((target, i) => (
+                      <EntryRow
+                        href={url(target.path)}
+                        name={target.name}
+                        keyLine={rowKey(target)}
+                        type={target.type}
+                        source={crossSource(target)}
+                        overflow={i >= MARGIN_VISIBLE}
+                      />
+                    ))}
+                  </ul>
+                  {tab.entries.length > MARGIN_VISIBLE && (
+                    <Button variant="link" class="entry-margin__more" data-margin-more hidden>
+                      Show all {tab.entries.length.toLocaleString('en')}<span class="visually-hidden"> {tab.label}</span>
+                    </Button>
+                  )}
+                </Fragment>
+              ))}
+            </Tabs>
+          ) : section.entries.length > 0 && (
             <>
-              {' · '}
-              <Count variant="plain" value={(section.rules.length + section.entries.length).toLocaleString('en')} />
+              <ul class="entry-rows entry-margin__rows">
+                {section.entries.map((target, i) => (
+                  <EntryRow
+                    href={url(target.path)}
+                    name={target.name}
+                    keyLine={rowKey(target)}
+                    type={target.type}
+                    source={crossSource(target)}
+                    overflow={i >= MARGIN_VISIBLE}
+                  />
+                ))}
+              </ul>
+              {section.entries.length > MARGIN_VISIBLE && (
+                <Button variant="link" class="entry-margin__more" data-margin-more hidden>
+                  Show all {section.entries.length.toLocaleString('en')}<span class="visually-hidden"> {section.label}</span>
+                </Button>
+              )}
             </>
           )}
-        </SectionHeading>
-        {section.rules.length > 0 && (
-          <div class="entry-margin__chips">
-            {section.rules.map((target) => <Chip as="link" tone="rule" href={url(target.path)} text={target.name} />)}
-          </div>
-        )}
-        {section.tabs ? (
-          <Tabs
-            id={`${section.id}-tabs`}
-            label={section.label}
-            items={section.tabs.map((tab) => ({ id: tab.id, label: tab.label, count: tab.entries.length }))}
-          >
-            {section.tabs.map((tab) => (
-              <Fragment slot={`panel-${tab.id}`}>
-                <ul class="entry-rows entry-margin__rows">
-                  {tab.entries.map((target, i) => (
-                    <EntryRow
-                      href={url(target.path)}
-                      name={target.name}
-                      keyLine={target.keyLine}
-                      type={target.type}
-                      source={crossSource(target)}
-                      overflow={i >= MARGIN_VISIBLE}
-                    />
-                  ))}
-                </ul>
-                {tab.entries.length > MARGIN_VISIBLE && (
-                  <Button variant="link" class="entry-margin__more" data-margin-more hidden>
-                    Show all {tab.entries.length.toLocaleString('en')}<span class="visually-hidden"> {tab.label}</span>
-                  </Button>
-                )}
-              </Fragment>
-            ))}
-          </Tabs>
-        ) : section.entries.length > 0 && (
-          <>
-            <ul class="entry-rows entry-margin__rows">
-              {section.entries.map((target, i) => (
-                <EntryRow
-                  href={url(target.path)}
-                  name={target.name}
-                  keyLine={target.keyLine}
-                  type={target.type}
-                  source={crossSource(target)}
-                  overflow={i >= MARGIN_VISIBLE}
-                />
-              ))}
-            </ul>
-            {section.entries.length > MARGIN_VISIBLE && (
-              <Button variant="link" class="entry-margin__more" data-margin-more hidden>
-                Show all {section.entries.length.toLocaleString('en')}<span class="visually-hidden"> {section.label}</span>
-              </Button>
-            )}
-          </>
-        )}
-      </section>
-    ))}
+        </section>
+      ))}
 
-    {similar.length > 0 && (
-      <section class="entry-margin__section" aria-labelledby="margin-similar">
-        <SectionHeading variant="margin" id="margin-similar" title={`Similar ${typePlural.toLowerCase()}`} />
-        <ul class="entry-rows entry-margin__rows">
-          {similar.map((target) => (
-            <EntryRow
-              href={url(target.path)}
-              name={target.name}
-              keyLine={target.keyLine}
-              type={target.type}
-              source={crossSource(target)}
-            />
-          ))}
-        </ul>
-      </section>
-    )}
+      {similar.length > 0 && (
+        <section class="entry-margin__section" aria-labelledby="margin-similar">
+          <SectionHeading variant="margin" id="margin-similar" title={`Similar ${typePlural.toLowerCase()}`} />
+          <ul class="entry-rows entry-margin__rows">
+            {similar.map((target) => (
+              <EntryRow
+                href={url(target.path)}
+                name={target.name}
+                keyLine={rowKey(target)}
+                type={target.type}
+                source={crossSource(target)}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   </aside>
 )}
 
@@ -135,11 +143,16 @@ const crossSource = (target: RefTarget) =>
   @layer components {
     .entry-margin {
       --contents-rail-size: var(--text-small);
-      display: grid;
-      grid-template-columns: var(--detail-margin-columns);
-      gap: var(--space-m) var(--space-l);
+      --accent-rule: var(--accent);
+      --link-accent: var(--accent);
       position: var(--detail-margin-position);
-      inset-block-start: calc(var(--top-bar-block-size) + var(--space-s));
+      inset-block-start: var(--header-scroll-padding);
+      min-inline-size: 0;
+    }
+
+    .entry-margin__scroll {
+      columns: var(--detail-margin-columns);
+      column-gap: var(--space-l);
       max-block-size: var(--detail-margin-max-height);
       overflow-y: var(--detail-margin-overflow);
       scrollbar-width: thin;
@@ -148,9 +161,39 @@ const crossSource = (target: RefTarget) =>
 
     .entry-margin__section {
       display: grid;
+      break-inside: avoid;
+      margin-block-end: var(--space-m);
       align-content: start;
       gap: var(--space-2xs);
       min-inline-size: 0;
+    }
+
+    .entry-margin__section :global(.section-heading--margin) {
+      min-block-size: var(--contents-link-min-height);
+    }
+
+    .entry-margin__section :global(.entry-row > a) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entry-margin__section :global(.entry-row__name),
+    .entry-margin__section :global(.entry-row__key) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .entry-margin__section :global(.entry-row__source) {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .entry-margin__section :global(.entry-row__source .tag) {
+      margin-inline-end: var(--space-2xs);
+    }
+
+    .entry-margin__contents,
+    .entry-margin:not(:has(section)) {
+      display: var(--detail-margin-contents-display);
     }
 
     .entry-margin__chips {
@@ -165,6 +208,7 @@ const crossSource = (target: RefTarget) =>
 
     .entry-margin__more {
       justify-self: start;
+      min-block-size: var(--contents-link-min-height);
     }
 
     :global(.tabs__panel) .entry-margin__more {

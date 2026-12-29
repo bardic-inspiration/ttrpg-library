@@ -4,13 +4,18 @@ import { useEffect, useState } from 'preact/hooks';
 import { getReviewsProvider } from './provider.ts';
 import type { Review } from './types.ts';
 
-/** Every review in the store; empty until the island mounts. */
-export function useReviews(): Review[] {
-  const [reviews, setReviews] = useState<Review[]>([]);
+/** Distinguish an empty store from the server render before the first browser read. */
+export function useReviewsSnapshot(): Review[] | undefined {
+  const [reviews, setReviews] = useState<Review[]>();
   useEffect(() => {
     const provider = getReviewsProvider();
     setReviews(provider.getSnapshot());
     return provider.subscribe(() => setReviews(provider.getSnapshot()));
   }, []);
   return reviews;
+}
+
+/** Every review in the store; empty until the island mounts. */
+export function useReviews(): Review[] {
+  return useReviewsSnapshot() ?? [];
 }

@@ -85,9 +85,36 @@ describe('the Submissions queue', () => {
     expect(names()).toEqual(['Entry 1', 'Entry 3', 'Entry 7']);
     const status = root.querySelector<HTMLSelectElement>('.submissions-queue__filter-narrow')!;
     expect([...status.options].map((o) => o.textContent)).toEqual(['Pending (3)', 'Changes requested (1)', 'Approved (1)', 'Rejected (1)', 'All (6)']);
+    const heading = root.querySelector('h2')?.textContent;
     await click(reviews);
+    expect(root.querySelector('h2')?.textContent).not.toBe(heading);
     expect(window.location.search).toBe('');
     expect(root.querySelector('.submissions-queue')).toBeNull();
+  });
+
+  const approved = async () => {
+    const status = root.querySelector<HTMLSelectElement>('.submissions-queue__filter-narrow')!;
+    await act(async () => {
+      status.value = 'approved';
+      status.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  };
+
+  it('uses the release bar as the only empty state when nothing is approved', async () => {
+    await open('archivist', [sub(1)]);
+    await approved();
+    expect(root.querySelector('.release-bar')).not.toBeNull();
+    expect(root.querySelector('.submissions-queue > .moderation__empty')).toBeNull();
+    expect(button('Start release')).toBeUndefined();
+  });
+
+  it('keeps the filtered-out notice when another author has approved submissions', async () => {
+    await open('archivist');
+    await click(button('@sable', rowOf('Entry 7')));
+    await approved();
+    expect(names()).toEqual([]);
+    expect(root.querySelector('.moderation__empty')).not.toBeNull();
+    expect(button('Start release')).toBeDefined();
   });
 
   it('orders every other filter by newest activity, and never lists a withdrawn version', () => {

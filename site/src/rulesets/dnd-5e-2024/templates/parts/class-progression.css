@@ -10,8 +10,21 @@
     margin-block-start: var(--space-xs);
   }
 
+  .class-progression__return {
+    justify-self: start;
+    min-block-size: var(--slider-hit-height);
+
+    &[aria-disabled='true'] {
+      color: var(--color-text-muted);
+      cursor: default;
+      text-decoration: none;
+    }
+  }
+
   .class-progression__panel {
     display: grid;
+    min-block-size: var(--class-progression-panel-min);
+    align-content: start;
     gap: var(--space-s);
     padding: var(--class-progression-panel-padding);
     border-radius: var(--class-progression-panel-radius);

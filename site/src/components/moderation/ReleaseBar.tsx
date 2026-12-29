@@ -47,7 +47,7 @@ export default function ReleaseBar({ user, submissions, releases, local }: Relea
   return (
     <div class="release-bar" role="region" aria-label="Release">
       {waiting === 0 ? (
-        <p>Nothing waiting for a release.</p>
+        <p role="status">Nothing waiting for a release.</p>
       ) : (
         <p>
           {waiting} approved {waiting === 1 ? 'entry waits' : 'entries wait'} for the next release.{' '}

@@ -51,6 +51,61 @@ const click = async (el: HTMLElement) => {
 const pointer = (type: string, el: Element, init: MouseEventInit = {}) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, ...init }));
 
 describe('clicking a rule link', () => {
+  it('keeps keyboard control through a nested rule, Back and Escape', async () => {
+    const nested = { ...RULES[0]!, id: 'glossary-roll', title: 'Roll' };
+    const first = { ...RULES[0]!, html: `<a href="${HREF.replace('glossary-disadvantage', nested.id)}">Roll</a>` };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([first, nested]));
+    await click(link);
+    const inner = panel()!.querySelector('a')!;
+    inner.focus();
+    await click(inner);
+    expect(document.activeElement).toBe(panel());
+    const back = panel()!.querySelector<HTMLButtonElement>('.hover-preview__back')!;
+    back.focus();
+    await click(back);
+    expect(document.activeElement).toBe(panel());
+    await act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('lets the reader dismiss a pinned rule with its own button', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(RULES));
+    await click(link);
+    await click(panel()!.querySelector<HTMLElement>('button[aria-label]')!);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('keeps a click ahead of a later hover while the rules index loads', async () => {
+    const other = document.createElement('a');
+    other.className = 'ref-link';
+    other.href = HREF.replace('disadvantage', 'advantage');
+    document.body.append(other);
+    let respond!: (response: Response) => void;
+    vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise<Response>((resolve) => (respond = resolve)));
+    await click(link);
+    pointer('pointerout', link, { relatedTarget: other });
+    pointer('pointerover', other);
+    await act(() => wait(RULE_HOVER_MS + 30));
+    respond(json([...RULES, { ...RULES[0]!, id: 'glossary-advantage', title: 'Advantage', html: '<p>A different rule.</p>' }]));
+    await flush();
+    expect(panel()?.textContent).toContain('Roll twice.');
+    expect(document.activeElement).toBe(panel());
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('does not open or navigate after a pending click was dismissed', async () => {
+    let respond!: (response: Response) => void;
+    vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise<Response>((resolve) => (respond = resolve)));
+    await click(link);
+    pointer('pointerdown', outside);
+    respond(json(RULES));
+    await flush();
+    expect(panel()).toBeNull();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('follows the link when the rules index fails to load', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'));
     await click(link);
@@ -152,6 +207,17 @@ describe('the click dialog', () => {
     await act(() => void pointer('pointerdown', outside));
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(link);
+  });
+
+  it('reveals the original link on Escape if resizing has moved it out of sight', async () => {
+    const reveal = vi.fn();
+    link.scrollIntoView = reveal;
+    await click(link);
+    vi.spyOn(link, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, window.innerHeight + 300, 100, 20));
+    await act(() => void window.dispatchEvent(new Event('resize')));
+    await act(() => void panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(document.activeElement).toBe(link);
+    expect(reveal).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
   });
 
   it('moves with its link when the page scrolls', async () => {

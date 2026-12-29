@@ -2,8 +2,10 @@
 // Detail page margin helpers (docs/site/detail.md#detail-page): body heading extraction ("On this page"),
 // link section grouping (rules as term chips, "Rules referenced" / "Mentions", page's source first
 // and other sources flagged), and the "Show all <n>" expander.
-import { afterEach, describe, expect, it } from 'vitest';
-import { bodyHeadings, initMarginMore } from '#site/lib/detail/detail.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bodyHeadings, entryContents, initMarginMore } from '#site/lib/detail/detail.ts';
+import { hashId, onHashTarget, revealEntryTarget } from '#site/lib/detail/hash-target.ts';
+import { initAccordionPrint } from '#site/lib/entries/accordion.ts';
 import { isDifferentSource, marginLinkSections } from '#site/lib/detail/margin.ts';
 import type { RefGroup, RefTarget } from '#site/lib/entries/ref-groups.ts';
 
@@ -33,6 +35,84 @@ describe('bodyHeadings (docs/site/detail.md#detail-page)', () => {
     // Existing accordion/section ids aren't duplicated onto their h2.
     expect(body).toContain('<details class="accordion" id="section-core-traits"><summary><span class="chevron"></span><h2>Core Traits</h2></summary></details>');
     expect(body).toContain('<section class="class-section" id="section-features"><h2>Class Features</h2></section>');
+  });
+});
+
+describe('entry section navigation', () => {
+  it('prints collapsed item references and restores only disclosures the reader left closed', () => {
+    document.body.innerHTML = '<details class="accordion ref-list"><summary>Spells</summary><p>DC 15</p></details><details class="accordion" open></details><details></details>';
+    initAccordionPrint();
+    const states = () => [...document.querySelectorAll('details')].map((el) => el.open);
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(states()).toEqual([true, true, false]);
+    window.dispatchEvent(new Event('afterprint'));
+    expect(states()).toEqual([false, true, false]);
+  });
+
+  it('keeps a short generated list out and preserves distinct destinations inside a structured one', () => {
+    const one = { id: 'section-one', label: 'First' };
+    const nested = { id: 'feature', label: 'Feature' };
+    const extra = { id: 'section-other', label: 'First' };
+    const tree = [{ ...one, children: [nested, { href: '/other/', label: 'Elsewhere' }] }];
+    expect(entryContents([one], [])).toEqual([]);
+    expect(entryContents([one, nested, extra], tree)).toEqual([...tree, extra]);
+  });
+
+  it('accepts encoded ids and treats a malformed hash as an unknown destination', () => {
+    const previous = location.hash;
+    try {
+      location.hash = '#a%20b';
+      expect(hashId()).toBe('a b');
+      location.hash = '#%a';
+      expect(hashId()).toBe('');
+    } finally {
+      location.hash = previous;
+    }
+  });
+
+  it('leaves a repeated skip link to the browser while opening a repeated entry target', () => {
+    document.body.innerHTML = '<a href="#main">Skip</a><main id="main"><article><a href="#feature">Jump</a><details id="feature"><summary>Feature</summary></details></article></main>';
+    const entry = document.querySelector('article')!;
+    const feature = document.querySelector('details')!;
+    const previous = location.hash;
+    const activate = (hash: string) => {
+      history.replaceState(null, '', hash);
+      let cancelled: boolean | undefined;
+      document.addEventListener('click', (event) => {
+        cancelled = event.defaultPrevented;
+        event.preventDefault(); // Do not actually navigate this test document.
+      }, { once: true });
+      document.querySelector<HTMLAnchorElement>(`[href="${hash}"]`)!.click();
+      return cancelled;
+    };
+    try {
+      onHashTarget((id) => revealEntryTarget(entry, id), { again: true });
+      expect(activate('#main')).toBe(false);
+      activate('#feature');
+      expect(feature.open).toBe(true);
+    } finally {
+      history.replaceState(null, '', previous || location.pathname);
+    }
+  });
+
+  it('reopens a nested destination on a repeated jump and moves the current marker on a change', () => {
+    document.body.innerHTML = `<nav class="page-contents"><a href="#first">A</a><a href="#second">B</a></nav>
+      <details><summary>Group</summary><details id="first"><summary>A</summary></details></details><h2 id="second">B</h2>`;
+    const first = document.querySelector<HTMLDetailsElement>('#first')!;
+    const scroll = vi.spyOn(first, 'scrollIntoView');
+    const current = () => document.querySelector('[aria-current="location"]')?.getAttribute('href');
+    for (let i = 0; i < 2; i++) {
+      first.open = false;
+      revealEntryTarget(document.body, 'first');
+      expect(first.open).toBe(true);
+      expect(first.closest('details[open]')?.parentElement?.hasAttribute('open')).toBe(true);
+      expect(current()).toBe('#first');
+    }
+    expect(scroll).toHaveBeenCalledTimes(2);
+    revealEntryTarget(document.body, 'second');
+    expect(current()).toBe('#second');
+    revealEntryTarget(document.body, '');
+    expect(current()).toBeUndefined();
   });
 });
 
@@ -102,6 +182,14 @@ describe('marginLinkSections (docs/site/detail.md#detail-page)', () => {
     expect(onHbA[0]!.entries.map((e) => isDifferentSource(e, hbA))).toEqual([false, true, true]);
   });
 
+  it('sorts merged targets within each source and keeps distinct anchor paths', () => {
+    const late = entryTarget('a', 'Zed', 'srd', 'SRD', true);
+    const early = { ...late, name: 'Ada', path: late.path + '#ada' };
+    const elsewhere = entryTarget('b', 'Bee', 'hb-a', 'Homebrew A', false);
+    const result = marginLinkSections([{ label: 'Spells', targets: [late, elsewhere] }], [{ label: 'Spells', targets: [early, late] }], srd);
+    expect(result[0]?.entries).toEqual([early, late, elsewhere]);
+  });
+
   it('merges duplicate Classes sections from forward and back refs in source-first order', () => {
     const wizard = entryTarget('wizard', 'Wizard', 'srd', 'SRD 5.2', true, 'class');
     const sorcerer = entryTarget('sorcerer', 'Sorcerer', 'srd', 'SRD 5.2', true, 'class');
@@ -147,8 +235,8 @@ describe('marginLinkSections (docs/site/detail.md#detail-page)', () => {
     expect(refBy.tabs?.map((t) => ({ id: t.id, label: t.label, names: t.entries.map((e) => e.name) }))).toEqual([
       { id: 'creatures', label: 'Creatures', names: ['Adult Red Dragon', 'Ash Mage'] },
       { id: 'magic-items', label: 'Magic Items', names: ['Wand of Fire'] },
-      { id: 'character', label: 'Character', names: ['Fiend Patron › Fiend Spells', 'Aldric'] },
-      { id: 'adventures', label: 'Adventures', names: ['Forge Ambush'] },
+      { id: 'character', label: 'Character options', names: ['Fiend Patron › Fiend Spells', 'Aldric'] },
+      { id: 'adventures', label: 'Encounters', names: ['Forge Ambush'] },
     ]);
   });
 

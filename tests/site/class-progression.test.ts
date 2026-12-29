@@ -103,6 +103,7 @@ describe('ClassProgression island', () => {
   it('marks no level above the track by default, as on a class page', () => {
     const { mountEl: root } = mount(progressionProps('wizard'));
     expect(root.querySelector('.slider__markers')).toBeNull();
+    expect(root.querySelector('button')).toBeNull();
   });
 
   it('marks each given level above the track with its label, at the thumb’s position for that level, out of the tick row', () => {
@@ -121,7 +122,19 @@ describe('ClassProgression island', () => {
     expect(markerPosition(6, 1, 20)).toBe(`calc(var(--slider-thumb-size) / 2 + ${5 / 19} * (100% - var(--slider-thumb-size)))`);
     expect(markerPosition(1, 1, 20)).toBe('calc(var(--slider-thumb-size) / 2 + 0 * (100% - var(--slider-thumb-size)))');
     expect(markerPosition(20, 1, 20)).toBe('calc(var(--slider-thumb-size) / 2 + 1 * (100% - var(--slider-thumb-size)))');
-    expect(mountEl.querySelector<HTMLInputElement>('input[type="range"]')!.value).toBe('6');
+    const range = mountEl.querySelector<HTMLInputElement>('input[type="range"]')!;
+    expect(range.value).toBe('6');
+    setSlider(mountEl, 14);
+    const back = mountEl.querySelector('button')!;
+    expect(back.textContent).toContain('Seren');
+    expect(back.textContent).toContain('Level 6');
+    expect(back.closest('[aria-hidden="true"]')).toBeNull();
+    back.focus();
+    act(() => { back.click(); });
+    expect(range.value).toBe('6');
+    expect(range.getAttribute('aria-valuetext')).toBe('Level 6');
+    expect(mountEl.querySelector('[aria-live]')?.textContent).toContain('Level 6');
+    expect(document.activeElement).toBe(back);
   });
 
   it('hides the fallback on mount, restores it on beforeprint, re-hides on afterprint, and restores on unmount', () => {

@@ -11,9 +11,10 @@ interface Props {
   label?: string;
   class?: string;
   refs?: TextRefs;
+  sectionHeading?: string;
 }
 
-export default function RulesTextBody({ text, label, class: className, refs }: Props) {
+export default function RulesTextBody({ text, label, class: className, refs, sectionHeading }: Props) {
   const source = label ? runIn(label, text) : text;
-  return <div class={className ? `rules-text ${className}` : 'rules-text'} dangerouslySetInnerHTML={{ __html: renderMarkdown(source, refs) }} />;
+  return <div class={className ? `rules-text ${className}` : 'rules-text'} dangerouslySetInnerHTML={{ __html: renderMarkdown(source, refs, { sectionHeading }) }} />;
 }

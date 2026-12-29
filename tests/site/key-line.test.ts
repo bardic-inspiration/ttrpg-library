@@ -27,7 +27,8 @@ describe('key lines (docs/site/gallery.md#key-lines)', () => {
     ['spell/fire-bolt', 'Evocation cantrip'],
     ['item/armor-of-resistance', 'Rare armor'],
     ['item/armor-1-2-or-3', 'Armor, rarity varies'],
-    ['equipment/hooked-glaive', 'Martial Melee Weapons · 25 gp'],
+    ['equipment/hooked-glaive', 'Martial Melee Weapons · 25 GP'],
+    ['equipment/wooden-stake', 'Simple Melee Weapons · 1 SP'],
     ['feat/grappler', 'General feat'],
     ['subclass/champion', 'Fighter subclass'],
     ['class/wizard', 'd6 hit die'],
@@ -68,6 +69,25 @@ describe('a key line', () => {
   it('fills its slots through the facets’ labels, grouping a plain number by thousands', () => {
     expect(keyLine(book, info, { 'stats.tier': 1250, 'stats.kind': 'arcane' })).toBe('Tier 1,250 · arcane focus');
     expect(keyLine(book, info, { 'stats.tier': { min: 1, max: 3 }, 'stats.kind': 'arcane' })).toBe('Tier 1–3 · arcane focus');
+  });
+
+  it('uses the same level bounds in a module’s eyebrow and card, collapsing equal endpoints', () => {
+    const module = { type: 'module', label: 'Module', fields: [{ path: 'stats.levels', label: 'Levels', kind: 'range' as const }] };
+    for (const prefix of ['keyLine', 'cardLine']) {
+      const line = (min: number, max: number) => keyLine(phrases, module, { 'stats.levels': { min, max } }, prefix);
+      expect(line(7, 7)).toBe('Level 7');
+      expect(line(5, 7)).toBe('Levels 5–7');
+    }
+  });
+
+  it('rounds only the display of encounter XP in a card and key line', () => {
+    const encounter = { type: 'encounter', label: 'Encounter', fields: [{ path: 'derived.xp', label: 'XP', kind: 'range' as const }] };
+    const xp = { min: 112.5, max: 1999.5 };
+    for (const prefix of ['keyLine', 'cardLine']) {
+      expect(keyLine(phrases, encounter, { 'derived.xp': xp }, prefix)).toBe('113–2,000 XP');
+      expect(keyLine(phrases, encounter, { 'derived.xp': { ...xp, max: xp.min } }, prefix)).toBe('113 XP');
+    }
+    expect(xp).toEqual({ min: 112.5, max: 1999.5 });
   });
 
   it('takes a variant sentence when a facet’s value names one', () => {

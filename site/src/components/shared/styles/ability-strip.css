@@ -42,7 +42,7 @@
 
   .ability-strip__save {
     display: block;
-    font-size: var(--ability-save-size);
+    font-size: var(--ability-mod-size);
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -63,6 +63,7 @@
       padding: 0;
       overflow: hidden;
       text-align: start;
+      container: ability / inline-size;
     }
 
     & .ability-strip__box[data-proficient] {
@@ -114,6 +115,7 @@
     flex: 1;
     display: grid;
     align-content: start;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3xs);
     margin: 0;
     padding: var(--space-2xs) var(--ability-skills-list-padding-inline) var(--space-xs);
@@ -140,10 +142,41 @@
     flex: 1;
     min-inline-size: 0;
     hyphens: auto;
+    overflow-wrap: anywhere;
   }
 
   .ability-strip__skill-bonus {
+    flex: none;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* In a narrow box the value sits below the skill. The mark shares that line, clear of the edges. */
+  @container ability (width < 9rem) {
+    .ability-strip__skills {
+      row-gap: var(--space-2xs);
+    }
+
+    .ability-strip__skill {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: var(--space-3xs) var(--space-2xs);
+      text-align: center;
+    }
+
+    .ability-strip__pip {
+      justify-self: end;
+    }
+
+    .ability-strip__skill-bonus {
+      justify-self: start;
+    }
+
+    .ability-strip__skill-name {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
   }
 
   /* An empty dot; filled for proficiency; filled and ringed for Expertise. */

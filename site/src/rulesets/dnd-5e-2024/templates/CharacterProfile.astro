@@ -109,11 +109,15 @@ const feats = sheet ? featCards(s, shown, names) : [];
       </section>
       <section class="character-section flow character-options" id="section-character-options">
         <Heading level={sub} class="statblock-heading">Character options</Heading>
-        <CardGallery client:visible cards={options} level={sub + 1} label="Species, background, and subclass" narrow bookmarks />
+        <div class="character-options__cards">
+          <CardGallery client:visible cards={options} level={sub + 1} label="Species, background, and subclass" narrow bookmarks />
+        </div>
         {feats.length > 0 && (
           <>
             <Heading level={sub + 1} class="statblock-heading statblock-heading--nested">Feats</Heading>
-            <CardGallery client:visible cards={feats} level={sub + 2} layout="carousel" label="Feats" bookmarks />
+            <div class="character-options__cards">
+              <CardGallery client:visible cards={feats} level={sub + 2} layout="carousel" label="Feats" bookmarks />
+            </div>
           </>
         )}
         <Facts lines={optionLines(s)} refs={refs} />
@@ -172,6 +176,21 @@ const feats = sheet ? featCards(s, shown, names) : [];
 
 <style>
   @layer components {
+    /* A single card measure for the wrapping options and the scrolling feats. */
+    .character-options__cards {
+      --option-columns: 1;
+      --card-narrow-min-width: calc((100% + var(--grid-gap)) / var(--option-columns) - var(--grid-gap));
+      --carousel-item-width: var(--card-narrow-min-width);
+    }
+
+    @container entry-sheet (width >= 21.5rem) {
+      .character-options__cards { --option-columns: 2; }
+    }
+
+    @container entry-sheet (width >= 33rem) {
+      .character-options__cards { --option-columns: 3; }
+    }
+
     .character-skills {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--skill-column-width)), 1fr));

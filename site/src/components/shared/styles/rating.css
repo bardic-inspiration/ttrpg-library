@@ -14,6 +14,7 @@
   }
 
   .rating--large {
+    flex-wrap: wrap;
     align-items: center;
     font-size: var(--rating-size-large);
   }
@@ -36,8 +37,14 @@
     font-size: var(--text-small);
   }
 
+  .rating-field {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
   .rating-input {
     display: inline-flex;
+    justify-self: start;
     gap: var(--space-3xs);
   }
 

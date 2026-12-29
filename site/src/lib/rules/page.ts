@@ -23,6 +23,26 @@ export function filterRulesSections(root: ParentNode, query: string): void {
   }
 }
 
+/** Filter the extension links independently from the chapter's Find field. */
+export function initExtensionSearch(list: HTMLElement): void {
+  const input = list.querySelector('input')!;
+  const items = [...list.querySelectorAll<HTMLElement>('li[data-search]')];
+  const empty = list.querySelector<HTMLElement>('[data-empty]')!;
+  const status = empty.querySelector('[role="status"]')!;
+  const filter = () => {
+    const query = fold(input.value.trim());
+    for (const item of items) item.hidden = query !== '' && !(item.dataset.search ?? '').includes(query);
+    empty.hidden = items.some((item) => !item.hidden);
+    status.textContent = empty.hidden ? '' : `No extensions match “${input.value.trim()}”.`;
+  };
+  input.addEventListener('input', filter);
+  empty.querySelector('button')!.addEventListener('click', () => {
+    input.value = '';
+    filter();
+    input.focus();
+  });
+}
+
 /** Marks the contents link for `id` as current (`aria-current="location"`), clearing any previous one. */
 export function markCurrentSection(root: ParentNode, id: string): void {
   for (const link of root.querySelectorAll<HTMLAnchorElement>(`${CONTENTS_RAIL} a[href^="#"]`)) {

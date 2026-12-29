@@ -12,7 +12,7 @@
 import type { DerivedModule, ModuleStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { arrangementCard, type ArrangementContext } from '../lib/arrangement.ts';
 import { diagramSource } from '../lib/map.ts';
-import { moduleLines, moduleSummary, partIds, partLabel, partMedals, timelineStart } from '../lib/module.ts';
+import { moduleLines, moduleSummary, moduleParts, partMedals, timelineStart } from '../lib/module.ts';
 import type { TemplateProps } from '#site/lib/entries/template.ts';
 import { entryKey } from '#lib/refs.ts';
 import registry from '@library/config/types.json';
@@ -52,8 +52,7 @@ const context: ArrangementContext = {
 };
 // Only the page's own copy carries the summary and the anchors it links to.
 const anchored = mode === 'screen' && !embedded;
-const labels = s.parts.map((part) => partLabel(part, names));
-const ids = anchored ? partIds(labels) : [];
+const { labels, ids } = anchored ? moduleParts(s.parts, names) : { labels: [], ids: [] };
 const summary = anchored ? moduleSummary(s.parts, d.contents ?? [], ids, labels, entry.ruleset, names) : [];
 // The hero gives the place of a module in one campaign; in more, each campaign's links do.
 const inCampaigns = d.campaigns?.length ?? 0;
@@ -75,15 +74,15 @@ const cardContext: ArrangementContext = { ...context, nested: true };
       {travel && <Chip as="link" tone="type" href={url(`${entry.ruleset}/${ref}/#hex-crawl`)} text="Overland travel" />}
     </nav>
   ))}
-  <Contents items={summary} />
+  <Contents items={summary} collect={Astro.props.contents} />
   {mode === 'screen' ? (
     <>
-      {s.parts.slice(0, start).map((part, index) => <Part part={part} context={context} id={ids[index]} />)}
+      {s.parts.slice(0, start).map((part, index) => <Part part={part} context={context} id={ids[index]} label={labels[index]} />)}
       {timeline.length > 0 && (
         <Timeline compact class="module-timeline">
           {timeline.map((part, i) => (
             <TimelineItem as="div" medal={medals[i]} outlined={medals[i] === undefined} bare={arrangementCard(part, context)}>
-              <Part part={part} context={cardContext} id={ids[start + i]} />
+              <Part part={part} context={cardContext} id={ids[start + i]} label={labels[start + i]} />
             </TimelineItem>
           ))}
         </Timeline>
@@ -102,6 +101,10 @@ const cardContext: ArrangementContext = { ...context, nested: true };
       align-items: center;
       flex-wrap: wrap;
       gap: var(--space-xs);
+    }
+
+    :global(.feature-timeline.module-timeline) {
+      --feature-title-size: var(--statblock-screen-heading-size);
     }
 
     /* A part's heading on the timeline reads as a feature card's title, with no rule under it. */

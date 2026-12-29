@@ -13,6 +13,7 @@
 //         page's side list share: nested items indent, and an item marked `current` carries
 //         `aria-current="location"`.
 import { tocBlocks, type TocItem } from '#site/lib/entries/accordion.ts';
+import { Chevron } from './Disclosure.tsx';
 import { Chip } from './Controls.tsx';
 import Count from './Count.tsx';
 import LevelBadge from './LevelBadge.astro';
@@ -20,24 +21,37 @@ import { countOf } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 interface Props {
   items: TocItem[];
+  /** On a detail page the frame presents the template's links with the other section headings. */
+  collect?: TocItem[];
+  /** A compact native disclosure before a detail page's body. */
+  disclosure?: boolean;
   layout?: 'box' | 'foot' | 'rail';
   /** The rail's accessible name, or the id of the heading that names it. */
   label?: string;
   labelledby?: string;
 }
 
-const { items, layout = 'box', label, labelledby } = Astro.props;
+const { items, layout = 'box', label, labelledby, collect, disclosure = false } = Astro.props;
+if (collect) collect.push(...items);
+const Frame = disclosure ? 'details' : 'div';
 /** Where a line links: its own page, or its section here, or nowhere. */
 const href = (item: TocItem): string | undefined => item.href ?? (item.id ? `#${item.id}` : undefined);
-const blocks = layout === 'box' ? tocBlocks(items) : [];
+const blocks = layout === 'box' && !collect ? tocBlocks(items) : [];
 ---
-{items.length > 0 && layout === 'box' && (
-  <div class="page-contents-frame">
-    <nav class="page-contents page-contents--box" aria-label="Contents">
-      <p class="page-contents__head" aria-hidden="true">
+{blocks.length > 0 && (
+  <Frame class:list={['page-contents-frame', disclosure && 'entry-contents']}>
+    {disclosure && (
+      <summary class="disclosure">
+        <Chevron />
         <span class="label">Contents</span>
         <Count variant="plain" value={countOf(items.length, 'section')} />
-      </p>
+      </summary>
+    )}
+    <nav class="page-contents page-contents--box" aria-label="Contents">
+      {!disclosure && <p class="page-contents__head" aria-hidden="true">
+        <span class="label">Contents</span>
+        <Count variant="plain" value={countOf(items.length, 'section')} />
+      </p>}
       {blocks.map((block) => (
         <div class="page-contents__block">
           {block.kind === 'links' && (
@@ -80,7 +94,7 @@ const blocks = layout === 'box' ? tocBlocks(items) : [];
         </div>
       ))}
     </nav>
-  </div>
+  </Frame>
 )}
 {items.length > 0 && layout === 'foot' && (
   <nav class="page-hero__links" aria-label="Contents">
@@ -100,7 +114,7 @@ const blocks = layout === 'box' ? tocBlocks(items) : [];
             <ul class="page-contents__sublist">
               {item.children.map((child) => (
                 <li>
-                  {href(child) ? <a href={href(child)}>{child.label}</a> : <span>{child.label}</span>}
+                  {href(child) ? <a href={href(child)}>{child.label}</a> : <span class="page-contents__label">{child.label}</span>}
                   {child.children && child.children.length > 0 && (
                     <ul class="page-contents__sublist">
                       {child.children.map((grand) => <li>{href(grand) ? <a href={href(grand)}>{grand.label}</a> : <span>{grand.label}</span>}</li>)}
@@ -120,6 +134,39 @@ const blocks = layout === 'box' ? tocBlocks(items) : [];
   @layer components {
     .page-contents-frame {
       container-type: inline-size;
+    }
+
+    .entry-contents {
+      display: var(--detail-contents-display);
+      margin-block-end: var(--flow-block);
+      border-block-end: var(--sheet-border);
+      font-family: var(--font-ui);
+    }
+
+    .entry-contents > summary {
+      min-block-size: var(--size-touch);
+      align-items: center;
+    }
+
+    .entry-contents .page-contents--box {
+      padding: var(--contents-box-padding);
+    }
+
+    .entry-contents :is(.page-contents__links, .page-contents__line, .page-contents__group) a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--size-button-small);
+    }
+
+    .entry-contents a[aria-current='location'] {
+      font-weight: var(--font-weight-strong);
+      text-decoration-thickness: var(--border-width-strong);
+    }
+
+    @media print {
+      .entry-contents {
+        display: none;
+      }
     }
 
     .page-contents--box {
@@ -306,6 +353,16 @@ const blocks = layout === 'box' ? tocBlocks(items) : [];
 
     .page-contents__sublist a {
       padding-inline-start: var(--space-m);
+    }
+
+    .page-contents__sublist .page-contents__sublist a {
+      padding-inline-start: var(--space-l);
+    }
+
+    .page-contents__sublist .page-contents__label {
+      display: block;
+      margin: var(--space-2xs) 0 0 var(--space-m);
+      color: var(--color-text-muted);
     }
 
     @container (min-width: 36rem) {

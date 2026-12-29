@@ -677,9 +677,12 @@ describe('the pages', async () => {
     expect(printed).toContain('<section class="accordion class-feature" id="class-feature-sorcerer-spellcasting" data-type="class-feature"><h4 class="statblock-heading statblock-heading--nested">Level 1: Spellcasting</h4>');
   });
 
-  it('links a feature in the Features table to its anchor, and the class to its subclasses', () => {
+  it('links a feature in the Features table to its anchor and gives each subclass card one named link', () => {
     expect(html).toContain('href="/dnd-5e-2024/class/sorcerer/#class-feature-sorcerer-metamagic"');
-    expect(html).toContain('href="/dnd-5e-2024/subclass/draconic-sorcery/">Read Draconic Sorcery');
+    const card = html.match(/<article [^>]*data-subclass-id="draconic-sorcery"[\s\S]*?<\/article>/)![0];
+    const href = 'href="/dnd-5e-2024/subclass/draconic-sorcery/"';
+    expect(card).toContain(href + '>Draconic Sorcery</a>');
+    expect(card.split(href)).toHaveLength(2);
   });
 
   it('renders the subclass page on screen as open level-medal timeline cards, with solid and repeat medals, and links it to its class', async () => {
@@ -691,7 +694,8 @@ describe('the pages', async () => {
     expect(page).toContain('feature-timeline');
     expect(page).not.toContain('data-type="class-feature"');
     expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="feature-timeline__title">Dragon Wings</h3>');
-    expect(page).toContain('<caption>Draconic Spells</caption>');
+    expect(page).toContain('aria-label="Table: Draconic Spells"');
+    expect(page).toContain('<caption class="visually-hidden">Draconic Spells</caption>');
     // Two level-3 features: first is solid, second gets level-badge--repeat.
     expect(page.match(/level-badge--repeat/g)).toHaveLength(1);
     const { forward } = groupPageRefs(loaded, loaded.components!, refTargets(all, [data]), ruleset.refLabels);

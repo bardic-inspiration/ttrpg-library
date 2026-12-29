@@ -184,6 +184,15 @@ export function initTabs(root: ParentNode = document): void {
       if (!hash || !id) return;
       history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
       openTabFromHash(id);
+      // A phone keeps only the parent pinned. Its new panel can start far above
+      // the viewport, leaving the reader stranded below the chapter choices.
+      if (container.classList.contains('tabs--sticky')) {
+        const nested = panels.find((panel) => !panel.hidden)?.querySelector<HTMLElement>('[role="tablist"]');
+        if (nested && getComputedStyle(nested).position === 'static' &&
+            nested.getBoundingClientRect().top < tablist.getBoundingClientRect().bottom) {
+          revealBar(container);
+        }
+      }
     };
 
     const initial = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');

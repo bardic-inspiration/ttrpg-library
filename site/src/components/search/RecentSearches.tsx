@@ -8,6 +8,8 @@ import type { FacetData, LibraryRecord, Registry } from '#site/lib/gallery/confi
 import { previewUrl } from '#site/lib/gallery/preview.ts';
 import { splitNameHeader } from '#site/lib/detail/detail.ts';
 import { readRecent, recentItems, type SearchItem } from '#site/lib/search/search.ts';
+import Button from '../shared/Button.tsx';
+import CloseIcon from '#site/icons/Close.tsx';
 import SearchIcon from '#site/icons/Search.tsx';
 import Kbd from '../shared/Kbd.tsx';
 import { ComboboxInput } from '../shared/ComboboxInput.tsx';
@@ -153,7 +155,7 @@ export default function RecentSearches({
             onInput={setQuery}
             onKeyDown={onInputKeyDown}
           />
-          <Kbd>Esc</Kbd>
+          <Button variant="ghost" label="Close recent searches" onClick={onClose}><CloseIcon /></Button>
         </div>
 
         <div class="search-dialog__body">
@@ -196,7 +198,7 @@ export default function RecentSearches({
             </div>
           </div>
 
-          <div class="search-dialog__preview" role="region" aria-label="Preview">
+          <div class="search-dialog__preview" role="region" aria-label="Preview" hidden={!selected}>
             {selected?.kind === 'entry' && selected.record && (
               <div class="search-dialog__preview-inner" data-type={selected.record.type}>
                 <PanelHead eyebrow={selected.meta} title={selected.record.name} subtitleHtml={previewState.subtitle} />

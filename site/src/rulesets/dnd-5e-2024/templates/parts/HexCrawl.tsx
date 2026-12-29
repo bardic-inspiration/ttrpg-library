@@ -7,6 +7,7 @@ import { useEffect, useId, useState } from 'preact/hooks';
 import { Details } from '#site/components/shared/Disclosure.tsx';
 import Button from '#site/components/shared/Button.tsx';
 import { Segmented, Toggle } from '#site/components/shared/Controls.tsx';
+import Combobox from '#site/components/shared/Combobox.tsx';
 import NumberField from '#site/components/shared/NumberField.tsx';
 import {
   TERRAIN, axes, chaosBand, movement, paceLine, paces, resolveHex, riskLevel, type ChaosBand, type CombinationTier, type DieResult, type Pace,
@@ -62,6 +63,7 @@ export default function HexCrawl({ maps, guide, tiers }: HexCrawlProps) {
   const { modifiers } = movement(pace, mounted, exhaustion);
   const at = shown ?? log.length - 1;
   const hex = log[at];
+  const currentPace = paceLine(pace, mounted, exhaustion);
 
   useEffect(() => {
     const pick = (event: Event) => {
@@ -74,7 +76,7 @@ export default function HexCrawl({ maps, guide, tiers }: HexCrawlProps) {
 
   function enter(rolls: number[]) {
     setFaces(rolls);
-    setLog([...log, { map: index, dice: resolveHex(rolls, modifiers, map.scenery, log.at(-1)?.dice), pace: paceLine(pace, mounted, exhaustion) }]);
+    setLog([...log, { map: index, dice: resolveHex(rolls, modifiers, map.scenery, log.at(-1)?.dice), pace: currentPace }]);
     setShown(undefined);
   }
   const step = (i: number, by: number) => setFaces(faces.with(i, wrap(faces[i]! + by)));
@@ -84,8 +86,17 @@ export default function HexCrawl({ maps, guide, tiers }: HexCrawlProps) {
       <div class="hex-crawl__main flow">
         <div class="hex-crawl__setup">
           <div class="hex-crawl__field hex-crawl__field--map">
-            <span class="label">Map</span>
-            <Segmented label="Map" options={maps.map((m, i) => ({ value: String(i), children: m.name }))} value={String(index)} onChange={(v) => setIndex(Number(v))} />
+            <label class="label" for={`${id}-map`}>Map</label>
+            <Combobox
+              attrs={{ id: `${id}-map` }}
+              label="Map"
+              options={maps.map((m) => ({ value: m.ref, label: m.name }))}
+              value={map.ref}
+              onPick={(ref) => {
+                const next = maps.findIndex((m) => m.ref === ref);
+                if (next >= 0) setIndex(next);
+              }}
+            />
           </div>
           <div class="hex-crawl__field">
             <span class="label">Pace</span>
@@ -123,11 +134,11 @@ export default function HexCrawl({ maps, guide, tiers }: HexCrawlProps) {
               <Button onClick={() => enter(axes.map(d6))}>Roll</Button>
             </div>
           </div>
-          <p class="hex-crawl__pace-line">{paceLine(pace, mounted, exhaustion)}</p>
+          <p class="hex-crawl__pace-line">{currentPace}</p>
         </div>
 
         <div aria-live="polite" aria-atomic="true">
-          {hex && <HexCard number={at + 1} hex={hex} maps={maps} tiers={tiers} />}
+          {hex && <HexCard number={at + 1} hex={hex} currentPace={currentPace} maps={maps} tiers={tiers} />}
         </div>
 
         {log.length > 0 && <section class="hex-crawl__journey flow">
@@ -167,7 +178,7 @@ export default function HexCrawl({ maps, guide, tiers }: HexCrawlProps) {
 }
 
 /** One hex: Terrain's relationship and scenery, Risk on its meter, Chaos in its band, and each die's combination. */
-export function HexCard({ number, hex, maps, tiers }: { number: number; hex: Hex; maps: HexMap[]; tiers: CombinationTier[] }) {
+export function HexCard({ number, hex, currentPace, maps, tiers }: { number: number; hex: Hex; currentPace: string; maps: HexMap[]; tiers: CombinationTier[] }) {
   const [terrain, risk, chaos] = hex.dice as [DieResult, DieResult, DieResult];
   const level = riskLevel(risk.total);
   const band = chaosBand(chaos.total);
@@ -176,7 +187,7 @@ export function HexCard({ number, hex, maps, tiers }: { number: number; hex: Hex
     <article class="hex-crawl__hex">
       <header class="hex-crawl__hex-head">
         <strong>Hex {number} · {maps[hex.map]!.name}</strong>
-        <span>{hex.pace}</span>
+        {hex.pace !== currentPace && <span>{hex.pace}</span>}
       </header>
       <div class="hex-crawl__reading">
         <span class="label">Terrain {score(terrain)}</span>

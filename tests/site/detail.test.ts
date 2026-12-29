@@ -248,6 +248,50 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     });
   };
 
+  it('omits the current entry from both lists while retaining its target for other pages', async () => {
+    const key = 'character/boronias';
+    const self = margin.targets.get(key)!;
+    const html = await renderReal(key);
+    const aside = html.slice(html.indexOf('<aside class="entry-margin"'));
+    expect(aside).not.toContain(`href="/${self.path}"`);
+    expect(margin.targets.get(key)).toBe(self);
+  });
+
+  it('puts structured destinations before the body and in the rail, once in each navigation', async () => {
+    for (const [key, target] of [
+      ['class/wizard', 'class-feature-wizard-spellcasting'],
+      ['module/library-anomalies', 'section-hook-2'],
+      ['species/elf', 'species-trait-elf-elven-lineage'],
+      ['creature/lich', 'section-actions'],
+    ] as const) {
+      const html = await renderReal(key);
+      const atBody = html.indexOf('class="entry-body"');
+      const atMargin = html.indexOf('<aside class="entry-margin"');
+      const navs = [html.slice(0, atBody), html.slice(atMargin)];
+      expect(navs[0], key).toMatch(/<details[^>]*>\s*<summary[\s\S]*?<nav class="page-contents/);
+      for (const nav of navs) {
+        const links = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+        expect(links.filter((id) => id === target), key).toHaveLength(1);
+      }
+      expect(html.slice(atBody, atMargin), key).not.toContain('page-contents--box');
+      expect(html.slice(atBody, atMargin), key).toContain(`id="${target}"`);
+    }
+  });
+
+  it('counts entry rows separately from rule chips and leaves out fixed parent counts', async () => {
+    const mixed = await renderReal('module/library-anomalies');
+    const includes = mixed.slice(mixed.indexOf('id="margin-includes"')).split('</section>')[0]!;
+    const rows = includes.match(/<li class="entry-row[ "]/g) ?? [];
+    expect(rows.length).toBeGreaterThan(8);
+    expect(includes).toContain('chip--rule');
+    expect(includes).toContain(`>${rows.length}</span>`);
+    expect(includes).toContain(`Show all ${rows.length}`);
+    const subclass = await renderReal('subclass/evoker');
+    const parent = subclass.slice(subclass.indexOf('id="margin-subclass-of"')).split('</h2>')[0]!;
+    expect(parent).toContain('margin-subclass-of');
+    expect(parent).not.toContain('count--plain');
+  });
+
   it('renders a character’s wide hero with its six combat lines, its summary ending in a link to its Lore, and that Lore', async () => {
     const html = await renderReal('character/seren-lampwright');
     const hero = html.slice(html.indexOf('class="entry-detail__hero"'), html.indexOf('class="sheet entry-sheet"'));
@@ -390,7 +434,7 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
 
     const aside = html.slice(marginAt);
     const toc = aside.slice(aside.indexOf('page-contents__list'), aside.indexOf('</ul>', aside.indexOf('page-contents__list')));
-    const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+    const tocLinks = [...toc.matchAll(/<a href="#([^"]+)"[^>]*>([^<]+)<\/a>/g)].filter((m) => m[1]?.startsWith('section-')).map((m) => [m[1], m[2]]);
     expect(tocLinks).toEqual([
       ['section-progression', 'Progression'],
       ['section-subclasses', 'Subclasses'],
@@ -472,7 +516,8 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     expect(track).toContain('href="/dnd-5e-2024/class/wizard/"');
 
     // Open level-medal timeline cards in .entry-body: level 3 has 1 solid + 1 repeat medal, and no collapsed accordion.
-    const body = html.slice(sheetAt, marginAt);
+    const body = html.slice(html.indexOf('class="entry-body"'), marginAt);
+    expect(html.slice(sheetAt, html.indexOf('class="entry-body"'))).toContain('<details');
     expect(body).not.toContain('<details');
     expect(body.match(/level-badge--repeat/g)).toHaveLength(1);
     expect(body).toMatch(/<h2 id="class-feature-evoker-evocation-savant"[^>]*>Evocation Savant<\/h2>/);
@@ -508,7 +553,8 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     const lifeBody = life.slice(life.indexOf('class="sheet entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
     // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
     expect(lifeBody.match(/level-badge--repeat/g)).toHaveLength(2);
-    expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
+    expect(lifeBody).toContain('aria-label="Table: Life Domain Spells"');
+    expect(lifeBody).toContain('<caption class="visually-hidden">Life Domain Spells</caption>');
 
     const champion = await renderReal('subclass/champion');
     expect(champion).toContain('href="#class-feature-champion-survivor"');
@@ -665,7 +711,7 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     const refSection = aside.slice(aside.indexOf('id="margin-referenced-by"'));
     expect(refSection).toContain('role="tablist" aria-label="Referenced by"');
     const tabLabels = [...refSection.matchAll(/<span class="tabs__label">([^<]+)<\/span>/g)].map((m) => m[1]);
-    expect(tabLabels).toEqual(['Creatures', 'Magic Items', 'Character']);
+    expect(tabLabels).toEqual(['Creatures', 'Magic Items', registry['dnd-5e-2024']!.chapters!.find((group) => group.types.includes('class'))!.label]);
     const characterPanel = refSection.slice(refSection.indexOf('id="margin-referenced-by-tabs-panel-character"'));
     expect(characterPanel).toContain('Circle of the Land › Circle of the Land Spells');
     expect(characterPanel).toContain('Fiend Patron › Fiend Spells');

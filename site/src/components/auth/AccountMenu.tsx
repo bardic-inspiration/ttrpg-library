@@ -1,7 +1,7 @@
 // Desktop top-bar account control: Sign in button when browsing as Guest, or a Popover menu
 // with profile link, role badge, quick-switch test profiles, and Sign out when signed in.
 // Hidden on mobile (< 56rem) where DrawerAccount lives inside the hamburger drawer.
-import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
+import { authFocusTarget, openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { can, roleLabel } from '#site/lib/auth/permissions.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';
 import { isReported } from '#site/lib/reviews/types.ts';
@@ -10,6 +10,7 @@ import { pendingCount } from '#site/lib/submissions/view.ts';
 import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
+import { useFocusAfterRender } from '#site/lib/shared/use-focus.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import { watchGuestMove } from '#site/lib/user-library/guest-move.ts';
 import { useEffect } from 'preact/hooks';
@@ -26,6 +27,7 @@ export interface AccountMenuProps {
 
 export default function AccountMenu({ base }: AccountMenuProps) {
   const { user, profiles, isLocalScaffold, switchProfile, signOut } = useAuth();
+  const focusAfterRender = useFocusAfterRender();
   const reported = useReviews().filter(isReported).length;
   const pending = pendingCount(useSubmissions().submissions);
   const profileUrl = `${base}profile/`;
@@ -134,6 +136,7 @@ export default function AccountMenu({ base }: AccountMenuProps) {
                   await signOut();
                   showToast('Signed out');
                   close();
+                  focusAfterRender(authFocusTarget);
                 }}
               >
                 Sign out

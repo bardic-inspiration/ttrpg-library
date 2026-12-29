@@ -7,6 +7,7 @@
 // come from data-type, never per-type CSS. With `rows`, as on a type's list, the card is focusable
 // and a click outside its links previews it, so only its name opens its page
 // (docs/site/gallery.md#gallery "The preview pane"); the previewed card is marked `aria-current`.
+import { useMemo } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { CardConfig, LibraryRecord } from '#site/lib/gallery/config.ts';
 import { isHomebrew } from '#site/lib/gallery/list.ts';
@@ -22,6 +23,13 @@ import { ratingOf } from '#site/lib/gallery/ratings.ts';
 import Bookmark from './Bookmark.tsx';
 import { rowProps, type RowHandlers } from './DataTable.tsx';
 import './card.css';
+
+// Keep a separator with the fact before it, while letting long facts wrap inside a narrow card.
+const keyParts = (line: string): ComponentChildren => {
+  const parts = line.split(' · ');
+  if (parts.length === 1) return line;
+  return parts.map((part, i) => <span key={i}>{part}{i < parts.length - 1 && ' · '}</span>);
+};
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 
@@ -57,6 +65,8 @@ const subtitleDice = (text: string): ComponentChildren =>
 
 export interface LibraryCardProps {
   record: LibraryRecord;
+  /** Scope the heading to the occurrence when an entry appears more than once on the page. */
+  nameId?: string;
   /** Its key line (docs/site/gallery.md#key-lines). */
   keyLine: string;
   /** Its subtitle, when it says more than the type's label and its summary. */
@@ -83,9 +93,26 @@ export interface LibraryCardProps {
   level?: number;
 }
 
-function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collected, onCollect, rows, first = false, card, book, level = 2 }: LibraryCardProps) {
+function LibraryCard({ rows, first = false, ...props }: LibraryCardProps) {
+  const { record, keyLine, subtitle, source, note, imageSrc, collected, onCollect, card, book, level } = props;
+  const nameId = props.nameId ?? `card-${record.type}-${record.id}-name`;
+  const onFollow = rows?.onFollow;
+  // Row focus and preview selection only change the article's attributes.
+  const content = useMemo(
+    () => cardBody({ ...props, nameId, onFollow }),
+    [record, keyLine, subtitle, source, note, imageSrc, collected, onCollect, card, book, level, nameId, onFollow],
+  );
+  return (
+    <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={nameId} {...rowProps(rows, record, first, 'aria-current')}>
+      {content}
+    </article>
+  );
+}
+
+type LibraryContentProps = Omit<LibraryCardProps, 'rows' | 'first'> & { nameId: string; onFollow?: RowHandlers['onFollow'] };
+
+function cardBody({ record, nameId, keyLine, subtitle, source, note, imageSrc, collected, onCollect, onFollow, card, book, level = 2 }: LibraryContentProps) {
   const Name = `h${level}` as 'h2';
-  const id = `card-${record.type}-${record.id}`;
   const homebrew = isHomebrew(record);
   const strip = card?.abilityStrip;
   const primaryAbilities = strip ? abilityList(record.facets[strip.primary]) : [];
@@ -102,20 +129,20 @@ function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collec
         .join('. ')
     : '';
   const rating = ratingOf(record);
-  const hasFoot = source !== undefined || note !== undefined || rating !== undefined;
+  const hasFoot = source !== undefined || note !== undefined || rating !== null;
   const footerItems = (card?.footer ?? [])
     .map((path) => formatFooterItem(path, record.facets[path], book))
     .filter((item): item is string => item !== undefined);
 
   return (
-    <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`} {...rowProps(rows, record, first, 'aria-current')}>
+    <>
       <div class="card__top">
-        <p class="card__key">{keyLine}</p>
+        <p class="card__key">{keyParts(keyLine)}</p>
         {onCollect && <Bookmark name={record.name} collected={collected} onChange={onCollect} />}
       </div>
       {imageSrc ? <Media variant="art" src={imageSrc} name={record.name} lazy /> : record.diagram ? <Media variant="thumbnail" diagram={record.diagram} name={record.name} /> : null}
-      <Name class="card__name" id={`${id}-name`}>
-        <CardLink href={record.url} onClick={rows && (() => rows.onFollow(record))}>
+      <Name class="card__name" id={nameId}>
+        <CardLink href={record.url} onClick={onFollow && (() => onFollow(record))}>
           {record.name}
         </CardLink>
       </Name>
@@ -160,7 +187,7 @@ function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collec
           )}
         </div>
       )}
-    </article>
+    </>
   );
 }
 
@@ -222,7 +249,7 @@ function RuleCard({ href, name, keyLine, type, subtitle, summaryHtml, meta = [],
   return (
     <article class={`card ${linkedCard}`} data-type={type}>
       {lead}
-      <p class="card__key">{keyLine}</p>
+      <p class="card__key">{keyParts(keyLine)}</p>
       <Name class="card__name">
         <CardLink href={href}>{name}</CardLink>
       </Name>

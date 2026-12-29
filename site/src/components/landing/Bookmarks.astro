@@ -34,6 +34,7 @@ const { groups } = Astro.props;
   @layer components {
     .bookmarks {
       display: grid;
+      container: bookmarks / inline-size;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bookmarks-min-width)), 1fr));
       gap: var(--space-s);
     }
@@ -44,6 +45,7 @@ const { groups } = Astro.props;
       align-content: start;
       gap: var(--space-xs);
       min-inline-size: 0;
+      container: bookmark-group / inline-size;
       padding: 0 var(--space-s) var(--space-s);
       background: var(--card-bg);
       border: var(--border-width) solid var(--card-border-color);
@@ -83,19 +85,43 @@ const { groups } = Astro.props;
     .bookmarks__links {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3xs) var(--space-s);
+      gap: 0 var(--space-s);
       margin: 0;
       padding: 0 0 0 calc(var(--bookmark-ribbon-width) + var(--space-xs));
       list-style: none;
 
       & a {
+        display: block;
+        padding-block: var(--space-3xs);
+        min-block-size: var(--size-filter-button);
+        align-content: center;
         color: var(--color-text);
-        text-decoration: none;
+        overflow-wrap: anywhere;
+        text-decoration: underline;
+        text-decoration-color: var(--color-rule-strong);
       }
 
       & a:hover {
         color: var(--color-accent);
-        text-decoration: underline;
+        text-decoration-color: currentcolor;
+      }
+    }
+
+    @container bookmark-group (width < 19rem) {
+      .bookmarks__links {
+        padding-inline-start: 0;
+        column-gap: var(--space-2xs);
+      }
+    }
+
+    /* Two 17rem columns and one gap fit, but the third group would sit alone. */
+    @container bookmarks (35rem <= width < 53rem) {
+      .bookmarks__group:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+
+        & .bookmarks__links {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
       }
     }
   }

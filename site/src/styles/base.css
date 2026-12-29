@@ -194,6 +194,27 @@
   .md-table .md-table__cell--right { text-align: end; }
   .md-table .md-table__cell--nowrap { white-space: nowrap; }
 
+  @media screen {
+    :is(.sheet, [data-mode='screen']) .md-table {
+      & .md-table__cell--prose {
+        min-inline-size: var(--rules-table-prose-min);
+        white-space: normal;
+      }
+
+      & .md-table__cell--short {
+        white-space: nowrap;
+      }
+
+      & td em {
+        font-family: var(--font-body);
+      }
+
+      &:not(.data-table) :is(th, td) {
+        padding-inline: var(--md-table-phone-padding, var(--table-cell-padding-inline));
+      }
+    }
+  }
+
   /* On screen (on a Sheet, or in a screen stat block), a markdown table sits in a thin-ruled box with a raised uppercase header and faint striping. */
   :is(.sheet, [data-mode='screen']) .md-table,
   .data-table {

@@ -94,10 +94,13 @@ describe('the rendered breadcrumb', async () => {
     const items = [...nav!.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]!);
     expect(items).toHaveLength(3);
     expect(items[0]).toMatch(/<a href="\/dnd-5e-2024\/"[^>]*>Library<\/a>/);
-    expect(items[1]).toMatch(/<a href="\/dnd-5e-2024\/creature\/"[^>]*>Creatures<\/a>/);
+    expect(items[1]).toMatch(/<a href="\/dnd-5e-2024\/creature\/"[^>]*>.*Creatures<\/a>/);
     expect(items[2]).toMatch(/<span aria-current="page"[^>]*>Adult Black Dragon<\/span>/);
     expect(items[2]).not.toContain('<a ');
-    expect(items[1]).toMatch(/^<span class="breadcrumb__separator"[^>]*aria-hidden="true"[^>]*>\/<\/span>/);
+    for (const item of items.slice(0, -1)) {
+      expect(item).toMatch(/<\/a>\s*<span class="breadcrumb__separator"[^>]*aria-hidden="true"[^>]*>\/<\/span>\s*$/);
+    }
+    expect(items[2]).not.toContain('breadcrumb__separator');
     expect(nav).toMatch(/^\s*<ol/);
     // The breadcrumb opens the page.
     expect(html.indexOf('class="breadcrumb"')).toBeGreaterThan(html.indexOf('<main'));

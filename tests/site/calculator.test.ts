@@ -158,10 +158,18 @@ describe('the calculator', () => {
     expect(root.querySelector('details.calculator__breakdown')?.hasAttribute('open')).toBe(false);
     const rows = [...root.querySelectorAll('.calculator__breakdown .calculator__step-rows > li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
     expect(rows).toEqual([
-      'Low row113 XP75 – 150 XPLow',
-      'Moderate row150 XP75 – 225 XPLow',
-      'High row613 XP550 – 675 XPBeyond High',
+      'Low row113 XP75–150 XPLow',
+      'Moderate row150 XP75–225 XPLow',
+      'High row613 XP550–675 XPBeyond High',
     ]);
+  });
+
+  it('uses the same whole, grouped XP span before and after hydration', async () => {
+    const encounter = { ...AMBUSH, xp: { min: 412.5, max: 1800 } };
+    const { fallback } = difficultyLines(NO_ENVIRONMENT, encounter);
+    await mount(encounter);
+    expect(fallback).toEqual([{ label: 'XP', value: '413–1,800 XP' }]);
+    expect(text('.calculator__xp strong')).toBe(fallback[0]!.value);
   });
 
   it('compares unrounded XP: 112.5 XP is Moderate against a Low budget of 112', async () => {
@@ -244,6 +252,7 @@ describe('the calculator', () => {
     expect(controls.every((c) => !c.hasAttribute('tabindex'))).toBe(true);
     for (const field of root.querySelectorAll('input')) expect(root.querySelector(`label[for="${field.id}"]`)?.textContent).toBeTruthy();
     expect(input('calculator-size').type).toBe('number');
+    expect([...root.querySelectorAll('input')].every((field) => field.step === '1' && field.type === 'number')).toBe(true);
   });
 
   it('announces the result politely as the party changes', async () => {
@@ -302,22 +311,25 @@ describe('the Difficulty section without JavaScript', () => {
   });
 
   it("shows a roster's XP and E, with E's note", () => {
-    expect(difficultyLines(COURT_STATS, COURT)).toEqual([
-      { label: 'XP', value: '1,875 XP' },
-      { label: 'Environment', value: '×1.25 (Waist-deep water)' },
-    ]);
-    expect(difficultyLines(NO_ENVIRONMENT, GROVE)).toEqual([{ label: 'XP', value: '1,125 XP' }]);
+    expect(difficultyLines(COURT_STATS, COURT)).toEqual({
+      fallback: [
+        { label: 'XP', value: '1,875 XP' },
+        { label: 'Environment', value: '×1.25 (Waist-deep water)' },
+      ],
+      persistent: [],
+    });
+    expect(difficultyLines(NO_ENVIRONMENT, GROVE)).toEqual({ fallback: [{ label: 'XP', value: '1,125 XP' }], persistent: [] });
   });
 
   it("shows a spawn table's XP as the span of its rows", () => {
-    expect(difficultyLines(NO_ENVIRONMENT, AMBUSH)[0]).toEqual({ label: 'XP', value: '75 to 675 XP' });
+    expect(difficultyLines(NO_ENVIRONMENT, AMBUSH).fallback[0]).toEqual({ label: 'XP', value: '75–675 XP' });
   });
 
   it('shows the total, and base XP when set', () => {
-    expect(difficultyLines(WAVES_STATS, WAVES)).toEqual([
-      { label: 'XP', value: '1,600 XP' },
-      { label: 'Base XP', value: '50 XP' },
-    ]);
+    expect(difficultyLines(WAVES_STATS, WAVES)).toEqual({
+      fallback: [{ label: 'XP', value: '1,600 XP' }],
+      persistent: [{ label: 'Base XP', value: '50 XP' }],
+    });
   });
 });
 

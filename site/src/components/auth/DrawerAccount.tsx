@@ -9,6 +9,7 @@ import { pendingCount } from '#site/lib/submissions/view.ts';
 import Count from '#site/components/shared/Count.tsx';
 import { profileInitials } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
+import { useFocusAfterRender } from '#site/lib/shared/use-focus.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import UserIcon from '#site/icons/User.tsx';
 import Button, { LinkButton } from '#site/components/shared/Button.tsx';
@@ -21,6 +22,7 @@ export interface DrawerAccountProps {
 
 export default function DrawerAccount({ base }: DrawerAccountProps) {
   const { user, signOut } = useAuth();
+  const focusAfterRender = useFocusAfterRender();
   const reported = useReviews().filter(isReported).length;
   const pending = pendingCount(useSubmissions().submissions);
   // The build draws the guest's section, and the signed-in profile fills in once mounted.
@@ -73,9 +75,6 @@ export default function DrawerAccount({ base }: DrawerAccountProps) {
         <LinkButton variant="secondary" class="drawer-account__btn" href={profileUrl}>
           Profile
         </LinkButton>
-        <LinkButton variant="secondary" class="drawer-account__btn" href={`${base}your-library/`}>
-          Your library
-        </LinkButton>
         {can(user, 'moderate') && (
           <LinkButton variant="secondary" class="drawer-account__btn" href={`${base}moderation/`}>
             Moderation <Count value={reported + pending} hint="reported reviews and pending submissions" />
@@ -93,8 +92,10 @@ export default function DrawerAccount({ base }: DrawerAccountProps) {
         <Button
           variant="secondary"
           class="drawer-account__btn"
-          onClick={async () => {
+          onClick={async (event) => {
+            const account = event.currentTarget.closest('.drawer-account');
             await signOut();
+            focusAfterRender(() => account?.querySelector('button'));
             showToast('Signed out');
           }}
         >

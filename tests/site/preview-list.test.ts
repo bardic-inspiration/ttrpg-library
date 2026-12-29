@@ -257,9 +257,12 @@ describe('PreviewList', () => {
     await key(pane()!, 'Escape');
     expect(paneName()).toBe('Blinded');
 
-    // A search that matches nothing leaves the pane, and the list's column, as they were.
+    // Preserve the list's column through filtering, without showing an unrelated preview.
     await input(searchInput(), 'zzz');
     expect(rows()).toHaveLength(0);
+    expect(list.getAttribute('data-preview')).toBe('pane');
+    expect(pane()).toBeNull();
+    await input(searchInput(), '');
     expect(list.getAttribute('data-preview')).toBe('pane');
     expect(paneName()).toBe('Blinded');
   });
@@ -354,6 +357,39 @@ describe('PreviewList', () => {
     expect(scrollSpy).toHaveBeenCalled();
   });
 
+  it('resolves encoded embedded-list nouns on arrival and later hashes, ignoring malformed escapes', async () => {
+    const type = 'called shot';
+    const items = [{ ...conditions[0]!, id: 'disarm', name: 'Disarm' }, { ...conditions[1]!, id: 'blind', name: 'Blind' }];
+    history.replaceState(null, '', '#called%20shot-disarm');
+    await act(() => {
+      render(h(PreviewList, { items, config: { ...config, type }, base: '/', sourceLabel: '', modal: true }), root);
+    });
+    expect(paneName()).toBe('Disarm');
+    await key(pane()!, 'Escape');
+    const arrive = (hash: string) => act(() => {
+      history.replaceState(null, '', hash);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await arrive('#called%shot-blind');
+    expect(pane()).toBeNull();
+    await arrive('#called%20shot-blind');
+    expect(paneName()).toBe('Blind');
+  });
+
+  it('does not open a sheet when clearing a pane filter after narrowing the list', async () => {
+    await mount(false);
+    await click(rowBtn('blinded'));
+    searchInput().focus();
+    await input(searchInput(), 'zzz');
+    await mount(true);
+    await input(searchInput(), '');
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(searchInput());
+    expect(window.location.hash).toBe('#condition-blinded');
+    await click(rowBtn('blinded'));
+    expect(pane()?.tagName).toBe('DIALOG');
+  });
+
   it('opens a modal dialog over a list with no room for a pane, on hash or click, and restores focus on Escape and Close', async () => {
     await mount(true);
     // Closed at first, with no hash
@@ -446,6 +482,22 @@ describe('PreviewList for terms', () => {
     expect(pane()?.textContent).toContain('An action.');
     expect(pane()?.querySelector('.rules-preview__caused-by')).toBeNull();
     expect(root.querySelector<HTMLInputElement>('input[type=search]')!.placeholder).toBe('Find a term…');
+  });
+
+  it('searches tags and previews only visible, selectable terms without changing the hash', async () => {
+    await mountTerms(false);
+    const find = root.querySelector<HTMLInputElement>('input[type=search]')!;
+    const hash = location.hash;
+    await input(find, 'effect');
+    expect(paneName()).toContain('Cone');
+    await input(find, 'condition');
+    expect(rows().map((r) => r.id)).toEqual(['glossary-cross-condition-blinded']);
+    expect(pane()).toBeNull();
+    await input(find, 'unmatched');
+    expect(pane()).toBeNull();
+    await input(find, '');
+    expect(paneName()).toContain('Action');
+    expect(location.hash).toBe(hash);
   });
 
   it('shows a cross-listed primitive as a link row to its own page, with no preview', async () => {

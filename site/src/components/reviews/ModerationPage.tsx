@@ -2,16 +2,20 @@
 // `?queue=submissions`. Reviews is the queue of reported reviews and the removed ones: moderators keep or remove a
 // reported review; admins restore a removed one. Submissions is the queue of entries authors sent
 // (docs/site/user-library.md#moderation). The providers enforce the gates.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import registryJson from '@library/config/types.json' with { type: 'json' };
 import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { can } from '#site/lib/auth/permissions.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { sourceNames } from '#site/lib/gallery/list.ts';
 import { getReviewsProvider, type ReviewResult } from '#site/lib/reviews/provider.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';
 import { isReported, type Review } from '#site/lib/reviews/types.ts';
 import { collectionKey } from '#site/lib/collection/store.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
+import { useFocusAfterRender } from '#site/lib/shared/use-focus.ts';
 import type { LibraryRecord } from '#lib/library-index.ts';
 import Button from '../shared/Button.tsx';
 import { Segmented } from '../shared/Controls.tsx';
@@ -22,7 +26,7 @@ import SubmissionsQueue from '../moderation/SubmissionsQueue.tsx';
 import ReleaseBar from '../moderation/ReleaseBar.tsx';
 import { useSubmissions } from '#site/lib/submissions/use-submissions.ts';
 import { pendingCount } from '#site/lib/submissions/view.ts';
-import ReviewItem from './ReviewItem.tsx';
+import ReviewItem, { ReviewDate } from './ReviewItem.tsx';
 import './reviews.css';
 import './moderation.css';
 
@@ -54,6 +58,9 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
   const [queue, setQueue] = useState<Queue>(queueFromUrl);
   const { submissions, events, releases } = useSubmissions();
   const [records, setRecords] = useState<LibraryRecord[]>(given ?? []);
+  const sources = useMemo(() => sourceNames(records, registryJson as unknown as Registry), [records]);
+  const page = useRef<HTMLDivElement>(null);
+  const focusAfterRender = useFocusAfterRender();
   useEffect(() => {
     if (given) return;
     fetchFresh(`${base}library.json`)
@@ -84,8 +91,16 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
   const byKey = new Map(records.map((r) => [collectionKey(r), r]));
   const reported = reviews.filter(isReported).sort((a, b) => oldestReport(a).localeCompare(oldestReport(b)));
   const removed = reviews.filter((r) => r.state === 'removed').sort((a, b) => (b.removedAt ?? '').localeCompare(a.removedAt ?? ''));
-  const act = (run: () => Promise<ReviewResult>, message: string) =>
-    void run().then((res) => showToast(res.ok ? message : 'That could not be done.'));
+  const act = (index: number, operation: Promise<ReviewResult>, message: string) =>
+    void operation.then((result) => {
+      if (!result.ok) return showToast('That could not be done.');
+      showToast(message);
+      focusAfterRender(() => {
+        const items = page.current?.querySelectorAll<HTMLElement>('.moderation__row');
+        if (items?.length) return items[Math.min(index, items.length - 1)];
+        return page.current?.querySelector<HTMLElement>('.moderation__empty');
+      });
+    });
 
   const entryLine = (r: Review) => {
     const record = byKey.get(r.entryKey);
@@ -93,7 +108,7 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
       <p class="moderation__entry">
         {record ? <a href={record.url}>{record.name}</a> : <span>{r.entryKey}</span>}
         <Tag variant="short" official={false} />
-        {record && <span class="meta">{record.source ?? record.author}</span>}
+        {record && <span class="meta">{sources.get(record.url)}</span>}
       </p>
     );
   };
@@ -113,7 +128,7 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
     }
   };
   return (
-    <div class="moderation">
+    <div ref={page} class="moderation">
       <PageHero
         size="tool"
         gilt
@@ -136,6 +151,7 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
           </div>
         }
       />
+      <h2 class="visually-hidden">{queue === 'submissions' ? 'Submissions' : tab === 'reported' ? 'Reported reviews' : 'Removed reviews'}</h2>
       {queue === 'submissions' ? (
         <SubmissionsQueue
           base={base}
@@ -157,10 +173,10 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
             ]}
           />
           {rows.length === 0 ? (
-            <p class="moderation__empty">{tab === 'reported' ? 'Queue is clear.' : 'Nothing removed.'}</p>
+            <p class="moderation__empty" role="status">{tab === 'reported' ? 'Queue is clear.' : 'Nothing removed.'}</p>
           ) : (
             <ul class="moderation__list">
-              {rows.map((r) => (
+              {rows.map((r, index) => (
                 <li key={r.id} class="moderation__row">
                   {entryLine(r)}
                   <ul class="reviews__list">
@@ -171,18 +187,21 @@ export default function ModerationPage({ base, records: given }: ModerationPageP
                       <span class="meta">
                         {r.reports.length} {r.reports.length === 1 ? 'report' : 'reports'}
                       </span>
-                      <Button variant="secondary" onClick={() => act(() => provider.keep(r.id), 'Review kept')}>
+                      <Button variant="secondary" onClick={() => act(index, provider.keep(r.id), 'Review kept')}>
                         Keep
                       </Button>
-                      <Button variant="secondary" onClick={() => act(() => provider.takedown(r.id), 'Review removed')}>
+                      <Button variant="secondary" onClick={() => act(index, provider.takedown(r.id), 'Review removed')}>
                         Remove
                       </Button>
                     </div>
                   ) : (
                     <div class="moderation__actions">
-                      <span class="meta">{r.removedBy ? `Removed by ${r.removedBy}${r.removedAt ? ` on ${r.removedAt.slice(0, 10)}` : ''}` : 'Removed'}</span>
+                      <span class="meta">
+                        {r.removedBy ? `Removed by ${r.removedBy}` : 'Removed'}
+                        {r.removedAt && <> · <ReviewDate iso={r.removedAt} /></>}
+                      </span>
                       {admin && (
-                        <Button variant="secondary" onClick={() => act(() => provider.restore(r.id), 'Review restored')}>
+                        <Button variant="secondary" onClick={() => act(index, provider.restore(r.id), 'Review restored')}>
                           Restore
                         </Button>
                       )}

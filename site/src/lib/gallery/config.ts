@@ -111,6 +111,8 @@ export interface GroupInfo {
   id: string;
   /** A category reads by its `noun`, another group by its `qualifier`, else by its name: Weapon › Martial. */
   label: string;
+  /** Its full name outside the nested menu when the label is a qualifier. */
+  name?: string;
   /** The group it nests in; a category has none. A union nests in its parent too. */
   parent?: string;
   /** The leaf groups it contains, which entries name: itself for a leaf, every leaf in it, or a union's parts'. */
@@ -217,7 +219,7 @@ const facetDef = (facet: Facet, ruleset: string, type: string, data: FacetData, 
   const rest = data.chips[`${ruleset}/${type}`]?.includes(facet.path) ? { ...own, display: 'chip' as const } : own;
   if (grouped) {
     const groups = data.groups[`${ruleset}/${type}`] ?? [];
-    return { ...rest, groups, labels: Object.fromEntries(groups.map((g) => [g.id, g.label])) };
+    return { ...rest, groups, labels: Object.fromEntries(groups.map((g) => [g.id, g.name ?? g.label])) };
   }
   if (facet.ref) return { ...rest, labels: data.names };
   const labels = facet.vocabulary === undefined ? undefined : books(ruleset)?.vocabulary[facet.vocabulary];
@@ -260,7 +262,7 @@ export function galleryConfig(registry: Registry, data: FacetData = NO_FACET_DAT
       });
       const rated = reviewable.has(typeKey(rulesetId, typeId).toLowerCase());
       if (rated) {
-        columns.push({ path: RATING, label: 'Rating', rating: true });
+        columns.push({ path: RATING, label: 'Rating', rating: true, priority: 2 });
         menu.push({ path: RATING, label: 'Rating', kind: 'enum', control: 'segmented', labels: { '3': 'Rating 3★+', '4': 'Rating 4★+' } });
       }
       const groupBy = typeof type.groupBy === 'string' ? defs.find((f) => f.path === type.groupBy) : undefined;

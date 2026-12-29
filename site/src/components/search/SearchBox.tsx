@@ -44,6 +44,7 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
   const [rules, setRules] = useState<RulesIndexItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const returningFromRecent = useRef(false);
   const box = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -79,6 +80,7 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
     setActiveIndex(-1);
   };
   const openRecent = () => {
+    returningFromRecent.current = true;
     close();
     window.dispatchEvent(new CustomEvent(OPEN_RECENT_EVENT, { detail: { trigger: inputRef.current } }));
   };
@@ -109,6 +111,10 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
   };
 
   const activeId = activeIndex === -1 ? undefined : activeIndex === recentIndex ? recentId : suggestions[activeIndex]?.optionId;
+
+  useEffect(() => {
+    if (open && activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [activeId, open]);
 
   const resting = !focused && query === '';
 
@@ -144,8 +150,10 @@ export default function SearchBox({ id, base, ruleset, registry, loadEntries, wi
         }}
         onFocus={() => {
           setFocused(true);
-          setOpen(true);
+          if (!returningFromRecent.current) setOpen(true);
+          returningFromRecent.current = false;
         }}
+        onClick={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
       {idle && resting && (

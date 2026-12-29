@@ -19,6 +19,22 @@
     --card-min-width: var(--card-narrow-min-width);
   }
 
+  /* Keep a roster's count and any repeated references with their card when the row scrolls. */
+  .card-with-refs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--flow-text);
+
+    & > .entry-rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & > .card {
+      flex: 1;
+      block-size: auto;
+    }
+  }
+
   .card {
     display: flex;
     flex-direction: column;
@@ -58,6 +74,10 @@
     gap: var(--space-2xs);
   }
 
+  .card__top .bookmark {
+    flex: none;
+  }
+
   .card__key {
     min-inline-size: 0;
     font-family: var(--font-ui);
@@ -66,6 +86,13 @@
     letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     color: var(--accent);
+
+    & > span {
+      display: inline-block;
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
   }
 
   .card__name {
@@ -121,8 +148,7 @@
     font-family: var(--font-ui);
     font-size: var(--meta-size);
     color: var(--color-text-muted);
-    overflow: hidden;
-    white-space: nowrap;
+    flex-wrap: wrap;
   }
 
   .card__tag {
@@ -133,8 +159,9 @@
   }
 
   .card__source {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 1 1 min-content;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   /* The rating ends the foot, after the tag and source. */
@@ -279,7 +306,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-2xs);
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
     padding-block-start: var(--space-2xs);
     border-block-start: var(--sheet-border);
     font-family: var(--font-ui);
@@ -287,17 +315,8 @@
     color: var(--color-text-secondary);
   }
 
-  /* One line in every card: the first figure gives way to the rest. */
   .card__meta-item {
-    flex: none;
-    white-space: nowrap;
-
-    &:first-child {
-      flex: 0 1 auto;
-      min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    overflow-wrap: anywhere;
   }
 
   .card__meta + .card__foot {

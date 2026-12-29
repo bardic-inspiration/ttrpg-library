@@ -14,6 +14,24 @@ async function mount(value: number) {
 }
 
 describe('the rating input', () => {
+  it('previews a pointer choice while preserving the selected star and keyboard position', async () => {
+    const { root, seen, buttons } = await mount(2);
+    const preview = (i: number) => act(() => {
+      buttons()[i]!.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    });
+    await preview(3);
+    expect(root.querySelectorAll('[data-filled]')).toHaveLength(4);
+    expect(buttons().filter((b) => b.tabIndex === 0)).toEqual([buttons()[1]]);
+    expect(buttons().filter((b) => b.getAttribute('aria-pressed') === 'true')).toEqual([buttons()[1]]);
+    await preview(0);
+    expect(root.querySelectorAll('[data-filled]')).toHaveLength(1);
+    await act(() => {
+      root.querySelector('[role=group]')!.dispatchEvent(new PointerEvent('pointerleave'));
+    });
+    expect(root.querySelectorAll('[data-filled]')).toHaveLength(2);
+    expect(seen).toEqual([]);
+  });
+
   it('sets the value by click', async () => {
     const { seen, buttons } = await mount(0);
     await act(() => buttons()[3]!.click());

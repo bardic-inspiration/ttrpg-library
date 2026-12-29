@@ -68,6 +68,16 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
     expect(html).toMatch(/<div class="shell"><nav id="contents" class="contents"[^>]*aria-label="Contents"[\s\S]*<\/nav>\s*<div class="shell__scrim" hidden><\/div>\s*<div class="shell__main"><header class="site-header">[\s\S]*<\/header>\s*<main class="site-main">/);
   });
 
+  it('preloads the shell font once on visible pages and never on redirects', async () => {
+    const html = await renderBase({ title: 'Test' });
+    const fonts = html.match(/<link [^>]*as="font"[^>]*>/g) ?? [];
+    expect(fonts).toHaveLength(1);
+    expect(fonts[0]).toContain('rel="preload"');
+    expect(fonts[0]).toContain('alegreya-sans-latin-400-normal');
+    expect(fonts[0]).toContain('crossorigin');
+    expect(await renderBase({ title: 'Test', redirect: '/profile/' })).not.toContain('as="font"');
+  });
+
   it('starts every page with a link past the shell, to the content (docs/site/shell.md#the-frame)', async () => {
     const html = await renderBase({ title: 'Test' });
     expect(html).toMatch(/<body>\s*<a class="skip-link visually-hidden" href="#main">Skip to content<\/a>/);
@@ -102,7 +112,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   it('lists the rules pages with their section counts, replacing the Library menu’s Rules list', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const rules = nav.slice(nav.indexOf('>Rules<'), nav.indexOf('>Sources<'));
-    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="count count--plain"[^>]*>\d+<span class="visually-hidden"[^>]*> sections<\/span>/);
+    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="count count--plain"[^>]*>\d+ sections<\/span>/);
     expect(rules).not.toContain('Extensions');
   });
 

@@ -4,6 +4,13 @@
  * is centered on its x, with its baseline at its y.
  */
 @layer components {
+  /* Panning and resizing the map changes its scale, not its line weights. */
+  @media screen {
+    .map-diagram__canvas .diagram :is(rect, circle, ellipse, line, polyline, polygon, path) {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
   .diagram {
     display: block;
     inline-size: 100%;

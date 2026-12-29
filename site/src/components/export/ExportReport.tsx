@@ -25,20 +25,22 @@ export default function ExportReport({ report, names }: ExportReportProps) {
   for (const skip of report.skipped) byEntry.set(skip.entry, [...(byEntry.get(skip.entry) ?? []), skip]);
   return (
     <Details class="export-report" summary="What didn't carry over">
-      <ul class="export-report__entries">
-        {[...byEntry].map(([entry, skips]) => (
-          <li key={entry}>
-            <span class="export-report__entry">{names.get(entry) ?? entry}</span>
-            <ul class="export-report__skips">
-              {skips.map((skip, i) => (
-                <li key={i}>
-                  {skip.path && <code>{skip.path}</code>} {skip.reason}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <div class="export-report__scroll" role="region" aria-label="Skipped entries and fields" tabIndex={0}>
+        <ul class="export-report__entries">
+          {[...byEntry].map(([entry, skips]) => (
+            <li key={entry}>
+              <span class="export-report__entry">{names.get(entry) ?? entry}</span>
+              <ul class="export-report__skips">
+                {skips.map((skip, i) => (
+                  <li key={i}>
+                    {skip.path && <code>{skip.path}</code>} {skip.reason}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </Details>
   );
 }

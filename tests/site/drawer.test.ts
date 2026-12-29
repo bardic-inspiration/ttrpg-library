@@ -19,6 +19,7 @@ const closing = () => contents().hasAttribute('data-closing');
 
 beforeEach(() => {
   document.body.innerHTML = `
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="shell">
       <nav id="contents" class="contents"><a href="/dnd-5e-2024/">Library home</a><a href="/dnd-5e-2024/spell/">Spells</a></nav>
       <div class="shell__scrim" hidden></div>
@@ -44,6 +45,13 @@ describe('the contents drawer', () => {
     expect(scrim().hidden).toBe(true);
   });
 
+  it('takes the skip link out of the tab order while its destination is inert', () => {
+    button().click();
+    expect($('.skip-link').inert).toBe(true);
+    scrim().click();
+    expect($('.skip-link').inert).toBe(false);
+  });
+
   it('opens on the button, with the scrim, moving focus into it and making the main column inert', () => {
     button().click();
     expect(open()).toBe(true);
@@ -52,6 +60,39 @@ describe('the contents drawer', () => {
     expect(scrim().hidden).toBe(false);
     expect(main().inert).toBe(true);
     expect(document.activeElement?.textContent).toBe('Library home');
+  });
+
+  it('closes from inside the drawer and returns focus to its trigger', () => {
+    const close = document.createElement('button');
+    close.className = 'contents__close';
+    contents().append(close);
+    button().click();
+    close.focus();
+    close.click();
+    expect(open()).toBe(false);
+    expect(main().inert).toBe(false);
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('reveals the current page in the desktop sidebar without moving the article', () => {
+    undo();
+    const active = contents().querySelectorAll('a')[1]!;
+    active.setAttribute('aria-current', 'page');
+    button().getClientRects = () => ({ length: 0 }) as DOMRectList;
+    contents().getBoundingClientRect = () => new DOMRect(0, 0, 264, 800);
+    active.getBoundingClientRect = () => new DOMRect(0, 950, 220, 50);
+    undo = initDrawer({ shell: $('.shell'), button: button(), contents: contents(), scrim: scrim(), main: main() });
+    expect(contents().scrollTop).toBe(200);
+    expect(window.scrollY).toBe(0);
+  });
+
+  it('hands focus to the menu when narrowing hides the focused sidebar link', () => {
+    button().getClientRects = () => ({ length: 0 }) as DOMRectList;
+    window.dispatchEvent(new Event('resize'));
+    contents().querySelector('a')!.focus();
+    button().getClientRects = () => ({ length: 1 }) as DOMRectList;
+    window.dispatchEvent(new Event('resize'));
+    expect(document.activeElement).toBe(button());
   });
 
   it('closes on Escape and returns focus to the button', () => {

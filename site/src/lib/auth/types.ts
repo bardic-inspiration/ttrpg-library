@@ -6,6 +6,10 @@ export type UserRole = 'user' | 'moderator' | 'admin';
 /** All valid roles in ascending privilege order. */
 export const USER_ROLES: readonly UserRole[] = ['user', 'moderator', 'admin'];
 
+/** Usernames no account may take, in any casing: they are `author` values the content model already gives a meaning (docs/content-model.md#source-and-author). */
+export const RESERVED_USERNAMES: readonly string[] = ['homebrew', 'publisher'];
+export const isReservedUsername = (username: string): boolean => RESERVED_USERNAMES.includes(username.trim().toLowerCase());
+
 /** Public profile data for a signed-in or listed account. */
 export interface UserProfile {
   /** Stable identifier used to partition client storage. Never changes on rename. */

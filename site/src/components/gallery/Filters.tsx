@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { FilterDef } from '#site/lib/gallery/config.ts';
 import type { FilterValue } from '#site/lib/gallery/state.ts';
 import { HOMEBREW_LABEL, OFFICIAL_LABEL, type FilterNode, type LibraryMenu, type TypeOption, type ValueNode } from '#site/lib/gallery/menu.ts';
-import { presetText, rangeText } from '#site/lib/gallery/list.ts';
+import { numberLabel, presetText, rangeText, schoolGlyph } from '#site/lib/gallery/list.ts';
 import { parseNumber } from '#site/lib/gallery/values.ts';
 import Count from '../shared/Count.tsx';
 import { formatValue } from '#lib/format.ts';
@@ -30,7 +30,7 @@ export function TypeSelect({ types, onChange }: { types: TypeOption[]; onChange:
     </>
   );
   return (
-    <Popover id="gallery-type" label="Type" class="filter" buttonClass="filter-button" trigger={trigger}>
+    <Popover id="gallery-type" label="Type" class="filter" panelClass="scroll-cue-block" buttonClass="filter-button" trigger={trigger}>
       <ul class="menu__values" role="radiogroup" aria-label="Type">
         {types.map((t) => (
           <li key={t.key} class="menu__value">
@@ -50,13 +50,14 @@ export function SortMenu({ choices, value, onChange }: { choices: { path: string
   const trigger = (
     <>
       <SortIcon />
-      Sort
-      {current && <span class="filter-button__range">{current.label}</span>}
+      <span class="toolbar__sort-label">
+        Sort{current && <> <span class="filter-button__range">{current.label}</span></>}
+      </span>
       <ChevronDownIcon />
     </>
   );
   return (
-    <Popover id="gallery-sort" label="Sort by" class="filter" buttonClass="filter-button" trigger={trigger}>
+    <Popover id="gallery-sort" label="Sort by" class="filter" panelClass="scroll-cue-block" buttonClass="filter-button" trigger={trigger}>
       <ul class="menu__values" role="radiogroup" aria-label="Sort by">
         {choices.map((c) => (
           <li key={c.path} class="menu__value">
@@ -173,10 +174,13 @@ export function FilterControl({ node, filters, onEnum, onRange }: FilterProps) {
             <Chip pressed={value.selected} onChange={() => toggle(value.key)}>
               {isSchool && (
                 <span class="school-glyph school-glyph--chip" data-school={value.key} aria-hidden="true">
-                  {value.label.slice(0, 1).toUpperCase()}
+                  {schoolGlyph(value.key, value.label)}
                 </span>
               )}
-              {value.label} <EntryCount n={value.count} />
+              {node.def.vocabulary === 'rarity' ? (
+                <span class="list-table__rarity" data-rarity={value.key}>{value.label}</span>
+              ) : numberLabel(node.def, value.label)}{' '}
+              <EntryCount n={value.count} />
             </Chip>
           </li>
         ))}
@@ -278,7 +282,7 @@ export function PopoverButton({ id, label, count, range, active, children }: Pop
     </>
   );
   return (
-    <Popover id={id} label={label} class="filter" buttonClass="filter-button" active={active} trigger={trigger}>
+    <Popover id={id} label={label} class="filter" panelClass="scroll-cue-block" buttonClass="filter-button" active={active} trigger={trigger}>
       {children}
     </Popover>
   );

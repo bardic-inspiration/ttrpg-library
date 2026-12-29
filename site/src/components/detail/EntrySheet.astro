@@ -6,6 +6,8 @@
 import type { LoadedEntry } from '#site/lib/data/library.ts';
 import type { Provenance } from '#site/lib/detail/detail.ts';
 import { present } from '#site/lib/entries/display.ts';
+import type { TocItem } from '#site/lib/entries/accordion.ts';
+import Contents from '../shared/Contents.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import Sheet from '../shared/Sheet.tsx';
 
@@ -14,23 +16,25 @@ interface Props {
   provenance: Provenance;
   /** The body HTML with heading anchors injected. */
   bodyHtml: string;
+  navigation?: TocItem[];
   /** Renders the Reviews section (a static heading, then the island in the `reviews` slot). */
   reviewable?: boolean;
 }
 
-const { loaded, provenance, bodyHtml, reviewable = false } = Astro.props;
+const { loaded, provenance, bodyHtml, navigation = [], reviewable = false } = Astro.props;
 const { entry } = loaded;
 ---
 <Sheet class="entry-sheet" data-type={entry.type}>
   <slot name="hero" />
 
+  <Contents items={navigation} disclosure />
   <div class="entry-body">
     <Fragment set:html={bodyHtml} />
   </div>
 
   {reviewable && (
     <section class="entry-reviews reviews__heading" aria-labelledby="reviews">
-      <SectionHeading id="reviews" title="Reviews" />
+      <SectionHeading id="reviews" title="Reviews" accent />
       <noscript><p class="reviews__nojs">Reviews need JavaScript.</p></noscript>
       <slot name="reviews" />
     </section>
@@ -54,6 +58,8 @@ const { entry } = loaded;
     .entry-sheet {
       container-type: inline-size;
       container-name: entry-sheet;
+      --section-title-size: var(--statblock-screen-heading-size);
+      --section-heading-rule: var(--border-width) solid var(--statblock-heading-rule);
     }
 
     /* One column as wide as the sheet: an `auto` track would grow to a wide table's width. */
@@ -68,6 +74,10 @@ const { entry } = loaded;
       columns: var(--creature-columns);
       column-gap: var(--detail-column-gap);
       column-rule: var(--creature-column-rule);
+    }
+
+    .entry-body :global(:is(h2, h3, .part, .accordion):target) {
+      background-color: var(--list-selected-bg);
     }
 
     .entry-body :global(.entry-detail__lore) {

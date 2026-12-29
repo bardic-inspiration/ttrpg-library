@@ -9,15 +9,13 @@ import type { DifficultyCalculatorProps, EncounterXp } from '../encounter/Diffic
 import { byDifficulty, creaturePartLabels } from './arrangement.ts';
 import type { PartyCharacter } from './party.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
+import { formatXp } from './xp.ts';
 import { name, sayText } from './wording.ts';
 
 /** Whether an entry's page holds the difficulty calculator: an encounter's does. */
 export const hasCalculator = (entry: { ruleset: string; type: string }): boolean => entry.ruleset === 'dnd-5e-2024' && entry.type === 'encounter';
 
 const RESULTS: readonly DifficultyResult[] = [...DIFFICULTIES, 'beyond-high'];
-
-/** Whole XP with thousands separators; the derived values aren't rounded. */
-const whole = (xp: number): string => Math.round(xp).toLocaleString('en-US');
 
 /** E as the page says it: "×1.25 (note)", or "×1" without a note. */
 export function environmentText(stats: EncounterStats | undefined, derived: DerivedEncounter): string {
@@ -26,15 +24,17 @@ export function environmentText(stats: EncounterStats | undefined, derived: Deri
   return note ? sayText('encounter.multiplierWithNote', { multiplier, note }) : sayText('encounter.multiplier', { multiplier });
 }
 
-/** The section's lines without JavaScript: the encounter's total XP, its base XP and E when set. */
-export function difficultyLines(stats: EncounterStats, derived: DerivedEncounter): PropertyLine[] {
+/** The calculator repeats the total and environment once mounted. Base XP always stays in the facts. */
+export function difficultyLines(stats: EncounterStats, derived: DerivedEncounter): { fallback: PropertyLine[]; persistent: PropertyLine[] } {
   const { min, max } = derived.xp;
-  const xp = min === max ? sayText('encounter.xp', { xp: whole(min) }) : sayText('encounter.xpSpan', { min: whole(min), max: whole(max) });
-  return [
-    { label: 'XP', value: xp },
-    ...(stats.baseXp !== undefined ? [{ label: 'Base XP', value: sayText('encounter.baseXp', { xp: whole(stats.baseXp) }) }] : []),
-    ...(stats.environment ? [{ label: 'Environment', value: environmentText(stats, derived) }] : []),
-  ];
+  const xp = sayText('encounter.xp', { xp: formatXp([min, max]) });
+  return {
+    fallback: [
+      { label: 'XP', value: xp },
+      ...(stats.environment ? [{ label: 'Environment', value: environmentText(stats, derived) }] : []),
+    ],
+    persistent: stats.baseXp !== undefined ? [{ label: 'Base XP', value: sayText('encounter.baseXp', { xp: formatXp(stats.baseXp) }) }] : [],
+  };
 }
 
 /** The library's characters, by name, as the party can take them: each one's total level. */

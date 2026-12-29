@@ -1,0 +1,18 @@
+---
+// The screen preview and wide paper use one scrollable or full-width table.
+// On smaller paper, the same rows run as two tables keyed by level.
+import type { TextRefs } from '#site/lib/entries/markdown.ts';
+import RulesText from '../templates/parts/RulesText.astro';
+
+interface Props {
+  table: { full: string; split: () => string[] };
+  refs: TextRefs;
+}
+
+const { table, refs } = Astro.props;
+const split = table.split();
+---
+<RulesText class={split.length ? 'class-table print-progression__full' : 'class-table'} text={table.full} refs={refs} />
+{split.map((text, i) => (
+  <RulesText class={`class-table print-progression__split${i === 1 ? ' print-progression__casting' : ''}`} text={text} refs={refs} />
+))}

@@ -82,7 +82,7 @@ export function groupPageRefs(
 ): { forward: RefGroup[]; back: RefGroup[] } {
   const parts = [page, ...components];
   const own = new Set(parts.map(({ entry }) => `${entry.type}/${entry.id}`));
-  const forward = parts.flatMap(({ entry, refs }) => refs.filter((l) => !own.has(l.key)).map((link) => ({ ...link, from: entry.type })));
+  const forward = parts.flatMap(({ entry, refs }) => refs.filter((l) => l.zone !== undefined || !own.has(l.key)).map((link) => ({ ...link, from: entry.type })));
   const back = parts.flatMap(({ refBy }) => refBy.filter((l) => !own.has(l.key)));
   return groupLinks(forward, back, targets, labelFor);
 }
@@ -106,10 +106,17 @@ function groupLinks(
       if (!found) groups.set(name, (found = { label: name, targets: [], generic: of.generic === true }));
       if (!found.targets.includes(target)) found.targets.push(target);
     }
-    const specific = new Set([...groups.values()].filter((g) => !g.generic).flatMap((g) => g.targets));
+    // Within this page or zone, an explicit relationship (Required by, Set here) says more
+    // than an inventory mention. Compare destinations, keeping separate component and zone anchors.
+    const priority = (group: { label: string; generic: boolean }) =>
+      group.generic ? 0 : side === 'back' && group.label === 'Appears in' ? 1 : 2;
+    const best = new Map<string, number>();
+    for (const group of groups.values()) {
+      for (const target of group.targets) best.set(target.path, Math.max(priority(group), best.get(target.path) ?? 0));
+    }
     return [...groups.values()]
-      .map(({ label, targets: listed, generic }) => ({ label, targets: generic ? listed.filter((t) => !specific.has(t)) : listed }))
-      .filter((g) => g.targets.length > 0);
+      .map((group) => ({ label: group.label, targets: group.targets.filter((target) => priority(group) === best.get(target.path)) }))
+      .filter((group) => group.targets.length > 0);
   };
   return {
     forward: group(refs, (link) => labelFor(link.from, link.path), 'forward'),

@@ -7,6 +7,9 @@ import AccountMenu from '#site/components/auth/AccountMenu.tsx';
 import ModerationPage from '#site/components/reviews/ModerationPage.tsx';
 import { getAuthProvider, resetAuthProvider } from '#site/lib/auth/provider.ts';
 import { getReviewsProvider, resetReviewsProvider } from '#site/lib/reviews/provider.ts';
+import registryJson from '@library/config/types.json' with { type: 'json' };
+import type { Registry } from '#site/lib/gallery/config.ts';
+import { sourceNames } from '#site/lib/gallery/list.ts';
 import { isReported } from '#site/lib/reviews/types.ts';
 
 let root: HTMLDivElement;
@@ -21,7 +24,7 @@ const mount = async () => {
   await act(async () => render(h(ModerationPage, { base: '/', records: [] }), root));
   await flush();
 };
-const button = (label: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
+const button = (label: string, within: ParentNode = root) => [...within.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
 const click = async (el: Element | undefined) => {
   expect(el).toBeDefined();
   await act(async () => (el as HTMLElement).click());
@@ -62,6 +65,8 @@ describe('moderation page', () => {
     await flush();
     const link = [...root.querySelectorAll<HTMLAnchorElement>('.moderation__entry a')].find((a) => a.textContent === 'Linked entry');
     expect(link?.getAttribute('href')).toBe(`/ttrpg-library/${key}/`);
+    const source = sourceNames([record as never], registryJson as unknown as Registry).get(record.url);
+    expect(link?.parentElement?.querySelector('.meta')?.textContent).toBe(source);
   });
 
   it('lists reported reviews, oldest report first', async () => {
@@ -72,6 +77,31 @@ describe('moderation page', () => {
       .map((r) => r.id);
     expect(expected.length).toBeGreaterThan(0);
     expect([...root.querySelectorAll('.moderation__row .review')].map((el) => el.id)).toEqual(expected.map((id) => `review-${id}`));
+  });
+
+  it('moves focus through the following row, previous row and empty state as decisions remove rows', async () => {
+    await signIn('archivist');
+    const provider = getReviewsProvider();
+    const examples = provider.getSnapshot().filter((r) => r.state === 'live' && !isReported(r)).slice(0, 2);
+    for (const review of examples) await provider.report(review.id);
+    await mount();
+    const rows = () => [...root.querySelectorAll('.moderation__row')];
+    const [first, next, last] = rows();
+    expect(last).toBeDefined();
+    await click(button('Keep', first));
+    expect(document.activeElement).toBe(next);
+    await click(button('Remove', last));
+    expect(document.activeElement).toBe(next);
+    await click(button('Keep'));
+    expect(root.querySelector('.moderation__empty')).not.toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('.moderation__empty'));
+    const heading = root.querySelector('h2')?.textContent;
+    await click(button('Removed'));
+    expect(root.querySelector('h2')?.textContent).not.toBe(heading);
+    await click(button('Restore'));
+    expect(document.activeElement).toBe(rows()[0]);
+    await click(button('Restore'));
+    expect(document.activeElement).toBe(root.querySelector('.moderation__empty'));
   });
 
   it('Keep clears the reports and leaves the review live', async () => {
@@ -95,6 +125,9 @@ describe('moderation page', () => {
     await click(button('Removed'));
     expect(root.querySelector(`#review-${target.id}`)).not.toBeNull();
     expect(root.textContent).toContain('Removed by');
+    const removed = getReviewsProvider().getSnapshot().find((r) => r.id === target.id)!;
+    const row = root.querySelector(`#review-${target.id}`)!.closest('.moderation__row')!;
+    expect(row.querySelector('.moderation__actions time')?.getAttribute('datetime')).toBe(removed.removedAt);
     expect(button('Restore')).toBeUndefined();
     await signIn('archivist');
     await click(button('Restore'));

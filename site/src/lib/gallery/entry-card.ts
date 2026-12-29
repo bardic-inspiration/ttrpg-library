@@ -8,6 +8,7 @@ import { at, refKeys } from '#lib/library-index.ts';
 import { counted } from '../shell/sidebar-load.ts';
 import { sourceName } from '../shell/sidebar.ts';
 import { galleryConfig, type CardConfig, type LibraryRecord, type Registry, type TypeInfo } from './config.ts';
+import { underKeyLine } from './card-subtitle.ts';
 import { headerFacetData } from './facet-data.ts';
 import { keyLine } from '../entries/key-line.ts';
 import { entryPath, type Entry, type LoadedEntry } from '../data/library.ts';
@@ -72,7 +73,8 @@ export function entryCard({ entry, derived }: LoadedEntry, names: Map<string, st
   const label = config?.label ?? entry.type;
   const keyed = entryKeyLine(entry, derived, names);
   const zones = (entry.stats as { zones?: { id: string }[] }).zones;
-  const subtitle = cardSubtitle(entrySubtitle(entry, config?.template, names, loadRules()), label, entry.summary);
+  const full = cardSubtitle(entrySubtitle(entry, config?.template, names, loadRules()), label, entry.summary);
+  const subtitle = underKeyLine(entry.type, full, keyed?.keyLine ?? label);
   return {
     record: {
       id: entry.id,

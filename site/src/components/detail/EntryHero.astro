@@ -36,7 +36,7 @@ const summaryLink = loreLink && present(entry.description) ? { href: `#${LORE_ID
 >
   <Fragment slot="top" set:html={parts.top} />
   <Fragment slot="intro" set:html={parts.intro} />
-  <slot name="actions" slot="actions" />
+  <div slot="actions" class="entry-detail__action-slot"><slot name="actions" /></div>
   <Fragment slot="corner">{band && <SourceBand layout="credit" band={band} href={url(band.path)} />}<slot name="rating" /><Fragment set:html={parts.corner} /></Fragment>
   <Fragment slot="footer" set:html={parts.footer} />
 </PageHero>

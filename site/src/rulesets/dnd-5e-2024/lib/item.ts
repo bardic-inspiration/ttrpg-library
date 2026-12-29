@@ -4,6 +4,7 @@
 // by presence alone (docs/content-model.md#situational-fields).
 
 import { signed } from '#rulesets/dnd-5e-2024/derive.ts';
+import { textRefs } from '#lib/refs.ts';
 import { present, whenPresent } from '#site/lib/entries/display.ts';
 import { refOrTextName } from '#site/lib/entries/ref-groups.ts';
 import { concat, countOf, forField, omitFields, whenOmitted, joinWith, link, list, name, pluralOf, say, sayText, text, toMarkdown, toPlain, withNote, type Phrase } from './wording.ts';
@@ -17,6 +18,14 @@ function rarityText(s: ItemStats): Phrase {
 
 /** What wording a base item needs to know about each equipment key. */
 export type BaseLookup = (key: string) => { name: string; qualifier?: string; noun?: string; group: boolean } | undefined;
+
+/** An extension can itself be a base item. Only rules groups carry qualifiers and category nouns. */
+export const withEquipmentNames = (lookup: BaseLookup, names: ReadonlyMap<string, string>): BaseLookup => (key) => {
+  const found = lookup(key);
+  if (found) return found;
+  const name = names.get(key);
+  return name === undefined ? undefined : { name, group: false };
+};
 
 /**
  * A base item's words (docs/rulesets/dnd-5e-2024.md#items), each target a link. `oneOf` reads its names joined
@@ -72,6 +81,12 @@ export const subtitleLine = (s: ItemStats, lookup: BaseLookup = noLookup, omit: 
 export const chargesLine = (s: ItemStats): string | undefined =>
   whenPresent(s.charges, (c) => whenPresent(c.recharge, (recharge) => sayText('item.charges', { max: String(c.max), recharge })) ?? String(c.max));
 
+/** The effect already links every spell. The list can still add costs, a save DC, or an attack bonus. */
+export function effectLinksSpells(stats: ItemStats): boolean {
+  if (!stats.spells?.length) return false;
+  const linked = new Set(textRefs(stats.effect, 'stats.effect').refs.map(({ ref }) => ref));
+  return stats.spells.every(({ spell }) => typeof spell !== 'string' && linked.has(spell.ref));
+}
 
 /** "1 charge", "3 charges", or a variable cost's range, "1–3 charges". */
 const chargeCost = (least: number, most: number | undefined): string => (most === undefined ? countOf(least, 'charge') : `${least}–${most} ${pluralOf('charge')}`);

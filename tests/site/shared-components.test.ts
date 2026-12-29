@@ -26,7 +26,7 @@ import Count from '#site/components/shared/Count.tsx';
 import Rating from '#site/components/shared/Rating.tsx';
 import RatingInput from '#site/components/shared/RatingInput.tsx';
 import Callout from '#site/components/shared/Callout.tsx';
-import Slider from '#site/components/shared/Slider.tsx';
+import Slider, { markerPosition } from '#site/components/shared/Slider.tsx';
 import RepeatList, { move } from '#site/components/shared/RepeatList.tsx';
 import TabsAstro from '#site/components/shared/Tabs.astro';
 import PageFormDemo from '#site/styleguide/PageFormDemo.tsx';
@@ -270,7 +270,7 @@ describe('the shared components (docs/site/components.md#component-reference)', 
       h(Dialog, { id: 'd', placement: 'right', labelledBy: 'd-title', open: false, onClose: () => {}, head: h('h2', { id: 'd-title' }, 'Collection'), foot: 'Foot', children: 'Body' }),
     );
     expect(html).toBe(
-      '<dialog id="d" class="dialog dialog--right" aria-labelledby="d-title"><div class="dialog__sheet"><header class="dialog__head"><h2 id="d-title">Collection</h2></header><div class="dialog__body">Body</div><footer class="dialog__foot">Foot</footer></div></dialog>',
+      '<dialog id="d" class="dialog dialog--right" aria-labelledby="d-title"><div class="dialog__sheet"><div class="dialog__head"><h2 id="d-title">Collection</h2></div><div class="dialog__body">Body</div><div class="dialog__foot">Foot</div></div></dialog>',
     );
     const sample = renderToString(h(Dialog, { id: 'd', placement: 'right', labelledBy: 'd-title', open: true, sample: true, onClose: () => {}, head: 'Head', children: 'Body' }));
     expect(sample).toContain('<dialog id="d" class="dialog dialog--right dialog--sample" aria-labelledby="d-title" open>');
@@ -359,6 +359,13 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(none).toContain('–');
   });
 
+  it('presents an individual review as whole stars while keeping aggregate precision', () => {
+    const own = renderToString(h(Rating, { value: 4 }));
+    const aggregate = renderToString(h(Rating, { mean: 4 }));
+    expect(own.match(/\b4(?:\.0)?\b/g)).toEqual(['4', '4']);
+    expect(aggregate.match(/\b4(?:\.0)?\b/g)).toEqual(['4.0', '4.0']);
+  });
+
   it('fills the large rating to the nearest whole star', () => {
     const filled = (mean: number) => (renderToString(h(Rating, { mean, size: 'large' })).match(/data-filled/g) ?? []).length;
     expect(filled(0)).toBe(0);
@@ -402,9 +409,15 @@ describe('the shared components (docs/site/components.md#component-reference)', 
   });
   it('renders a slider: its label, its range input, and its ticks', () => {
     const html = renderToString(h(Slider, { id: 'lvl', label: 'Level', min: 1, max: 20, value: 5, ticks: [1, 10, 20] }));
+    const ticks = [1, 10, 20].map((tick) => `<span style="inset-inline-start:${markerPosition(tick, 1, 20)};">${tick}</span>`).join('');
     expect(html).toBe(
-      '<div class="slider"><label class="slider__label" for="lvl">Level</label><div class="slider__control"><input id="lvl" class="slider__input" type="range" min="1" max="20" value="5"/><div class="slider__ticks" aria-hidden="true"><span>1</span><span>10</span><span>20</span></div></div></div>',
+      `<div class="slider"><label class="slider__label" for="lvl">Level</label><div class="slider__control"><input id="lvl" class="slider__input" type="range" min="1" max="20" value="5"/><div class="slider__ticks" data-numeric="true" aria-hidden="true">${ticks}</div></div></div>`,
     );
+  });
+
+  it('leaves text ticks distributed in their supplied order', () => {
+    const html = renderToString(h(Slider, { id: 'pace', label: 'Pace', min: 0, max: 1, value: 0, ticks: ['Slow', 'Fast'] }));
+    expect(html).toContain('<div class="slider__ticks" aria-hidden="true"><span>Slow</span><span>Fast</span></div>');
   });
 
   it('renders Tabs.astro with hidden tablist, visible panels, and named slots for no-JS and print', async () => {

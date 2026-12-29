@@ -15,8 +15,17 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xs);
     justify-items: start;
-    padding: var(--space-s) var(--space-m);
+    padding: var(--space-s) min(var(--space-m), 5%);
     border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .calculator > section > :is(h3, h4) {
+    font-size: var(--statblock-screen-subheading-size);
+  }
+
+  .calculator .number-field {
+    font-family: var(--font-ui);
+    font-size: var(--button-size);
   }
 
   .calculator > section > div {
@@ -57,7 +66,7 @@
     font-size: var(--font-size-lede);
 
     & strong {
-      color: var(--color-accent);
+      color: var(--color-text);
     }
   }
 
@@ -160,7 +169,7 @@
   .calculator__step .calculator__verdict {
     margin: 0;
     font-size: var(--font-size-0);
-    color: var(--color-accent);
+    color: var(--color-text);
   }
 
   .calculator__budgets {

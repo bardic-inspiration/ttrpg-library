@@ -2,7 +2,7 @@
 // An arrangement's parts (docs/site/templates.md#parts, docs/content-model.md#arrangements), each in
 // order (Part), so every arrangement reads alike. A page that lists its parts in a summary passes
 // each part's anchor.
-import { creaturePartLabels, type ArrangementContext } from '../lib/arrangement.ts';
+import { creaturePartLabels, partCards, type ArrangementContext } from '../lib/arrangement.ts';
 import type { Part as PartData } from '#rulesets/dnd-5e-2024/types.ts';
 import Part from './Part.astro';
 
@@ -15,5 +15,16 @@ interface Props {
 
 const { parts, context, ids = [] } = Astro.props;
 const labels = creaturePartLabels(parts);
+// Keep the original name anchor on the first card. A later wave may field the same creature.
+const seen = new Set<string>();
+const contexts = parts.map((part, i) => {
+  if (!context.libraryCards) return context;
+  const repeatedCards = new Map<string, string>();
+  for (const { entry } of partCards(part, context)) {
+    if (seen.has(entry)) repeatedCards.set(entry, `card-${entry.replace('/', '-')}-part-${i + 1}-name`);
+    seen.add(entry);
+  }
+  return repeatedCards.size ? { ...context, repeatedCards } : context;
+});
 ---
-{parts.map((part, index) => <Part part={part} context={context} id={ids[index]} label={labels.get(index)} />)}
+{parts.map((part, index) => <Part part={part} context={contexts[index]!} id={ids[index]} label={labels.get(index)} />)}

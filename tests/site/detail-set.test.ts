@@ -328,6 +328,18 @@ describe('swipe and keyboard navigation', () => {
     expect(inSideScroller(document.createElement('p'))).toBe(false);
   });
 
+  it('keeps horizontal navigation inside an enlarged map, including its SVG zone links', () => {
+    const box = document.createElement('div');
+    box.className = 'map-diagram__viewport';
+    box.innerHTML = '<svg><a href="#zone-dock"><rect /></a></svg>';
+    Object.defineProperty(box, 'scrollWidth', { value: 800 });
+    Object.defineProperty(box, 'clientWidth', { value: 300, configurable: true });
+    expect(inSideScroller(box.querySelector('rect'))).toBe(true);
+    expect(inSideScroller(box)).toBe(true);
+    Object.defineProperty(box, 'clientWidth', { value: 800 });
+    expect(inSideScroller(box)).toBe(false);
+  });
+
   it("ignores swipes starting in a carousel's row that scrolls sideways", () => {
     const track = document.createElement('ul');
     track.className = 'carousel__track';
@@ -493,11 +505,17 @@ describe('EntrySetNav interaction', () => {
     });
     expect(sessionStorage.getItem(SET_STORAGE_KEY)).not.toBeNull();
 
-    // Clicking a margin link to another page clears the stored set so the target detail page uses its type's filters.
+    // The document can turn a margin link into an in-place preview. Arrow navigation must keep the source set.
     const marginLink = margin.querySelector<HTMLAnchorElement>('a:not([href^="#"])')!;
-    marginLink.addEventListener('click', (e) => e.preventDefault());
+    const original = sessionStorage.getItem(SET_STORAGE_KEY);
+    document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    await act(() => marginLink.click());
+    expect(sessionStorage.getItem(SET_STORAGE_KEY)).toBe(original);
+
+    // If the link would navigate, clear the set before the next detail page resolves its own filters.
+    window.addEventListener('click', (event) => event.preventDefault(), { once: true });
     await act(() => {
-      marginLink.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }));
+      marginLink.click();
     });
     expect(sessionStorage.getItem(SET_STORAGE_KEY)).toBeNull();
   });

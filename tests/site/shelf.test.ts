@@ -1,6 +1,8 @@
 // The landing page's shelf (docs/site/landing.md#the-shelf): how words break into a spine's lines,
 // the books the shelf holds, and how a row makes room for a book to tip, and a stack for a book to lift.
 import { describe, expect, it } from 'vitest';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import Shelf from '#site/components/landing/Shelf.astro';
 import registryJson from '#config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { SERIES_LINE, TITLE_LINE, spineLine, spineLines } from '#site/lib/shared/volume.ts';
@@ -58,6 +60,18 @@ describe('the shelf’s books', () => {
       ['rule', 's', 'Chapter 2', 'Adventuring Gear, 4 sections'],
     ]);
     expect(texts(pages.volumes[0]!.series)).toEqual(['SRD 5.2']);
+  });
+
+  it('puts the Rules heading at the existing anchor when a chapter and a rules book share a title', async () => {
+    const same = [{ title: 'Conditions', href: '/r/rules/conditions/', sections: 4 }];
+    const books = shelfGroups(registry, 'dnd-5e-2024', groups, same, (type) => `/r/${type}/`, 'SRD 5.2');
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Shelf, { props: { groups: books } });
+    const [chapters, rules] = html.split('<li id="rules">');
+    expect(chapters).toContain('Conditions, 3 entries');
+    expect(rules).toMatch(/^\s*<h3[^>]*>Rules<\/h3>/);
+    expect(rules).toContain('Conditions, 4 sections');
+    expect(rules).toContain('href="/r/rules/conditions/"');
   });
 
   it('leaves out the rules group when there are no rules pages', () => {

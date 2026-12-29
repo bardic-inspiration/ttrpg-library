@@ -1,7 +1,7 @@
 ---
 // A character's at-a-glance strip under its detail hero (docs/site/detail.md#detail-page), `Facts` tiles:
 // its combat lines (Armor Class, Hit Points, Initiative, Speed, Proficiency Bonus, Passive Perception),
-// six across, three on a phone, each value from the derived values. Two labels are shortened to one line.
+// six across, three on a phone, each value from the derived values. Two labels are shortened.
 import type { Entry } from '#site/lib/data/library.ts';
 import { combatLines, type Character } from '#site/rulesets/dnd-5e-2024/lib/character.ts';
 import Facts from '#site/components/shared/Facts.tsx';
@@ -19,8 +19,20 @@ const lines = combatLines(derived as unknown as Character).map((line) => ({ ...l
 
 <style>
   @layer components {
-    :global(.character-glance) {
-      --glance-min-width: var(--character-glance-basis);
+    /* Each row shares one track for labels and one for values, even when a label wraps. */
+    :global(.page-hero > .facts.character-glance[data-layout='tiles']) {
+      display: grid;
+      padding-inline-start: 0;
+      clip-path: inset(0);
+      grid-template-columns: repeat(auto-fit, minmax(var(--character-glance-basis), 1fr));
+    }
+
+    :global(.page-hero > .facts.character-glance[data-layout='tiles'] > .facts__cell) {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      padding-inline: min(var(--space-s), 7%);
+      overflow-wrap: anywhere;
     }
   }
 </style>

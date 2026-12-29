@@ -14,7 +14,7 @@ import { phraseBook } from '#site/lib/data/phrases.ts';
 import { typeKey } from '#site/lib/data/type-key.ts';
 import { collectionTarget, setTarget, type TargetEntry } from '#site/lib/collection/selection.ts';
 import { currentView, loadLibrary, onViewChange, resetLibraryLoader, type LibraryView } from '#site/lib/data/library-view.ts';
-import { OPEN_AUTH_DIALOG_EVENT, type AuthDialogMode, type OpenAuthDialogDetail } from '#site/lib/auth/dialog-event.ts';
+import { authFocusTarget, OPEN_AUTH_DIALOG_EVENT, type AuthDialogMode, type OpenAuthDialogDetail } from '#site/lib/auth/dialog-event.ts';
 import { isSearchShortcut, OPEN_RECENT_EVENT, SEARCH_FIELD_ATTR } from '#site/lib/search/search.ts';
 import AccountMenu from '../auth/AccountMenu.tsx';
 import AuthDialog from '../auth/AuthDialog.tsx';
@@ -36,6 +36,8 @@ export interface HeaderActionsProps {
   search?: string;
   /** The page is a type's page: the header reads the gallery's records. */
   library?: boolean;
+  /** The gallery type identifies the search scope even when every entry is filtered out. */
+  galleryType?: string;
   /** The page types, as `<ruleset>/<type>`, which have no PNG (docs/export.md#png). */
   pageTypes?: string[];
   /** Ref targets' names and groups, which key lines read (docs/site/gallery.md#key-lines). */
@@ -59,6 +61,7 @@ export default function HeaderActions({
   ruleset = homeRuleset(registry),
   search,
   library = false,
+  galleryType,
   pageTypes = [],
   facetData = NO_FACET_DATA,
   ready: initial = false,
@@ -120,7 +123,8 @@ export default function HeaderActions({
   // On a type's page, search suggests from the entries passing the list's filters; elsewhere, from
   // every entry and rule of the ruleset.
   const filtered = library ? view?.filtered : undefined;
-  const loadScope = useCallback(async () => filtered ?? loadLibrary(base), [filtered, base]);
+  // A gallery still loading its first view must not offer rules or entries from other types.
+  const loadScope = useCallback(async () => library ? filtered ?? [] : loadLibrary(base), [library, filtered, base]);
   const describe = async (keys: string[]): Promise<CollectionEntry[]> => {
     const byKey = new Map((await records()).map((r) => [collectionKey(r), r]));
     const config = galleryConfig(registry, facetData);
@@ -144,8 +148,8 @@ export default function HeaderActions({
           ruleset={ruleset}
           registry={registry}
           loadEntries={loadScope}
-          withRules={filtered === undefined}
-          placeholder="Search…"
+          withRules={!library}
+          placeholder={galleryType ? `Search ${typePlural(ruleset, galleryType).toLowerCase()}…` : 'Search…'}
           hint={<Kbd>/</Kbd>}
         />
       )}
@@ -166,7 +170,7 @@ export default function HeaderActions({
             open={authOpen}
             initialMode={authMode}
             onClose={() => setAuthOpen(false)}
-            returnFocus={() => authTrigger.current}
+            returnFocus={() => authFocusTarget(authTrigger.current)}
           />
           <RecentSearches
             open={recentOpen}

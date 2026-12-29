@@ -148,7 +148,7 @@ on one page, and tests catch accessibility regressions.
 
   Uppercase labels, such as the contents sidebar's group headings, are
   Alegreya Sans at the small step, letter-spaced (`--label-tracking`). Only
-  weights 400, 500, 700, and 400 italic load. Self-hosting keeps PNG captures
+  weights 400, 500 and 700, plus 400 and 700 italic, load. Self-hosting keeps PNG captures
   faithful.
 - **Title sizes** are tokens, one for each size of hero
   ([PageHero](site/components.md#component-reference)): a tool's (`--title-page`,

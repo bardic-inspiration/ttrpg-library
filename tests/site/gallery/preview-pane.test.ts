@@ -80,7 +80,23 @@ describe('the rows', () => {
     expect(pane()!.tagName).toBe('SECTION');
     expect(pane()!.querySelector('.preview-pane__summary')?.textContent).toBe('A hungry giant.');
     expect(pane()!.querySelector('.preview-pane__fragment')?.innerHTML).toContain('data-url="/ttrpg-library/preview/dnd-5e-2024/creature/ogre/"');
-    expect(pane()!.querySelector('.preview-pane__foot')?.textContent).toContain('SRD 5.2');
+    expect(pane()!.querySelector('.preview-pane__foot')?.textContent).toBe('SRD 5.2');
+  });
+
+  it('names the source once when a band links to it and drops a preview filtered out of the list', async () => {
+    const band = { official: true, name: 'SRD 5.2', author: 'Publisher', path: 'sources/srd/' };
+    const bands = { [records[1]!.url]: band };
+    await act(() => render(h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, bands, initialQuery: '', ruleset: 'dnd-5e-2024', type: 'creature', media: WIDE }), root));
+    await click(row('Ogre'));
+    expect(pane()!.querySelector('a[href="/sources/srd/"]')?.textContent).toContain('SRD 5.2');
+    expect(pane()!.querySelector('.preview-pane__foot')).toBeNull();
+    const field = root.querySelector<HTMLInputElement>('#gallery-q')!;
+    await act(() => {
+      field.value = 'Goblin';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(pane()).toBeNull();
+    expect(row('Goblin').tabIndex).toBe(0);
   });
 
   it('leave their own controls alone: the name link and the bookmark don’t preview', async () => {
@@ -172,9 +188,60 @@ describe('the keyboard', () => {
     expect(row('Ogre').getAttribute('aria-current')).toBe('true');
     expect(row('Ogre').hasAttribute('aria-selected')).toBe(false);
   });
+
+  it('keeps the focused card in view when the preview pane changes the number of columns', async () => {
+    await mount(WIDE, '', 'cards');
+    const card = row('Ogre');
+    card.focus();
+    const scroll = vi.spyOn(card, 'scrollIntoView');
+    await key(card, 'Enter');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    scroll.mockClear();
+    await key(card, 'Escape');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+  });
 });
 
 describe('below the pane breakpoint', () => {
+  const sheet = { preview: true, pane: false };
+  const phone = { preview: false, pane: false };
+
+  it('restores keyboard navigation when resizing the modal preview into a side pane', async () => {
+    await mount();
+    row('Ogre').focus();
+    await key(row('Ogre'), 'Enter');
+    await mount(sheet);
+    pane()!.querySelector<HTMLButtonElement>('.panel-head__close')!.focus();
+    await mount(WIDE);
+    expect(document.activeElement).toBe(row('Ogre'));
+    await key(row('Ogre'), 'ArrowUp');
+    expect(paneName()).toBe('Goblin');
+    await key(row('Goblin'), 'Escape');
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(row('Goblin'));
+  });
+
+  it.each([sheet, WIDE])('returns focus from a preview removed at phone width (pane=$pane)', async (media) => {
+    await mount(media);
+    await key(row('Ogre'), 'Enter');
+    pane()!.querySelector<HTMLButtonElement>('.panel-head__close')!.focus();
+    await mount(phone);
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(row('Ogre'));
+    await key(row('Ogre'), 'ArrowDown');
+    expect(document.activeElement).toBe(row('Troll'));
+  });
+
+  it('leaves focus in the name filter when resizing closes a side pane', async () => {
+    await mount();
+    await key(row('Ogre'), 'Enter');
+    const field = root.querySelector<HTMLInputElement>('#gallery-q')!;
+    field.focus();
+    await mount(phone);
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(field);
+  });
+
   it('shows the preview as a modal sheet that Escape closes', async () => {
     await mount({ preview: true, pane: false });
     await key(row('Ogre'), 'Enter');

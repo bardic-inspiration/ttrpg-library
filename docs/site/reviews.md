@@ -33,11 +33,11 @@ The capabilities come from `site/src/lib/auth/permissions.ts`.
 
 Every homebrew entry's page (`/<ruleset>/<type>/<id>/`) has three review parts; official entries have none. `isReviewable` decides in the route, which passes it down as `reviewable`.
 
-- **The rating link** in the hero's corner (`RatingLink`): "★ 3.4 · 5 reviews ↓" or "No reviews yet ↓", linking to `#reviews`.
-- **The Reviews section**, after the body and before the provenance line. `EntrySheet` renders the static `Reviews` heading (`#reviews`) so the anchor works before hydration, and without JavaScript says reviews need it; the `ReviewsSection` island sits under it. It shows the summary (`RatingSummary`: the rating and the count, or "No reviews yet", and a histogram whose rows narrow the list to one rating), a Highest, Newest, Lowest sort, the first 10 reviews (`ReviewItem`) with **Show all**, and the form area. The reader's own review sits under "Your review" with Edit and Delete, and the list leaves it out.
+- **The rating link** in the hero's corner (`RatingLink`) links to `#reviews`. Until the first browser read it makes no claim about the rating. It then shows the live mean and count, or that there are no reviews.
+- **The Reviews section**, after the body and before the provenance line. `EntrySheet` renders the static `Reviews` heading (`#reviews`) so the anchor works before hydration, and without JavaScript says reviews need it; the `ReviewsSection` island sits under it. Its summary (`RatingSummary`) shows the mean, count and histogram when live reviews exist. Only ratings with reviews can narrow the list. If the last match disappears or is shown separately, the empty list offers **Clear**. Losing all live reviews clears the filter and leaves any tombstones. The list shows the first 10 reviews (`ReviewItem`) with **Show all** and a Highest, Newest, Lowest sort. The reader's own review sits under "Your review" with Edit and Delete, and the list leaves it out.
 - **The margin's On this page** lists Reviews last.
 
-What the form area shows follows `reviewBlock`: a guest gets a sign-in button, a reader with none yet gets `ReviewForm`, an entry's author is told they can't review it, and a reader who has reviewed sees their own review. Every signed-in reader can Report another's review once; a moderator can also Hide it. A hidden review is a tombstone, "Removed by a moderator.", with no author, text, or rating. The section and the link don't print.
+What the form area shows follows `reviewBlock`: a guest gets a sign-in button after the list, a reader with none yet gets `ReviewForm`, an entry's author is told they can't review it, and a reader who has reviewed sees their own review. Every signed-in reader can Report another's review once; a moderator can also Hide it. A hidden review is a tombstone, "Removed by a moderator.", with no author, text, or rating. The section and the link don't print.
 
 ### Moderation
 
@@ -55,7 +55,7 @@ Ratings are browser data, so a type list joins them onto its `library.json` reco
 
 A type with at least one homebrew entry (`FacetData.reviewable`, from the build) gets, and any other type has none of:
 
-- **A Rating column** after the type's own columns and before Source: the compact `Rating` for an entry with reviews, a dash otherwise ("No reviews yet", or "Official entries aren't reviewed"). It has no priority, so a narrow table never hides it.
+- **A Rating column** after the type's own columns and before Source: the compact `Rating` for an entry with reviews, a dash otherwise ("No reviews yet", or "Official entries aren't reviewed"). Its priority is 2. In the narrow table it can be selected beside Name and is shown when sorting by Rating.
 - **A rating in the card foot**, after the tag and source, for an entry with reviews.
 - **A Rating filter**, a segmented control of Any, 3★+, and 4★+ on the raw mean, written `f.rating=3` or `f.rating=4`. While it's active, official and unreviewed entries are out of the results. Its chip reads "Rating 4★+".
 - **Rating and Reviews sorts.** Rating orders by the weighted score, so many reviews at a slightly lower mean beat a few at a perfect one; Reviews orders by count. An entry with no reviews goes last in either direction, and a header click opens either sort descending.
