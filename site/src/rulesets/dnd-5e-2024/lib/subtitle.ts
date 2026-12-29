@@ -58,6 +58,7 @@ export function entrySubtitle(
     case 'feat-card':
       return plainMarkdown(featHeading(s as FeatStats), names, entry.ruleset);
     case 'equipment-card': {
+      if (omit.includes('stats.group')) return '';
       const group = (s as EquipmentStats).group;
       return rules.find((r) => r.ruleset === entry.ruleset)?.groups.get('equipment')?.byId.get(group)?.name ?? group;
     }
