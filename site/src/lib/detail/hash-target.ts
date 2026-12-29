@@ -37,7 +37,7 @@ export function onHashTarget(handler: (id: string) => void, { again = false }: {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     const link = (event.target as Element | null)?.closest?.('a[href*="#"]');
     if (link instanceof HTMLAnchorElement && !link.target && link.origin === location.origin && link.search === location.search && link.pathname === location.pathname && link.hash !== '' && link.hash === location.hash) {
-      event.preventDefault();
+      // Reveal a closed section before the browser follows the link. A skip link also needs the native focus change.
       run();
     }
   });

@@ -4,7 +4,7 @@
 // and other sources flagged), and the "Show all <n>" expander.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bodyHeadings, entryContents, initMarginMore } from '#site/lib/detail/detail.ts';
-import { hashId, revealEntryTarget } from '#site/lib/detail/hash-target.ts';
+import { hashId, onHashTarget, revealEntryTarget } from '#site/lib/detail/hash-target.ts';
 import { initAccordionPrint } from '#site/lib/entries/accordion.ts';
 import { isDifferentSource, marginLinkSections } from '#site/lib/detail/margin.ts';
 import type { RefGroup, RefTarget } from '#site/lib/entries/ref-groups.ts';
@@ -67,6 +67,31 @@ describe('entry section navigation', () => {
       expect(hashId()).toBe('');
     } finally {
       location.hash = previous;
+    }
+  });
+
+  it('leaves a repeated skip link to the browser while opening a repeated entry target', () => {
+    document.body.innerHTML = '<a href="#main">Skip</a><main id="main"><article><a href="#feature">Jump</a><details id="feature"><summary>Feature</summary></details></article></main>';
+    const entry = document.querySelector('article')!;
+    const feature = document.querySelector('details')!;
+    const previous = location.hash;
+    const activate = (hash: string) => {
+      history.replaceState(null, '', hash);
+      let cancelled: boolean | undefined;
+      document.addEventListener('click', (event) => {
+        cancelled = event.defaultPrevented;
+        event.preventDefault(); // Do not actually navigate this test document.
+      }, { once: true });
+      document.querySelector<HTMLAnchorElement>(`[href="${hash}"]`)!.click();
+      return cancelled;
+    };
+    try {
+      onHashTarget((id) => revealEntryTarget(entry, id), { again: true });
+      expect(activate('#main')).toBe(false);
+      activate('#feature');
+      expect(feature.open).toBe(true);
+    } finally {
+      history.replaceState(null, '', previous || location.pathname);
     }
   });
 
