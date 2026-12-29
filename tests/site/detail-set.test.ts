@@ -328,6 +328,18 @@ describe('swipe and keyboard navigation', () => {
     expect(inSideScroller(document.createElement('p'))).toBe(false);
   });
 
+  it('keeps horizontal navigation inside an enlarged map, including its SVG zone links', () => {
+    const box = document.createElement('div');
+    box.className = 'map-diagram__viewport';
+    box.innerHTML = '<svg><a href="#zone-dock"><rect /></a></svg>';
+    Object.defineProperty(box, 'scrollWidth', { value: 800 });
+    Object.defineProperty(box, 'clientWidth', { value: 300, configurable: true });
+    expect(inSideScroller(box.querySelector('rect'))).toBe(true);
+    expect(inSideScroller(box)).toBe(true);
+    Object.defineProperty(box, 'clientWidth', { value: 800 });
+    expect(inSideScroller(box)).toBe(false);
+  });
+
   it("ignores swipes starting in a carousel's row that scrolls sideways", () => {
     const track = document.createElement('ul');
     track.className = 'carousel__track';

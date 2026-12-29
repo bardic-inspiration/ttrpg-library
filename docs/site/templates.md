@@ -22,6 +22,12 @@ The templates that render every entry, their parts, and the difficulty calculato
   from the registry's `template`, falling back to `generic`. The generic lines render a ref as its
   target's name, linked to its page or rules anchor; a rules page renders a primitive's `stats` with
   the same lines.
+- The `map-page` template fits the checked diagram to the sheet and available
+  height. Enlarge map uses that same diagram in a focusable scrolling region,
+  including without JavaScript. Its key lists the marks the map uses. A plan
+  of unlabeled rectangular zones has numbered centers and links to the zone
+  names. Each shape still links to its own zone. Print, capture and card
+  thumbnails keep their original scale and omit the controls.
 - The `campaign-page` template shows the campaign's facts, then page `Tabs` with hashes:
   **Overview** (the setting's first paragraph, the objectives on a compact timeline, the world
   map), **Chapters** (every chapter on a timeline: title, modules and levels, objective, its

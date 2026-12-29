@@ -3,7 +3,7 @@
 
 import type { RefLabels } from '#rulesets/module.ts';
 import type { Link } from '#lib/refs.ts';
-import { diagramPath } from '#lib/diagram/check.ts';
+import { diagramPath, readSvg } from '#lib/diagram/check.ts';
 import { zoneRefs, type RefGroup, type RefTarget } from '#site/lib/entries/ref-groups.ts';
 
 // The library's diagrams, read as text at build time (docs/site.md#library-root). A glob key's form
@@ -16,6 +16,37 @@ export function diagramSource(entry: { ruleset: string; type: string; id: string
   const found = Object.entries(diagrams).find(([key]) => key.endsWith(`/${path}`));
   if (!found) throw new Error(`${entry.type}/${entry.id} has no diagram at ${path}`);
   return found[1];
+}
+
+const MARKS = [
+  { kind: 'zone', label: 'Zone' },
+  { kind: 'wall', label: 'Wall' },
+  { kind: 'door', label: 'Door or route' },
+  { kind: 'feature', label: 'Feature' },
+];
+
+/** Measurements and a key for the diagram already checked by pageDiagram.
+ * Only the map's own markup is displayed. Overlay positions are percentages of the viewBox. */
+export function mapGuide(source: string, zones: { id: string; name: string }[]) {
+  const read = readSvg(source);
+  if ('error' in read) throw new Error(read.error);
+  const { elements } = read;
+  const bounds = elements[0]!.attributes.get('viewBox')!.trim().split(/[\s,]+/).map(Number);
+  const [left, top, width, height] = bounds as [number, number, number, number];
+  if (bounds.length !== 4 || !bounds.every(Number.isFinite) || width <= 0 || height <= 0) return;
+  const kinds = new Set(elements.flatMap(({ attributes }) => attributes.get('class')?.split(/\s+/) ?? []));
+  const marks = MARKS.filter(({ kind }) => kinds.has(kind));
+
+  // An unlabeled plan of rectangular zones (Whispering Pines) gets numbered
+  // centers in the order of the zone list, independent of SVG drawing order.
+  const keys = elements.some(({ name }) => name === 'text') ? [] : zones.flatMap(({ id, name }, i) => {
+    const rect = elements.find((el) => el.name === 'rect' && el.attributes.get('id') === `zone-${id}`)?.attributes;
+    if (!rect) return [];
+    const x = ((Number(rect.get('x') ?? 0) + Number(rect.get('width')) / 2 - left) / width) * 100;
+    const y = ((Number(rect.get('y') ?? 0) + Number(rect.get('height')) / 2 - top) / height) * 100;
+    return Number.isFinite(x) && Number.isFinite(y) ? [{ id, name, number: i + 1, x, y }] : [];
+  });
+  return { width, ratio: width / height, marks, keys };
 }
 
 /** One zone as its map's page lists it. */
