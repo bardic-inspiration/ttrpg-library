@@ -48,7 +48,7 @@ const panels = await Promise.all(
   data-tabs-hash={hash ? '' : undefined}
   data-tabs-aliases={aliases ? JSON.stringify(aliases) : undefined}
 >
-  <div class="tabs__list" role="tablist" aria-label={label} hidden>
+  <div class:list={['tabs__list', size === 'page' && 'scroll-cue-inline']} role="tablist" aria-label={label} hidden>
     {items.map((item) => {
       const selected = item.id === activeId;
       return (

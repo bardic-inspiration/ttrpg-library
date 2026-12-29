@@ -25,16 +25,25 @@
   .hex-crawl__field--map {
     grid-column: 1 / -1;
 
-    /* Names that don't fit one line go onto more rows, ruled apart, rather than being cut off. */
-    & .segmented {
-      flex-wrap: wrap;
-      justify-self: start;
+    & .combobox__box {
+      inline-size: 100%;
+      min-block-size: var(--button-height);
+      font-family: var(--font-ui);
     }
+  }
 
-    & .segmented__option {
-      flex: 1 1 auto;
-      margin-block-end: calc(-1 * var(--border-width));
-      border-block-end: var(--segmented-divider);
+  .hex-crawl__field .number-field {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3xs);
+
+    & > label {
+      font-family: var(--font-ui);
+      font-size: var(--label-size);
+      font-weight: var(--label-weight);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--label-color);
     }
   }
 
@@ -225,9 +234,13 @@
 
   .button.hex-crawl__journey-row {
     display: grid;
-    grid-template-columns: var(--space-l) minmax(0, 1fr) minmax(0, 1fr) auto;
-    gap: var(--space-xs);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: var(--space-3xs) var(--space-xs);
     inline-size: 100%;
+    block-size: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
     padding: var(--space-3xs) var(--space-2xs);
     border: 0;
     border-radius: var(--radius-control);
@@ -249,8 +262,14 @@
 
   .hex-crawl__journey-number,
   .hex-crawl__journey-dice {
+    grid-row: 1 / -1;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
+  }
+
+  .hex-crawl__journey-dice {
+    grid-column: 3;
   }
 
   .hex-crawl__journey-actions {
@@ -259,6 +278,21 @@
   }
 
   /* The reference column: the map, its Terrain table, the combinations, the travel notes. */
+  .hex-crawl__reference.flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--flow-block);
+
+    & > * {
+      margin: 0;
+    }
+
+    & .data-table table {
+      inline-size: 100%;
+    }
+  }
+
   .hex-crawl__map {
     display: grid;
     gap: var(--space-3xs);
