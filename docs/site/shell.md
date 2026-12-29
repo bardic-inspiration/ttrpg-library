@@ -16,6 +16,8 @@ and the page. The first thing Tab reaches on every page is **Skip to content**,
 shown only while it has focus, which goes past the sidebar and top bar. The page scrolls as a page, the Library included
 ([Gallery](gallery.md#gallery) "Layout"). On desktop the sidebar scrolls its
 current link into view independently, keeping the article at its anchor.
+The frame preloads the regular Latin Alegreya Sans font to limit wrapping
+changes in the top bar and breadcrumbs on a cold visit. Redirects skip it.
 
 - **Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`). The top
   bar's menu button, a Ghost icon button named "Contents" (`aria-controls` the

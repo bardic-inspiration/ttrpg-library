@@ -16,6 +16,7 @@ import '@fontsource/alegreya-sc/400.css';
 import '@fontsource/alegreya-sc/500.css';
 import '@fontsource/alegreya-sc/700.css';
 import '@fontsource/alegreya-sans/400.css';
+import uiFont from '@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2?url';
 import '@fontsource/alegreya-sans/500.css';
 import '@fontsource/alegreya-sans/700.css';
 import '../styles/layers.css';
@@ -99,6 +100,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!redirect && <link rel="preload" href={uiFont} as="font" type="font/woff2" crossorigin="anonymous" />}
     {(noindex || redirect || next) && <meta name="robots" content="noindex" />}
     {headScript && !redirect && <script is:inline set:html={headScript} />}
     {redirect && (
