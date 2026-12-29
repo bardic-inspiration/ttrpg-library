@@ -203,6 +203,45 @@ describe('the keyboard', () => {
 });
 
 describe('below the pane breakpoint', () => {
+  const sheet = { preview: true, pane: false };
+  const phone = { preview: false, pane: false };
+
+  it('restores keyboard navigation when resizing the modal preview into a side pane', async () => {
+    await mount();
+    row('Ogre').focus();
+    await key(row('Ogre'), 'Enter');
+    await mount(sheet);
+    pane()!.querySelector<HTMLButtonElement>('.panel-head__close')!.focus();
+    await mount(WIDE);
+    expect(document.activeElement).toBe(row('Ogre'));
+    await key(row('Ogre'), 'ArrowUp');
+    expect(paneName()).toBe('Goblin');
+    await key(row('Goblin'), 'Escape');
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(row('Goblin'));
+  });
+
+  it.each([sheet, WIDE])('returns focus from a preview removed at phone width (pane=$pane)', async (media) => {
+    await mount(media);
+    await key(row('Ogre'), 'Enter');
+    pane()!.querySelector<HTMLButtonElement>('.panel-head__close')!.focus();
+    await mount(phone);
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(row('Ogre'));
+    await key(row('Ogre'), 'ArrowDown');
+    expect(document.activeElement).toBe(row('Troll'));
+  });
+
+  it('leaves focus in the name filter when resizing closes a side pane', async () => {
+    await mount();
+    await key(row('Ogre'), 'Enter');
+    const field = root.querySelector<HTMLInputElement>('#gallery-q')!;
+    field.focus();
+    await mount(phone);
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(field);
+  });
+
   it('shows the preview as a modal sheet that Escape closes', async () => {
     await mount({ preview: true, pane: false });
     await key(row('Ogre'), 'Enter');

@@ -215,8 +215,10 @@ radius, and the float shadow. The pane's knobs are tokens in
   `aria-current="true"`, bordered in the accent.
 - **The body**, the summary and the stat block, is focusable, so a stat block
   with no links still scrolls from the keyboard.
-- **Closing.** Escape, from the row or inside the pane, or Close closes it and
-  returns focus to the row; so does the scrim, for the sheet.
+- **Closing.** Pressing Escape on a result or inside the preview, choosing
+  Close or tapping the sheet's scrim closes the preview and returns focus
+  to the selected row or card. Focus also returns there when resizing
+  replaces the modal sheet with a side pane or removes a focused preview.
 
 **Keyboard.** Rows and cards are focusable, as one Tab stop: the last one
 focused takes Tab focus, else the first. On a focused row or card, ↑ and ↓

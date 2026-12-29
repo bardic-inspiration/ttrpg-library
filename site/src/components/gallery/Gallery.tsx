@@ -189,6 +189,18 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     if (!preview) setPreviewed(undefined);
   }, [preview]);
 
+  // The row or card of an entry, to move focus to it.
+  const rowOf = (url: string) => {
+    const record = shown.find((r) => r.url === url);
+    return record ? results.current?.querySelector<HTMLElement>(`[data-key="${collectionKey(record)}"]`) : undefined;
+  };
+
+  // A resize can remove a focused preview control. Leave focus in any
+  // surviving control, and let an opening modal take focus itself.
+  useLayoutEffect(() => {
+    if (previewed && (pane || !canPreview) && document.activeElement === document.body) rowOf(previewed)?.focus();
+  }, [pane, canPreview]);
+
   // Opening or closing the pane can reflow the grid without changing focus.
   useLayoutEffect(() => {
     results.current?.querySelector('[data-key]:focus')?.scrollIntoView({ block: 'nearest' });
@@ -265,11 +277,6 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   };
   const nameId = 'gallery-q';
 
-  // The row or card of an entry, to move focus to it.
-  const rowOf = (url: string) => {
-    const record = shown.find((r) => r.url === url);
-    return record ? results.current?.querySelector<HTMLElement>(`[data-key="${collectionKey(record)}"]`) : undefined;
-  };
   const openPage = (record: LibraryRecord) => {
     handOff();
     window.location.assign(record.url);
