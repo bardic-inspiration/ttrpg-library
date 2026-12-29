@@ -260,9 +260,11 @@ sequence's fields never do.
     [Accordion pages](rules.md#accordion-pages)) lists its parts in order, each
     linked to its section: by its heading, a table by its title, and an
     arrangement by its contained entry's name; a `prose` part without a
-    title isn't listed. Each listed part's section is anchored at
-    `section-<slug>` of its label, `-2`, `-3`… after a label used before
-    (`#section-hook-2`). Under a contained module, the arrangements it
+    title isn't listed. A map includes its name. A hook names its target
+    when there is just one. Otherwise the hook is numbered in story order.
+    The campaign's chapter links use those same labels. Section anchors keep
+    the original heading's slug, with `-2`, `-3`… after a repeated heading
+    (`#section-hook-2`, `#section-map`). Under a contained module, the arrangements it
     contains are listed in story order, through its own, each linked to its
     page.
   - **Front matter and the timeline:** on screen, the parts before its

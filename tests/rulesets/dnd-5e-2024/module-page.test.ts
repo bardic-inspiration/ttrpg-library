@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import EntryTemplate from '#site/components/templates/EntryTemplate.astro';
 import { entryNames, loadLibrary, refPaths, shownKeys, type Entry, type LoadedEntry } from '#site/lib/data/library.ts';
 import { partHeading, refView } from '#site/rulesets/dnd-5e-2024/lib/arrangement.ts';
+import { moduleSections } from '#site/rulesets/dnd-5e-2024/lib/campaign.ts';
 import { levelsText, partIds, partMedals, timelineStart } from '#site/rulesets/dnd-5e-2024/lib/module.ts';
 import { rulesData } from '#site/lib/rules/data.ts';
 import { galleryConfig, sortChoices } from '#site/lib/gallery/config.ts';
@@ -98,7 +99,7 @@ describe('the five-room dungeon, a small module of five encounters on one map', 
     const nav = html.slice(html.indexOf('<nav class="page-contents page-contents--box"'), html.indexOf('</nav>'));
     expect([...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => `${m[2]} ${m[1]}`)).toEqual([
       'Background #section-background',
-      'Map #section-map',
+      'Map · Sunken Cistern #section-map',
       'Sluice Gate Watch #section-sluice-gate-watch',
       'Flooded Hall Crossing #section-flooded-hall-crossing',
       'The Keeper&#39;s Cells #section-the-keeper-s-cells',
@@ -184,6 +185,25 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
     ]);
   });
 
+  it('shares distinct map and hook labels with chapter links without renaming the anchors', () => {
+    const stats: Parameters<typeof moduleSections>[0] = {
+      parts: [
+        { part: 'hook', text: 'Start here.' },
+        { part: 'hook', text: 'Meet the contact.', refs: [{ ref: 'creature/guard-captain' }] },
+        { part: 'map', map: { ref: 'map/harrowfield' } },
+        { part: 'map', map: { ref: 'map/sunken-cistern' } },
+      ],
+    };
+    const names = new Map([['creature/guard-captain', 'Guard Captain'], ['map/harrowfield', 'Harrowfield'], ['map/sunken-cistern', 'Sunken Cistern']]);
+    const sections = moduleSections(stats, names);
+    expect(sections.map((section) => section.id)).toEqual(['section-hook', 'section-hook-2', 'section-map', 'section-map-2']);
+    expect(sections[1]!.label).toContain('Guard Captain');
+    expect(sections[2]!.label).toContain('Harrowfield');
+    expect(sections[3]!.label).toContain('Sunken Cistern');
+    const unnamed = moduleSections(stats, new Map());
+    expect(new Set(unnamed.map((section) => section.label)).size).toBe(4);
+  });
+
   it('loads the entries its parts show as cards or thumbnails, and its contained arrangements', () => {
     expect(shownKeys(mill.entry.stats)).toEqual(['character/brannoc-ashguard', 'character/sister-maelis', 'map/harrowfield', 'encounter/bandit-ambush', 'module/sunken-cistern-delve']);
   });
@@ -191,9 +211,9 @@ describe('the nested module, with the five-room dungeon as a chapter', async () 
   it("lists the nested module's arrangements under it in the summary, each linked to its page", () => {
     const nav = html.slice(html.indexOf('<nav class="page-contents page-contents--box"'), html.indexOf('</nav>'));
     expect(textOf(nav).trim()).toBe(
-      "Contents 8 sections Description Hook Hook Map Town Rumors Bandit Ambush The Sunken Cistern Delve Sluice Gate Watch Flooded Hall Crossing The Keeper's Cells The Warren King's Court The Overflow Running the Module",
+      "Contents 8 sections Description Hook 1 Hook 2 Map · Harrowfield Town Rumors Bandit Ambush The Sunken Cistern Delve Sluice Gate Watch Flooded Hall Crossing The Keeper's Cells The Warren King's Court The Overflow Running the Module",
     );
-    expect(nav).toContain('<a href="#section-hook-2">Hook</a>');
+    expect(nav).toContain('<a href="#section-hook-2">Hook 2</a>');
     expect(nav).toContain(`<a href="#section-the-sunken-cistern-delve">${delve}</a>`);
     expect(nav).toContain('<a class="chip chip--neutral page-contents__chip" href="/dnd-5e-2024/encounter/sluice-gate-watch/">Sluice Gate Watch</a>');
   });

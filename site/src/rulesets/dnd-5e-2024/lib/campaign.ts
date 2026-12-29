@@ -5,7 +5,7 @@ import { escapeHtml, renderMarkdown, type TextRefs } from '#site/lib/entries/mar
 import { firstSentence, type PreviewListItem } from '#site/lib/rules/list.ts';
 import { chapterMarks } from './chapter-marks.ts';
 import type { PropertyLine } from '#site/lib/entries/template.ts';
-import { levelsLine, levelsText, partIds, partLabel } from './module.ts';
+import { levelsLine, levelsText, moduleParts } from './module.ts';
 import { name, nounFor } from './wording.ts';
 
 /** The campaign's at-a-glance facts: its derived levels, and the players, length and complexity it names. */
@@ -116,9 +116,8 @@ export function campaignMapItems(
 }
 
 /** A module's labeled parts and their anchors on its page (`partIds`), for linking straight to a section. */
-export function moduleSections(stats: ModuleStats, names: Map<string, string>): { id: string; label: string }[] {
-  const labels = stats.parts.map((part) => partLabel(part, names));
-  const anchors = partIds(labels);
+export function moduleSections(stats: Pick<ModuleStats, 'parts'>, names: Map<string, string>): { id: string; label: string }[] {
+  const { labels, ids: anchors } = moduleParts(stats.parts, names);
   return labels.flatMap((label, i) => (label !== undefined && anchors[i] ? [{ id: anchors[i]!, label }] : []));
 }
 

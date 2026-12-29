@@ -52,6 +52,9 @@ export function partHeading(part: Part, arrangement = 'encounter', label?: strin
     case 'roster':
     case 'spawn-table':
       return label ?? part.title ?? sayText('part.heading.roster');
+    case 'map':
+    case 'hook':
+      return label ?? sayText(`part.heading.${part.part}`);
     case 'prose':
       return part.title;
     case 'arrangement':

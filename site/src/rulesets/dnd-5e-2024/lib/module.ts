@@ -33,7 +33,7 @@ export function campaignPlace({ campaigns = [] }: Partial<DerivedModule>): Prope
 }
 
 /**
- * Each part's label in the summary: its heading, or a contained arrangement's name.
+ * Each part's stable anchor input: its original heading, or a contained arrangement's name.
  * A prose part without a title has none, and isn't listed.
  */
 export const partLabel = (part: Part, names: Map<string, string>): string | undefined =>
@@ -49,6 +49,28 @@ export function partIds(labels: (string | undefined)[]): (string | undefined)[] 
     used.set(id, n);
     return n === 1 ? id : `${id}-${n}`;
   });
+}
+
+/** The same destinations on a module and in its campaign chapters. More descriptive labels
+ * must not change published links such as #section-hook-2 or #section-map. */
+export function moduleParts(parts: Part[], names: Map<string, string>) {
+  const anchors = parts.map((part) => partLabel(part, names));
+  let hook = 0;
+  let map = 0;
+  const labels = parts.map((part, i) => {
+    if (part.part === 'map') {
+      const name = names.get(part.map.ref);
+      map++;
+      return name ? sayText('part.heading.mapNamed', { name }) : sayText('module.medalLabel.map', { n: String(map) });
+    }
+    if (part.part === 'hook') {
+      const name = part.refs?.length === 1 && names.get(part.refs[0]!.ref);
+      hook++;
+      return name ? sayText('part.heading.hookNamed', { name }) : sayText('part.heading.hookNumbered', { n: String(hook) });
+    }
+    return anchors[i];
+  });
+  return { labels, ids: partIds(anchors) };
 }
 
 /** A contained arrangement in the summary: its name linked to its page, with a contained module's own listed under it. */
