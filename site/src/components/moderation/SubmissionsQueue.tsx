@@ -65,6 +65,9 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
   const label = (s: { ruleset: string; type: string }) => registry[s.ruleset]?.types[s.type]?.label ?? s.type;
   const counts = queueCounts(submissions, { user: owner, type });
   const rows = queueRows(submissions, events, { filter, user: owner, type });
+  const bottom = footer?.(filter);
+  // The release bar covers a globally empty Approved queue. Keep feedback when filters hide a waiting batch.
+  const releaseEmpty = filter === 'approved' && bottom && !submissions.some((s) => s.status === 'approved');
   const types = [...new Map(submissions.map((s) => [s.type, s])).values()];
   const users = userOptions(submissions);
   const toggle = (id: string, kind: Box['kind']) => setBox(box?.id === id && box.kind === kind ? undefined : { id, kind });
@@ -229,12 +232,12 @@ export default function SubmissionsQueue({ base, user, submissions, events, reco
           ))}
         </select>
       </div>
-      {rows.length === 0 ? (
-        <p class="moderation__empty">{filter === 'pending' ? 'Queue is clear.' : 'Nothing here with these filters.'}</p>
-      ) : (
+      {rows.length > 0 ? (
         <ul class="user-library__ledger submissions-queue__list">{rows.map(row)}</ul>
+      ) : !releaseEmpty && (
+        <p class="moderation__empty" role="status">{filter === 'pending' && !owner && !type ? 'Queue is clear.' : 'Nothing here with these filters.'}</p>
       )}
-      {footer?.(filter)}
+      {bottom}
       <SubmissionView
         base={base}
         submission={viewing}

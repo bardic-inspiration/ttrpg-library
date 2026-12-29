@@ -1,11 +1,13 @@
 @layer components {
   .moderation {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--flow-text);
   }
 
   .moderation__notice {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: var(--space-s);
     padding: var(--space-m);
@@ -21,10 +23,20 @@
 
   .moderation__list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .moderation__row {
+    overflow-wrap: anywhere;
+  }
+
+  .moderation__row + .moderation__row {
+    border-block-start: var(--border-width) solid var(--color-rule);
+    padding-block-start: var(--space-m);
   }
 
   .moderation__entry {

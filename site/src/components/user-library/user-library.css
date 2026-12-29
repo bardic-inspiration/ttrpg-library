@@ -2,6 +2,7 @@
 @layer components {
   .user-library {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--flow-text);
     font-family: var(--font-ui);
   }
@@ -9,14 +10,25 @@
   /* Three across at every width. */
   .user-library__counts {
     --glance-min-width: 30%;
+
+    & .facts__value {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
   }
 
   .user-library__heading {
-    margin: var(--space-m) 0 0;
-    font-size: var(--font-size-section);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin-block-start: var(--space-m);
+
+    & h2 {
+      margin: 0;
+      font-size: var(--font-size-section);
+    }
 
     & small {
-      margin-inline-start: var(--space-2xs);
       color: var(--color-text-muted);
       font-family: var(--font-ui);
       font-size: var(--text-small);
@@ -32,29 +44,6 @@
     gap: var(--space-xs) var(--space-s);
     border-block-end: var(--section-heading-rule);
     padding-block-end: var(--space-2xs);
-  }
-
-  .user-library__filters {
-    display: var(--user-library-filters-display);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-    inline-size: var(--user-library-filters-width);
-
-    & select {
-      min-block-size: var(--user-library-target);
-      min-inline-size: 0;
-    }
-  }
-
-  /* Both classes, to outrank the segmented control's own display. */
-  .segmented.user-library__filter-wide {
-    display: var(--user-library-filter-wide-display);
-  }
-
-  .user-library__filter-narrow {
-    display: var(--user-library-filter-narrow-display);
   }
 
   .user-library__drafts,
@@ -73,6 +62,12 @@
     border-block-end: var(--entry-row-rule);
 
     & > a {
+      display: flex;
+      align-items: center;
+      flex: 1 1 0;
+      min-inline-size: 0;
+      min-block-size: var(--user-library-target);
+      overflow-wrap: anywhere;
       font-family: var(--font-body);
       font-weight: var(--font-weight-label);
     }
@@ -94,8 +89,7 @@
     padding-inline-start: var(--space-m);
   }
 
-  .user-library__more .button,
-  .user-library__ledger .entry-row__actions .button {
+  .user-library__more .button {
     min-block-size: var(--user-library-target);
   }
 
@@ -110,6 +104,7 @@
 
   .user-library__notice {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: var(--space-s);
     padding: var(--space-m);
@@ -120,34 +115,6 @@
     & p {
       margin: 0;
     }
-  }
-
-  /* Status tags: one tone per status, on the badge tag. */
-  .status-tag[data-status] {
-    border-color: var(--status-tag-color);
-    color: var(--status-tag-color);
-    white-space: nowrap;
-    --status-tag-color: var(--color-text-muted);
-  }
-
-  .status-tag[data-status='pending'],
-  .status-tag[data-status='approved'] {
-    --status-tag-color: var(--color-official);
-  }
-
-  .status-tag[data-status='changes_requested'],
-  .status-tag[data-status='unpublishing'] {
-    --status-tag-color: var(--color-homebrew);
-  }
-
-  .status-tag[data-status='rejected'] {
-    --status-tag-color: var(--color-accent);
-  }
-
-  .status-tag[data-status='published'] {
-    border-color: var(--color-confirm);
-    background: var(--color-confirm);
-    color: var(--color-on-status);
   }
 
   /* A row's panel toggle (comments, reason) in the row's line, in the accent. */

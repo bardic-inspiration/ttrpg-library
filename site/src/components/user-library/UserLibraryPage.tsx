@@ -5,6 +5,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
+import CloseIcon from '#site/icons/Close.tsx';
 import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { createPath, typePath } from '#site/lib/gallery/library-url.ts';
@@ -107,7 +108,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       showToast(message, { action: { label: 'Undo', run: () => void provider.restore(record) } });
     });
 
-  /** Records as plain lines: the name, its type and what `when` says of it, and a quiet ×. */
+  /** Records as plain lines: the name, its type and what `when` says of it, and a Delete action. */
   const plainList = (rows: readonly { record: UserEntry; fork: boolean }[], noun: string, when: (record: UserEntry) => string) => (
     <ul class="user-library__drafts">
       {rows.map(({ record, fork }) => (
@@ -118,7 +119,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
             {label(record)} · {when(record)}
           </span>
           <Button variant="ghost" class="user-library__delete" label={`Delete ${noun} ${displayName(record)}`} onClick={() => removeWithUndo(record, `Deleted ${displayName(record)}`)}>
-            <span aria-hidden="true">×</span>
+            <CloseIcon />
           </Button>
         </li>
       ))}
@@ -127,15 +128,23 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
   const drafts = draftRows(records);
   const draftList = (
     <>
-      <h2 class="user-library__heading">
-        Drafts <small>autosaved, only you can see them</small>
-      </h2>
+      <div class="user-library__heading">
+        <h2>Drafts</h2>
+        <small>autosaved, only you can see them</small>
+      </div>
       {drafts.length === 0 ? (
         <p class="user-library__empty">No drafts. Anything you start in a create form appears here.</p>
       ) : (
         plainList(drafts, 'draft', (record) => `autosaved ${at(record.workingAt ?? '')}`)
       )}
     </>
+  );
+
+  const entriesHeading = (
+    <div class="user-library__heading">
+      <h2>Entries</h2>
+      <small>saved by you</small>
+    </div>
   );
 
   if (!user) {
@@ -156,9 +165,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
         {drafts.length > 0 && draftList}
         {saved.length > 0 && (
           <>
-            <h2 class="user-library__heading">
-              Entries <small>saved by you</small>
-            </h2>
+            {entriesHeading}
             {plainList(saved.map((record) => ({ record, fork: false })), 'entry', (record) => (record.working ? 'unsaved changes' : `saved ${at(record.savedAt ?? '')}`))}
           </>
         )}
@@ -373,9 +380,7 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
       />
       {draftList}
       <div class="user-library__heading-row">
-        <h2 class="user-library__heading">
-          Entries <small>saved by you</small>
-        </h2>
+        {entriesHeading}
         <div class="user-library__filters">
           <Segmented
             label="Show"
@@ -401,7 +406,11 @@ export default function UserLibraryPage({ base, registry = registryJson as unkno
           </select>
         </div>
       </div>
-      {shown.length === 0 ? <p class="user-library__empty">Nothing here with these filters.</p> : <ul class="user-library__ledger">{shown.map(row)}</ul>}
+      {shown.length === 0 ? (
+        <p class="user-library__empty" role="status">{entries.length === 0 ? 'No saved entries yet.' : 'Nothing here with these filters.'}</p>
+      ) : (
+        <ul class="user-library__ledger">{shown.map(row)}</ul>
+      )}
       <SubmissionView base={base} submission={viewing} submissions={submissions} onClose={() => setViewing(undefined)} registry={registry} />
     </div>
   );

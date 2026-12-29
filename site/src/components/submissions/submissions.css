@@ -1,5 +1,74 @@
 /* Submissions (docs/site/user-library.md#submissions): the thread, the panels under a row, and the submission view. */
 @layer components {
+  /* Both ledgers use the same controls, with a select in place of the segmented filter on phones. */
+  .user-library__filters,
+  .submissions-queue__filters {
+    display: var(--user-library-filters-display);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    inline-size: var(--user-library-filters-width);
+
+    & select {
+      min-inline-size: 0;
+      min-block-size: var(--user-library-target);
+      block-size: calc(var(--segmented-min-height) + 2 * var(--border-width));
+    }
+  }
+
+  .segmented.user-library__filter-wide,
+  .segmented.submissions-queue__filter-wide {
+    display: var(--user-library-filter-wide-display);
+  }
+
+  .user-library__filter-narrow,
+  .submissions-queue__filter-narrow {
+    display: var(--user-library-filter-narrow-display);
+  }
+
+  .user-library__ledger .entry-row__line {
+    align-items: center;
+  }
+
+  .user-library__ledger :is(.entry-row__name, .entry-row__line a, .entry-row__line button) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--user-library-target);
+  }
+
+  .user-library__ledger .entry-row__actions .button {
+    min-block-size: var(--user-library-target);
+  }
+
+  /* Status tags: one tone per status, on the badge tag. */
+  .status-tag[data-status] {
+    border-color: var(--status-tag-color);
+    color: var(--status-tag-color);
+    white-space: nowrap;
+    --status-tag-color: var(--color-text-muted);
+  }
+
+  .status-tag[data-status='pending'],
+  .status-tag[data-status='approved'] {
+    --status-tag-color: var(--color-official);
+  }
+
+  .status-tag[data-status='changes_requested'],
+  .status-tag[data-status='unpublishing'] {
+    --status-tag-color: var(--color-homebrew);
+  }
+
+  .status-tag[data-status='rejected'] {
+    --status-tag-color: var(--color-accent);
+  }
+
+  .status-tag[data-status='published'] {
+    border-color: var(--color-confirm);
+    background: var(--color-confirm);
+    color: var(--color-on-status);
+  }
+
   .submission-panel {
     display: grid;
     gap: var(--space-xs);
