@@ -70,9 +70,9 @@ export default function Dialog({ id, placement = 'center', labelledBy, label, op
     >
       {sheet ? (
         <div class="dialog__sheet">
-          <header class="dialog__head">{head}</header>
+          <div class="dialog__head">{head}</div>
           <div class="dialog__body">{children}</div>
-          {foot !== undefined && <footer class="dialog__foot">{foot}</footer>}
+          {foot !== undefined && <div class="dialog__foot">{foot}</div>}
         </div>
       ) : (
         children

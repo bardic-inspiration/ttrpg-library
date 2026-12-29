@@ -270,7 +270,7 @@ describe('the shared components (docs/site/components.md#component-reference)', 
       h(Dialog, { id: 'd', placement: 'right', labelledBy: 'd-title', open: false, onClose: () => {}, head: h('h2', { id: 'd-title' }, 'Collection'), foot: 'Foot', children: 'Body' }),
     );
     expect(html).toBe(
-      '<dialog id="d" class="dialog dialog--right" aria-labelledby="d-title"><div class="dialog__sheet"><header class="dialog__head"><h2 id="d-title">Collection</h2></header><div class="dialog__body">Body</div><footer class="dialog__foot">Foot</footer></div></dialog>',
+      '<dialog id="d" class="dialog dialog--right" aria-labelledby="d-title"><div class="dialog__sheet"><div class="dialog__head"><h2 id="d-title">Collection</h2></div><div class="dialog__body">Body</div><div class="dialog__foot">Foot</div></div></dialog>',
     );
     const sample = renderToString(h(Dialog, { id: 'd', placement: 'right', labelledBy: 'd-title', open: true, sample: true, onClose: () => {}, head: 'Head', children: 'Body' }));
     expect(sample).toContain('<dialog id="d" class="dialog dialog--right dialog--sample" aria-labelledby="d-title" open>');
