@@ -18,6 +18,7 @@ interface Props {
 
 const { page } = Astro.props;
 const { source, description, sections, dependencies } = page;
+const byAuthor = !source.official && source.source === undefined;
 const number = (n: number) => n.toLocaleString('en');
 ---
 <div class="source-page" data-source-name={source.name}>
@@ -30,11 +31,15 @@ const number = (n: number) => n.toLocaleString('en');
       summary={description}
     >
       {sections.length > 0 && (
-        <nav slot="footer" class="page-hero__links" aria-label="In this source">
+        <nav slot="footer" id="source-sections" class="page-hero__links" aria-label="In this source">
           <ul>
             {sections.map((section) => (
               <li data-type={section.type}>
-                <a href={`#section-${section.type}`}><span class="page-hero__swatch" aria-hidden="true" />{section.plural}</a>{' '}<Count variant="plain" value={number(section.count)} />
+                <a href={`#section-${section.type}`}>
+                  <span class="page-hero__swatch" aria-hidden="true" />
+                  {section.plural}{' '}
+                  <Count variant="plain" value={number(section.count)} hint={section.count === 1 ? 'entry' : 'entries'} />
+                </a>
               </li>
             ))}
           </ul>
@@ -45,8 +50,16 @@ const number = (n: number) => n.toLocaleString('en');
 
   {sections.map((section) => (
     <section class="source-page__section" data-type={section.type} data-set-keys={JSON.stringify(section.keys)} aria-labelledby={`section-${section.type}`}>
-      <SectionHeading id={`section-${section.type}`} title={section.plural} href={url(section.browse)} accent ribbon />
-      <CardGallery client:visible layout="carousel" label={section.plural} cards={section.cards} level={3} bookmarks />
+      <SectionHeading
+        id={`section-${section.type}`}
+        title={section.plural}
+        href={url(section.browse)}
+        description={`${number(section.cards.length)} of ${number(section.count)}`}
+        action={{ href: url(section.browse), label: byAuthor ? `Browse by ${source.author}` : 'Browse all', context: section.plural }}
+        accent
+        ribbon
+      />
+      <CardGallery client:visible layout="carousel" label={section.plural} cards={section.cards} level={3} bookmarks controls />
     </section>
   ))}
 
@@ -65,7 +78,7 @@ const number = (n: number) => n.toLocaleString('en');
               />
             </ul>
             <p class="source-page__dep-by">
-              Used by{' '}
+              Required here by{' '}
               {dep.requiredBy.map((entry, i) => (
                 <>
                   {i > 0 && ', '}
@@ -78,6 +91,7 @@ const number = (n: number) => n.toLocaleString('en');
       </ul>
     </section>
   )}
+  {sections.length > 0 && <a class="source-page__return" href="#source-sections">↑ In this source</a>}
 </div>
 
 <script>
@@ -106,9 +120,10 @@ const number = (n: number) => n.toLocaleString('en');
 <style>
   @layer components {
     .source-page {
+      container: source-page / inline-size;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xl);
+      gap: var(--flow-section);
       padding-block-end: var(--space-2xl);
     }
 
@@ -118,6 +133,41 @@ const number = (n: number) => n.toLocaleString('en');
       &[data-status='official'] {
         --page-hero-accent: var(--color-official);
       }
+    }
+
+    .page-hero__links a {
+      min-block-size: var(--size-filter-button);
+      align-content: center;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    @container source-page (width < 40rem) {
+      .source-page__hero .page-hero__links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 var(--space-2xs);
+        font-size: var(--text-small);
+
+        & a {
+          display: block;
+          padding-block: var(--space-3xs);
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+
+    .source-page__section :global(.section-heading__title) {
+      scroll-margin-block-start: var(--space-m);
+    }
+
+    .source-page__return {
+      justify-self: start;
+      font-family: var(--font-ui);
+      padding-block: var(--space-2xs);
     }
 
     .source-page__section {
@@ -134,9 +184,11 @@ const number = (n: number) => n.toLocaleString('en');
 
     /* The row runs past the page's column on every side by its cards' shadows, so scrolling doesn't clip them. */
     .source-page__section :global(.carousel__track) {
+      margin-block-start: calc(-1 * var(--space-2xs));
+      padding-block-start: var(--space-2xs);
       margin-inline: calc(-1 * var(--space-2xs));
       padding-inline: var(--space-2xs);
-      padding-block-end: var(--space-m);
+      padding-block-end: var(--space-xs);
       scroll-padding-inline: var(--space-2xs);
     }
 
@@ -160,6 +212,10 @@ const number = (n: number) => n.toLocaleString('en');
       border: var(--sheet-border);
       border-radius: var(--card-radius);
       box-shadow: var(--card-shadow);
+    }
+
+    .source-page__dep .entry-rows {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .source-page__dep-by {

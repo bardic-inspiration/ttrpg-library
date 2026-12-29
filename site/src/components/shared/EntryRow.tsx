@@ -30,6 +30,8 @@ interface EntryProps {
   overflow?: boolean;
   /** A control after the link. */
   action?: ComponentChildren;
+  /** Position in an ordered list, shown before the name. */
+  rank?: number;
   /** A compact rating at the start of the row's line. */
   rating?: { mean: number | null; count: number };
 }
@@ -151,13 +153,14 @@ export default function EntryRow(props: EntryRowProps) {
       </li>
     );
   }
-  const { href, name, keyLine, line, type, rarity, source, overflow, action, rating } = props;
+  const { href, name, keyLine, line, type, rarity, source, overflow, action, rank, rating } = props;
   const cls = ['entry-row', source ? `entry-row--${source.official ? 'official' : 'homebrew'}` : '', action !== undefined ? 'entry-row--action' : '']
     .filter(Boolean)
     .join(' ');
   return (
     <li class={cls} data-type={type} data-rarity={rarity} data-overflow={overflow ? '' : undefined}>
       <a href={href}>
+        {rank !== undefined && <span class="entry-row__rank" aria-hidden="true">{rank}</span>}
         <span class="entry-row__name">{name}</span>
         {keyLine !== undefined && <span class="entry-row__key">{keyLine}</span>}
         {(line !== undefined || rating !== undefined) && (

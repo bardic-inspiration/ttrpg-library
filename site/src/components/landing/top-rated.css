@@ -15,7 +15,8 @@
     color: var(--color-text-muted);
   }
 
-  .entry-rows.top-rated__list {
+  /* The two lists share a binding and credits that stay readable under long names. */
+  .entry-rows:is(.landing__recent, .top-rated__list) {
     overflow: hidden;
     padding: var(--space-2xs) var(--space-s) 0;
     background: var(--card-bg);
@@ -24,6 +25,7 @@
     box-shadow: var(--card-shadow);
 
     & .entry-row {
+      container: landing-row / inline-size;
       margin-block-end: calc(-1 * var(--border-width));
     }
 
@@ -31,11 +33,36 @@
       grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
+    & .entry-row__name {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
     & .entry-row__line {
       grid-column: 2 / -1;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
+    }
+
+    & .entry-row__rating {
+      margin-inline-end: var(--space-2xs);
       white-space: nowrap;
+    }
+
+    & .entry-row__rank {
+      grid-row: 1 / span 2;
+      align-self: center;
+      font-family: var(--font-display);
+      font-size: var(--section-title-size);
+      color: var(--accent);
+      font-variant-numeric: lining-nums;
+    }
+
+    & .entry-row > a:has(.entry-row__rank) {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+
+      & .entry-row__line {
+        grid-column-start: 3;
+      }
     }
 
     & .entry-row > a::before {
@@ -47,6 +74,26 @@
       background: var(--accent);
       border-block: var(--recent-spine-cap) solid var(--color-binding);
       border-radius: var(--recent-spine-radius);
+    }
+  }
+
+  @container landing-row (width < 18rem) {
+    .entry-rows:is(.landing__recent, .top-rated__list) .entry-row > a {
+      grid-template-columns: auto minmax(0, 1fr);
+
+      &:has(.entry-row__rank) {
+        grid-template-columns: auto auto minmax(0, 1fr);
+      }
+
+      &::before,
+      & .entry-row__rank {
+        grid-row: 1 / span 3;
+      }
+
+      & .entry-row__key {
+        grid-column: -2 / -1;
+        white-space: normal;
+      }
     }
   }
 }

@@ -50,6 +50,7 @@ describe('Top rated', () => {
     const want = expected().slice(0, TOP_RATED);
     expect(want.length).toBeGreaterThan(0);
     expect(names()).toEqual(want.map((e) => e.name));
+    expect([...root.querySelectorAll('.entry-row__rank')].map((n) => Number(n.textContent))).toEqual(want.map((_, i) => i + 1));
     expect(want.every((e) => e.count >= MIN_REVIEWS_RANKED)).toBe(true);
     expect(landing.rated.every((c) => !c.path.includes('/rules/'))).toBe(true);
     expect(landing.rated.some((c) => c.line.includes('publisher'))).toBe(false);
@@ -94,6 +95,21 @@ describe('Top rated', () => {
     expect(expected().map((e) => e.name)).toContain(target.name);
     expect(names()).toEqual(expected().slice(0, TOP_RATED).map((e) => e.name));
     expect(names()).not.toEqual(before);
+  });
+
+  it('keeps the chosen type through an update to another type', async () => {
+    await mount();
+    await click(root.querySelector('.top-rated__type button'));
+    await click(root.querySelector('#top-rated-type-spell'));
+    const before = names();
+    await getAuthProvider().signIn({ username: 'pip', password: 'demo' });
+    const target = landing.rated.find((c) => c.type === 'creature')!;
+    await act(async () => {
+      await getReviewsProvider().add({ entryKey: target.key, author: 'someone-else' }, { rating: 5, text: 'This creature worked well at the table.' });
+    });
+    await flush();
+    expect(names()).toEqual(before);
+    expect(root.querySelector<HTMLInputElement>('#top-rated-type-spell')?.checked).toBe(true);
   });
 
   it('says so when nothing has enough reviews', async () => {

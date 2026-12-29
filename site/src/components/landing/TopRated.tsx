@@ -108,12 +108,13 @@ export default function TopRated({ base, candidates, types, ready: initial = fal
       ) : shown.length === 0 ? (
         <p class="top-rated__note">{type ? `No rated ${(types[type] ?? type).toLowerCase()} yet.` : 'No entries have enough reviews yet.'}</p>
       ) : (
-        <ul class="entry-rows top-rated__list">
-          {shown.map((e) => {
+        <ol class="entry-rows top-rated__list">
+          {shown.map((e, i) => {
             const c = byKey.get(e.entryKey)!;
             return (
               <EntryRow
                 key={e.entryKey}
+                rank={i + 1}
                 href={`${base}${c.path}`}
                 name={c.name}
                 keyLine={c.keyLine}
@@ -123,7 +124,7 @@ export default function TopRated({ base, candidates, types, ready: initial = fal
               />
             );
           })}
-        </ul>
+        </ol>
       )}
     </>
   );

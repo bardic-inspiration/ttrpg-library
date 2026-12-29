@@ -21,7 +21,9 @@ bottom:
    and up to `--landing-search-width` wide, with a search icon and the sheet
    shadow; `components/landing/LandingSearch.tsx`) that, empty and out of focus,
    reads "Look up anything:" followed by an official entry's name, one at a time
-   in random order, fading in and out. Without JavaScript, it stays a search form
+   in shuffled rounds, fading in and out. Reduced motion keeps the first suggestion
+   still, even if the preference changes mid-fade. The logo and field shrink to
+   the cover. Without JavaScript, it stays a search form
    (`role="search"`, labelled "Search") that opens the `defaultType` page with
    the query, `/<ruleset>/<defaultType>/?q=…`. The top bar leaves its own search
    out here ([Page header](shell.md#page-header)).
@@ -39,14 +41,15 @@ bottom:
    `SourceSummary`, which holds its status tag
    ([Components](components.md#component-reference) "Tag"), its name in the
    display face, "by <author> · <n> entries" in the muted ink, and its counts
-   by type in words, "329 creatures · 339 spells", in chapter order. A card links to the source's page ([Source pages](#source-pages)); hovered,
+   by type in words, "329 creatures · 339 spells", in chapter order. Each count
+   wraps with its noun and trailing separator. A card links to the source's page ([Source pages](#source-pages)); hovered,
    its border darkens to the strong rule.
 6. **Recently added**: the eight entries of the ruleset created most
    recently (`meta.createdAt`), newest first, then by name; primitives, which
    have no creation date, are left out. Each is an entry row with its key line
    ([Key lines](gallery.md#key-lines)) and, under its name, the source it counts under,
-   then its author when it's homebrew ("Uncollected homebrew ·
-   bardic-inspiration"), cut short with an ellipsis. The rows flow in columns
+   then its author when it's homebrew ("Uncollected homebrew · by
+   bardic-inspiration"). Both lists use the same byline and let it wrap. The rows flow in columns
    on a card (the shared Card's `--card-*` ground, border, radius, and shadow),
    each led by a small spine in its type's accent, `--recent-spine-width` wide
    and capped in the binding (`--recent-spine-cap`), as the shelf's books are.
@@ -58,10 +61,12 @@ bottom:
    with at least `MIN_REVIEWS_RANKED` live reviews, best first by the weighted
    rating ([Reviews](reviews.md#the-formula)), at most `TOP_RATED` (eight). It is
    an island, because ratings are browser data: without JavaScript only its
-   heading and a note show. Each row is an entry row with its key line, its
-   rating, and "<source> · by <author>". A **type menu** at the heading's end
+   heading and a note show. Each row starts with its rank
+   in the displayed list, followed by the entry, its key line, its rating,
+   and "<source> · by <author>". A **type menu** at the heading's end
    (a Popover of radios, "All types" then each type with a ranked entry and its
-   count) narrows the list; the choice is kept for the session, and a type with
+   count) narrows the list. Counts include every eligible candidate before the
+   eight-row limit. The choice is kept for the session, and a type with
    none ranked falls back to All types. The section is left out when the
    ruleset has no homebrew entries.
 
@@ -73,13 +78,13 @@ The page's head runs the script that sends an old Library link on
 The landing page's quick reference (`site/src/components/landing/Bookmarks.astro`):
 the registry's `quickReference` groups ([Type registry](../site.md#type-registry)),
 side by side as many as fit at `--bookmarks-min-width`, one under another on a
-phone. Each group is a card (the shared Card's `--card-*` ground, border,
+phone. The last group spans both columns if unpaired. Each group is a card (the shared Card's `--card-*` ground, border,
 radius, and shadow). Its head is a ribbon hanging from the card's top edge
 (`--bookmark-ribbon-width` by `--bookmark-ribbon-height`, its tail notched),
 its label as a muted eyebrow, and its count of rules. The groups dye their
 ribbons in turn with `--bookmark-dye-1` to `-3`. Its rules follow in two
-columns, indented past the ribbon, as plain links in the body ink that turn to
-the accent and underline on hover. They're rule links (`a.ref-link`), so they
+columns, indented past the ribbon, as underlined links that fill their cells
+and turn to the accent on hover. They're rule links (`a.ref-link`), so they
 open rule previews in place
 ([Rule and entry previews](search.md#rule-and-entry-previews)) and link to
 their sections on the rules pages. A `type` group lists only the rules type's
@@ -95,8 +100,9 @@ The landing page's chapters and rules pages as books on a shelf
 [Volume](components.md#component-reference) that links to its page. A group
 of books per sidebar chapter group, its types in the group's order, then the
 rules pages as one group anchored at `#rules`, in `rules/pages.json` order.
-Groups wrap whole, centred, a new row only when the page is too narrow for the
-next; a group too wide for the page wraps onto the rows below.
+A visible Rules heading distinguishes these books from chapters with the same
+titles. Groups start at the left and wrap whole when the row fills. A group
+wider than the page wraps onto the rows below.
 On a narrow shelf (its container under 32rem), each group is instead a stack
 of books lying on their sides, head to the left, so a spine reads title,
 series, number from left to right. A spine stretches lengthwise to the
@@ -135,7 +141,7 @@ opens. A click while that runs does nothing. A modified click, and any click
 under reduced motion, opens the link at once. Back on the landing page from
 the page it opened, the shelf is as it was. The script is
 `site/src/lib/landing/shelf-client.ts`; its timings and distances are the
-shelf's tokens.
+shelf's tokens. The full motion takes 750ms upright and 560ms stacked.
 
 ### Source pages
 
@@ -154,20 +160,26 @@ every source has its own page. Top to bottom, after the breadcrumb:
    also tints its ground; the source's name as the `h1`; "by <author>"; and
    its description, from the registry's `sources`
    ([Type registry](../site.md#type-registry)). A source with none there shows
-   no description. Its foot links to each section below, with its type's swatch and count.
+   no description. Its foot links to each section below, with its type's swatch,
+   count and singular or plural count hint. The return link after the last
+   section goes back to this index (`#source-sections`).
 2. **A section per type** the source has entries of, in chapter order, each a
    full-width row on the desk. Its section head
    ([Components](components.md#component-reference) "SectionHeading",
-   `ribbon`) holds its `plural` in the type's accent, which links to the
-   type's page with Sources set to this source:
-   an official source is the Official box (`f.author=publisher`), a homebrew
+   `ribbon`) holds its `plural` in the type's accent, a sample count such as
+   "12 of 329" and a "Browse all" link. The title and action both open the
+   type's page with Sources set to this source.
+   An official source is the Official box (`f.author=publisher`), a homebrew
    source its Source value (`f.source=<name>`), and the Uncollected group its
    author's Author value (`f.author=<author>`). The Library has no filter for
    entries with no `source`, so the Uncollected group's link also shows that
-   author's collected entries ([Gallery](gallery.md#gallery) "Filters").
+   author's collected entries ([Gallery](gallery.md#gallery) "Filters"). The
+   action here reads "Browse by <author>".
    Under it is a carousel of up to twelve of its entries' Library cards, drawn
    at random each build (`sectionCards` in `lib/landing/load.ts`), four to a
-   row where they fit, each edged in the type's accent. The cards leave out
+   row where they fit, each edged in the type's accent. Overflowing rows add
+   Previous and Next controls. Swipe and Tab work across the same cards.
+   The cards leave out
    their source; a variant rule that other entries require says how many
    ("Used by 7 entries"). Opening an entry from a source page hands all of that
    source's entries of the type, by name, to the detail page as its set
@@ -175,7 +187,8 @@ every source has its own page. Top to bottom, after the breadcrumb:
 3. **Rules from other sources**, omitted when empty: the variant rules outside
    the source that its entries require, derived at build time from entry-level
    `requires` links (`sourceDependencies`), each with its source tag and the
-   entries in this source that use it.
+   entries in this source that use it under "Required here by". The count on
+   the rule covers the whole Library.
 
 ## Where the rules live
 

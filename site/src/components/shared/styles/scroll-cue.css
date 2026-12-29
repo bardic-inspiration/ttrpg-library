@@ -1,0 +1,38 @@
+/*
+ * Fade only the edges with content beyond them. A scroll timeline is inactive when all content
+ * fits. Browsers without scroll timelines keep their native scrollbars.
+ */
+@layer components {
+  @media screen {
+    @supports (animation-timeline: scroll(self inline)) {
+      :is(.sheet, [data-mode='screen']) .md-table,
+      .scroll-cue-inline,
+      .scroll-cue-block {
+        --cue-edge: var(--space-m);
+        --cue-before: 0%;
+        --cue-after: 0%;
+        --cue-direction: to right;
+
+        mask-image: linear-gradient(var(--cue-direction), transparent, currentcolor var(--cue-before), currentcolor calc(100% - var(--cue-after)), transparent);
+        animation: scroll-cue linear;
+        animation-timeline: scroll(self inline);
+        /* Keep the timeline active at the last pixel so a resized track can lose its fade. */
+        animation-range-end: 100.01%;
+      }
+
+      .scroll-cue-block {
+        --cue-direction: to bottom;
+        animation-timeline: scroll(self block);
+      }
+
+      @keyframes scroll-cue {
+        0% { --cue-after: var(--cue-edge); }
+        0.1%, 99.9% {
+          --cue-before: var(--cue-edge);
+          --cue-after: var(--cue-edge);
+        }
+        100% { --cue-before: var(--cue-edge); }
+      }
+    }
+  }
+}

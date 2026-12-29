@@ -9,6 +9,7 @@ import type { ComponentChildren } from 'preact';
 import Card from './Card.tsx';
 import CardCycle from './CardCycle.tsx';
 import Carousel from './Carousel.tsx';
+import { phraseBook } from '#site/lib/data/phrases.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
 import { collectionKey } from '#site/lib/collection/store.ts';
 import { collect } from '#site/lib/collection/view.ts';
@@ -19,6 +20,8 @@ export interface CardGalleryProps {
   layout?: 'grid' | 'carousel';
   /** What the cards are: a carousel's region name, and a grid's list name for assistive technology. */
   label?: string;
+  /** A carousel of samples can opt into Previous and Next. */
+  controls?: boolean;
   /** The cards' name heading level, with `cards`. */
   level?: number;
   /** The Library's card data to show as Library cards. */
@@ -48,6 +51,7 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
         <li key={card.record.url}>
           <Card
             {...card}
+            book={phraseBook(card.record.ruleset)}
             level={level}
             collected={collected.has(collectionKey(card.record))}
             onCollect={bookmarks ? (on) => collect(collectionKey(card.record), card.record.name, on) : undefined}
@@ -58,12 +62,12 @@ function LibraryItems({ cards, level, bookmarks }: { cards: EntryCardData[]; lev
   );
 }
 
-export default function CardGallery({ layout = 'grid', label, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
+export default function CardGallery({ layout = 'grid', label, controls, level = 2, cards, bookmarks = false, cycle = false, align, fade, interval, narrow = false, class: extra, children }: CardGalleryProps) {
   if (cycle && cards) return <CardCycle cards={cards} label={label ?? 'Entries'} level={level} bookmarks={bookmarks} fade={fade} interval={interval} align={align} class={extra} />;
   const items = cards ? <LibraryItems cards={cards} level={level} bookmarks={bookmarks} /> : children;
   if (layout === 'carousel') {
     return (
-      <Carousel label={label ?? 'Entries'} class={extra}>
+      <Carousel label={label ?? 'Entries'} class={extra} controls={controls}>
         {items}
       </Carousel>
     );

@@ -12,9 +12,9 @@ import { typePath } from '../gallery/library-url.ts';
 import { url } from '../url.ts';
 import { at, refKeys } from '#lib/library-index.ts';
 import { galleryConfig, type Registry } from '../gallery/config.ts';
-import { libraryFacetData } from '../gallery/facet-data.ts';
+import { facetData } from '../gallery/facet-data.ts';
 import { keyLine } from '../entries/key-line.ts';
-import { entryPath, loadEntries, type LoadedEntry } from '../data/library.ts';
+import { entryNames, entryPath, loadEntries, type LoadedEntry } from '../data/library.ts';
 import { entryCard, type EntryCardData } from '../gallery/entry-card.ts';
 import { diagramSource } from '#site/rulesets/dnd-5e-2024/lib/map.ts';
 import { samplePool } from '../shared/card-cycle.ts';
@@ -41,6 +41,7 @@ export interface Landing {
 }
 
 let records: LandingRecord[] | undefined;
+let names: Map<string, string>;
 /** Each record's loaded entry, for the cards a source page's gallery draws. */
 const loadedOf = new Map<LandingRecord, LoadedEntry>();
 
@@ -52,7 +53,8 @@ export function landingRecords(registry: Registry): LandingRecord[] {
   if (records) return records;
   const rules = loadRules();
   const all = loadEntries(rules);
-  const config = galleryConfig(registry, libraryFacetData(rules, all));
+  names = entryNames(all, rules);
+  const config = galleryConfig(registry, facetData(registry, all, names, rules));
   const entries = all.map(({ entry, derived }) => ({ entry, derived, path: entryPath(entry), createdAt: entry.meta.createdAt }));
   const loaded = new Map(all.map((l) => [l.entry, l]));
   records = entries.flatMap(({ entry, derived, path, createdAt }) => {
@@ -153,7 +155,7 @@ export function sectionCards(entries: LandingRecord[], dependents: Map<string, n
   return samplePool(entries, SECTION_ENTRIES, random).flatMap((record) => {
     const loaded = loadedOf.get(record);
     if (!loaded) return [];
-    const { source: _, ...card } = entryCard(loaded, new Map(), loaded.entry.type === 'map' ? diagramSource(loaded.entry) : undefined);
+    const { source: _, ...card } = entryCard(loaded, names, loaded.entry.type === 'map' ? diagramSource(loaded.entry) : undefined);
     const count = dependents.get(card.record.url);
     return [{ ...card, ...(count && { note: `Used by ${count.toLocaleString('en')} ${count === 1 ? 'entry' : 'entries'}` }) }];
   });

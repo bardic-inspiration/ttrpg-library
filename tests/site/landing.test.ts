@@ -108,7 +108,7 @@ describe('the landing page’s data', () => {
 
   it('gives a recent entry its source, then its author when it’s homebrew', () => {
     expect(recentLine({ source: 'SRD 5.2', author: 'publisher' })).toBe('SRD 5.2');
-    expect(recentLine({ source: 'Uncollected homebrew', author: 'bardic-inspiration' })).toBe('Uncollected homebrew · bardic-inspiration');
+    expect(recentLine({ source: 'Uncollected homebrew', author: 'bardic-inspiration' })).toBe('Uncollected homebrew · by bardic-inspiration');
   });
 
   it('counts module/library-anomalies, with no source, under Uncollected homebrew, and counts by type sum to each source’s count', () => {
@@ -146,7 +146,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
   it('opens each section with a section head, in order, with the rules pages at #rules and Sources at #sources', () => {
     const headings = [...main.matchAll(/<h2 class="section-heading__title" id="([^"]*)"[^>]*>([^<]*)<\/h2>/g)].map((m) => m[2]);
     expect(headings).toEqual(['Chapters', 'Bookmarks', 'Sources', 'Recently added', 'Top rated']);
-    expect(main).toMatch(/<li id="rules"><ul class="shelf" aria-label="Rules">/);
+    expect(main).toMatch(/<li id="rules"><h3[^>]*>Rules<\/h3><ul class="shelf" aria-label="Rules">/);
     expect(main).toMatch(/<section[^>]*id="sources"/);
   });
 
@@ -201,7 +201,7 @@ describe('the landing page (docs/site/landing.md#landing-page)', async () => {
   it('reads character/aldric-marrowquill as “Wizard 6” from Uncollected homebrew, and encounter/forbidden-words as “2,800 XP”', () => {
     const records = landingRecords(registry);
     const aldric = records.find((r) => r.path === 'dnd-5e-2024/character/aldric-marrowquill/')!;
-    expect([aldric.keyLine, recentLine(aldric)]).toEqual(['Wizard 6', 'Uncollected homebrew · bardic-inspiration']);
+    expect([aldric.keyLine, recentLine(aldric)]).toEqual(['Wizard 6', 'Uncollected homebrew · by bardic-inspiration']);
     expect(records.find((r) => r.path === 'dnd-5e-2024/encounter/forbidden-words/')!.keyLine).toBe('2,800 XP');
   });
 

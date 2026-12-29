@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import type { Registry } from '#site/lib/gallery/config.ts';
+import { shuffle } from '#site/lib/shared/card-cycle.ts';
 import { loadLibrary } from '#site/lib/data/library-view.ts';
 import SearchBox from '../search/SearchBox.tsx';
 import './landing-search.css';
@@ -26,11 +27,7 @@ function rounds(names: string[]): (shown?: string) => string {
   let queue: string[] = [];
   return (shown) => {
     if (queue.length === 0) {
-      queue = [...names];
-      for (let i = queue.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [queue[i], queue[j]] = [queue[j]!, queue[i]!];
-      }
+      queue = shuffle(names);
       if (queue[queue.length - 1] === shown) queue.unshift(queue.pop()!);
     }
     return queue.pop()!;
@@ -42,30 +39,46 @@ function useCycle(names: string[]): { name: string | undefined; visible: boolean
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (names.length < 2) {
+      setName(names[0]);
       setVisible(true);
       return;
     }
-    const next = rounds(names);
-    let shown = next();
-    setName(shown);
-    setVisible(true);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: ReturnType<typeof setInterval> | undefined;
     let swap: ReturnType<typeof setTimeout> | undefined;
     const fade = () => {
       const slot = document.querySelector<HTMLElement>('.landing__suggestion');
       return slot ? parseFloat(getComputedStyle(slot).transitionDuration) * 1000 || 0 : 0;
     };
-    const timer = setInterval(() => {
-      if (document.hidden) return;
-      setVisible(false);
-      swap = setTimeout(() => {
-        shown = next(shown);
-        setName(shown);
-        setVisible(true);
-      }, fade());
-    }, HOLD_MS);
-    return () => {
+    const stop = () => {
       clearInterval(timer);
       clearTimeout(swap);
+    };
+    const start = () => {
+      stop();
+      setVisible(true);
+      if (motion.matches) {
+        setName(names[0]);
+        return;
+      }
+      const next = rounds(names);
+      let shown = next();
+      setName(shown);
+      timer = setInterval(() => {
+        if (document.hidden) return;
+        setVisible(false);
+        swap = setTimeout(() => {
+          shown = next(shown);
+          setName(shown);
+          setVisible(true);
+        }, fade());
+      }, HOLD_MS);
+    };
+    start();
+    motion.addEventListener('change', start);
+    return () => {
+      motion.removeEventListener('change', start);
+      stop();
     };
   }, [names.join('\n')]);
   return { name, visible };

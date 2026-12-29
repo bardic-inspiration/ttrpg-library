@@ -15,6 +15,25 @@
     container: shelf / inline-size;
   }
 
+  .shelves > li {
+    position: relative;
+  }
+
+  .shelf__label {
+    position: absolute;
+    inset-block-start: 0;
+    display: flex;
+    align-items: center;
+    block-size: var(--shelf-headroom);
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  [data-shelf-phase='open'] .shelf__label {
+    opacity: 0;
+    transition: opacity var(--pull-others-duration) ease;
+  }
+
   .shelf > li {
     transform: translateX(var(--shift, 0));
     transition: transform var(--shelf-slide-duration) var(--shelf-slide-ease);
@@ -102,6 +121,11 @@
       background: none;
     }
 
+    .shelf__label {
+      position: static;
+      margin-block-end: var(--space-3xs);
+    }
+
     .shelf-frame .shelf {
       flex-direction: column;
       flex-wrap: nowrap;
@@ -128,8 +152,8 @@
     .shelves .volume {
       --u: var(--stack-unit);
       --volume-shadow: var(--volume-stack-shadow);
-      --volume-title-size: calc(var(--volume-stack-title) * var(--stack-unit));
-      --volume-label-size: calc(var(--volume-stack-label) * var(--stack-unit));
+      --volume-title-size: max(var(--label-size-sm), var(--volume-stack-title) * var(--stack-unit));
+      --volume-label-size: max(var(--label-size-xs), var(--volume-stack-label) * var(--stack-unit));
 
       position: absolute;
       inset: 0 auto auto 0;

@@ -23,6 +23,13 @@ import Bookmark from './Bookmark.tsx';
 import { rowProps, type RowHandlers } from './DataTable.tsx';
 import './card.css';
 
+// Keep a separator with the fact before it, while letting long facts wrap inside a narrow card.
+const keyParts = (line: string): ComponentChildren => {
+  const parts = line.split(' · ');
+  if (parts.length === 1) return line;
+  return parts.map((part, i) => <span key={i}>{part}{i < parts.length - 1 && ' · '}</span>);
+};
+
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
 
 const abilityList = (raw: unknown): string[] =>
@@ -102,7 +109,7 @@ function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collec
         .join('. ')
     : '';
   const rating = ratingOf(record);
-  const hasFoot = source !== undefined || note !== undefined || rating !== undefined;
+  const hasFoot = source !== undefined || note !== undefined || rating !== null;
   const footerItems = (card?.footer ?? [])
     .map((path) => formatFooterItem(path, record.facets[path], book))
     .filter((item): item is string => item !== undefined);
@@ -110,7 +117,7 @@ function LibraryCard({ record, keyLine, subtitle, source, note, imageSrc, collec
   return (
     <article class={rows ? 'card' : `card ${linkedCard}`} data-type={record.type} aria-labelledby={`${id}-name`} {...rowProps(rows, record, first, 'aria-current')}>
       <div class="card__top">
-        <p class="card__key">{keyLine}</p>
+        <p class="card__key">{keyParts(keyLine)}</p>
         {onCollect && <Bookmark name={record.name} collected={collected} onChange={onCollect} />}
       </div>
       {imageSrc ? <Media variant="art" src={imageSrc} name={record.name} lazy /> : record.diagram ? <Media variant="thumbnail" diagram={record.diagram} name={record.name} /> : null}
@@ -222,7 +229,7 @@ function RuleCard({ href, name, keyLine, type, subtitle, summaryHtml, meta = [],
   return (
     <article class={`card ${linkedCard}`} data-type={type}>
       {lead}
-      <p class="card__key">{keyLine}</p>
+      <p class="card__key">{keyParts(keyLine)}</p>
       <Name class="card__name">
         <CardLink href={href}>{name}</CardLink>
       </Name>
