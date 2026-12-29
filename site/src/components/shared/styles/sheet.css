@@ -15,8 +15,12 @@
       max-inline-size: var(--measure);
     }
 
-    & > :not(.page-hero) + * {
+    & > :where(:not(.page-hero)) + * {
       margin-block-start: var(--flow-text);
+    }
+
+    & > :is(ul, ol) {
+      padding-inline-start: var(--space-m);
     }
 
     & > h2 {
