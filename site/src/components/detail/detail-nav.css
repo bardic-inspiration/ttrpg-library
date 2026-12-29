@@ -78,7 +78,7 @@
     justify-content: center;
     gap: var(--space-3xs);
     min-inline-size: var(--detail-pager-min-width);
-    max-inline-size: var(--detail-pager-max-width);
+    max-inline-size: min(100%, var(--detail-pager-max-width));
     min-block-size: var(--detail-pager-height);
     font-weight: var(--font-weight-label);
 

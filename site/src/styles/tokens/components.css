@@ -775,7 +775,7 @@
     /* The narrow table (below) shows Name beside one picked column, whose header's menu stands in for its sort button. */
     --list-wide-head-display: inline;
     --list-narrow-head-display: none;
-    --list-shown-white-space: normal;
+    --list-shown-max-width: none;
     --list-name-inline-size: 40%;
     --list-bookmark-padding: var(--space-3xs);
     --flag-size: var(--font-size-tag);
@@ -980,7 +980,7 @@
     .list-table {
       --list-rest-display: none;
       --list-shown-display: table-cell;
-      --list-shown-white-space: nowrap;
+      --list-shown-max-width: 40cqi;
       --list-name-inline-size: 100%;
       --list-wide-head-display: none;
       --list-narrow-head-display: inline;
