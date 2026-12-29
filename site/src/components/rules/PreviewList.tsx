@@ -122,6 +122,11 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     return () => observer.disconnect();
   }, [ready, modalOverride]);
 
+  // A wide pane keeps its selection but carries no modal request into a narrower layout.
+  useEffect(() => {
+    if (!modal) setDrawerOpen(false);
+  }, [modal]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onHashChange = () => {
@@ -134,12 +139,12 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
       if (q !== '' && item && !matches(item, q)) setQuery('');
       setSelectedId(id);
       setFocusedId(id);
-      setDrawerOpen(true);
+      setDrawerOpen(modal);
       setListOpen(true);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [ids, items, query, config.type]);
+  }, [ids, items, query, config.type, modal]);
 
   useEffect(() => {
     if (!ready || !pendingScroll.current) return;
@@ -202,7 +207,7 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     }
     setSelectedId(id);
     setFocusedId(id);
-    setDrawerOpen(true);
+    setDrawerOpen(modal);
     updateHash(id);
   };
 

@@ -22,10 +22,11 @@ changes in the top bar and breadcrumbs on a cold visit. Redirects skip it.
 - **Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`). The top
   bar's menu button, a Ghost icon button named "Contents" (`aria-controls` the
   sidebar, `aria-expanded`), opens it over the page with a scrim, moves focus
-  to its first link, and makes the main column inert. The drawer alone scrolls.
+  to its first link, and makes the main column and skip link inert. The drawer alone scrolls.
   Close beside the logo, Escape and the scrim return focus to the button.
   Following a link or opening sign-in closes the drawer. A drawer
-  left open as the window widens past the breakpoint closes. Closed, it's
+  left open as the window widens past the breakpoint closes. If narrowing
+  hides a focused sidebar link, focus moves to the menu button. Closed, it's
   hidden (`--drawer-closed-visibility`) once it has slid out (the closing
   transition runs only with `data-closing`, so initial setup on page load never
   flashes open), so its links aren't in the tab order, and opening shows it at

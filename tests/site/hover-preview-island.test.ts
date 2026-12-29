@@ -77,6 +77,24 @@ describe('clicking a rule link', () => {
     expect(document.activeElement).toBe(link);
   });
 
+  it('keeps a click ahead of a later hover while the rules index loads', async () => {
+    const other = document.createElement('a');
+    other.className = 'ref-link';
+    other.href = HREF.replace('disadvantage', 'advantage');
+    document.body.append(other);
+    let respond!: (response: Response) => void;
+    vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise<Response>((resolve) => (respond = resolve)));
+    await click(link);
+    pointer('pointerout', link, { relatedTarget: other });
+    pointer('pointerover', other);
+    await act(() => wait(RULE_HOVER_MS + 30));
+    respond(json([...RULES, { ...RULES[0]!, id: 'glossary-advantage', title: 'Advantage', html: '<p>A different rule.</p>' }]));
+    await flush();
+    expect(panel()?.textContent).toContain('Roll twice.');
+    expect(document.activeElement).toBe(panel());
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('does not open or navigate after a pending click was dismissed', async () => {
     let respond!: (response: Response) => void;
     vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise<Response>((resolve) => (respond = resolve)));

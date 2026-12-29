@@ -167,6 +167,8 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   useEffect(() => {
     const isFinePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
+    // The click owns the preview even before its request has finished.
+    const pinned = () => openRef.current?.mode === 'dialog' || pending.current?.mode === 'dialog';
     const onPointerOver = (event: PointerEvent) => {
       if (!isFinePointer()) return;
       const el = event.target instanceof Element ? event.target : null;
@@ -178,7 +180,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       const target = previewTargetFor(event.target, base);
       if (!target) return;
       // Don't replace a pinned click dialog on hover.
-      if (openRef.current?.mode === 'dialog') return;
+      if (pinned()) return;
       clearTimers();
       if (openRef.current?.anchor === target.anchor) return;
       const delay = target.kind === 'rule' ? RULE_HOVER_MS : ENTRY_HOVER_MS;
@@ -188,7 +190,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     };
 
     const onPointerOut = (event: PointerEvent) => {
-      if (openRef.current?.mode === 'dialog') return;
+      if (pinned()) return;
       const related = event.relatedTarget instanceof Node ? event.relatedTarget : null;
       const current = openRef.current;
       const loading = pending.current;
@@ -228,7 +230,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       }
     };
     const onScroll = (event: Event) => {
-      if (!openRef.current || openRef.current.mode !== 'hover') return;
+      if (!openRef.current || pinned()) return;
       const node = event.target instanceof Node ? event.target : null;
       if (node && panelRef.current?.contains(node)) return;
       closePreview(false);

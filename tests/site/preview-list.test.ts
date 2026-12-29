@@ -376,6 +376,20 @@ describe('PreviewList', () => {
     expect(paneName()).toBe('Blind');
   });
 
+  it('does not open a sheet when clearing a pane filter after narrowing the list', async () => {
+    await mount(false);
+    await click(rowBtn('blinded'));
+    searchInput().focus();
+    await input(searchInput(), 'zzz');
+    await mount(true);
+    await input(searchInput(), '');
+    expect(pane()).toBeNull();
+    expect(document.activeElement).toBe(searchInput());
+    expect(window.location.hash).toBe('#condition-blinded');
+    await click(rowBtn('blinded'));
+    expect(pane()?.tagName).toBe('DIALOG');
+  });
+
   it('opens a modal dialog over a list with no room for a pane, on hash or click, and restores focus on Escape and Close', async () => {
     await mount(true);
     // Closed at first, with no hash

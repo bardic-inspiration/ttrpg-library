@@ -17,6 +17,7 @@ export interface DrawerParts {
 
 /** Wires the drawer up, returning a function that undoes it. */
 export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts): () => void {
+  const skipLink = shell.ownerDocument.querySelector<HTMLElement>('.skip-link');
   const isOpen = () => contents.hasAttribute('data-open');
   // From the breakpoint up the button is hidden and the sidebar is a column, so a drawer left
   // open by widening the window closes without sliding.
@@ -27,6 +28,7 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
     contents.toggleAttribute('data-open', open);
     scrim.hidden = !open;
     main.inert = open;
+    if (skipLink) skipLink.inert = open;
     button.setAttribute('aria-expanded', String(open));
     if (open) contents.querySelector<HTMLElement>('a[href], button')?.focus();
     else if (refocus) button.focus();
@@ -60,6 +62,7 @@ export function initDrawer({ shell, button, contents, scrim, main }: DrawerParts
   const onResize = () => {
     const wasNarrow = narrow;
     narrow = shown();
+    if (narrow && !wasNarrow && contents.contains(document.activeElement)) button.focus({ preventScroll: true });
     if (!narrow) {
       if (wasNarrow) revealCurrent();
       if (isOpen()) set(false, false, false);
