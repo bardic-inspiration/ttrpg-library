@@ -7,7 +7,9 @@ import { splitNameHeader } from '#site/lib/detail/detail.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { libraryCardSubtitle } from '#site/lib/gallery/card-subtitle.ts';
 import { galleryConfig, type CardConfig, type FacetData, type LibraryRecord, type Registry } from '#site/lib/gallery/config.ts';
-import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
+import { keyLine } from '#site/lib/entries/key-line.ts';
+import CloseIcon from '#site/icons/Close.tsx';
+import { previewUrl } from '#site/lib/gallery/preview.ts';
 import { loadRulesIndex, type RulesIndexItem } from '#site/lib/search/search.ts';
 import { phraseBook } from '#site/lib/data/phrases.ts';
 import {
@@ -40,7 +42,7 @@ interface RuleContent {
 interface EntryContent {
   kind: 'entry';
   record: LibraryRecord;
-  /** The type's label, as its cards read it. */
+  /** The same key line as the gallery card. */
   label: string;
   subtitle?: string;
   source: string;
@@ -92,9 +94,10 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
 
   const closePreview = (refocus = false) => {
     clearTimers();
+    pending.current = null;
     const prev = openRef.current;
     setOpen(null);
-    if (refocus && prev?.mode === 'dialog') prev.anchor.focus();
+    if (refocus && prev?.mode === 'dialog' && prev.anchor.isConnected) prev.anchor.focus({ preventScroll: true });
   };
 
   const resolveTarget = async (target: PreviewTarget): Promise<RuleContent | EntryContent | undefined> => {
@@ -124,14 +127,15 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       }
       subtitleCache.set(fragUrl, fragmentSubtitle);
     }
-    const label = info?.label ?? registry[record.ruleset]?.types[record.type]?.label ?? record.type;
-    const subtitle = info ? libraryCardSubtitle(phraseBook(record.ruleset), info, record, fragmentSubtitle) : undefined;
+    const book = phraseBook(record.ruleset);
+    const label = info ? keyLine(book, info, record.facets) : registry[record.ruleset]?.types[record.type]?.label ?? record.type;
+    const subtitle = info ? libraryCardSubtitle(book, info, record, fragmentSubtitle, label) : undefined;
     return {
       kind: 'entry',
       record,
       label,
       ...(subtitle !== undefined && { subtitle }),
-      source: footSource(record, sourceLabel(record, registry)),
+      source: sourceLabel(record, registry),
       ...(info?.card && { card: info.card }),
     };
   };
@@ -140,7 +144,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   const showTarget = async (target: PreviewTarget, mode: 'hover' | 'dialog', pushHistory = false): Promise<boolean> => {
     const request = { anchor: target.anchor, mode };
     pending.current = request;
-    const content = await resolveTarget(target);
+    const content = await resolveTarget(target).catch(() => undefined);
     // Superseded or abandoned while loading: open nothing, and don't follow the link either.
     if (pending.current !== request) return true;
     pending.current = null;
@@ -148,7 +152,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
     setOpen((prev) => {
       if (pushHistory && prev && prev.content.kind === 'rule' && content.kind === 'rule') {
         return {
-          mode: prev.mode,
+          mode,
           anchor: prev.anchor,
           content,
           history: [...prev.history, prev.content],
@@ -213,6 +217,16 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       }
     };
 
+    // A click may be dismissed before its first network response creates the panel.
+    const cancelPending = (event: PointerEvent | KeyboardEvent) => {
+      const request = pending.current;
+      if (request?.mode !== 'dialog') return;
+      if (event instanceof KeyboardEvent) {
+        if (event.key === 'Escape') pending.current = null;
+      } else if (event.target instanceof Node && !request.anchor.contains(event.target)) {
+        pending.current = null;
+      }
+    };
     const onScroll = (event: Event) => {
       if (!openRef.current || openRef.current.mode !== 'hover') return;
       const node = event.target instanceof Node ? event.target : null;
@@ -220,12 +234,17 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       closePreview(false);
     };
 
+    document.addEventListener('pointerdown', cancelPending);
+    document.addEventListener('keydown', cancelPending);
     document.addEventListener('pointerover', onPointerOver);
     document.addEventListener('pointerout', onPointerOut);
     document.addEventListener('click', onClick);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       clearTimers();
+      pending.current = null;
+      document.removeEventListener('pointerdown', cancelPending);
+      document.removeEventListener('keydown', cancelPending);
       document.removeEventListener('pointerover', onPointerOver);
       document.removeEventListener('pointerout', onPointerOut);
       document.removeEventListener('click', onClick);
@@ -236,9 +255,14 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   // Focus dialog when opened by click/tap.
   useEffect(() => {
     if (open?.mode === 'dialog') {
-      panelRef.current?.focus();
+      const el = panelRef.current;
+      if (!el) return;
+      el.scrollTop = 0;
+      const body = el.querySelector('.hover-preview__body');
+      if (body) body.scrollTop = 0;
+      el.focus({ preventScroll: true });
     }
-  }, [open?.mode, open?.anchor]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -260,6 +284,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
       ← Back to {previous.item.title}
     </Button>
   );
+  const dismiss = open.mode === 'dialog' ? () => closePreview(true) : undefined;
   const ruleCard = content.kind === 'rule' ? content.item.card : undefined;
 
   // An entry is its library card; equipment is a card of the same arrangement.
@@ -297,7 +322,14 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
             summaryHtml={ruleCard!.summaryHtml}
             meta={ruleCard!.meta}
             source={ruleCard!.source}
-            lead={back}
+            lead={
+              dismiss && (
+                <div class="hover-preview__controls">
+                  {back}
+                  <Button variant="ghost" label="Close" onClick={dismiss}><CloseIcon /></Button>
+                </div>
+              )
+            }
           />
         )}
       </Floating>
@@ -307,7 +339,7 @@ export default function HoverPreview({ base, ruleset, registry, facetData, loadR
   return (
     <Floating anchor={anchorRef} panelRef={panelRef} open trigger="hover" label={label} class="hover-preview" onClose={() => closePreview(true)}>
       <header class="hover-preview__head">
-        <PanelHead class="panel-head--rule" lead={back} eyebrow={content.item.pageTitle} title={label} />
+        <PanelHead class="panel-head--rule" onClose={dismiss} lead={back} eyebrow={content.item.pageTitle} title={label} />
       </header>
 
       <div class="hover-preview__body">

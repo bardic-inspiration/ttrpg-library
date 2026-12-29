@@ -52,7 +52,7 @@
   }
 
   /* In accordion mode the heading is the toggle: its chevron leads the title, which keeps the title's type. */
-  .preview-list__toggle {
+  .preview-list__title .preview-list__toggle {
     inline-size: 100%;
     padding: 0;
     font: inherit;
@@ -334,6 +334,30 @@
   .rules-preview__immune {
     margin: 0;
     font-size: var(--text-small);
+
+    & > a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3xs);
+      min-block-size: var(--size-button-small);
+    }
+  }
+
+  .dialog--bottom.rules-preview {
+    inset-block-start: auto;
+    max-block-size: calc(100dvb - var(--modal-sheet-top));
+  }
+
+  .dialog--bottom.rules-preview .dialog__sheet {
+    block-size: auto;
+    max-block-size: inherit;
+  }
+
+  @media (hover: none) {
+    .rules-preview .preview-pane__hint,
+    .rules-preview .dialog__foot:has(.preview-pane__foot-line > span:first-child:empty) {
+      display: none;
+    }
   }
 
   /* The A–Z rail (docs/site/rules.md#rules-pages "List view"): a throughline down the whole list, a medal at the first item of each letter. */
@@ -435,7 +459,9 @@
     place-items: center;
     inline-size: var(--rail-bubble-size);
     block-size: var(--rail-bubble-size);
-    translate: calc(var(--rail-bubble-size) * -1.5) -50%;
+    inset-inline-start: min(calc(var(--glide-x) + var(--rail-bubble-size) / 2), calc(100dvi - var(--rail-bubble-size)));
+    inset-block-start: clamp(calc(var(--rail-bubble-size) / 2 + var(--top-bar-block-size)), var(--glide-y), calc(100dvb - var(--rail-bubble-size) / 2));
+    translate: 0 -50%;
     border-radius: var(--chip-radius);
     background: var(--accent);
     color: var(--color-on-accent);

@@ -14,18 +14,21 @@ the left, sticky at the viewport's height and scrolling on its own while the
 page scrolls, and the main column, on the desk color, which holds the top bar
 and the page. The first thing Tab reaches on every page is **Skip to content**,
 shown only while it has focus, which goes past the sidebar and top bar. The page scrolls as a page, the Library included
-([Gallery](gallery.md#gallery) "Layout").
+([Gallery](gallery.md#gallery) "Layout"). On desktop the sidebar scrolls its
+current link into view independently, keeping the article at its anchor.
 
 - **Below `56rem`** the sidebar is a drawer (`site/src/lib/shell/drawer.ts`). The top
   bar's menu button, a Ghost icon button named "Contents" (`aria-controls` the
   sidebar, `aria-expanded`), opens it over the page with a scrim, moves focus
-  to its first link, and makes the main column inert. Escape and the scrim
-  close it and return focus to the button; following a link closes it. A drawer
+  to its first link, and makes the main column inert. The drawer alone scrolls.
+  Close beside the logo, Escape and the scrim return focus to the button.
+  Following a link or opening sign-in closes the drawer. A drawer
   left open as the window widens past the breakpoint closes. Closed, it's
   hidden (`--drawer-closed-visibility`) once it has slid out (the closing
   transition runs only with `data-closing`, so initial setup on page load never
   flashes open), so its links aren't in the tab order, and opening shows it at
-  once so focus can move in.
+  once so focus can move in. The frame sets the drawer layout before painting
+  Contents, even while the menu script is still loading.
 - **Without JavaScript** the menu button stays hidden, and below `56rem` the
   sidebar follows the page instead.
 - **The top bar** (`.site-header`) is sticky at the top of the main column,
@@ -71,7 +74,7 @@ records `library.json` lists: every entry of a registered type. It holds, in ord
    order, so a new type always shows. A group with no type that has
    entries is left out.
 4. **Rules**: the ruleset's rules pages, in `rules/pages.json` order, each
-   with its count of sections (the top-level items of its table of contents)
+   with a visible section count and unit (the top-level items of its table of contents)
    ([Rules pages](rules.md#rules-pages)).
 5. **Sources**: each source with entries, official first, then by count, then
    by name, each by name with its count and, under it, "Official" or
@@ -125,11 +128,11 @@ The top bar's controls ([The frame](#the-frame)): search, and the Collection
 button, right-justified (`site/src/components/header/HeaderActions.tsx`, one
 Preact island in `layouts/Base.astro`), after the menu button below `56rem`.
 
-- **Search** is the [search field](search.md#search), "Search
-  creatures, spells, items, rules…", with a `/` keyboard hint (hidden below
+- **Search** is the [search field](search.md#search), labeled with the
+  type on a type's page, with a `/` keyboard hint (hidden below
   `35rem`) while out of focus, up to `40rem` wide and `2.5rem` high, shown on
   every page except the landing page. Without JavaScript, it's a plain
-  form, labeled "Search", whose field opens a ruleset's `defaultType` page with the
+  form whose field opens a ruleset's `defaultType` page with the
   query, `/<ruleset>/<defaultType>/?q=<query>`: on one of a ruleset's entries'
   or rules pages, that ruleset's; on every other page, the home ruleset's
   (`pageRuleset` and `defaultType` in `site/src/lib/gallery/library-url.ts`).

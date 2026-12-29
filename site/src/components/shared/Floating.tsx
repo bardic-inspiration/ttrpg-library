@@ -83,7 +83,13 @@ export default function Floating({ id, anchor: given, placement = 'below', open,
       const room = spacing();
       const view = { width: window.innerWidth, height: window.innerHeight };
       if (trigger === 'hover') {
-        const pos = computePreviewPosition(rect, { width: el.offsetWidth, height: el.offsetHeight }, view, room);
+        const vv = window.visualViewport;
+        const top = Math.max(vv?.offsetTop ?? 0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0);
+        const bottom = vv ? vv.height + vv.offsetTop : view.height;
+        const visible = { top, left: vv?.offsetLeft ?? 0, width: vv?.width ?? view.width, height: bottom - top };
+        el.style.setProperty('--floating-room', `${Math.max(0, visible.height - 2 * room.margin)}px`);
+        el.style.maxInlineSize = `${Math.max(0, visible.width - 2 * room.margin)}px`;
+        const pos = computePreviewPosition(rect, { width: el.offsetWidth, height: el.offsetHeight }, visible, room);
         el.style.top = `${pos.top}px`;
         el.style.left = `${pos.left}px`;
         return;

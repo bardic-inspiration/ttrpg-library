@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Window } from 'happy-dom';
 import { copyHref, copyLink } from '#site/lib/shared/copy-link.ts';
-import { filterRulesSections, markCurrentSection } from '#site/lib/rules/page.ts';
+import { filterRulesSections, initExtensionSearch, markCurrentSection } from '#site/lib/rules/page.ts';
 
 function dom(html: string) {
   const win = new Window();
@@ -70,5 +70,35 @@ describe('markCurrentSection', () => {
     markCurrentSection(root, 'condition-grappled');
     expect(root.querySelector('a[href="#condition-blinded"]')!.getAttribute('aria-current')).toBeNull();
     expect(root.querySelector('a[href="#condition-grappled"]')!.getAttribute('aria-current')).toBe('location');
+  });
+});
+
+describe('extension search', () => {
+  it('offers recovery for a failed search and restores focus to the cleared field', () => {
+    const root = dom(`
+      <input type="search">
+      <ul><li data-search="cafe">Café</li><li data-search="tower">Tower</li></ul>
+      <div data-empty hidden><p role="status"></p><button>Clear</button></div>
+    `);
+    initExtensionSearch(root);
+    const input = root.querySelector('input')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const visible = () => [...root.querySelectorAll('li:not([hidden])')].map((el) => el.textContent);
+    const search = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new (root.ownerDocument.defaultView!.Event)('input'));
+    };
+    search('cÁfe');
+    expect(visible()).toEqual(['Café']);
+    expect(empty.hidden).toBe(true);
+    search('unmatched');
+    expect(visible()).toEqual([]);
+    expect(empty.hidden).toBe(false);
+    expect(empty.querySelector('p')!.textContent).toContain('unmatched');
+    empty.querySelector('button')!.click();
+    expect(input.value).toBe('');
+    expect(root.ownerDocument.activeElement).toBe(input);
+    expect(empty.hidden).toBe(true);
+    expect(visible()).toEqual(['Café', 'Tower']);
   });
 });

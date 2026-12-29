@@ -44,7 +44,13 @@ const runs = blocks.reduce<Block[][]>((acc, block) => {
   return acc;
 }, []);
 const contents = pageContents(ctx, page);
-const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({ name: entry.name, path: entryPath(entry), summary: entry.summary }));
+const extensions = pageExtensions(ctx, page.id).map(({ entry }) => ({
+  name: entry.name,
+  path: entryPath(entry),
+  summary: entry.summary,
+  official: entry.author === 'publisher',
+  source: entry.source ?? (entry.author === 'publisher' ? undefined : entry.author),
+}));
 const showFind = contents.length > RULES_FIND_THRESHOLD;
 const sectionCount = `${contents.length.toLocaleString('en')} ${contents.length === 1 ? 'section' : 'sections'}`;
 const isList = page.layout === 'list';
@@ -59,6 +65,8 @@ const titleOf = (block: Block): string | undefined => {
   return block.title;
 };
 const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map((label) => ({ id: sectionId(label), label })) : [];
+if (collapsible && extensions.length) guide.push({ id: EXTENSIONS_SECTION, label: 'Extensions' });
+const showGuide = guide.length > 1 || (guide.length === 1 && guide[0]!.label !== page.title);
 ---
 <div class:list={['rules-layout', isList && 'rules-layout--list']} data-rules-page>
   {!isList && contents.length > 0 && (
@@ -72,8 +80,8 @@ const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map(
 
   {isList ? (
     <div class="rules-list-page">
-      <PageHero eyebrow="Rules" name={page.title} summary={collapsible ? undefined : sectionCount}>
-        {collapsible && <Contents slot="footer" layout="foot" items={guide} />}
+      <PageHero eyebrow="Rules" name={page.title} summary={showGuide ? undefined : sectionCount}>
+        {showGuide && <Contents slot="footer" layout="foot" items={guide} />}
       </PageHero>
 
       {intro && (
@@ -138,6 +146,7 @@ const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map(
       )}
     </Sheet>
   )}
+  <a class="rules-top" href="#main">Back to top</a>
 </div>
 
 <script>
@@ -164,6 +173,27 @@ const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map(
       display: grid;
       gap: var(--flow-block);
       min-inline-size: 0;
+    }
+
+    /* Keep the following chapter out of the first viewport while a list hydrates.
+       Without scripting the static sections already occupy their own space. */
+    @media (scripting: enabled) {
+      .rules-list-page > :global(astro-island:not(:has(> .preview-list))::before) {
+        content: '';
+        display: block;
+        block-size: 100svb;
+      }
+    }
+
+    .rules-top {
+      grid-column-end: -1;
+      justify-self: end;
+      font-family: var(--font-ui);
+      padding-block: var(--space-2xs);
+    }
+
+    .rules-list-page :global(.rule-prose .rules-text > p) {
+      max-inline-size: var(--measure);
     }
 
     .rules-list-extensions :global(.rules-section) {

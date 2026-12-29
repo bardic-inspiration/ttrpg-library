@@ -102,7 +102,7 @@ describe('site shell (docs/site.md#pages-and-navigation, docs/licensing.md)', ()
   it('lists the rules pages with their section counts, replacing the Library menu’s Rules list', async () => {
     const nav = contents(await renderBase({ title: 'Test' }));
     const rules = nav.slice(nav.indexOf('>Rules<'), nav.indexOf('>Sources<'));
-    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="count count--plain"[^>]*>\d+<span class="visually-hidden"[^>]*> sections<\/span>/);
+    expect(rules).toMatch(/href="\/dnd-5e-2024\/rules\/glossary\/"[^>]*>\s*<span class="contents__label"[^>]*>Glossary<\/span>\s*<span class="count count--plain"[^>]*>\d+ sections<\/span>/);
     expect(rules).not.toContain('Extensions');
   });
 

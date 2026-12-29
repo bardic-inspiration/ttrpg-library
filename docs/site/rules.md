@@ -36,7 +36,9 @@ Each page in a ruleset's `rules/pages.json` builds at
   with no anchor here.
 - **Its extensions**, at the bottom: the extensions whose primitives would
   sit on this page, by type or by group, in a list with a search box that
-  narrows it as you type, each linked to its card.
+  narrows it as you type, each linked to its card and identified by origin.
+  With no matches, Clear restores all rows and returns focus to the search.
+  A link at the end of the chapter goes back to the top.
 - **No export of its own**: a rules page is for reference on the web, and the
   Collection's export acts on the Collection alone ([Controls](../export.md#controls)).
 
@@ -125,17 +127,22 @@ stand above the list. The list is configured, not coded per type
 Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 
 - **The hero** is a sheet of its own above the list sheet, with no left-column contents list. A
-  collapsible page's titled sections are links across its foot, in place of its summary.
+  collapsible page's titled sections and Extensions, when present, are links
+  across its foot in place of its summary. A lone link repeating the page title
+  is omitted.
   A block's `title` and `text` head the list sheet above its search field.
-- **The list sheet** holds a search field ("Find a condition…", matching names
-  and summaries ignoring case and accents) and a row per primitive: its name
+- **The list sheet** holds a search field ("Find a condition…", matching names,
+  tags and summaries ignoring case and accents) and a row per primitive: its name
   (a term's tag in brackets), a one-line summary (a weapon's: its damage with a die icon for
   each die, its category, Melee or Ranged, and the SRD's hand property), and `Includes` chips for other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
 - **The preview** (`PreviewShell`) sits beside a list at least `49rem` wide
   (`PANE_MIN_REM`, the list's own width, so a list in a text's column counts as
-  narrow on any screen). There it is always open, on the first row until another
-  is picked, with no Close button; the list keeps one width, the pane takes the
+  narrow on any screen). It shows the selected match or the first matching row
+  with a preview, with no Close button. It disappears for no matches or only
+  cross-links. Filtering keeps the hash and selection intact, so clearing can
+  restore the pick, and never opens a mobile sheet. The list keeps one width.
+  The pane takes the
   preview's width or `--preview-list-pane-share` of the list's, whichever is
   less, and the wheel over it scrolls the page once its own text runs out. A
   list closed under its heading puts its pane away. A narrower list keeps its
@@ -184,10 +191,13 @@ structured summary of their sections:
   `<type>-<id>` for a primitive, group, or component, and `section-<slug>` for
   any other titled section (`sectionId` in `site/src/lib/entries/accordion.ts`), such
   as "Core Barbarian Traits" at `#section-core-barbarian-traits`.
-- **The structured summary** (`Contents`, layout `box`) is a compact `nav` labeled
-  "Contents" after the page's opening, with its count of sections. Its
-  columns follow its own width, not the viewport's. `tocBlocks`
-  (`site/src/lib/entries/accordion.ts`) sorts the page's items by shape:
+- **The structured summary** (`Contents`) joins a detail page's section links
+  with the template's feature, option and arrangement links. At `74rem` and
+  up they appear in the margin rail. Below that, a native disclosure before
+  the body holds the same links and a section count. Its columns follow its
+  own width. A page without a structured summary needs two headings to get
+  generated contents. Campaigns use their own tabs. In the disclosure,
+  `tocBlocks` (`site/src/lib/entries/accordion.ts`) sorts items by shape:
   - **Plain sections** in a row are one bulleted list of links, a long label
     wrapping under its own text.
   - **A group whose lines hold links of their own** is a numbered list under

@@ -82,16 +82,18 @@ export interface Spacing {
 export function computePreviewPosition(
   rect: { top: number; bottom: number; left: number },
   box: { width: number; height: number },
-  viewport: { width: number; height: number },
+  viewport: { width: number; height: number; top?: number; left?: number },
   { margin, gap }: Spacing = { margin: PREVIEW_MARGIN, gap: PREVIEW_GAP },
 ): { top: number; left: number } {
-  const below = viewport.height - rect.bottom - gap - margin;
-  const above = rect.top - gap - margin;
-  const top =
-    box.height > below && above > below
-      ? Math.max(margin, rect.top - gap - box.height)
-      : Math.min(rect.bottom + gap, Math.max(margin, viewport.height - box.height - margin));
-  const left = Math.min(Math.max(margin, rect.left), Math.max(margin, viewport.width - box.width - margin));
+  const minTop = (viewport.top ?? 0) + margin;
+  const minLeft = (viewport.left ?? 0) + margin;
+  const bottom = (viewport.top ?? 0) + viewport.height - margin;
+  const right = (viewport.left ?? 0) + viewport.width - margin;
+  const below = bottom - rect.bottom - gap;
+  const above = rect.top - gap - minTop;
+  const preferred = box.height > below && above > below ? rect.top - gap - box.height : rect.bottom + gap;
+  const top = Math.max(minTop, Math.min(preferred, bottom - box.height));
+  const left = Math.max(minLeft, Math.min(rect.left, right - box.width));
   return { top, left };
 }
 

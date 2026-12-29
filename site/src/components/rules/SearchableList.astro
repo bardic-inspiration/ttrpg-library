@@ -4,12 +4,14 @@
 // Without JavaScript the whole list shows.
 import { fold } from '#lib/text.ts';
 import { url } from '#site/lib/url.ts';
+import Button from '../shared/Button.tsx';
+import Tag from '../shared/Tag.tsx';
 import SearchField from '../shared/SearchField.tsx';
 
 interface Props {
   /** The search box's label, such as "Search extensions". */
   label: string;
-  items: { name: string; path: string; summary?: string }[];
+  items: { name: string; path: string; summary?: string; source?: string; official?: boolean }[];
 }
 
 const { label, items } = Astro.props;
@@ -17,26 +19,24 @@ const id = `searchable-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 <div class="searchable-list" data-searchable-list>
   <SearchField class="searchable-list__search" id={id} label={label} placeholder={`${label}…`} />
-  <ul>
+  <ul class="throughline">
     {items.map((item) => (
       <li data-search={fold(`${item.name} ${item.summary ?? ''}`)}>
         <a href={url(item.path)}>{item.name}</a>{item.summary && <>: {item.summary}</>}
+        {item.official !== undefined && <div class="searchable-list__source"><Tag variant="short" official={item.official} /> {item.source}</div>}
       </li>
     ))}
   </ul>
+  <div data-empty hidden>
+    <p role="status"></p>
+    <Button variant="secondary">Clear search</Button>
+  </div>
 </div>
 
 <script>
-  import { fold } from '#lib/text.ts';
+  import { initExtensionSearch } from '#site/lib/rules/page.ts';
 
-  for (const list of document.querySelectorAll<HTMLElement>('[data-searchable-list]')) {
-    const input = list.querySelector('input');
-    const items = [...list.querySelectorAll<HTMLElement>('li[data-search]')];
-    input?.addEventListener('input', () => {
-      const query = fold(input.value.trim());
-      for (const item of items) item.hidden = query !== '' && !(item.dataset.search ?? '').includes(query);
-    });
-  }
+  for (const list of document.querySelectorAll<HTMLElement>('[data-searchable-list]')) initExtensionSearch(list);
 </script>
 
 <style>
@@ -44,6 +44,27 @@ const id = `searchable-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     .searchable-list {
       display: grid;
       gap: var(--space-xs);
+    }
+
+    .searchable-list__source {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      font-family: var(--font-ui);
+      font-size: var(--meta-size);
+      color: var(--color-text-muted);
+    }
+
+    .searchable-list [data-empty] {
+      overflow-wrap: anywhere;
+    }
+
+    .searchable-list [role='status'] {
+      margin-block-end: var(--space-xs);
+    }
+
+    .throughline > li:not(:has(~ li:not([hidden])))::after {
+      display: none;
     }
 
     /* The field is the shared SearchField's element, which carries no scope of this component. */

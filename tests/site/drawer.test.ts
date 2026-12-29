@@ -54,6 +54,30 @@ describe('the contents drawer', () => {
     expect(document.activeElement?.textContent).toBe('Library home');
   });
 
+  it('closes from inside the drawer and returns focus to its trigger', () => {
+    const close = document.createElement('button');
+    close.className = 'contents__close';
+    contents().append(close);
+    button().click();
+    close.focus();
+    close.click();
+    expect(open()).toBe(false);
+    expect(main().inert).toBe(false);
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('reveals the current page in the desktop sidebar without moving the article', () => {
+    undo();
+    const active = contents().querySelectorAll('a')[1]!;
+    active.setAttribute('aria-current', 'page');
+    button().getClientRects = () => ({ length: 0 }) as DOMRectList;
+    contents().getBoundingClientRect = () => new DOMRect(0, 0, 264, 800);
+    active.getBoundingClientRect = () => new DOMRect(0, 950, 220, 50);
+    undo = initDrawer({ shell: $('.shell'), button: button(), contents: contents(), scrim: scrim(), main: main() });
+    expect(contents().scrollTop).toBe(200);
+    expect(window.scrollY).toBe(0);
+  });
+
   it('closes on Escape and returns focus to the button', () => {
     button().click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

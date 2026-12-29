@@ -71,6 +71,10 @@
     }
   }
 
+  html:has(.shell[data-drawer] > .contents[data-open]) {
+    overflow: hidden;
+  }
+
   .shell__scrim {
     position: fixed;
     inset: 0;

@@ -51,6 +51,43 @@ const click = async (el: HTMLElement) => {
 const pointer = (type: string, el: Element, init: MouseEventInit = {}) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, ...init }));
 
 describe('clicking a rule link', () => {
+  it('keeps keyboard control through a nested rule, Back and Escape', async () => {
+    const nested = { ...RULES[0]!, id: 'glossary-roll', title: 'Roll' };
+    const first = { ...RULES[0]!, html: `<a href="${HREF.replace('glossary-disadvantage', nested.id)}">Roll</a>` };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(json([first, nested]));
+    await click(link);
+    const inner = panel()!.querySelector('a')!;
+    inner.focus();
+    await click(inner);
+    expect(document.activeElement).toBe(panel());
+    const back = panel()!.querySelector<HTMLButtonElement>('.hover-preview__back')!;
+    back.focus();
+    await click(back);
+    expect(document.activeElement).toBe(panel());
+    await act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('lets the reader dismiss a pinned rule with its own button', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(RULES));
+    await click(link);
+    await click(panel()!.querySelector<HTMLElement>('button[aria-label]')!);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('does not open or navigate after a pending click was dismissed', async () => {
+    let respond!: (response: Response) => void;
+    vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise<Response>((resolve) => (respond = resolve)));
+    await click(link);
+    pointer('pointerdown', outside);
+    respond(json(RULES));
+    await flush();
+    expect(panel()).toBeNull();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('follows the link when the rules index fails to load', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'));
     await click(link);

@@ -132,7 +132,15 @@ const marked = new Marked({
     table({ header, rows, title }: Tokens.Table & { title?: Tokens.Strong }) {
       const cell = (c: Tokens.TableCell, tag: 'th' | 'td') => {
         // A one-word cell, such as a die range "9–10", never breaks at its dash.
-        const classes = [c.align && `md-table__cell--${c.align}`, !/\s/.test(c.text.trim()) && 'md-table__cell--nowrap'].filter(Boolean);
+        const text = plain(c.tokens).trim();
+        const single = !/\s/.test(c.text.trim());
+        const classes = [
+          c.align && `md-table__cell--${c.align}`,
+          single && 'md-table__cell--nowrap',
+          // Keep a short quantity with its unit. A sentence needs room to wrap in its own column.
+          !single && (/^\d[\d,.]*\s+\p{L}{1,5}\.?$/u.test(text) || (tag === 'th' && text.length <= 12)) && 'md-table__cell--short',
+          text.length >= 60 && /\s/.test(text) && 'md-table__cell--prose',
+        ].filter(Boolean);
         const die = tag === 'th' ? dieOf(plain(c.tokens)) : undefined;
         const inline = this.parser.parseInline(c.tokens);
         const content = die ? renderToString(dieNode({ die, label: die.toUpperCase() })) : currentTableDice ? withDice(inline) : inline;

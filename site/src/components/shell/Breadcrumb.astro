@@ -3,6 +3,7 @@
 // its items in an ordered list, each but the last a link; the last is the current page. A drawn `/`
 // sits between them, hidden from assistive technology. It reads in muted Alegreya Sans, links too.
 // A page that rewrites its list at run time builds each item with `syncBreadcrumb` (breadcrumb-list.ts).
+import ChevronLeft from '#site/icons/ChevronLeft.tsx';
 import type { Crumb } from '#site/lib/shell/breadcrumb.ts';
 import { url } from '#site/lib/url.ts';
 
@@ -16,8 +17,10 @@ const { trail } = Astro.props;
   <ol class="breadcrumb__list">
     {trail.map((crumb, i) => (
       <li class="breadcrumb__item">
-        {i > 0 && <span class="breadcrumb__separator" aria-hidden="true">/</span>}
-        {crumb.path !== undefined ? <a href={url(crumb.path)}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+        {crumb.path !== undefined ? (
+          <a href={url(crumb.path)}>{i === trail.length - 2 && <ChevronLeft class="breadcrumb__back" />}{crumb.label}</a>
+        ) : <span aria-current="page">{crumb.label}</span>}
+        {i < trail.length - 1 && <span class="breadcrumb__separator" aria-hidden="true">/</span>}
       </li>
     ))}
   </ol>
@@ -34,6 +37,7 @@ const { trail } = Astro.props;
 
     .breadcrumb__list {
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
       gap: var(--space-3xs) var(--space-2xs);
       margin: 0;
@@ -42,13 +46,30 @@ const { trail } = Astro.props;
     }
 
     .breadcrumb__item {
+      display: flex;
+      align-items: center;
       min-inline-size: 0;
       overflow-wrap: anywhere;
     }
 
+    .breadcrumb__item > a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--size-button-small);
+    }
+
+    .breadcrumb .breadcrumb__back {
+      display: none;
+    }
+
+    .detail-nav .breadcrumb .breadcrumb__back {
+      display: var(--detail-nav-back-display);
+      margin-inline-end: var(--space-3xs);
+    }
+
     /* Hidden from assistive technology, which reads the list as a list. */
     .breadcrumb__separator {
-      margin-inline-end: var(--space-2xs);
+      margin-inline-start: var(--space-2xs);
       color: var(--breadcrumb-separator-color);
     }
 
