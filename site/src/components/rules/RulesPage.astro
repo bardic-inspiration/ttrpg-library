@@ -178,7 +178,7 @@ const showGuide = guide.length > 1 || (guide.length === 1 && guide[0]!.label !==
     /* Keep the following chapter out of the first viewport while a list hydrates.
        Without scripting the static sections already occupy their own space. */
     @media (scripting: enabled) {
-      .rules-list-page > :global(astro-island:not(:has(> .preview-list))::before) {
+      .rules-list-page > :global(.rules-list-block > astro-island:not(:has(> .preview-list))::before) {
         content: '';
         display: block;
         block-size: 100svb;

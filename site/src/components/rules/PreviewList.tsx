@@ -8,7 +8,6 @@ import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import SearchField from '../shared/SearchField.tsx';
 import Sheet from '../shared/Sheet.tsx';
-import { sectionId } from '#site/lib/entries/accordion.ts';
 import { hashId } from '#site/lib/detail/hash-target.ts';
 import { fold } from '#lib/text.ts';
 import { bracketed } from '#site/lib/rules/name-tag.ts';
@@ -314,7 +313,7 @@ export default function PreviewList({ items, config, base, sourceLabel, modal: m
     <div ref={rootRef} class="preview-list" data-type={config.type} data-preview={!modal && !shut ? 'pane' : undefined}>
       <Sheet as="section" class="preview-list__sheet" label={`${config.nouns} list`}>
         {config.heading && (
-          <header class="preview-list__heading" id={collapsible ? sectionId(config.heading.title) : undefined} data-shut={shut || undefined}>
+          <header class="preview-list__heading" data-shut={shut || undefined}>
             <h2 class="preview-list__title">
               {collapsible ? (
                 <DisclosureButton class="preview-list__toggle" controls={`${prefix}toolbar`} open={listOpen} onToggle={setListOpen} label={config.heading.title} />

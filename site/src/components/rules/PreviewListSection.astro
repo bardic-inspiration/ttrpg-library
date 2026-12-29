@@ -2,6 +2,8 @@
 // A primitives block, or a group block with the list view, shown as a selectable list with a preview
 // (docs/site/rules.md#rules-pages "List view"): the page's weapons, weapon masteries, glossary terms, or
 // conditions. Without JavaScript the block's members stand as the page's ordinary sections.
+import { anchorId, ruleKey } from '#lib/rules.ts';
+import { sectionId } from '#site/lib/entries/accordion.ts';
 import { entrySource } from '#site/lib/shell/sidebar-load.ts';
 import type { Registry } from '#site/lib/gallery/config.ts';
 import { rulesetPublishers, type RulesContext } from '#site/lib/rules/data.ts';
@@ -23,12 +25,36 @@ const { ctx, block, collapsible } = Astro.props;
 const items = listBlockItems(ctx, block);
 const type = listBlockType(block);
 const config = listBlockConfig(ctx, block);
+// The page flattens a whole group tree into one list. Keep its published group links
+// and the page guide's section link at the list entrance, even before hydration.
+const section = collapsible && config.heading ? sectionId(config.heading.title) : undefined;
+const tree = ctx.data.groups.get(type);
+const groups = block.kind === 'group' && tree
+  ? [...tree.descendants(block.group.slice(type.length + 1))].filter((id) => !tree.byId.get(id)?.union)
+  : [];
 const sourceLabel =
   entrySource(registry as unknown as Registry, { ruleset: ctx.data.ruleset, type, author: 'publisher' })?.name ?? rulesetPublishers()[ctx.data.ruleset] ?? '';
 ---
-<PreviewList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} accordion={collapsible} />
-<noscript>
-  {listBlockMembers(ctx, block).map(({ primitive, cross }) =>
-    cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
-  )}
-</noscript>
+<div class="rules-list-block" id={section}>
+  {groups.map((id) => <span class="rules-list-anchor" id={anchorId(ruleKey({ type, id }))} />)}
+  <PreviewList client:load items={items} config={config} base={url()} sourceLabel={sourceLabel} accordion={collapsible} />
+  <noscript>
+    {listBlockMembers(ctx, block).map(({ primitive, cross }) =>
+      cross ? <CrossListed ctx={ctx} primitive={primitive} level={2} /> : <PrimitiveSection ctx={ctx} primitive={primitive} level={2} />,
+    )}
+  </noscript>
+</div>
+
+<style>
+  @layer components {
+    .rules-list-block {
+      min-inline-size: 0;
+      position: relative;
+    }
+
+    .rules-list-anchor {
+      position: absolute;
+      inset-block-start: 0;
+    }
+  }
+</style>

@@ -115,7 +115,10 @@ Headings nested under a section's title read smaller than it. A primitives
 block's `title` and `text` head its list inside the list's sheet.
 
 A list page with `"collapsible": true` (Weapons, Tools, Adventuring Gear) opens with a Contents box of its
-titled sections, and each closes under its title, open at first.
+titled sections, and each closes under its title, open at first. The section
+links are present before the list loads. Where one list combines a group and
+its subgroups, their equipment links all lead to the start of that list.
+Links to individual items still select the matching row.
 
 A rules page with `"layout": "list"` (Weapons, Tools, Adventuring Gear, Conditions,
 Glossary) renders its primitives block, or a group block with `"view": "list"`
