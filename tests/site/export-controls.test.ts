@@ -63,6 +63,9 @@ describe('the export report (docs/export.md#controls)', () => {
     const names = new Map([['creature/cinder-hound', 'Cinder Hound']]);
     const html = renderToString(h(ExportReport, { report: { downloaded: true, skipped }, names }));
     expect(html).toMatch(/^<details class="export-report"><summary class="disclosure"><span class="chevron" aria-hidden="true"><\/span>What didn't carry over<\/summary>/);
+    const region = html.match(/<div [^>]*role="region"[^>]*>/)?.[0];
+    expect(region).toMatch(/tabindex="0"/i);
+    expect(region).toMatch(/aria-label="[^"]+"/);
     expect(html).toContain('<span class="export-report__entry">Cinder Hound</span>');
     expect(html).toContain('<span class="export-report__entry">feat/grappler</span>');
     expect(html).toContain('<code>stats.traits[0].text</code> The link to Fire became plain text.');
