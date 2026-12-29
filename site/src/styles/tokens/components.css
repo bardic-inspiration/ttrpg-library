@@ -196,7 +196,7 @@
     --detail-collect-compact: 8rem;
     --detail-pager-width: auto;
     --detail-pager-gap: var(--space-2xs);
-    --detail-pager-wrap: nowrap;
+    --detail-source-pager-limit: none;
     --detail-pager-max-width: var(--size-pager-max);
     --detail-pager-height: var(--size-touch);
     --detail-column-gap: var(--size-detail-column-gap);
@@ -1107,7 +1107,7 @@
       --detail-pager-min-width: 0;
       --detail-pager-width: min(62%, 2 * var(--detail-pager-max-width) + var(--size-slider-min-width));
       --detail-pager-gap: var(--space-xs);
-      --detail-pager-wrap: normal;
+      --detail-source-pager-limit: 46%;
       --detail-pager-height: var(--size-button-small);
       --slider-hit-height: var(--size-5);
       --class-progression-panel-min: 16rem;

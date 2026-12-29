@@ -19,9 +19,15 @@
     min-inline-size: 0;
   }
 
-  .detail-nav .breadcrumb__list {
-    align-items: center;
-    flex-wrap: nowrap;
+  /* Wrap at a crumb boundary before a long source trail can cover the pager.
+     Only the current page gives up its name to an ellipsis. */
+  .detail-nav .breadcrumb__item:last-child {
+    flex: 1 1 0;
+    min-inline-size: min(100%, var(--size-touch));
+  }
+
+  .detail-nav:has(.breadcrumb__item:nth-child(4)) .entry-pager {
+    max-inline-size: var(--detail-source-pager-limit);
   }
 
   .detail-nav .breadcrumb__item:not(:last-child) {
@@ -112,10 +118,10 @@
     align-items: center;
     justify-content: center;
     min-block-size: var(--detail-pager-height);
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
+    min-inline-size: var(--detail-pager-min-width);
+    gap: var(--space-3xs);
     text-align: center;
-    white-space: var(--detail-pager-wrap);
+    white-space: nowrap;
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
   }

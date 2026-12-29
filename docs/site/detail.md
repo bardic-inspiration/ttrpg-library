@@ -230,7 +230,9 @@ their navigation near the top even without JavaScript.
     5.2, Dragon" or "2 of 73 creatures in Bardic's Compendium of Test
     Fixtures". The only entry of its type has no pager. Below `40rem` the names
     and what narrowed the set are left out, and the breadcrumb is a link back to the
-    type's list.
+    type's list. A long source trail can wrap between links within its part
+    of the row. The current title and the pager's filter or source label
+    shorten first, keeping the linked crumbs and the position readable.
   - **Outside the set:** when the entry isn't in the type's current filters,
     a line in the pager's place reads "Not in your current filters
     (<the filters>)" in italic with a small secondary **Reset filters** button.
