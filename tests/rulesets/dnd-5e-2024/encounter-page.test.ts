@@ -130,6 +130,18 @@ describe('the boss fight, a fixed roster in a zone of a dungeon map', async () =
     expect(textOf(section(await render(changed, 'print'), 'roster'))).toContain('2 × Goblin Warren-King');
   });
 
+  it('points repeated roster cards to distinct headings while keeping the first anchor stable', async () => {
+    const changed = structuredClone(court);
+    const { parts } = changed.entry.stats as { parts: Part[] };
+    parts.push(structuredClone(parts.find((part) => part.part === 'roster')!));
+    const body = await render(changed);
+    const names = [...body.matchAll(/<article class="card linked-card" data-type="creature" aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+    expect(names).toHaveLength(4);
+    expect(new Set(names).size).toBe(4);
+    expect(names[0]).toBe('card-creature-goblin-warren-king-name');
+    for (const name of names) expect(body.split(`id="${name}"`)).toHaveLength(2);
+  });
+
   it('omits a matching stage number only alongside its marker and keeps titles intact on paper', async () => {
     const changed = structuredClone(court);
     const { parts } = changed.entry.stats as { parts: Part[] };

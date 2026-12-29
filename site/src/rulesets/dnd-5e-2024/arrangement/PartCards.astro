@@ -21,11 +21,13 @@ interface Props {
 const { part, context, roster = [] } = Astro.props;
 const cards = partCards(part, context).flatMap((view) => context.shown.get(view.entry) ?? []);
 const gallery = context.libraryCards && cards.length > 0 ? partGallery(cards, context) : undefined;
-if (gallery && roster.length > 0) {
-  gallery.cards = gallery.cards.map((card, index) => ({
-    ...card,
-    referenceLines: roster.filter((view) => view.entry === entryKey(cards[index]!.entry)).map((view) => renderInlineMarkdown(view.line, context.refs)),
-  }));
+if (gallery && (roster.length > 0 || context.repeatedCards)) {
+  gallery.cards = gallery.cards.map((card, index) => {
+    const key = entryKey(cards[index]!.entry);
+    const nameId = context.repeatedCards?.get(key);
+    const referenceLines = roster.filter((view) => view.entry === key).map((view) => renderInlineMarkdown(view.line, context.refs));
+    return { ...card, ...(nameId && { nameId }), ...(referenceLines.length > 0 && { referenceLines }) };
+  });
 }
 ---
 {gallery && context.libraryCards ? (

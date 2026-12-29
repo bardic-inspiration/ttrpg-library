@@ -17,8 +17,8 @@ import { collect } from '#site/lib/collection/view.ts';
 import type { EntryCardData } from '#site/lib/gallery/entry-card.ts';
 import './card.css';
 
-/** An arrangement can put its linked reference lines (rendered inline Markdown) above their card. */
-type GalleryItem = EntryCardData & { referenceLines?: string[] };
+/** Repeated cards can have their own title ids and linked reference lines (rendered inline Markdown). */
+type GalleryItem = EntryCardData & { nameId?: string; referenceLines?: string[] };
 
 export interface CardGalleryProps {
   layout?: 'grid' | 'carousel';
