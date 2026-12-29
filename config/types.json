@@ -230,7 +230,7 @@
         "plural": "Encounters",
         "spine": { "width": "m" },
         "template": "encounter-page",
-        "textDirectives": { "allow": ["timeline", "callout", "rules-list"], "lists": ["dm-guide"] },
+        "textDirectives": { "allow": ["timeline", "callout", "preview-list"], "lists": ["dm-guide"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/encounter.md",
         "facets": [
           { "path": "derived.xp", "label": "XP", "kind": "range" },
@@ -370,7 +370,7 @@
         "plural": "Modules",
         "spine": { "width": "xl" },
         "template": "module-page",
-        "textDirectives": { "allow": ["timeline", "callout", "rules-list"], "lists": ["dm-guide"] },
+        "textDirectives": { "allow": ["timeline", "callout", "preview-list"], "lists": ["dm-guide"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/module.md",
         "facets": [
           { "path": "stats.length", "label": "Length", "kind": "enum", "vocabulary": "moduleLength", "order": ["one-shot", "delve", "multi-session"], "cardOnly": true },
@@ -482,7 +482,7 @@
         "plural": "Variant Rules",
         "spine": { "width": "m" },
         "template": "variant-rule-page",
-        "textDirectives": { "allow": ["timeline", "callout", "rules-list"] },
+        "textDirectives": { "allow": ["timeline", "callout", "preview-list"] },
         "guideline": "rulesets/dnd-5e-2024/guidelines/variant-rule.md",
         "facets": [
           {

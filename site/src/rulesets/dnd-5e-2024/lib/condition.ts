@@ -5,7 +5,7 @@ import type { Primitive } from '#lib/rules.ts';
 import type { ConditionStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { renderMarkdown, runIn, type TextRefs } from '#site/lib/entries/markdown.ts';
 import type { RulesContext } from '#site/lib/rules/data.ts';
-import type { RulesListBucket, RulesListEntry, RulesListItem } from '#site/lib/rules/list.ts';
+import type { PreviewListBucket, PreviewListEntry, PreviewListItem } from '#site/lib/rules/list.ts';
 import { nounFor, pluralOf, sayText, titleCase } from './wording.ts';
 
 /** "While you have the Poisoned condition, you experience the following effect." */
@@ -36,7 +36,7 @@ export function conditionIncludes(stats: ConditionStats): string[] {
 }
 
 export interface ConditionCausedBy {
-  buckets: RulesListBucket[];
+  buckets: PreviewListBucket[];
   total: number;
   totalLabel: string;
   immuneCreatureCount: number;
@@ -85,7 +85,7 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
   const links = ctx.links.get(`condition/${id}`)?.refBy ?? [];
   const immuneCreatures = new Set<string>();
   const seen = new Set<string>();
-  const grouped = new Map<string, { meta: BucketMeta; entries: RulesListEntry[] }>();
+  const grouped = new Map<string, { meta: BucketMeta; entries: PreviewListEntry[] }>();
 
   for (const link of links) {
     if (link.path.startsWith('stats.immunities.conditions')) {
@@ -112,7 +112,7 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
     });
   }
 
-  const buckets: RulesListBucket[] = [...grouped.values()]
+  const buckets: PreviewListBucket[] = [...grouped.values()]
     .sort((a, b) => a.meta.order - b.meta.order || a.meta.label.localeCompare(b.meta.label))
     .map(({ meta, entries }) => ({
       label: meta.label,
@@ -146,7 +146,7 @@ export function conditionCausedBy(id: string, ctx: Pick<RulesContext, 'data' | '
 export const conditionNoCausedBy = (): string => sayText('condition.noCausedBy');
 
 /** A condition's "Caused by" group in the list's preview: its buckets, total, and the link to its immune creatures. */
-const causedByGroup = (causedBy: ConditionCausedBy): NonNullable<RulesListItem['related']> => ({
+const causedByGroup = (causedBy: ConditionCausedBy): NonNullable<PreviewListItem['related']> => ({
   title: 'Caused by',
   totalLabel: causedBy.totalLabel,
   emptyLabel: conditionNoCausedBy(),
@@ -155,7 +155,7 @@ const causedByGroup = (causedBy: ConditionCausedBy): NonNullable<RulesListItem['
 });
 
 /** Builds the list and preview items for every condition primitive on the Conditions page. */
-export function conditionListItems(ctx: RulesContext, primitives: Primitive[]): RulesListItem[] {
+export function conditionListItems(ctx: RulesContext, primitives: Primitive[]): PreviewListItem[] {
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   return primitives.map((primitive) => {
     const stats = primitive.stats as unknown as ConditionStats;

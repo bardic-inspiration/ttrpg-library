@@ -8,13 +8,13 @@
 // fallbacks in print and capture (`refs.plain`), and with `lists`, a list of two or more items
 // is a dot timeline (docs/content-model.md#directives). Without either, the output is the markdown alone.
 // With `embedded`, the text sits in an embedded template (a preview fragment or a card), so a
-// `:::rules-list` is its table: a list there would open its own preview inside the one it sits in.
+// `:::preview-list` is its table: a list there would open its own preview inside the one it sits in.
 import { Lexer, type Tokens } from 'marked';
 import { listTimelines, splitDirectives, type Segment } from '#lib/directives/parse.ts';
 import { escapeMarkdown, renderMarkdown, runIn, type TextRefs } from '#site/lib/entries/markdown.ts';
-import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
+import { previewListConfig, tableListItems, type PreviewListItem } from '#site/lib/rules/list.ts';
 import { url } from '#site/lib/url.ts';
-import RulesList from '#site/components/rules/RulesList.tsx';
+import PreviewList from '#site/components/rules/PreviewList.tsx';
 import Callout from '#site/components/shared/Callout.tsx';
 import RulesTextBody from './RulesTextBody.tsx';
 import './parts.css';
@@ -32,7 +32,7 @@ interface Props {
   lists?: boolean;
   /** Draw dice icons inside pipe-table cells, leaving body prose as plain text. */
   tableDice?: boolean;
-  /** The text sits in an embedded template, so a `:::rules-list` renders as its table. */
+  /** The text sits in an embedded template, so a `:::preview-list` renders as its table. */
   embedded?: boolean;
 }
 
@@ -44,7 +44,7 @@ type View =
   | { kind: 'html'; html: string }
   | { kind: 'timeline'; numbers: boolean; items: string[] }
   | { kind: 'callout'; title: string | undefined; html: string }
-  | { kind: 'rules-list'; items: RulesListItem[]; noun: string; html: string };
+  | { kind: 'preview-list'; items: PreviewListItem[]; noun: string; html: string };
 
 const views: View[] = [];
 if (directives || lists) {
@@ -62,11 +62,11 @@ if (directives || lists) {
         const list = new Lexer().lex(segment.body).find((t): t is Tokens.List => t.type === 'list');
         views.push({ kind: 'timeline', numbers, items: (list?.items ?? []).map((item) => renderMarkdown(item.text, refs, { tableDice })) });
       }
-    } else if (segment.name === 'rules-list') {
+    } else if (segment.name === 'preview-list') {
       const noun = typeof segment.options.noun === 'string' ? segment.options.noun : 'item';
       const html = renderMarkdown(segment.body, refs, { tableDice });
       if (plain || embedded) views.push({ kind: 'html', html });
-      else views.push({ kind: 'rules-list', items: tableListItems(segment.body, refs ?? { names: new Map(), ruleset: '' }), noun, html });
+      else views.push({ kind: 'preview-list', items: tableListItems(segment.body, refs ?? { names: new Map(), ruleset: '' }), noun, html });
     } else if (segment.name === 'callout') {
       const title = typeof segment.options.title === 'string' ? segment.options.title : undefined;
       if (plain) {
@@ -90,9 +90,9 @@ if (directives || lists) {
             </TimelineItem>
           ))}
         </Timeline>
-      ) : view.kind === 'rules-list' ? (
+      ) : view.kind === 'preview-list' ? (
         <>
-          <RulesList client:load items={view.items} config={rulesListConfig(view.noun, false, undefined, view.noun)} base={url()} sourceLabel="" />
+          <PreviewList client:load items={view.items} config={previewListConfig(view.noun, false, undefined, view.noun)} base={url()} sourceLabel="" />
           <noscript><Fragment set:html={view.html} /></noscript>
         </>
       ) : (

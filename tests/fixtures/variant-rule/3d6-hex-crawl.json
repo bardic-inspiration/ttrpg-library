@@ -31,7 +31,7 @@
         "id": "terrain-dcs",
         "title": "Terrain Navigation and Supply",
         "kind": "options",
-        "text": "Use the Terrain Difficulty list below when setting the navigation DC and foraging threshold for each hex.\n\n:::rules-list noun=\"terrain\"\n| Terrain | Navigation DC | Foraging DC | Watch Distance |\n|---|---|---|---|\n| Road or Open Plain | 10 | 10 | 2 hexes |\n| Forest or Hills | 14 | 12 | 1 hex |\n| Swamp or High Peaks | 17 | 16 | 1 hex (slow) |\n:::"
+        "text": "Use the Terrain Difficulty list below when setting the navigation DC and foraging threshold for each hex.\n\n:::preview-list noun=\"terrain\"\n| Terrain | Navigation DC | Foraging DC | Watch Distance |\n|---|---|---|---|\n| Road or Open Plain | 10 | 10 | 2 hexes |\n| Forest or Hills | 14 | 12 | 1 hex |\n| Swamp or High Peaks | 17 | 16 | 1 hex (slow) |\n:::"
       }
     ]
   },

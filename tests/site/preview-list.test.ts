@@ -2,13 +2,14 @@
 // Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"), on
 // conditions, weapon masteries, and glossary terms:
 // search folding, selection, keyboard navigation, Includes chip switching, hash sync on load and
-// hashchange, desktop pane vs < 69rem modal bottom drawer, Caused by disclosures, and Escape/Close
-// focus restoration.
+// hashchange, the pane beside a list with room for it vs the modal dialog over one without, Caused by
+// disclosures, and Escape/Close focus restoration.
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import RulesList from '#site/components/rules/RulesList.tsx';
-import { rulesListConfig, tableListItems, type RulesListItem } from '#site/lib/rules/list.ts';
+import PreviewList, { PANE_MIN_REM } from '#site/components/rules/PreviewList.tsx';
+import { PANE_QUERY } from '#site/components/shared/PreviewShell.tsx';
+import { previewListConfig, tableListItems, type PreviewListItem } from '#site/lib/rules/list.ts';
 
 const legacy = [
   {
@@ -110,7 +111,7 @@ const legacy = [
   },
 ];
 
-const conditions: RulesListItem[] = legacy.map((c) => ({
+const conditions: PreviewListItem[] = legacy.map((c) => ({
   id: c.id,
   name: c.name,
   count: c.effectCount,
@@ -126,7 +127,7 @@ const conditions: RulesListItem[] = legacy.map((c) => ({
     ...(c.causedBy.immuneUrl && { link: { url: c.causedBy.immuneUrl, label: c.causedBy.immuneLabel! } }),
   },
 }));
-const config = rulesListConfig('condition', false);
+const config = previewListConfig('condition', false);
 
 let root: HTMLElement;
 beforeEach(() => {
@@ -140,15 +141,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const mount = async (modal = false, list: RulesListItem[] = conditions) => {
+const mount = async (modal = false, list: PreviewListItem[] = conditions) => {
   await act(() => {
-    render(h(RulesList, { items: list, config, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal }), root);
+    render(h(PreviewList, { items: list, config, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal }), root);
   });
 };
 
-const rows = () => [...root.querySelectorAll<HTMLLIElement>('.rules-list__row')];
+const rows = () => [...root.querySelectorAll<HTMLLIElement>('.preview-list__row')];
 const row = (id: string) => root.querySelector<HTMLLIElement>(`#condition-${id}`)!;
-const rowBtn = (id: string) => row(id).querySelector<HTMLButtonElement>('.rules-list__pick')!;
+const rowBtn = (id: string) => row(id).querySelector<HTMLButtonElement>('.preview-list__pick')!;
 const pane = () => root.querySelector<HTMLElement>('.preview-pane');
 const paneName = () => pane()?.querySelector('.panel-head__title')?.textContent;
 const searchInput = () => root.querySelector<HTMLInputElement>('#condition-find')!;
@@ -169,24 +170,24 @@ const input = (el: HTMLInputElement, value: string) =>
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-describe('RulesList', () => {
+describe('PreviewList', () => {
   it('in accordion mode closes the list under its heading and opens again', async () => {
     await act(() => {
       render(
-        h(RulesList, { items: conditions, config: { ...config, heading: { title: 'Conditions', html: '<p>Intro</p>' } }, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false, accordion: true }),
+        h(PreviewList, { items: conditions, config: { ...config, heading: { title: 'Conditions', html: '<p>Intro</p>' } }, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false, accordion: true }),
         root,
       );
     });
-    const toggle = () => root.querySelector<HTMLButtonElement>('.rules-list__heading button[aria-expanded]')!;
+    const toggle = () => root.querySelector<HTMLButtonElement>('.preview-list__heading button[aria-expanded]')!;
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(rows()).toHaveLength(4);
     await click(toggle());
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
-    expect(root.querySelector<HTMLElement>('.rules-list__toolbar')!.hidden).toBe(true);
-    expect(root.querySelector<HTMLElement>('.rules-list__body')!.hidden).toBe(true);
-    expect(root.querySelector('.rules-list__heading .rules-text')).toBeNull();
+    expect(root.querySelector<HTMLElement>('.preview-list__toolbar')!.hidden).toBe(true);
+    expect(root.querySelector<HTMLElement>('.preview-list__body')!.hidden).toBe(true);
+    expect(root.querySelector('.preview-list__heading .rules-text')).toBeNull();
     await click(toggle());
-    expect(root.querySelector<HTMLElement>('.rules-list__toolbar')!.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('.preview-list__toolbar')!.hidden).toBe(false);
   });
 
   it('filters by condition name and effect headings using accent/case folding', async () => {
@@ -204,8 +205,8 @@ describe('RulesList', () => {
     // Empty state + clear button
     await input(searchInput(), 'nonexistent');
     expect(rows()).toHaveLength(0);
-    expect(root.querySelector('.rules-list__empty-text')?.textContent).toContain('No conditions match');
-    await click(root.querySelector<HTMLButtonElement>('.rules-list__empty button')!);
+    expect(root.querySelector('.preview-list__empty-text')?.textContent).toContain('No conditions match');
+    await click(root.querySelector<HTMLButtonElement>('.preview-list__empty button')!);
     expect(rows()).toHaveLength(4);
   });
 
@@ -225,7 +226,7 @@ describe('RulesList', () => {
 
   it('supports roving tabIndex and keyboard navigation (ArrowDown, ArrowUp, Enter, Space, Escape)', async () => {
     await mount(false);
-    expect(rows().map((r) => r.querySelector<HTMLButtonElement>('.rules-list__pick')!.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(rows().map((r) => r.querySelector<HTMLButtonElement>('.preview-list__pick')!.tabIndex)).toEqual([0, -1, -1, -1]);
 
     rowBtn('blinded').focus();
     await key(rowBtn('blinded'), 'ArrowDown');
@@ -241,14 +242,39 @@ describe('RulesList', () => {
     expect(document.activeElement).toBe(rowBtn('incapacitated'));
     expect(paneName()).toBe('Incapacitated');
 
-    // Escape closes desktop pane and keeps focus on the row
+    // The pane stays: nothing closes it, so the list beside it keeps its size.
     await key(rowBtn('incapacitated'), 'Escape');
-    expect(pane()).toBeNull();
-    expect(document.activeElement).toBe(rowBtn('incapacitated'));
-
-    // Enter re-opens preview
-    await key(rowBtn('incapacitated'), 'Enter');
     expect(paneName()).toBe('Incapacitated');
+    expect(document.activeElement).toBe(rowBtn('incapacitated'));
+  });
+
+  it('keeps a preview open beside the list, with no Close button', async () => {
+    await mount(false);
+    const list = root.querySelector<HTMLElement>('.preview-list')!;
+    expect(list.getAttribute('data-preview')).toBe('pane');
+    expect(pane()!.querySelector('.panel-head__close')).toBeNull();
+    expect(pane()!.querySelector('.preview-pane__foot')!.textContent).toBe('SRD 5.2');
+    await key(pane()!, 'Escape');
+    expect(paneName()).toBe('Blinded');
+
+    // A search that matches nothing leaves the pane, and the list's column, as they were.
+    await input(searchInput(), 'zzz');
+    expect(rows()).toHaveLength(0);
+    expect(list.getAttribute('data-preview')).toBe('pane');
+    expect(paneName()).toBe('Blinded');
+  });
+
+  it('in accordion mode puts the pane away with the list', async () => {
+    await act(() => {
+      render(
+        h(PreviewList, { items: conditions, config: { ...config, heading: { title: 'Conditions', html: '' } }, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false, accordion: true }),
+        root,
+      );
+    });
+    const list = root.querySelector<HTMLElement>('.preview-list')!;
+    await click(root.querySelector<HTMLButtonElement>('.preview-list__heading button[aria-expanded]')!);
+    expect(pane()).toBeNull();
+    expect(list.getAttribute('data-preview')).toBeNull();
   });
 
   it('switches selection and updates hash when clicking Includes chips in rows or preview pane', async () => {
@@ -257,7 +283,7 @@ describe('RulesList', () => {
     expect(rows().map((r) => r.id.replace('condition-', ''))).toEqual(['petrified']);
 
     // Clicking the Includes chip in Petrified's row clears search so Incapacitated is visible and selected
-    const rowChip = row('petrified').querySelector<HTMLButtonElement>('.rules-list__chip')!;
+    const rowChip = row('petrified').querySelector<HTMLButtonElement>('.preview-list__chip')!;
     await click(rowChip);
     expect(searchInput().value).toBe('');
     expect(paneName()).toBe('Incapacitated');
@@ -266,7 +292,7 @@ describe('RulesList', () => {
     // Clicking Includes chip inside the preview pane switches selection too
     await click(rowBtn('stunned'));
     expect(paneName()).toBe('Stunned');
-    const paneChip = pane()!.querySelector<HTMLButtonElement>('.rules-list__chip')!;
+    const paneChip = pane()!.querySelector<HTMLButtonElement>('.preview-list__chip')!;
     await click(paneChip);
     expect(paneName()).toBe('Incapacitated');
     expect(window.location.hash).toBe('#condition-incapacitated');
@@ -328,9 +354,9 @@ describe('RulesList', () => {
     expect(scrollSpy).toHaveBeenCalled();
   });
 
-  it('uses modal bottom Drawer below 69rem, opens on hash/click, and restores focus on Escape and Close', async () => {
+  it('opens a modal dialog over a list with no room for a pane, on hash or click, and restores focus on Escape and Close', async () => {
     await mount(true);
-    // Initially closed on mobile without a hash
+    // Closed at first, with no hash
     expect(pane()).toBeNull();
 
     // Click opens modal bottom Drawer
@@ -354,7 +380,7 @@ describe('RulesList', () => {
     expect(pane()).toBeNull();
     expect(document.activeElement).toBe(rowBtn('petrified'));
 
-    // hashchange on mobile opens the modal Drawer
+    // hashchange opens the dialog
     await act(() => {
       window.history.replaceState(null, '', '/dnd-5e-2024/rules/conditions/#condition-stunned');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -364,23 +390,59 @@ describe('RulesList', () => {
   });
 });
 
-const terms: RulesListItem[] = [
+describe('PreviewList in a narrow column of a wide page', () => {
+  it('opens the preview as a drawer from the right, not a sheet across the page', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: query === PANE_QUERY, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+    await mount(true);
+    await click(rowBtn('blinded'));
+    expect(pane()!.tagName).toBe('DIALOG');
+    expect(pane()!.classList.contains('dialog--right')).toBe(true);
+  });
+});
+
+describe('PreviewList by its own width', () => {
+  const sized = async (width: number) => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width, height: 0, top: 0, left: 0, right: width, bottom: 0, x: 0, y: 0, toJSON: () => ({}) });
+    await act(() => {
+      render(h(PreviewList, { items: conditions, config, base: '/ttrpg-library/', sourceLabel: 'SRD 5.2' }), root);
+    });
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sets the preview beside a list wide enough for both', async () => {
+    await sized(PANE_MIN_REM * 16);
+    expect(pane()!.tagName).toBe('SECTION');
+    expect(paneName()).toBe('Blinded');
+  });
+
+  it('leaves a narrower list its full width, and opens the preview over it on a click', async () => {
+    await sized(PANE_MIN_REM * 16 - 1);
+    expect(pane()).toBeNull();
+    expect(root.querySelector('.preview-list')!.getAttribute('data-preview')).toBeNull();
+    await click(rowBtn('petrified'));
+    expect(pane()!.tagName).toBe('DIALOG');
+    expect(paneName()).toBe('Petrified');
+  });
+});
+
+const terms: PreviewListItem[] = [
   { id: 'action', name: 'Action', tag: 'Action', summary: 'Something you do.', includes: [], bodyHtml: ['<p>An action.</p>'] },
   { id: 'advantage', name: 'Advantage', summary: 'Roll two d20s.', includes: [], bodyHtml: ['<p>Advantage.</p>'] },
   { id: 'cross-condition-blinded', name: 'Blinded', tag: 'Condition', includes: [], bodyHtml: [], href: 'dnd-5e-2024/rules/conditions/#condition-blinded' },
   { id: 'cone', name: 'Cone', tag: 'Area Of Effect', summary: 'A shape.', includes: [], bodyHtml: ['<p>A cone.</p>'] },
 ];
 
-describe('RulesList for terms', () => {
+describe('PreviewList for terms', () => {
   const mountTerms = async (rail: boolean) => {
     await act(() => {
-      render(h(RulesList, { items: terms, config: rulesListConfig('glossary', rail), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+      render(h(PreviewList, { items: terms, config: previewListConfig('glossary', rail), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
   };
 
   it('prints a term’s tag in brackets and opens its text in the preview, with no related group', async () => {
     await mountTerms(false);
-    expect(root.querySelector('#glossary-action .rules-list__name')?.textContent).toBe('Action [Action]');
+    expect(root.querySelector('#glossary-action .preview-list__name')?.textContent).toBe('Action [Action]');
     expect(pane()?.textContent).toContain('An action.');
     expect(pane()?.querySelector('.rules-preview__caused-by')).toBeNull();
     expect(root.querySelector<HTMLInputElement>('input[type=search]')!.placeholder).toBe('Find a term…');
@@ -395,27 +457,27 @@ describe('RulesList for terms', () => {
 
   it('has no rail unless the page asks for one', async () => {
     await mountTerms(false);
-    expect(root.querySelector('.rules-list__rail')).toBeNull();
+    expect(root.querySelector('.preview-list__rail')).toBeNull();
   });
 });
 
 describe('the A–Z rail', () => {
   const mountRail = async () => {
     await act(() => {
-      render(h(RulesList, { items: terms, config: rulesListConfig('glossary', true), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+      render(h(PreviewList, { items: terms, config: previewListConfig('glossary', true), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
   };
 
   it('is a nav on the list, with a medal only for letters that have a term', async () => {
     await mountRail();
-    expect(root.querySelector('nav.rules-list__rail')?.getAttribute('aria-label')).toBe('Jump to letter');
+    expect(root.querySelector('nav.preview-list__rail')?.getAttribute('aria-label')).toBe('Jump to letter');
     // happy-dom lays out nothing, so no medal has a position yet; the letters are what the list holds.
     expect(rows().map((r) => r.getAttribute('data-letter'))).toEqual(['A', 'A', 'B', 'C']);
   });
 
   it('leaves the page where it is on a press, and glides it once the pointer drags', async () => {
     await mountRail();
-    const rail = root.querySelector<HTMLElement>('nav.rules-list__rail')!;
+    const rail = root.querySelector<HTMLElement>('nav.preview-list__rail')!;
     const page = (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
     Object.defineProperty(page, 'scrollHeight', { configurable: true, value: window.innerHeight * 11 });
     const point = (type: string, clientY: number) => act(() => void rail.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: 20, clientY })));
@@ -439,9 +501,9 @@ describe('the A–Z rail', () => {
   });
 });
 
-describe('RulesList heading and a flat related group', () => {
+describe('PreviewList heading and a flat related group', () => {
   const entry = (name: string) => ({ key: `equipment/${name.toLowerCase()}`, name, path: `dnd-5e-2024/equipment/${name.toLowerCase()}/`, type: 'equipment', official: true });
-  const masteries: RulesListItem[] = [
+  const masteries: PreviewListItem[] = [
     {
       id: 'cleave',
       name: 'Cleave',
@@ -454,16 +516,16 @@ describe('RulesList heading and a flat related group', () => {
   it('opens the list sheet with its own heading and sentence, above the search field', async () => {
     const heading = { title: 'Rules Definitions', html: '<p>Here are definitions.</p>' };
     await act(() => {
-      render(h(RulesList, { items: masteries, config: rulesListConfig('mastery-property', false, heading), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+      render(h(PreviewList, { items: masteries, config: previewListConfig('mastery-property', false, heading), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
-    const sheet = root.querySelector('.rules-list__sheet')!;
-    expect(sheet.querySelector('.rules-list__title')?.textContent).toBe('Rules Definitions');
-    expect(sheet.querySelector('.rules-list__heading')?.nextElementSibling?.classList.contains('rules-list__toolbar')).toBe(true);
+    const sheet = root.querySelector('.preview-list__sheet')!;
+    expect(sheet.querySelector('.preview-list__title')?.textContent).toBe('Rules Definitions');
+    expect(sheet.querySelector('.preview-list__heading')?.nextElementSibling?.classList.contains('preview-list__toolbar')).toBe(true);
   });
 
   it('lists a flat group’s entries with no category rows or bars', async () => {
     await act(() => {
-      render(h(RulesList, { items: masteries, config: rulesListConfig('mastery-property', false), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+      render(h(PreviewList, { items: masteries, config: previewListConfig('mastery-property', false), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
     const related = pane()!.querySelector('.rules-preview__caused-by')!;
     expect(related.querySelectorAll('details')).toHaveLength(0);
@@ -471,8 +533,8 @@ describe('RulesList heading and a flat related group', () => {
   });
 });
 
-describe('RulesList rows with markup and rarity-colored entries', () => {
-  const weapons: RulesListItem[] = [
+describe('PreviewList rows with markup and rarity-colored entries', () => {
+  const weapons: PreviewListItem[] = [
     {
       id: 'greatsword',
       name: 'Greatsword',
@@ -492,14 +554,14 @@ describe('RulesList rows with markup and rarity-colored entries', () => {
 
   it('draws a row’s summary as markup', async () => {
     await act(() => {
-      render(h(RulesList, { items: weapons, config: rulesListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+      render(h(PreviewList, { items: weapons, config: previewListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
-    expect(root.querySelectorAll('.rules-list__row .die')).toHaveLength(2);
+    expect(root.querySelectorAll('.preview-list__row .die')).toHaveLength(2);
   });
 
   it('marks a magic item’s row with its rarity and titles the group as configured', async () => {
     await act(() => {
-      render(h(RulesList, { items: weapons, config: rulesListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
+      render(h(PreviewList, { items: weapons, config: previewListConfig('equipment', false, undefined, 'weapon'), base: '/ttrpg-library/', sourceLabel: 'SRD 5.2', modal: false }), root);
     });
     const related = pane()!.querySelector('.rules-preview__caused-by')!;
     expect(related.querySelector('.rules-preview__caused-title')?.textContent).toBe('Magic Greatswords:');

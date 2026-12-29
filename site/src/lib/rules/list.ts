@@ -1,4 +1,4 @@
-// The rules list's items (docs/site/rules.md#rules-pages "List view"): what a list row and its preview
+// A rules page's preview list items (docs/site/rules.md#rules-pages "List view"): what a list row and its preview
 // show for a primitive, by type. A condition has effects and the entries that cause it; a weapon
 // mastery, the weapons that use it; any other text-only primitive (a glossary term), its text.
 
@@ -14,7 +14,7 @@ import { weaponListItems } from '#site/rulesets/dnd-5e-2024/lib/weapon.ts';
 import { article, name, nounFor, phrases, pluralOf, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 
 /** One entry in a preview's related group: a link to an entry or a rule that refers to the item. */
-export interface RulesListEntry {
+export interface PreviewListEntry {
   key: string;
   name: string;
   path: string;
@@ -26,25 +26,25 @@ export interface RulesListEntry {
   sourceName?: string;
 }
 
-export interface RulesListBucket {
+export interface PreviewListBucket {
   label: string;
   type: string;
-  entries: RulesListEntry[];
+  entries: PreviewListEntry[];
 }
 
 /** The preview's related group: "Caused by" a condition, "Used by" a mastery, or none. */
-export interface RulesListRelated {
+export interface PreviewListRelated {
   title: string;
   totalLabel: string;
   emptyLabel: string;
-  buckets: RulesListBucket[];
+  buckets: PreviewListBucket[];
   /** A link after the buckets, such as the creatures immune to a condition. */
   link?: { url: string; label: string };
   /** The entries as one plain list, with no categories or bars: the buckets' entries in name order. */
   flat?: boolean;
 }
 
-export interface RulesListItem {
+export interface PreviewListItem {
   id: string;
   name: string;
   /** A tag in brackets after the name, as the glossary prints it. */
@@ -63,7 +63,7 @@ export interface RulesListItem {
   bodyHtml: string[];
   /** A cross-listed primitive: the row links to its own page, with no preview (`path`, relative to the site base). */
   href?: string;
-  related?: RulesListRelated;
+  related?: PreviewListRelated;
   /** A heading over the first row of a run of rows that share it (a campaign's lore by kind, its characters by role). */
   group?: string;
   /** Markup drawn at the row's right, after its name (a campaign's chapter marks). */
@@ -73,7 +73,7 @@ export interface RulesListItem {
 }
 
 /** A list's settings: its type (items anchor at `<type>-<id>`), what it holds, and whether it has the A–Z rail. */
-export interface RulesListConfig {
+export interface PreviewListConfig {
   type: string;
   /** What it holds, singular and plural ("term", "terms"), and the singular with its article ("a term"). */
   noun: string;
@@ -85,7 +85,7 @@ export interface RulesListConfig {
 }
 
 /** A list's settings for a rules type, its nouns from the phrase book's `rulesType` vocabulary. */
-export function rulesListConfig(type: string, rail: boolean, heading?: RulesListConfig['heading'], nounOverride?: string): RulesListConfig {
+export function previewListConfig(type: string, rail: boolean, heading?: PreviewListConfig['heading'], nounOverride?: string): PreviewListConfig {
   const noun = nounOverride ?? name('rulesType', type);
   return { type, noun, nouns: pluralOf(noun), a: `${article(noun, phrases.articles)} ${noun}`, rail, ...(heading && { heading }) };
 }
@@ -106,13 +106,13 @@ export function firstSentence(text: string, refs: TextRefs): string {
 }
 
 /** A weapon mastery's items: its text, and the weapons that have it, by name. */
-function masteryItems(ctx: RulesContext, primitives: Primitive[], refs: TextRefs): RulesListItem[] {
+function masteryItems(ctx: RulesContext, primitives: Primitive[], refs: TextRefs): PreviewListItem[] {
   const tree = ctx.data.groups.get('equipment');
   const weapons = ctx.data.primitives.filter((p) => p.type === 'equipment' && (p.stats as unknown as EquipmentStats).weapon);
   return primitives.map((primitive) => {
     const text = String(primitive.stats.text ?? '');
     const users = weapons.filter((w) => (w.stats as unknown as EquipmentStats).weapon!.mastery.ref === `mastery-property/${primitive.id}`);
-    const grouped = new Map<string, RulesListEntry[]>();
+    const grouped = new Map<string, PreviewListEntry[]>();
     for (const w of users) {
       const group = (w.stats as unknown as EquipmentStats).group;
       const label = tree?.byId.get(group)?.name ?? group;
@@ -138,7 +138,7 @@ function masteryItems(ctx: RulesContext, primitives: Primitive[], refs: TextRefs
 }
 
 /** A text-only primitive's items: its tag, its first sentence, and its text. */
-function textItems(primitives: Primitive[], refs: TextRefs): RulesListItem[] {
+function textItems(primitives: Primitive[], refs: TextRefs): PreviewListItem[] {
   return primitives.map((primitive) => {
     const text = String(primitive.stats.text ?? '');
     const tag = typeof primitive.stats.tag === 'string' ? tagLabel(primitive.stats.tag) : undefined;
@@ -154,7 +154,7 @@ function textItems(primitives: Primitive[], refs: TextRefs): RulesListItem[] {
 }
 
 /** The items of a rules type's list, in the order of `primitives`. */
-function builtItems(ctx: RulesContext, type: string, primitives: Primitive[]): RulesListItem[] {
+function builtItems(ctx: RulesContext, type: string, primitives: Primitive[]): PreviewListItem[] {
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   if (type === 'condition') return conditionListItems(ctx, primitives);
   if (type === 'mastery-property') return masteryItems(ctx, primitives, refs);
@@ -188,19 +188,19 @@ export function listBlockMembers(ctx: RulesContext, block: ListBlock): { primiti
  * A list block's settings: a primitives block's `title` and `text` head its list, a group's name does,
  * and a group's noun ("Weapon") names what it holds.
  */
-export function listBlockConfig(ctx: RulesContext, block: ListBlock): RulesListConfig {
+export function listBlockConfig(ctx: RulesContext, block: ListBlock): PreviewListConfig {
   const type = listBlockType(block);
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   if (block.kind === 'primitives') {
     const heading = block.title ? { title: block.title, html: block.text ? renderMarkdown(block.text, refs) : '' } : undefined;
-    return rulesListConfig(type, block.rail === 'alpha', heading);
+    return previewListConfig(type, block.rail === 'alpha', heading);
   }
   const group = ctx.data.groups.get(type)?.byId.get(block.group.slice(block.group.indexOf('/') + 1));
-  return rulesListConfig(type, false, group && { title: groupHeading(group), html: '' }, (group?.noun ?? 'item').toLowerCase());
+  return previewListConfig(type, false, group && { title: groupHeading(group), html: '' }, (group?.noun ?? 'item').toLowerCase());
 }
 
 /** The items of a list block, in the order of its members. */
-export function rulesListItems(ctx: RulesContext, block: ListBlock): RulesListItem[] {
+export function listBlockItems(ctx: RulesContext, block: ListBlock): PreviewListItem[] {
   const members = listBlockMembers(ctx, block);
   const own = new Map(builtItems(ctx, listBlockType(block), members.filter((m) => !m.cross).map((m) => m.primitive)).map((item) => [item.id, item]));
   return members.map(({ primitive, cross }) =>
@@ -234,11 +234,11 @@ function itemId(name: string, used: Set<string>): string {
 }
 
 /**
- * The items of a `:::rules-list` directive's pipe table (docs/content-model.md#directives): each row
+ * The items of a `:::preview-list` directive's pipe table (docs/content-model.md#directives): each row
  * is one item. Its first cell is the name, its second cell's first sentence the row's summary, and
  * its preview the other cells, each under its column's header.
  */
-export function tableListItems(body: string, refs: TextRefs): RulesListItem[] {
+export function tableListItems(body: string, refs: TextRefs): PreviewListItem[] {
   const table = new Lexer().lex(body).find((t): t is Tokens.Table => t.type === 'table');
   if (!table) return [];
   const used = new Set<string>();

@@ -19,7 +19,7 @@ import Sheet from '../shared/Sheet.tsx';
 import CrossListed from './CrossListed.astro';
 import RuleSection from './RuleSection.astro';
 import PrimitiveSection from './PrimitiveSection.astro';
-import RulesListSection from './RulesListSection.astro';
+import PreviewListSection from './PreviewListSection.astro';
 import RulesTable from './RulesTable.astro';
 import SearchableList from './SearchableList.astro';
 
@@ -84,7 +84,7 @@ const guide = collapsible ? blocks.flatMap((block) => titleOf(block) ?? []).map(
 
       {runs.map((run) =>
         isListBlock(run[0]!) ? (
-          <RulesListSection ctx={ctx} block={run[0]} collapsible={collapsible} />
+          <PreviewListSection ctx={ctx} block={run[0]} collapsible={collapsible} />
         ) : (
           <Sheet class="rules-page">
             {run.map((block) => {

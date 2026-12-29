@@ -112,7 +112,7 @@ Tag, LevelBadge, Count) for any text inside them:
 - `ClassGlanceStrip`, `ModuleGlanceStrip`, and `CharacterGlanceStrip`, built on Facts `tiles`
 - the spell school seal
 - `Toast` and `Breadcrumb`
-- the rules list A–Z rail
+- the preview list's A–Z rail
 - `DifficultyCalculator`
 - the Sidebar
 - `NextNotice`
@@ -322,7 +322,7 @@ caller styles it.
   with no scroll bar showing. `hash` writes the selected tab's id to the address's hash with
   `replaceState`, and opens the tab a hash names on load and on `hashchange`, with the tabs it sits
   in; a hash naming no tab but starting with a tab's id and a hyphen (an anchor inside its panel, as
-  a `RulesList` row's `#<type>-<id>`) opens that tab. `aliases` maps old hashes to tab ids. `sticky`
+  a `PreviewList` row's `#<type>-<id>`) opens that tab. `aliases` maps old hashes to tab ids. `sticky`
   keeps the bar under the top bar while its panels scroll, and a nested sticky bar under its
   parent's (`--tabs-sticky-offset`). A tab with `hidden` stays out of the bar and out of keyboard
   focus: its panel shows until a tab in the bar is chosen, and choosing the parent tab whose id it
@@ -333,7 +333,7 @@ caller styles it.
 - **ChapterMarks** (`ChapterMarks.astro`, markup from `chapterMarks` in
   `site/src/rulesets/dnd-5e-2024/lib/chapter-marks.ts`). A campaign's chapters as a row of small
   numbered cells, the given ones filled in the accent (`--chapter-mark-*`), read aloud as
-  "Chapters 1, 3"; with none, nothing visible. A `RulesList` row takes the same markup as its
+  "Chapters 1, 3"; with none, nothing visible. A `PreviewList` row takes the same markup as its
   `markHtml`.
 - **Callout** (`Callout.tsx`). `variant` is `note` or `read-aloud`. `note` is
   a tinted inset box (`--callout-bg`) with `--callout-*` padding and radius and
@@ -363,16 +363,17 @@ caller styles it.
 - **Search field** (`SearchField.tsx`, rendered statically from Astro). A
   boxed input with a search icon and a visually hidden `label`, named by `id`.
   Matching goes through `fold()` in `lib/text.ts`, so every list
-  narrows case- and accent-blind. The Library's name search, the rules list's
+  narrows case- and accent-blind. The Library's name search, the preview list's
   search, the filter popovers' Find, the rules page's Find, and the Extensions
   search use it; a form field that submits, with a `name`, is the header's and the
   landing page's search form before its script runs.
 - **Preview shell** (`PreviewShell.tsx`). The responsive preview container
-  shared by the Gallery preview pane (`PreviewPane.tsx`) and the rules
-  list (`RulesList.tsx`). From `69rem` (`PANE_QUERY`), it renders a
-  sticky pane beside the list with a sticky head, scrolling body, and optional
-  foot, closing on Escape; below `69rem`, it renders the shared `Dialog` risen
-  from the bottom as a modal sheet. Its head is a `PanelHead`. It restores focus via `returnFocus` and
+  shared by the Gallery preview pane (`PreviewPane.tsx`) and the preview
+  list (`PreviewList.tsx`). From `69rem` (`PANE_QUERY`), or where its caller's
+  `modal` says, it renders a sticky pane beside the list with a sticky head,
+  scrolling body, and optional foot, closing on Escape when given an `onClose`;
+  otherwise it renders the shared `Dialog` as a modal sheet, risen from the
+  bottom or at its `placement`. Its head is a `PanelHead`. It restores focus via `returnFocus` and
   resets body scroll when `scrollKey` changes.
 - **Floating** (`Floating.tsx`). The one non-modal panel placed against an
   anchor, with `trigger` `click` or `hover`. It sits fixed under its anchor,
@@ -553,7 +554,7 @@ caller styles it.
 - **PanelHead** (`PanelHead.tsx`). The head of every preview and panel:
   an eyebrow in the accent, the title at `--panel-title-size` in the display
   face, an optional subtitle, an actions slot, a ghost Close button, and a slot
-  below for a source band or buttons. The preview pane, the rules list's
+  below for a source band or buttons. The preview pane, the preview list's
   preview, the hover preview, the Recent Searches preview, and the Collection
   use it. `PreviewBody` is the status text and fragment wrapper under it.
 - **Tag** (`Tag.tsx`, rendered statically from Astro). A small uppercase mark in
@@ -584,7 +585,7 @@ caller styles it.
   tail; the end and tail are hidden from assistive technology (the style
   guide shows it).
   `count` shows a plain Count. Filter value chips, the active filters bar, the
-  rules list's Includes chips, Contents box chips, class equipment pills, spell
+  preview list's Includes chips, Contents box chips, class equipment pills, spell
   preview class chips, and a table's casting-time and class pills use it
   ([Landing page](../site/landing.md#landing-page), [Detail page](../site/detail.md#detail-page)).
 - **Toast** (`Toast.astro`, with `showToast(message, options)` in

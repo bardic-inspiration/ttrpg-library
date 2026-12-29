@@ -41,9 +41,9 @@ describe('the 3D6 Hex Crawl tool', () => {
     ]);
   });
 
-  it('reads the five tiers from a table inside its `:::rules-list` directive, without the closing fence', () => {
+  it('reads the five tiers from a table inside its `:::preview-list` directive, without the closing fence', () => {
     const rows = ['Normal', 'Uncommon', 'Rare', 'Very Rare', 'Legendary'].map((tier) => `| ${tier} | — | Found. | Easy |`);
-    const text = [':::rules-list noun="combination"', '| Tier | Odds | Encounter & Rewards | Combat CR |', '|---|---|---|---|', ...rows, ':::'].join('\n');
+    const text = [':::preview-list noun="combination"', '| Tier | Odds | Encounter & Rewards | Combat CR |', '|---|---|---|---|', ...rows, ':::'].join('\n');
     expect(combinationTiers({ sections: [{ id: 'combinations', text }] }).map((t) => t.tier)).toEqual(['Normal', 'Uncommon', 'Rare', 'Very Rare', 'Legendary']);
   });
 

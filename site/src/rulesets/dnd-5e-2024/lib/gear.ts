@@ -7,13 +7,13 @@ import type { EquipmentStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { equipmentLines, variantsTable } from './equipment.ts';
 import { escapeHtml, escapeMarkdown, renderMarkdown, type TextRefs } from '#site/lib/entries/markdown.ts';
 import type { RulesContext } from '#site/lib/rules/data.ts';
-import type { RulesListItem } from '#site/lib/rules/list.ts';
+import type { PreviewListItem } from '#site/lib/rules/list.ts';
 
 /** The labels a row's summary draws from an equipment's lines, in order. */
 const ROW_LABELS = ['Ability', 'Weight', 'Cost'];
 
 /** The list items for equipment that isn't a weapon. */
-export function gearListItems(ctx: RulesContext, primitives: Primitive[]): RulesListItem[] {
+export function gearListItems(ctx: RulesContext, primitives: Primitive[]): PreviewListItem[] {
   const refs: TextRefs = { names: ctx.names, ruleset: ctx.data.ruleset, paths: ctx.paths };
   return primitives.map((primitive) => {
     const stats = primitive.stats as unknown as EquipmentStats;

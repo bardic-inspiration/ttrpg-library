@@ -25,7 +25,7 @@
         "id": "reagents",
         "title": "Reagent Grades",
         "kind": "options",
-        "text": "Harvesters classify wild botanicals and mineral extracts by potency grade.\n\n:::rules-list noun=\"reagent\"\n| Reagent | Harvest DC | Brew Time |\n|---|---|---|\n| Silverleaf | 12 | 4 hours |\n| Embermoss | 15 | 8 hours |\n| Aetherbloom | 18 | 24 hours |\n:::"
+        "text": "Harvesters classify wild botanicals and mineral extracts by potency grade.\n\n:::preview-list noun=\"reagent\"\n| Reagent | Harvest DC | Brew Time |\n|---|---|---|\n| Silverleaf | 12 | 4 hours |\n| Embermoss | 15 | 8 hours |\n| Aetherbloom | 18 | 24 hours |\n:::"
       },
       {
         "id": "mishaps",

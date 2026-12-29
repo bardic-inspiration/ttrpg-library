@@ -118,10 +118,10 @@ titled sections, and each closes under its title, open at first.
 A rules page with `"layout": "list"` (Weapons, Tools, Adventuring Gear, Conditions,
 Glossary) renders its primitives block, or a group block with `"view": "list"`
 (the weapons), as a single-column selectable list
-(`RulesList.tsx`, `rules-list.css`) paired with the shared `PreviewShell`
+(`PreviewList.tsx`, `preview-list.css`) paired with the shared `PreviewShell`
 ([Components](components.md#component-reference)). The page's prose blocks
 stand above the list. The list is configured, not coded per type
-(`rulesListConfig`, `rulesListItems` in `site/src/lib/rules/list.ts`, with the
+(`previewListConfig`, `listBlockItems` in `site/src/lib/rules/list.ts`, with the
 Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 
 - **The hero** is a sheet of its own above the list sheet, with no left-column contents list. A
@@ -132,9 +132,16 @@ Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
   (a term's tag in brackets), a one-line summary (a weapon's: its damage with a die icon for
   each die, its category, Melee or Ranged, and the SRD's hand property), and `Includes` chips for other entries its text grants. A cross-listed primitive is a link row to its
   own page, with no preview.
-- **The preview** (`PreviewShell`) sits beside the list from `69rem` with the
-  first row selected on load, or opens as a bottom modal `Dialog` below it. It
-  shows the name, `Includes` chips (selecting and scrolling to the included
+- **The preview** (`PreviewShell`) sits beside a list at least `49rem` wide
+  (`PANE_MIN_REM`, the list's own width, so a list in a text's column counts as
+  narrow on any screen). There it is always open, on the first row until another
+  is picked, with no Close button; the list keeps one width, the pane takes the
+  preview's width or `--preview-list-pane-share` of the list's, whichever is
+  less, and the wheel over it scrolls the page once its own text runs out. A
+  list closed under its heading puts its pane away. A narrower list keeps its
+  full width, and its preview is a modal `Dialog` opened by picking a row: a
+  drawer from the right on a page `69rem` wide or more, a sheet from the bottom
+  below that. It shows the name, `Includes` chips (selecting and scrolling to the included
   row), **Copy link** (`#<type>-<id>`), and the rule's text. The type's
   related group is optional and labeled by the config: Conditions has
   **Caused by**, non-rule back-references (excluding immunity lists and
@@ -155,11 +162,12 @@ Conditions builder in `site/src/rulesets/dnd-5e-2024/lib/condition.ts`):
 - **Hash and keyboard:** selecting a row updates `#<type>-<id>` via
   `replaceState`; arriving with or changing to it selects and scrolls to that
   row (clearing any non-matching search) and opens the preview. Rows support
-  `↑`/`↓`/`Home`/`End`, `Enter`/`Space`, and `Escape`.
+  `↑`/`↓`/`Home`/`End` (beside the list, the preview follows the focused row),
+  `Enter`/`Space`, and `Escape`, which closes the dialog.
 - **Groups, marks and depth:** an item's optional `group` heads the first row of a run of rows
   that share it, `markHtml` draws at the row's right (a campaign's chapter marks), and `depth`
   indents the row, as in a tree of maps.
-- **Without JavaScript**, `RulesList` renders nothing until mounted and
+- **Without JavaScript**, `PreviewList` renders nothing until mounted and
   `<noscript>` renders the standard anchored reference sections; any Extensions
   section renders below on its own sheet.
 

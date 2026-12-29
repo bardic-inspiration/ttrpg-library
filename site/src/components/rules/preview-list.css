@@ -1,20 +1,26 @@
 /*
- * Selectable list and preview pane for rules pages (docs/site/rules.md#rules-pages "List view"): conditions, weapon masteries, and glossary terms.
+ * Selectable list and preview pane (docs/site/rules.md#rules-pages "List view"): a rules page's lists, a campaign's, and a text's.
  * Uses only semantic, component, and content tokens; knobs live in tokens/components.css.
  */
 @layer components {
-  .rules-list {
+  .preview-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
     align-items: start;
 
+    /* The pane takes the preview's width, or less in a column where that would leave the list the smaller share. */
     &[data-preview='pane'] {
-      grid-template-columns: minmax(0, 1fr) var(--preview-width);
+      grid-template-columns: minmax(0, 1fr) min(var(--preview-width), var(--preview-list-pane-share));
     }
   }
 
-  .rules-list__sheet {
+  /* The pane is open from the start, so the wheel over it scrolls the page once its own text runs out. */
+  .preview-list > .preview-pane--pane > .preview-pane__sheet {
+    overscroll-behavior: auto;
+  }
+
+  .preview-list__sheet {
     min-inline-size: 0;
     padding: 0;
     background: var(--sheet-bg);
@@ -25,7 +31,7 @@
   }
 
   /* The list's own heading, set as a rules page's section titles are. */
-  .rules-list__heading {
+  .preview-list__heading {
     display: grid;
     gap: var(--space-2xs);
     padding: var(--space-s) var(--space-s) var(--space-xs);
@@ -33,11 +39,11 @@
   }
 
   /* A closed list shows its heading alone, so the rule under it goes. */
-  .rules-list__heading[data-shut] {
+  .preview-list__heading[data-shut] {
     border-block-end: 0;
   }
 
-  .rules-list__title {
+  .preview-list__title {
     margin: 0;
     font-family: var(--font-heading);
     font-size: var(--section-title-size);
@@ -46,30 +52,30 @@
   }
 
   /* In accordion mode the heading is the toggle: its chevron leads the title, which keeps the title's type. */
-  .rules-list__toggle {
+  .preview-list__toggle {
     inline-size: 100%;
     padding: 0;
     font: inherit;
     color: inherit;
   }
 
-  .rules-list__toolbar {
+  .preview-list__toolbar {
     padding: var(--space-xs) var(--space-s);
     border-block-end: var(--list-row-rule);
     background: var(--sheet-bg);
   }
 
-  .rules-list__search {
+  .preview-list__search {
     max-inline-size: var(--size-filters);
   }
 
-  .rules-list__rows {
+  .preview-list__rows {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .rules-list__row {
+  .preview-list__row {
     scroll-margin-block-start: calc(var(--top-bar-block-size) + var(--space-s));
     display: grid;
     min-inline-size: 0;
@@ -91,7 +97,7 @@
     }
   }
 
-  .button.rules-list__pick {
+  .button.preview-list__pick {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3xs);
@@ -115,17 +121,17 @@
   }
 
   /* A tree's depth indents its row (a campaign's maps). */
-  .rules-list__row[style] > .button.rules-list__pick {
-    padding-inline-start: calc(var(--space-s) + var(--rules-list-depth) * var(--space-m));
+  .preview-list__row[style] > .button.preview-list__pick {
+    padding-inline-start: calc(var(--space-s) + var(--preview-list-depth) * var(--space-m));
   }
 
   /* A heading over a run of rows that share it. */
-  .rules-list__group {
+  .preview-list__group {
     padding: var(--space-s) var(--space-s) var(--space-3xs);
     border-block-end: var(--list-row-rule);
   }
 
-  .rules-list__group-title {
+  .preview-list__group-title {
     margin: 0;
     font-family: var(--font-ui);
     font-size: var(--label-size-sm);
@@ -136,7 +142,7 @@
   }
 
   /* The name, and any marks at the row's right. */
-  .rules-list__top {
+  .preview-list__top {
     display: flex;
     /* A row too narrow for both puts its marks under its name. */
     flex-wrap: wrap;
@@ -146,7 +152,7 @@
     min-inline-size: 0;
   }
 
-  .rules-list__link {
+  .preview-list__link {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -165,14 +171,14 @@
     }
   }
 
-  .rules-list__name {
+  .preview-list__name {
     font-family: var(--font-heading);
     font-size: var(--list-name-size);
     font-weight: var(--font-weight-label);
     color: var(--accent);
   }
 
-  .rules-list__summary {
+  .preview-list__summary {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-weight: var(--font-weight-body);
@@ -180,19 +186,19 @@
     line-height: var(--leading-ui);
   }
 
-  .rules-list__tag {
+  .preview-list__tag {
     font-family: var(--font-ui);
     font-size: var(--text-small);
     font-weight: var(--font-weight-body);
     color: var(--color-text-muted);
   }
 
-  .rules-list__count {
+  .preview-list__count {
     font-weight: var(--font-weight-strong);
     color: var(--color-text);
   }
 
-  .rules-list__includes {
+  .preview-list__includes {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -203,12 +209,12 @@
     color: var(--color-text-muted);
   }
 
-  .panel-head .rules-list__includes {
+  .panel-head .preview-list__includes {
     padding: 0;
     margin-block-start: var(--space-3xs);
   }
 
-  .rules-list__empty {
+  .preview-list__empty {
     display: grid;
     justify-items: center;
     gap: var(--space-2xs);
@@ -217,7 +223,7 @@
     color: var(--color-text-muted);
   }
 
-  .rules-list__empty-text {
+  .preview-list__empty-text {
     margin: 0;
   }
 
@@ -332,22 +338,22 @@
 
   /* The A–Z rail (docs/site/rules.md#rules-pages "List view"): a throughline down the whole list, a medal at the first item of each letter. */
   /* A closed accordion list hides what sits under its heading, whatever display those carry. */
-  .rules-list__sheet [hidden] {
+  .preview-list__sheet [hidden] {
     display: none;
   }
 
-  .rules-list__body {
+  .preview-list__body {
     display: flex;
     align-items: stretch;
   }
 
-  .rules-list__body > .rules-list__rows {
+  .preview-list__body > .preview-list__rows {
     position: relative;
     flex: 1;
     min-inline-size: 0;
   }
 
-  .rules-list__rail {
+  .preview-list__rail {
     position: relative;
     flex: none;
     inline-size: var(--rail-width);
@@ -367,7 +373,7 @@
     }
   }
 
-  .button.rules-list__medal {
+  .button.preview-list__medal {
     position: absolute;
     inset-inline: 0;
     block-size: var(--rail-medal-size);
@@ -388,7 +394,7 @@
     }
   }
 
-  .rules-list__mark {
+  .preview-list__mark {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
@@ -409,11 +415,11 @@
       inline-size var(--duration-quick),
       block-size var(--duration-quick);
 
-    .rules-list__medal:hover & {
+    .preview-list__medal:hover & {
       background: var(--list-selected-bg);
     }
 
-    .rules-list__medal[aria-current='true'] & {
+    .preview-list__medal[aria-current='true'] & {
       inline-size: var(--rail-medal-current-size);
       block-size: var(--rail-medal-current-size);
       background: var(--accent);
@@ -423,7 +429,7 @@
   }
 
   /* The letter under the pointer while gliding, so it stays visible beneath a finger. */
-  .rules-list__bubble {
+  .preview-list__bubble {
     position: fixed;
     display: grid;
     place-items: center;

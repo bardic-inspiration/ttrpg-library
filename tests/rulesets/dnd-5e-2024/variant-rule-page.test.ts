@@ -42,8 +42,8 @@ describe('VariantRulePage and VariantRuleGlanceStrip', () => {
     expect(textOf(captureHtml)).toContain('Why 3d6?');
   });
 
-  it('shows a rules-list as a list on its page and as its table when embedded, as in a preview', async () => {
-    const table = ':::rules-list noun="watch"\n| Watch | Pace |\n|---|---|\n| Dawn | Slow |\n| Dusk | Fast |\n:::';
+  it('shows a preview-list as a list on its page and as its table when embedded, as in a preview', async () => {
+    const table = ':::preview-list noun="watch"\n| Watch | Pace |\n|---|---|\n| Dawn | Slow |\n| Dusk | Fast |\n:::';
     const stats = fixture.stats as { sections: { text: string }[] };
     const entry = { ...fixture, stats: { ...stats, sections: [{ ...stats.sections[0], text: table }, ...stats.sections.slice(1)] } } as Entry;
     expect(await renderTemplate(entry, 'screen')).toContain('<astro-island');

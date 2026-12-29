@@ -126,7 +126,7 @@ describe('campaigns', () => {
     expect(screen).toContain('/module/inner/');
     expect(screen).toContain('/map/crypt/');
     expect(screen).toContain(chapter.threads[0]!.text);
-    expect(screen.match(/component-url="[^"]*RulesList[^"]*"/g)).toHaveLength(3);
+    expect(screen.match(/component-url="[^"]*PreviewList[^"]*"/g)).toHaveLength(3);
     expect(screen).toContain('Chapter 2');
     expect(screen).toContain('data-tabs-aliases');
     expect(screen).not.toContain('href="#travel"');

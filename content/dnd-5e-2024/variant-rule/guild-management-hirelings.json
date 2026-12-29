@@ -34,13 +34,13 @@
         "id": "example-roster",
         "title": "Example Roster",
         "kind": "example",
-        "text": "Sample hireling profiles for a guild roster:\n\n:::rules-list noun=\"hireling\"\n| Hireling | Salary | Skills |\n|---|---|---|\n| **Majordomo** | 10 GP/day | Leadership 20, Negotiation 20, Intimidation 20, Combat 15, Cooking 12 |\n| **Muscle** | 2 GP/day | Intimidation 1d6+5, Combat 1d6+5 |\n| **Spy** | 5 GP/day | Investigation 1d10+5, Stealth 1d10+5 |\n:::"
+        "text": "Sample hireling profiles for a guild roster:\n\n:::preview-list noun=\"hireling\"\n| Hireling | Salary | Skills |\n|---|---|---|\n| **Majordomo** | 10 GP/day | Leadership 20, Negotiation 20, Intimidation 20, Combat 15, Cooking 12 |\n| **Muscle** | 2 GP/day | Intimidation 1d6+5, Combat 1d6+5 |\n| **Spy** | 5 GP/day | Investigation 1d10+5, Stealth 1d10+5 |\n:::"
       },
       {
         "id": "example-tasks",
         "title": "Example Tasks",
         "kind": "example",
-        "text": "Sample task profiles using the roster above:\n\n:::rules-list noun=\"task\"\n| Task | Requirements & Rules | Challenges | Results |\n|---|---|---|---|\n| **Task 1 — Alchemy Research** | **Skills:** Alchemy; **Time:** Recurring Daily; **Resources:** 10 GP reagents | DC 20 Alchemy | **Critical Success:** Significant Discovery; **Success:** Potion; **Failure:** Nothing; **Critical Failure:** Explosion (−10d10 gold, hireling disabled for 1d4 days) |\n| **Task 2 — Recruit Hirelings** | **Skills:** Negotiation; **Time:** Recurring Daily; **Resources:** 5× Hireling Salary. **Rules:** Specify a hireling type to recruit; cost varies by agent type. | — | Add hirelings to roster; number varies by hireling type (for instance, 1d6 Muscle). |\n| **Task 3 — Highway Robbery** | **Hirelings:** 3; **Skills:** Intimidation, Combat | DC 30 Intimidation. On failure, DC 30 Combat or hirelings die/go to jail and no reward. Failed robberies draw attention and worsen your reputation. | 3d10 GP |\n:::"
+        "text": "Sample task profiles using the roster above:\n\n:::preview-list noun=\"task\"\n| Task | Requirements & Rules | Challenges | Results |\n|---|---|---|---|\n| **Task 1 — Alchemy Research** | **Skills:** Alchemy; **Time:** Recurring Daily; **Resources:** 10 GP reagents | DC 20 Alchemy | **Critical Success:** Significant Discovery; **Success:** Potion; **Failure:** Nothing; **Critical Failure:** Explosion (−10d10 gold, hireling disabled for 1d4 days) |\n| **Task 2 — Recruit Hirelings** | **Skills:** Negotiation; **Time:** Recurring Daily; **Resources:** 5× Hireling Salary. **Rules:** Specify a hireling type to recruit; cost varies by agent type. | — | Add hirelings to roster; number varies by hireling type (for instance, 1d6 Muscle). |\n| **Task 3 — Highway Robbery** | **Hirelings:** 3; **Skills:** Intimidation, Combat | DC 30 Intimidation. On failure, DC 30 Combat or hirelings die/go to jail and no reward. Failed robberies draw attention and worsen your reputation. | 3d10 GP |\n:::"
       }
     ]
   },
