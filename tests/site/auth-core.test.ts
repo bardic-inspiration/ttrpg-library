@@ -68,6 +68,12 @@ describe('LocalAuthProvider', () => {
     expect(profiles.length).toBe(DEMO_ACCOUNTS.length);
   });
 
+  it.each(['Homebrew', ' PUBLISHER '])('keeps %s reserved without starting a session', async (username) => {
+    const auth = createLocalAuthProvider(memoryStore());
+    expect(await auth.signUp({ username, password: 'demo' })).toEqual({ ok: false, code: 'INVALID_USERNAME' });
+    expect(await auth.getSession()).toBeNull();
+  });
+
   it('signs up a new account, persists it, and rejects invalid or duplicate inputs', async () => {
     const store = memoryStore();
     const auth = createLocalAuthProvider(store);

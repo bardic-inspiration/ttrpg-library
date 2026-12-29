@@ -3,6 +3,17 @@
  * Styled from the site's semantic and component tokens (docs/styling.md).
  */
 @layer components {
+  :is(.auth-dialog, .profile-page, .drawer-account) {
+    --button-height: var(--account-control-height);
+  }
+
+  :is(.auth-quick__btn, .account-popover, .profile-page .page-hero__summary) .tag--badge {
+    --tag-badge-size: var(--tag-size);
+    --tag-badge-padding: 0 var(--space-2xs);
+
+    white-space: nowrap;
+  }
+
   /* Desktop top-bar slot: hidden below the shell breakpoint so mobile stays uncrowded. */
   .header-actions__account {
     grid-area: account;
@@ -40,6 +51,7 @@
     display: grid;
     gap: var(--space-xs);
     min-inline-size: var(--auth-popover-min-width);
+    overflow-wrap: anywhere;
   }
 
   .account-popover__identity {
@@ -58,14 +70,12 @@
   }
 
   .account-popover__name {
+    overflow-wrap: anywhere;
     margin: 0;
     font-family: var(--font-ui);
     font-size: var(--text-body);
     font-weight: var(--font-weight-strong);
     color: var(--color-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .account-popover__handle {
@@ -95,9 +105,16 @@
     gap: var(--space-3xs);
   }
 
-  .account-popover__switch-btn {
+  .button.account-popover__switch-btn,
+  .button.auth-quick__btn {
     inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--button-height);
+    padding-block: var(--space-3xs);
     justify-content: space-between;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .account-popover__foot {
@@ -116,8 +133,17 @@
     max-block-size: var(--auth-dialog-max-height);
   }
 
-  .auth-dialog__sheet {
+  .auth-dialog__sheet,
+  .auth-form,
+  .auth-field,
+  .auth-quick,
+  .auth-quick__list,
+  .drawer-account {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-dialog__sheet {
     gap: var(--space-s);
     padding: var(--space-m);
     border-radius: var(--radius-popover);
@@ -140,12 +166,10 @@
   }
 
   .auth-form {
-    display: grid;
     gap: var(--space-xs);
   }
 
   .auth-field {
-    display: grid;
     gap: var(--space-3xs);
   }
 
@@ -160,6 +184,8 @@
 
   .auth-field__input {
     inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--account-control-height);
     padding: var(--space-2xs) var(--space-xs);
     border: var(--border-width) solid var(--color-control-border);
     border-radius: var(--radius-control);
@@ -188,13 +214,13 @@
 
   .auth-form__submit {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-xs);
     padding-block-start: var(--space-2xs);
   }
 
   .auth-quick {
-    display: grid;
     gap: var(--space-2xs);
     padding-block-start: var(--space-s);
     border-block-start: var(--border-width) solid var(--color-rule);
@@ -204,13 +230,7 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
     gap: var(--space-2xs);
-  }
-
-  .auth-quick__btn {
-    inline-size: 100%;
-    justify-content: space-between;
   }
 
   .auth-quick__who {
@@ -221,21 +241,18 @@
   }
 
   .auth-quick__name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-inline-size: 0;
   }
 
   /* Mobile hamburger drawer account section (hidden on desktop where the top bar holds it). */
   .contents__account {
     display: var(--drawer-account-display);
     padding-block: var(--space-xs);
-    border-block: var(--border-width) solid var(--contents-rule);
+    border-block-end: var(--border-width) solid var(--contents-rule);
     margin-block: var(--space-2xs);
   }
 
   .drawer-account {
-    display: grid;
     gap: var(--space-2xs);
     padding-inline: var(--space-xs);
   }
@@ -264,15 +281,13 @@
 
   .drawer-account__who {
     min-inline-size: 0;
+    overflow-wrap: anywhere;
     display: grid;
   }
 
   .drawer-account__name {
     color: var(--contents-title);
     font-weight: var(--font-weight-label);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .drawer-account__meta {
@@ -286,7 +301,7 @@
     gap: var(--space-2xs);
   }
 
-  .drawer-account__btn {
+  .drawer-account .button.drawer-account__btn {
     border-color: var(--contents-rule);
     background: var(--contents-hover-bg);
     color: var(--contents-title);

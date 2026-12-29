@@ -5,6 +5,7 @@ import { AUTH_EVENT, type AuthProvider } from './provider.ts';
 import { browserStorage, clearUserPartition } from './scoped-storage.ts';
 import {
   USER_ROLES,
+  isReservedUsername,
   type AuthResult,
   type AuthSession,
   type ProfileUpdateInput,
@@ -15,14 +16,14 @@ import {
   type UserRole,
 } from './types.ts';
 
+export { RESERVED_USERNAMES } from './types.ts';
+
 /** Local storage key holding the list of local scaffold accounts. */
 export const AUTH_ACCOUNTS_KEY = 'ttrpg-library:auth:accounts';
 /** Local storage key holding the active signed-in user id, or absent when browsing as guest. */
 export const AUTH_SESSION_KEY = 'ttrpg-library:auth:session';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{1,31}$/;
-/** Usernames no account may take, in any casing: they are `author` values the content model already gives a meaning (docs/content-model.md#source-and-author). */
-export const RESERVED_USERNAMES: readonly string[] = ['homebrew', 'publisher'];
 const MIN_PASSWORD_LENGTH = 3;
 
 interface StoredAccount extends UserProfile {
@@ -243,7 +244,7 @@ export function createLocalAuthProvider(explicitStore?: StorageBackend | null): 
 
     async signUp(input: SignUpInput): Promise<AuthResult<UserProfile>> {
       const username = input.username.trim();
-      if (!USERNAME_PATTERN.test(username) || RESERVED_USERNAMES.includes(username.toLowerCase())) {
+      if (!USERNAME_PATTERN.test(username) || isReservedUsername(username)) {
         return { ok: false, code: 'INVALID_USERNAME' };
       }
       if (input.password.length < MIN_PASSWORD_LENGTH) {

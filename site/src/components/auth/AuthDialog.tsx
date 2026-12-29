@@ -1,10 +1,10 @@
 // Sign In / Create Account modal dialog (built on the shared Dialog, PanelHead, Segmented,
 // Checkbox, Button, and Tag components). Supports local unencrypted sign-in, account creation
 // with optional Guest Collection copy, and one-click switching between local test profiles.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { roleLabel } from '#site/lib/auth/permissions.ts';
 import type { AuthDialogMode } from '#site/lib/auth/dialog-event.ts';
-import { profileInitials, USER_ROLES, type AuthErrorCode, type UserRole } from '#site/lib/auth/types.ts';
+import { isReservedUsername, profileInitials, USER_ROLES, type AuthErrorCode, type UserRole } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { copyGuestCollectionToUser, readGuestCollection } from '#site/lib/collection/store.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
@@ -15,20 +15,30 @@ import PanelHead from '#site/components/shared/PanelHead.tsx';
 import Tag from '#site/components/shared/Tag.tsx';
 import './auth.css';
 
-function errorMessage(code: AuthErrorCode): string {
+interface AuthIssue {
+  field?: 'username' | 'password' | 'credentials';
+  message: string;
+}
+
+function authIssue(code: AuthErrorCode, username: string): AuthIssue {
   switch (code) {
     case 'INVALID_CREDENTIALS':
-      return 'Incorrect username or password.';
+      return { field: 'credentials', message: 'Incorrect username or password.' };
     case 'USERNAME_TAKEN':
-      return 'That username is already taken.';
+      return { field: 'username', message: 'That username is already taken.' };
     case 'INVALID_USERNAME':
-      return 'Username must be 2–32 characters using letters, numbers, hyphens, or underscores.';
+      return {
+        field: 'username',
+        message: isReservedUsername(username)
+          ? 'That username is reserved.'
+          : 'Use 2–32 letters, numbers, hyphens or underscores, starting with a letter or number.',
+      };
     case 'INVALID_PASSWORD':
-      return 'Password must be at least 3 characters.';
+      return { field: 'password', message: 'Password must be at least 3 characters.' };
     case 'NOT_SIGNED_IN':
-      return 'Sign in to continue.';
+      return { message: 'Sign in to continue.' };
     case 'USER_NOT_FOUND':
-      return 'That profile could not be found.';
+      return { message: 'That profile could not be found.' };
   }
 }
 
@@ -48,11 +58,14 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
   const [role, setRole] = useState<UserRole>('user');
   const [copyGuest, setCopyGuest] = useState(false);
   const [guestCount, setGuestCount] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const usernameField = useRef<HTMLInputElement>(null);
+  const passwordField = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<AuthIssue | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    usernameField.current?.focus();
     setMode(initialMode);
     setUsername('');
     setDisplayName('');
@@ -63,16 +76,35 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
     setGuestCount(readGuestCollection().length);
   }, [open, initialMode]);
 
+  useEffect(() => {
+    if (!open || !error?.field) return;
+    const field = error.field === 'password' ? passwordField : usernameField;
+    field.current?.focus();
+  }, [error]);
+
+  const errorProps = (field: 'username' | 'password') =>
+    error?.field === field || error?.field === 'credentials'
+      ? { 'aria-invalid': true, 'aria-describedby': 'auth-error' }
+      : {};
+
   const handleSubmit = async (event?: Event) => {
     event?.preventDefault();
     if (busy) return;
+    if (!username.trim()) {
+      setError({ field: 'username', message: 'Enter a username.' });
+      return;
+    }
+    if (!password) {
+      setError({ field: 'password', message: 'Enter a password.' });
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       if (mode === 'signin') {
         const result = await signIn({ username, password });
         if (!result.ok) {
-          setError(errorMessage(result.code));
+          setError(authIssue(result.code, username));
           return;
         }
         showToast(`Signed in as ${result.value.displayName}`);
@@ -87,7 +119,7 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
         role: isLocalScaffold ? role : 'user',
       });
       if (!result.ok) {
-        setError(errorMessage(result.code));
+        setError(authIssue(result.code, username));
         return;
       }
       if (copyGuest) copyGuestCollectionToUser(result.value.id);
@@ -105,7 +137,7 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
     try {
       const result = await switchProfile(userId);
       if (!result.ok) {
-        setError(errorMessage(result.code));
+        setError(authIssue(result.code, username));
         return;
       }
       showToast(`Signed in as ${result.value.displayName}`);
@@ -153,13 +185,16 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
           ]}
         />
 
-        <form class="auth-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
+        <form class="auth-form" onInput={() => setError(null)} onSubmit={(event) => void handleSubmit(event)} noValidate>
           <div class="auth-field">
             <label class="auth-field__label" for="auth-username">
               Username
             </label>
             <input
+              ref={usernameField}
               id="auth-username"
+              autofocus
+              {...errorProps('username')}
               class="auth-field__input"
               type="text"
               autocomplete="username"
@@ -192,7 +227,9 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
               Password
             </label>
             <input
+              ref={passwordField}
               id="auth-password"
+              {...errorProps('password')}
               class="auth-field__input"
               type="password"
               autocomplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -224,8 +261,8 @@ export default function AuthDialog({ open, initialMode = 'signin', onClose, retu
           )}
 
           {error && (
-            <p class="auth-form__error" role="alert">
-              {error}
+            <p class="auth-form__error" id="auth-error" role="alert">
+              {error.message}
             </p>
           )}
 

@@ -58,6 +58,7 @@ describe('ProfilePage', () => {
     });
 
     expect(container.querySelector('h1')?.textContent).toBe('Pip Goodbarrel');
+    expect(document.activeElement).toBe(container.querySelector('h1'));
     expect(container.querySelector('.count')?.textContent).toBe('0');
   });
 
@@ -109,6 +110,7 @@ describe('ProfilePage', () => {
     expect(updated?.displayName).toBe('Pip the Archmage');
     expect(updated?.bio).toBe('Runs weekly sandbox campaigns.');
     expect(updated?.role).toBe('admin');
+    expect(document.activeElement).toBe(saveBtn);
   });
 
   it('deletes the signed-in local account and wipes only its partitioned collection', async () => {
@@ -129,15 +131,25 @@ describe('ProfilePage', () => {
       deleteLink.click();
     });
 
+    const cancel = container.querySelector<HTMLButtonElement>('.profile-danger .button--secondary')!;
+    expect(document.activeElement).toBe(cancel);
+    await act(() => (document.activeElement as HTMLButtonElement).click());
+    expect(getAuthProvider().getSessionSync()?.user.username).toBe('rowan');
+    const reopened = container.querySelector<HTMLButtonElement>('.profile-actions .button--link')!;
+    expect(document.activeElement).toBe(reopened);
+    await act(() => reopened.click());
+
     const confirmBtn = [...container.querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Confirm delete'),
     )!;
     await act(async () => {
       confirmBtn.click();
+      await Promise.resolve();
     });
 
     expect(getAuthProvider().getSessionSync()).toBeNull();
     expect(container.querySelector('h1')?.textContent).toBe('Guest profile');
     expect(readCollection()).toEqual(['dnd-5e-2024/spell/guest-only']);
+    expect(document.activeElement).toBe(container.querySelector('h1'));
   });
 });

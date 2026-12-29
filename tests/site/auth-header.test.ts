@@ -84,6 +84,60 @@ describe('HeaderActions account menu and AuthDialog', () => {
     expect(dialog?.open).toBe(false);
     expect(getAuthProvider().getSessionSync()?.user.username).toBe('pip');
     expect(container.querySelector('.account-trigger__name')?.textContent).toBe('Pip Goodbarrel');
+    expect(document.activeElement).toBe(container.querySelector('.account-trigger'));
+  });
+
+  it('connects the first invalid field to its error and clears it as the reader corrects it', async () => {
+    const container = mount();
+    await act(() => render(h(HeaderActions, { base: BASE, ready: true }), container));
+    await act(() => openAuthDialog());
+    const dialog = container.querySelector<HTMLDialogElement>('#auth-dialog')!;
+    const username = dialog.querySelector<HTMLInputElement>('#auth-username')!;
+    const password = dialog.querySelector<HTMLInputElement>('#auth-password')!;
+    const submit = () => act(() => dialog.querySelector<HTMLButtonElement>('.auth-form__submit .button--primary')!.click());
+    const invalid = (field: HTMLInputElement) => {
+      expect(document.activeElement).toBe(field);
+      expect(field.getAttribute('aria-invalid')).toBe('true');
+      const alert = dialog.querySelector('[role=alert]');
+      expect(alert).not.toBeNull();
+      expect(document.getElementById(field.getAttribute('aria-describedby')!)).toBe(alert);
+    };
+    expect(document.activeElement).toBe(username);
+    await submit();
+    invalid(username);
+    await act(() => {
+      username.value = 'pip';
+      username.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(dialog.querySelector('[role=alert]')).toBeNull();
+    expect(username.getAttribute('aria-invalid')).not.toBe('true');
+    await submit();
+    invalid(password);
+  });
+
+  it('distinguishes a reserved username from a malformed one without revealing sign-in details', async () => {
+    const container = mount();
+    await act(() => render(h(HeaderActions, { base: BASE, ready: true }), container));
+    await act(() => openAuthDialog({ mode: 'signup' }));
+    const dialog = container.querySelector<HTMLDialogElement>('#auth-dialog')!;
+    const username = dialog.querySelector<HTMLInputElement>('#auth-username')!;
+    const password = dialog.querySelector<HTMLInputElement>('#auth-password')!;
+    const failure = async (name: string) => {
+      await act(() => {
+        username.value = name;
+        username.dispatchEvent(new Event('input', { bubbles: true }));
+        password.value = 'demo';
+        password.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => dialog.querySelector<HTMLButtonElement>('.auth-form__submit .button--primary')!.click());
+      expect(username.getAttribute('aria-invalid')).toBe('true');
+      expect(document.activeElement).toBe(username);
+      return dialog.querySelector('[role=alert]')!.textContent;
+    };
+    const malformed = await failure('_bad');
+    expect(await failure('Homebrew')).not.toBe(malformed);
+    expect(await failure('PUBLISHER')).not.toBe(malformed);
+    expect(getAuthProvider().getSessionSync()).toBeNull();
   });
 
   it('creates an account and optionally copies the guest Collection into it', async () => {
@@ -159,10 +213,19 @@ describe('HeaderActions account menu and AuthDialog', () => {
     });
 
     expect(getAuthProvider().getSessionSync()).toBeNull();
+    expect(document.activeElement).toBe(container.querySelector('.header-actions__account button'));
   });
 });
 
 describe('DrawerAccount and mobile drawer integration', () => {
+  it('keeps the counted library link in Contents as the only mobile destination', async () => {
+    await getAuthProvider().switchProfile!('demo-moderator');
+    const container = mount();
+    await act(() => render(h(DrawerAccount, { base: BASE }), container));
+    expect(container.querySelector(`a[href="${BASE}your-library/"]`)).toBeNull();
+    expect(container.querySelector(`a[href="${BASE}moderation/"]`)).not.toBeNull();
+  });
+
   it('closes the mobile contents drawer when opening the auth dialog', async () => {
     const shell = document.createElement('div');
     const contents = document.createElement('nav');

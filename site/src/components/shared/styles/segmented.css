@@ -2,10 +2,12 @@
   /* Segmented control: mutually exclusive choices in one bordered group, active option paper on ink. */
   .segmented {
     display: inline-flex;
+    justify-self: start;
+    max-inline-size: 100%;
     border: var(--segmented-border);
     border-radius: var(--segmented-radius);
     background: var(--segmented-bg);
-    overflow: hidden;
+    overflow-x: auto;
   }
 
   .segmented__option {
@@ -43,6 +45,10 @@
     &:focus-visible {
       outline: var(--focus-ring);
       outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+
+    &[aria-pressed='true']:focus-visible {
+      outline-color: var(--segmented-active-color);
     }
   }
 }

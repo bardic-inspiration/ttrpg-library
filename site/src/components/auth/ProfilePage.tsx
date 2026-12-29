@@ -1,19 +1,21 @@
 // Dedicated user profile page: edit display name, bio, and local scaffold tier; inspect the
 // active storage partition (Collection count and upcoming user-owned namespaces); switch or
 // manage local test accounts.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { openAuthDialog } from '#site/lib/auth/dialog-event.ts';
 import { can, roleLabel, type Capability } from '#site/lib/auth/permissions.ts';
 import { userPartitionPrefix } from '#site/lib/auth/scoped-storage.ts';
 import { profileInitials, USER_ROLES, type UserRole } from '#site/lib/auth/types.ts';
 import { useAuth } from '#site/lib/auth/use-auth.ts';
 import { collectionKey, COLLECTION_STORAGE_KEY } from '#site/lib/collection/store.ts';
+import { entriesSuffix } from '#site/lib/collection/view.ts';
 import { useCollection } from '#site/lib/collection/use-collection.ts';
 import { useUserLibrary } from '#site/lib/user-library/use-user-library.ts';
 import { libraryCounts } from '#site/lib/user-library/view.ts';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { getReviewsProvider } from '#site/lib/reviews/provider.ts';
 import { useReviews } from '#site/lib/reviews/use-reviews.ts';
+import { useFocusAfterRender } from '#site/lib/shared/use-focus.ts';
 import { showToast } from '#site/lib/shared/toast.ts';
 import type { LibraryRecord } from '#lib/library-index.ts';
 import UserIcon from '#site/icons/User.tsx';
@@ -52,7 +54,15 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
     deleteAccount,
     resetDemoProfiles,
   } = useAuth();
+  const page = useRef<HTMLDivElement>(null);
+  const focusAfterRender = useFocusAfterRender();
+  const focus = (selector: string) => focusAfterRender(() => page.current?.querySelector<HTMLElement>(selector));
   const collection = useCollection();
+  const collectionCount = (
+    <span class="meta">
+      <Count value={collection.length} />{entriesSuffix(collection.length)}
+    </span>
+  );
   const library = libraryCounts(useUserLibrary());
   const reviews = useReviews();
   const [records, setRecords] = useState<LibraryRecord[]>(given ?? []);
@@ -83,7 +93,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
 
   if (!ready) {
     return (
-      <div class="profile-page">
+      <div ref={page} class="profile-page">
         <p class="meta">Loading profile…</p>
       </div>
     );
@@ -91,7 +101,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
 
   if (!user) {
     return (
-      <div class="profile-page">
+      <div ref={page} class="profile-page">
         <PageHero
           size="tool"
           gilt
@@ -145,7 +155,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
                   Stored under <code>{COLLECTION_STORAGE_KEY}</code>.
                 </p>
               </div>
-              <Count value={collection.length} />
+              {collectionCount}
             </li>
           </ul>
         </section>
@@ -161,7 +171,10 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
                     class="auth-quick__btn"
                     onClick={async () => {
                       const res = await switchProfile(profile.id);
-                      if (res.ok) showToast(`Signed in as ${res.value.displayName}`);
+                      if (res.ok) {
+                        showToast(`Signed in as ${res.value.displayName}`);
+                        focus('h1');
+                      }
                     }}
                   >
                     <span class="auth-quick__who">
@@ -193,7 +206,12 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
         bio,
         role: isLocalScaffold ? role : undefined,
       });
-      if (result.ok) showToast('Profile updated');
+      if (result.ok) {
+        setDisplayName(result.value.displayName);
+        setBio(result.value.bio);
+        showToast('Profile updated');
+        focus('#profile-save');
+      }
     } finally {
       setSaving(false);
     }
@@ -202,7 +220,10 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
   const handleDelete = async () => {
     await getReviewsProvider().deleteBy(user.id);
     const result = await deleteAccount();
-    if (result.ok) showToast('Local account deleted');
+    if (result.ok) {
+      showToast('Local account deleted');
+      focus('h1');
+    }
   };
 
   const mine = reviews
@@ -211,7 +232,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
   const byKey = new Map(records.map((r) => [collectionKey(r), r]));
 
   return (
-    <div class="profile-page">
+    <div ref={page} class="profile-page">
       <PageHero
         size="tool"
         gilt
@@ -240,6 +261,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
               class="auth-field__input"
               type="text"
               value={displayName}
+              placeholder={user.username}
               onInput={(event) => setDisplayName((event.currentTarget as HTMLInputElement).value)}
             />
           </div>
@@ -281,7 +303,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
 
           <input type="submit" hidden />
           <div class="profile-actions">
-            <Button variant="primary" disabled={saving} onClick={() => void handleSave()}>
+            <Button variant="primary" id="profile-save" disabled={saving} onClick={() => void handleSave()}>
               Save changes
             </Button>
           </div>
@@ -301,7 +323,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
               <p class="meta">Saved entries for printing and export in this profile.</p>
             </div>
             <div class="profile-actions">
-              <Count value={collection.length} />
+              {collectionCount}
               <LinkButton variant="secondary" href={base}>
                 Browse library
               </LinkButton>
@@ -325,7 +347,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
       </section>
 
       <section class="profile-section" aria-label="Your reviews">
-        <h2 class="profile-section__heading">Your reviews</h2>
+        <h2 class="profile-section__heading" id="profile-reviews">Your reviews</h2>
         {mine.length === 0 ? (
           <p class="meta">You haven&rsquo;t reviewed anything yet.</p>
         ) : (
@@ -351,11 +373,11 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
                           )}
                           <Button
                             variant="ghost"
-                            onClick={() =>
-                              void getReviewsProvider()
-                                .remove(r.id)
-                                .then((res) => showToast(res.ok ? 'Review deleted' : 'That could not be done.'))
-                            }
+                            onClick={async () => {
+                              const result = await getReviewsProvider().remove(r.id);
+                              showToast(result.ok ? 'Review deleted' : 'That could not be done.');
+                              if (result.ok) focus('#profile-reviews');
+                            }}
                           >
                             Delete
                           </Button>
@@ -386,6 +408,7 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
             onClick={async () => {
               await signOut();
               showToast('Signed out');
+              focus('h1');
             }}
           >
             Sign out
@@ -416,20 +439,35 @@ export default function ProfilePage({ base, records: given }: ProfilePageProps) 
 
         {!confirmDelete ? (
           <div class="profile-actions">
-            <Button variant="link" onClick={() => setConfirmDelete(true)}>
+            <Button
+              variant="link"
+              id="profile-delete"
+              onClick={() => {
+                setConfirmDelete(true);
+                focus('#profile-delete-cancel');
+              }}
+            >
               Delete local account
             </Button>
           </div>
         ) : (
           <div class="profile-danger" role="region" aria-label="Confirm account deletion">
-            <span class="meta">
+            <span class="meta" id="profile-delete-effect">
               Remove @{user.username}, clear its partitioned browser data, and delete its reviews?
             </span>
-            <Button variant="primary" onClick={() => void handleDelete()}>
-              Confirm delete
-            </Button>
-            <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
+            <Button
+              variant="secondary"
+              id="profile-delete-cancel"
+              aria-describedby="profile-delete-effect"
+              onClick={() => {
+                setConfirmDelete(false);
+                focus('#profile-delete');
+              }}
+            >
               Cancel
+            </Button>
+            <Button variant="primary" aria-describedby="profile-delete-effect" onClick={() => void handleDelete()}>
+              Confirm delete
             </Button>
           </div>
         )}

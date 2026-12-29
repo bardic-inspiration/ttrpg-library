@@ -77,6 +77,7 @@ describe('profile reviews', () => {
     await click(root.querySelector(`#review-${target.id} .review__actions button`) ?? undefined);
     expect(getReviewsProvider().getSnapshot().some((r) => r.id === target.id)).toBe(false);
     expect(summarize(getReviewsProvider().getSnapshot(), target.entryKey).count).toBe(before - 1);
+    expect(document.activeElement).toBe(root.querySelector('[aria-label="Your reviews"] h2'));
   });
 
   it('deleting the account removes that profile’s reviews only', async () => {
