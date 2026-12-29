@@ -45,7 +45,7 @@ Conditions (`type: condition`), Actions in combat, and Often looked up;
 | `defaultSort` | `<path>:<asc|desc>`: the sort the type's page opens on, and the style guide's gallery returns to when the reader changes to the type ([Gallery](site/gallery.md#gallery) "Changing type") |
 | `groupBy` | Optional facet path: groups the table's rows by this facet when sorted by it |
 | `filters` | The filters the type's toolbar shows, in order ([Gallery](site/gallery.md#gallery) "Filters"): each a `path` naming one of its `facets`, an optional `label` (else the facet's), a `control`, and for a range, optional `presets` (below). A facet left out is still lifted, sorted by, and shown in columns |
-| `columns` | The table's columns after the name, in order ([Gallery](site/gallery.md#gallery) "The table"): each `{ "path": …, "label"?: …, "priority"?: 1 \| 2, "abbr"?: … }`, a path naming one of its `facets`, or `"flags"`, the type's toggle filters as lettered badges, labeled by their letters ("C · R"). Priority 2 columns hide first as the table narrows, then priority 1; a column without one never hides. A label left out is the facet's, and optional `abbr` names a phrase book vocabulary of abbreviations (`classAbbr` for Spell's Classes column) |
+| `columns` | The table's columns after the name, in order ([Gallery](site/gallery.md#gallery) "The table"): each `{ "path": …, "label"?: …, "priority"?: 1 \| 2, "abbr"?: … }`, a path naming one of its `facets`, or `"flags"`, the type's toggle filters as lettered badges, labeled by their letters ("C · R"). Priority 2 columns hide below `52rem` of results width. Below `46rem` the reader can pick any one column beside Name, including a priority column. A label left out is the facet's, and optional `abbr` names a phrase book vocabulary of abbreviations (`classAbbr` for Spell's Classes column) |
 | `view` | `"table"` or `"cards"`: the layout the type's list opens in until the reader chooses one ([Gallery](site/gallery.md#gallery) "The page"). Default `"table"` |
 | `summaryField` | The key stat shown in PR bodies and job summaries (CR, rarity, spell level, feat category); omitted for a rules extension type and a request-only content type (background, campaign, character, encounter, map, module, species, class, subclass), which have none |
 | `gapBuckets` | How gap fill partitions the type ([generation.md](generation.md#gap-buckets)) |
@@ -71,9 +71,10 @@ item has a value. Ordered enums (rarity,
 size) declare `"order": [...]`, so sorting is semantic. A facet's
 `vocabulary` names a phrase book vocabulary ([Wording](#wording)), and each
 value reads by its display name there, the same name its page shows:
-`"vocabulary": "skill"` reads `sleight-of-hand` as "Sleight of Hand", and a
-`rarity` facet also shows as a badge on cards. Otherwise `format` is an
-optional display formatter:
+`"vocabulary": "skill"` reads `sleight-of-hand` as "Sleight of Hand".
+Magic item cards include `rarity` in their text. Its table cells and filter
+choices use colored labels, with Varies and Common in the same neutral ink.
+Facets can also use the optional `format` display formatter.
 
 - `cr` reads fractions ("1/8");
 - `spell-level` reads 0 as "Cantrip" and any other level as its number;

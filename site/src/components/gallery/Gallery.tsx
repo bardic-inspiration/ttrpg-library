@@ -4,7 +4,7 @@
 // Cards switch, and Create; the toolbar (name field, Sort, filter buttons), which is the hero's foot; the active filters bar; and the results, as a table or cards,
 // with the preview pane beside them or over them, so opening it never moves what's above them. The logic lives in lib/gallery/; this file is the view.
 import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import registryJson from '@library/config/types.json' with { type: 'json' };
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import { TYPE, activeType, galleryConfig, isScopePath, sortChoices, typeKey, validSort, type FacetData, type LibraryRecord, type ListView, type Registry } from '#site/lib/gallery/config.ts';
@@ -184,9 +184,15 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   })) : [], [view, info, shown, book, subtitles]);
 
   const preview = canPreview && previewed !== undefined ? shown.find((r) => r.url === previewed) : undefined;
+  const showPane = pane && preview !== undefined;
   useEffect(() => {
     if (!preview) setPreviewed(undefined);
   }, [preview]);
+
+  // Opening or closing the pane can reflow the grid without changing focus.
+  useLayoutEffect(() => {
+    results.current?.querySelector('[data-key]:focus')?.scrollIntoView({ block: 'nearest' });
+  }, [showPane]);
 
   useEffect(() => {
     if (refocus.current === undefined) return;
@@ -412,7 +418,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
           onAddAll={() => collectAll(shown.map(collectionKey))}
         />
 
-        <div class="type-list__body" data-preview={preview && pane ? 'pane' : undefined}>
+        <div class="type-list__body" data-preview={showPane ? 'pane' : undefined}>
           <section ref={results} class="type-list__results" aria-label="Results">
             {shown.length === 0 ? (
               <div class="no-results">

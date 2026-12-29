@@ -188,6 +188,18 @@ describe('the keyboard', () => {
     expect(row('Ogre').getAttribute('aria-current')).toBe('true');
     expect(row('Ogre').hasAttribute('aria-selected')).toBe(false);
   });
+
+  it('keeps the focused card in view when the preview pane changes the number of columns', async () => {
+    await mount(WIDE, '', 'cards');
+    const card = row('Ogre');
+    card.focus();
+    const scroll = vi.spyOn(card, 'scrollIntoView');
+    await key(card, 'Enter');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+    scroll.mockClear();
+    await key(card, 'Escape');
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+  });
 });
 
 describe('below the pane breakpoint', () => {

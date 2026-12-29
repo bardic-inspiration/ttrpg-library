@@ -414,6 +414,16 @@
     box-shadow: none;
   }
 
+  /* Page scroll padding clears the top bar. Keyboard focus must also clear
+     the measured toolbar and, in table view, the single line of headings. */
+  .type-list__results .card-grid :is(.card[tabindex], a, button) {
+    scroll-margin-block-start: var(--toolbar-block-size);
+  }
+
+  .type-list__results .list-table tbody :is(tr[tabindex], a, button) {
+    scroll-margin-block-start: calc(var(--toolbar-block-size) + var(--size-touch));
+  }
+
   /* The no-JavaScript table stands alone, with its top radius. */
   .type-list__sheet--static .type-list__results {
     border-block-start: var(--sheet-border);

@@ -223,7 +223,10 @@ focused takes Tab focus, else the first. On a focused row or card, ↑ and ↓
 move to the one before or after, stopping at either end, and an open preview
 follows. Enter or Space opens the preview, and again on the previewed row
 opens its page. A double click opens the page. On a row's name link or
-bookmark, keys and clicks do what that control does.
+bookmark, keys and clicks do what that control does. The focused result or
+control scrolls into view below the sticky toolbar and table headings.
+Opening or closing the side pane keeps the focused result in view as the
+layout changes.
 
 **Opening an entry.** Following an entry's name from the list, Open page,
 Enter on a previewed row, a double click, or a row on a phone hands the list's
