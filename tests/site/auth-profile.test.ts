@@ -41,7 +41,7 @@ describe('ProfilePage', () => {
     setCollected('dnd-5e-2024/spell/fireball', true);
     const container = mount();
     await act(async () => {
-      render(h(ProfilePage, { base: BASE }), container);
+      render(h(ProfilePage, { base: BASE, records: [] }), container);
     });
 
     expect(container.querySelector('h1')?.textContent).toBe('Guest profile');
@@ -68,7 +68,7 @@ describe('ProfilePage', () => {
     await getUserLibraryProvider().autosave('dnd-5e-2024/creature/troll', { entry: { ...troll, id: 'troll' }, components: [] });
     const container = mount();
     await act(async () => {
-      render(h(ProfilePage, { base: BASE }), container);
+      render(h(ProfilePage, { base: BASE, records: [] }), container);
     });
 
     const row = [...container.querySelectorAll('.profile-summary-item')].find((li) => li.querySelector('.profile-summary-item__title')?.textContent === 'Your library')!;
@@ -80,7 +80,7 @@ describe('ProfilePage', () => {
     await getAuthProvider().switchProfile!('demo-user');
     const container = mount();
     await act(async () => {
-      render(h(ProfilePage, { base: BASE }), container);
+      render(h(ProfilePage, { base: BASE, records: [] }), container);
     });
 
     const nameInput = container.querySelector<HTMLInputElement>('#profile-display-name')!;
@@ -121,7 +121,7 @@ describe('ProfilePage', () => {
 
     const container = mount();
     await act(async () => {
-      render(h(ProfilePage, { base: BASE }), container);
+      render(h(ProfilePage, { base: BASE, records: [] }), container);
     });
 
     const deleteLink = [...container.querySelectorAll('button')].find((b) =>
