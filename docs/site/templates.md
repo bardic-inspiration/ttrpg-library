@@ -158,9 +158,12 @@ The templates that render every entry, their parts, and the difficulty calculato
 - A pipe table renders as a `<table>` with `scope="col"` header cells, inside a
   `.md-table` box that scrolls sideways on its own when the table is wider than
   its column; the page never does. A titled table puts its title in a
-  `<caption>` above the headers, in the heading font and bold. The box is
-  focusable and labeled "Table: " plus the title, or the column headers when
-  there's none. One style in `base.css` serves every template and mode: on
+  `<caption>` above the headers, in the heading font and bold. When the
+  caption matches a variant rule section or feature heading, it is visually
+  hidden on screen. It still names the table for assistive technology and
+  stays visible in print and capture. The box is focusable and labeled
+  "Table: " plus the title, or the column headers when there's none.
+  One style in `base.css` serves every template and mode: on
   screen, a thin-ruled box with a raised uppercase header and faint striping;
   in print and capture, headers in the heading font over an accent rule, thin
   rules between rows, no striping, and wrapping cell text, except that a

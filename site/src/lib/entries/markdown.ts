@@ -113,6 +113,8 @@ const plain = (tokens: Token[]): string =>
     })
     .join('');
 
+type TitledTable = Tokens.Table & { title?: Tokens.Strong; repeatsHeading?: boolean };
+
 const marked = new Marked({
   gfm: true,
   extensions: [refExtension, slotExtension],
@@ -129,7 +131,7 @@ const marked = new Marked({
     heading({ tokens }: Tokens.Heading) {
       return `<p>${this.parser.parseInline(tokens)}</p>\n`;
     },
-    table({ header, rows, title }: Tokens.Table & { title?: Tokens.Strong }) {
+    table({ header, rows, title, repeatsHeading }: TitledTable) {
       const cell = (c: Tokens.TableCell, tag: 'th' | 'td') => {
         // A one-word cell, such as a die range "9–10", never breaks at its dash.
         const text = plain(c.tokens).trim();
@@ -149,7 +151,7 @@ const marked = new Marked({
       };
       // A titled table is labeled by its title; an untitled one by its column headers.
       const label = title ? plain(title.tokens) : header.map((c) => plain(c.tokens)).join(', ');
-      const caption = title ? `<caption>${this.parser.parseInline(title.tokens)}</caption>` : '';
+      const caption = title ? `<caption${repeatsHeading ? ' class="visually-hidden"' : ''}>${this.parser.parseInline(title.tokens)}</caption>` : '';
       const head = `<thead><tr>${header.map((c) => cell(c, 'th')).join('')}</tr></thead>`;
       const body = `<tbody>${rows.map((row) => `<tr>${row.map((c) => cell(c, 'td')).join('')}</tr>`).join('')}</tbody>`;
       // Focusable and labeled, so a keyboard can scroll it when it overflows.
@@ -214,12 +216,13 @@ export const renderInlineMarkdown = (text: string, refs?: TextRefs): string =>
   withRefs(refs, () => marked.parseInline(text, { async: false }));
 
 /** Moves each table title (docs/content-model.md#tables-in-text) from its paragraph onto the table it titles. */
-function attachTableTitles(tokens: Token[]): Token[] {
+function attachTableTitles(tokens: Token[], sectionHeading?: string): Token[] {
   return tokens.flatMap((token, i) => {
     const title = tableTitleAt(tokens, i);
     if (title) {
-      const table = tokens.slice(i + 1).find((t) => t.type === 'table') as Tokens.Table & { title?: Tokens.Strong };
+      const table = tokens.slice(i + 1).find((t) => t.type === 'table') as TitledTable;
       table.title = title;
+      table.repeatsHeading = sectionHeading !== undefined && sectionHeading === plain(title.tokens);
       return [];
     }
     return [token];
@@ -227,6 +230,8 @@ function attachTableTitles(tokens: Token[]): Token[] {
 }
 
 export interface MarkdownOptions {
+  /** Keep a matching caption as the table's accessible name without repeating the section heading on screen. */
+  sectionHeading?: string;
   /** Draw each bullet list as the site's throughline list (`.throughline`, docs/styling.md#shared-components), as a rules page does. */
   throughline?: boolean;
   /** Render each top-level list as numbered (`true`) or bulleted (`false`), whichever way it's written; nested lists stay as written. */
@@ -246,6 +251,6 @@ export const renderMarkdown = (text: string, refs?: TextRefs, options: MarkdownO
       }
     }
   }
-  const html = withRefs(refs, () => marked.parser(attachTableTitles(tokens)), options.tableDice === true);
+  const html = withRefs(refs, () => marked.parser(attachTableTitles(tokens, options.sectionHeading)), options.tableDice === true);
   return options.throughline ? html.replaceAll('<ul>', '<ul class="throughline">') : html;
 };

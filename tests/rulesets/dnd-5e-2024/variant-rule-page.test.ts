@@ -52,6 +52,22 @@ describe('VariantRulePage and VariantRuleGlanceStrip', () => {
     expect(textOf(embedded)).toContain('Dusk');
   });
 
+  it('keeps a table named when the heading already gives its title, including in print and capture', async () => {
+    const stats = fixture.stats as { sections: { text: string }[] };
+    const rows = '\n\n| Roll | Pace |\n|---|---|\n| 1 | Slow |\n| 2 | Fast |';
+    const text = '**Outcomes**' + rows + '\n\n**Other outcomes**' + rows;
+    const entry = { ...fixture, stats: { ...stats, sections: [{ ...stats.sections[0], title: 'Outcomes', text }] } };
+    const screen = await renderTemplate(entry, 'screen');
+    expect(screen).toContain('aria-label="Table: Outcomes"');
+    expect(screen).toContain('<caption class="visually-hidden">Outcomes</caption>');
+    expect(screen).toContain('<caption>Other outcomes</caption>');
+    for (const mode of ['print', 'capture'] as const) {
+      const page = await renderTemplate(entry, mode);
+      expect(page).toContain('<caption>Outcomes</caption>');
+      expect(page).toContain('<caption>Other outcomes</caption>');
+    }
+  });
+
   it('draws capped dice icons in table headers and cells while keeping body prose plain', async () => {
     const html = await renderTemplate(fixture, 'screen');
     const outcomesSection = html.slice(html.indexOf('id="section-watch-outcomes"'), html.indexOf('id="section-terrain-dcs"'));

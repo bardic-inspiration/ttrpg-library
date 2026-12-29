@@ -553,7 +553,8 @@ describe('detail page cases and invariants (docs/site/detail.md#detail-page)', a
     const lifeBody = life.slice(life.indexOf('class="sheet entry-sheet"'), life.indexOf('<aside class="entry-margin"'));
     // Level 3 has 3 features (1 solid + 2 repeat), followed by levels 6 and 17 (solid).
     expect(lifeBody.match(/level-badge--repeat/g)).toHaveLength(2);
-    expect(lifeBody).toContain('<caption>Life Domain Spells</caption>');
+    expect(lifeBody).toContain('aria-label="Table: Life Domain Spells"');
+    expect(lifeBody).toContain('<caption class="visually-hidden">Life Domain Spells</caption>');
 
     const champion = await renderReal('subclass/champion');
     expect(champion).toContain('href="#class-feature-champion-survivor"');

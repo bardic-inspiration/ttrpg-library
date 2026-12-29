@@ -694,7 +694,8 @@ describe('the pages', async () => {
     expect(page).toContain('feature-timeline');
     expect(page).not.toContain('data-type="class-feature"');
     expect(page).toContain('<h3 id="class-feature-draconic-sorcery-dragon-wings" class="feature-timeline__title">Dragon Wings</h3>');
-    expect(page).toContain('<caption>Draconic Spells</caption>');
+    expect(page).toContain('aria-label="Table: Draconic Spells"');
+    expect(page).toContain('<caption class="visually-hidden">Draconic Spells</caption>');
     // Two level-3 features: first is solid, second gets level-badge--repeat.
     expect(page.match(/level-badge--repeat/g)).toHaveLength(1);
     const { forward } = groupPageRefs(loaded, loaded.components!, refTargets(all, [data]), ruleset.refLabels);
