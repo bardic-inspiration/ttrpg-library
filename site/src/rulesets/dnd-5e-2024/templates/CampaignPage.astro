@@ -99,8 +99,10 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
         const image = thumb(ref);
         return (
           <figure class="campaign-world">
-            {image && <a href={href(ref)} set:html={image} />}
-            <figcaption><a class="ref-link" href={href(ref)}>{label(ref)}</a></figcaption>
+            <a href={href(ref)}>
+              {image && <Fragment set:html={image} />}
+              <span class="ref-link">{label(ref)}</span>
+            </a>
           </figure>
         );
       })}
@@ -308,7 +310,13 @@ const thumb = (ref: string) => mapThumbnail(diagram(ref), label(ref));
       margin: 0;
       max-inline-size: var(--measure);
 
-      & > a,
+      & > a {
+        display: grid;
+        gap: var(--space-3xs);
+        justify-items: start;
+        text-decoration: none;
+      }
+
       & :global(svg) {
         display: block;
         inline-size: 100%;
