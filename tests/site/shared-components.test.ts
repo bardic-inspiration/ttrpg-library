@@ -359,6 +359,13 @@ describe('the shared components (docs/site/components.md#component-reference)', 
     expect(none).toContain('–');
   });
 
+  it('presents an individual review as whole stars while keeping aggregate precision', () => {
+    const own = renderToString(h(Rating, { value: 4 }));
+    const aggregate = renderToString(h(Rating, { mean: 4 }));
+    expect(own.match(/\b4(?:\.0)?\b/g)).toEqual(['4', '4']);
+    expect(aggregate.match(/\b4(?:\.0)?\b/g)).toEqual(['4.0', '4.0']);
+  });
+
   it('fills the large rating to the nearest whole star', () => {
     const filled = (mean: number) => (renderToString(h(Rating, { mean, size: 'large' })).match(/data-filled/g) ?? []).length;
     expect(filled(0)).toBe(0);
