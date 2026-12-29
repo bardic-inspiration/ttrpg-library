@@ -1,9 +1,9 @@
 // A type list's preview pane (docs/site/gallery.md#gallery "The preview pane"): one entry without leaving the
 // list. Its head sticks at its top: the key line as an eyebrow with a Ghost Close button, the name,
 // the subtitle, the source band, and Open page and the Collection button. Then the summary, the
-// stat block from the entry's preview fragment, fetched only when it's shown, and a foot with its
-// source and "Esc closes". Beside the results it's a region the reader keeps stepping the list
-// beside; below the pane breakpoint, it's the shared Dialog risen from the bottom, modal over a scrim.
+// stat block from the entry's preview fragment, fetched only when it's shown, and the source in a
+// foot only when it has no band. The pane sits beside the list. Below the pane breakpoint,
+// the shared Dialog rises from the bottom, modal over a scrim.
 import { useEffect, useState } from 'preact/hooks';
 import { fetchFresh } from '#site/lib/data/fetch-fresh.ts';
 import type { LibraryRecord } from '#site/lib/gallery/config.ts';
@@ -11,7 +11,6 @@ import { footSource, previewUrl } from '#site/lib/gallery/preview.ts';
 import type { SourceBandData } from '#site/lib/shared/source-band.ts';
 import ExternalIcon from '#site/icons/External.tsx';
 import CollectButton from '../collection/CollectButton.tsx';
-import Kbd from '../shared/Kbd.tsx';
 import PanelHead from '../shared/PanelHead.tsx';
 import PreviewBody, { type PreviewBodyState } from '../shared/PreviewBody.tsx';
 import PreviewShell from '../shared/PreviewShell.tsx';
@@ -89,14 +88,7 @@ export default function PreviewPane({ record, base, keyLine, subtitle, band, sou
       <PreviewBody {...body} />
     </div>
   );
-  const foot = (
-    <p class="preview-pane__foot-line">
-      <span class="preview-pane__source">{footSource(record, source)}</span>
-      <span class="preview-pane__hint">
-        <Kbd>Esc</Kbd> closes
-      </span>
-    </p>
-  );
+  const foot = !band && source ? <p class="preview-pane__foot-line">{footSource(record, source)}</p> : undefined;
 
   return (
     <PreviewShell id="preview-sheet" labelledBy={nameId} open modal={modal} onClose={onClose} type={record.type} scrollKey={url} head={intro} foot={foot}>

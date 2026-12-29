@@ -5,7 +5,7 @@
 import { HOMEBREW, PUBLISHER, isOfficial } from '#rulesets/module.ts';
 import { countedRecord, officialSources, sourceName } from '../shell/sidebar.ts';
 import { formatValue } from '#lib/format.ts';
-import { countOf, nounFor, sayText } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
+import { countOf, list, nounFor, sayText, toPlain } from '#site/rulesets/dnd-5e-2024/lib/wording.ts';
 import { AUTHOR, RATING, REVIEWS, RULESET, SOURCE, TYPE, defaultScope, filterDef, flagLetter, isScopePath, type ColumnDef, type FilterDef, type GalleryConfig, type LibraryRecord, type Registry, type SortKey } from './config.ts';
 import { isActive, isDefaultScope, type FilterValue, type GalleryState } from './state.ts';
 import { displayValue, enumValues, isSpan, valueAt } from './values.ts';
@@ -44,6 +44,10 @@ export type Cell =
   | { kind: 'rating'; mean: number | null; count?: number; title?: string }
   | { kind: 'text'; text: string; numeric: boolean };
 
+/** Schools normally read by their initial. Use two letters for the two sharing E. */
+export const schoolGlyph = (school: string, text: string): string =>
+  school === 'evocation' || school === 'enchantment' ? text.slice(0, 2) : text.slice(0, 1).toUpperCase();
+
 /** What a column reads for a record (docs/site/gallery.md#gallery "The table"). A true flag reads "Yes", a false one as missing. */
 export function cell(column: ColumnDef, record: LibraryRecord): Cell {
   if (column.rating) {
@@ -62,7 +66,7 @@ export function cell(column: ColumnDef, record: LibraryRecord): Cell {
   if (def.vocabulary === 'rarity' && typeof value === 'string') return { kind: 'rarity', rarity: value, text: displayValue(def, value) };
   if (def.vocabulary === 'school' && typeof value === 'string') {
     const text = displayValue(def, value);
-    return { kind: 'school', school: value, letter: text.slice(0, 1).toUpperCase(), text };
+    return { kind: 'school', school: value, letter: schoolGlyph(value, text), text };
   }
   if (def.vocabulary === 'hitDie' && typeof value === 'string') return { kind: 'die', die: value, text: displayValue(def, value) };
   if (def.path === 'stats.castingTime.unit' && typeof value === 'string') {
@@ -79,7 +83,8 @@ export function cell(column: ColumnDef, record: LibraryRecord): Cell {
       }),
     };
   }
-  const text = Array.isArray(value) ? value.map((v) => displayValue(def, v)).join(', ') : displayValue(def, value);
+  const parts = Array.isArray(value) ? value.map((v) => displayValue(def, v)) : undefined;
+  const text = parts ? (def.vocabulary === 'size' ? toPlain(list(parts, 'or')) : parts.join(', ')) : displayValue(def, value);
   return { kind: 'text', text, numeric: def.kind === 'range' && (typeof value === 'number' || isSpan(value)) };
 }
 
@@ -189,7 +194,15 @@ function valueLabel(def: FilterDef, key: string, records: LibraryRecord[]): stri
 }
 
 /** A range facet's number under chips reads with its filter's label, "Level 1"; a named value ("Cantrip") alone. */
-const numberLabel = (def: FilterDef, text: string): string => (def.kind === 'range' && /^[\d/.–-]+$/.test(text) ? `${def.label} ${text}` : text);
+export const numberLabel = (def: FilterDef, text: string): string => (def.kind === 'range' && /^[\d/.–-]+$/.test(text) ? `${def.label} ${text}` : text);
+
+/** A short value like "None" or "Poison" needs its facet outside the menu. */
+function chipLabel(def: FilterDef, key: string, records: LibraryRecord[]): string {
+  if (def.control === 'toggle') return def.label;
+  const value = valueLabel(def, key, records);
+  if (def.path === 'derived.casterType' || def.path.startsWith('stats.immunities.')) return `${def.label}: ${value}`;
+  return numberLabel(def, value);
+}
 
 /** How a Sources value reads on its chip: "Source: Official", "Source: Bardic's Compendium of Test Fixtures". */
 function sourceLabel(config: GalleryConfig, path: string, key: string, records: LibraryRecord[]): string {
@@ -234,7 +247,7 @@ export function activeChips(config: GalleryConfig, filters: FilterDef[], state: 
     for (const key of value.values) {
       chips.push({
         key: `${def.path}=${key}`,
-        label: def.control === 'toggle' ? def.label : numberLabel(def, valueLabel(def, key, records)),
+        label: chipLabel(def, key, records),
         remove: (s) => {
           const current = s.filters.get(def.path);
           return without(s, def.path, current?.kind === 'enum' ? { kind: 'enum', values: current.values.filter((v) => v !== key) } : undefined);

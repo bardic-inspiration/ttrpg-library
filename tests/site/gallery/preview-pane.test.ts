@@ -80,7 +80,23 @@ describe('the rows', () => {
     expect(pane()!.tagName).toBe('SECTION');
     expect(pane()!.querySelector('.preview-pane__summary')?.textContent).toBe('A hungry giant.');
     expect(pane()!.querySelector('.preview-pane__fragment')?.innerHTML).toContain('data-url="/ttrpg-library/preview/dnd-5e-2024/creature/ogre/"');
-    expect(pane()!.querySelector('.preview-pane__foot')?.textContent).toContain('SRD 5.2');
+    expect(pane()!.querySelector('.preview-pane__foot')?.textContent).toBe('SRD 5.2');
+  });
+
+  it('names the source once when a band links to it and drops a preview filtered out of the list', async () => {
+    const band = { official: true, name: 'SRD 5.2', author: 'Publisher', path: 'sources/srd/' };
+    const bands = { [records[1]!.url]: band };
+    await act(() => render(h(Gallery, { indexUrl: '/library.json', base: '/', records, facetData, bands, initialQuery: '', ruleset: 'dnd-5e-2024', type: 'creature', media: WIDE }), root));
+    await click(row('Ogre'));
+    expect(pane()!.querySelector('a[href="/sources/srd/"]')?.textContent).toContain('SRD 5.2');
+    expect(pane()!.querySelector('.preview-pane__foot')).toBeNull();
+    const field = root.querySelector<HTMLInputElement>('#gallery-q')!;
+    await act(() => {
+      field.value = 'Goblin';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(pane()).toBeNull();
+    expect(row('Goblin').tabIndex).toBe(0);
   });
 
   it('leave their own controls alone: the name link and the bookmark don’t preview', async () => {

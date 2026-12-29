@@ -120,10 +120,10 @@ describe('the Rating column', () => {
   const table = (list: LibraryRecord[]) =>
     renderToString(h(DataTable as never, { layout: 'list', records: list, columns: info().columns, subtitles: {}, sources: new Map(), sort: { path: 'name', dir: 'asc' }, onSort: () => {} } as never));
 
-  it('follows the type’s columns, only for a type with a homebrew entry, and is never hidden by priority', () => {
+  it('follows the type’s columns, only for a type with a homebrew entry, with priority two', () => {
     const columns = info().columns;
     expect(columns.at(-1)).toMatchObject({ path: RATING, label: 'Rating' });
-    expect(columns.at(-1)?.priority).toBeUndefined();
+    expect(columns.at(-1)?.priority).toBe(2);
     expect(config().types.get('dnd-5e-2024/spell')?.columns.some((c) => c.path === RATING)).toBe(false);
   });
 
@@ -134,11 +134,11 @@ describe('the Rating column', () => {
     expect(html).toContain("title=\"Official entries aren't reviewed\"");
   });
 
-  it('carries no priority class, so the narrow-table rules never hide it', () => {
+  it('keeps the header and cells at the same priority with the column available to the picker', () => {
     const html = table(withRatings(records(), stored()));
     const head = html.match(/<th[^>]*>(?:(?!<\/th>).)*Rating(?:(?!<\/th>).)*<\/th>/)![0];
-    expect(head).not.toContain('list-table__col--p');
-    expect(html.match(/<td[^>]*list-table__number[^>]*>(?:(?!<\/td>).)*out of 5/)![0]).not.toContain('list-table__col--p');
+    expect(head).toContain('list-table__col--p2');
+    expect(html.match(/<td[^>]*list-table__number[^>]*>(?:(?!<\/td>).)*out of 5/)![0]).toContain('list-table__col--p2');
   });
 
   it('changes with a new review, with no reload', () => {

@@ -12,7 +12,7 @@ import { TOAST_ID } from '#site/lib/shared/toast.ts';
 import { record } from './helpers.ts';
 
 const records: LibraryRecord[] = [
-  record({ id: 'lich', name: 'Lich', author: 'publisher', source: 'SRD 5.2', facets: { 'stats.cr': 21, 'stats.size': ['medium'], 'stats.creatureType': 'undead', 'stats.immunities.conditions': ['condition/poisoned', 'condition/charmed'] } }),
+  record({ id: 'lich', name: 'Lich', author: 'publisher', source: 'SRD 5.2', facets: { 'stats.cr': 21, 'stats.size': ['medium'], 'stats.creatureType': 'undead', 'stats.immunities.damage': ['poison'], 'stats.immunities.conditions': ['condition/poisoned', 'condition/charmed'] } }),
   record({ id: 'goblin', name: 'Goblin', author: 'publisher', source: 'SRD 5.2', facets: { 'stats.cr': 0.25, 'stats.size': ['small'], 'stats.creatureType': 'humanoid' } }),
   record({ id: 'ogre', name: 'Ogre', author: 'publisher', source: 'SRD 5.2', facets: { 'stats.cr': 2, 'stats.size': ['large'], 'stats.creatureType': 'giant' } }),
   record({ id: 'troll', name: 'Troll', author: 'publisher', source: 'SRD 5.2', facets: { 'stats.cr': 5, 'stats.size': ['large'], 'stats.creatureType': 'giant' } }),
@@ -50,7 +50,7 @@ describe('the filter buttons', () => {
   it('lists Source, then the type’s filters; a fresh list shows every entry, homebrew included', () => {
     mount();
     const labels = [...root.querySelectorAll('.toolbar__filters .filter-button')].map((b) => b.firstChild?.textContent);
-    expect(labels).toEqual(['Source', 'CR', 'Creature type', 'Size', 'Condition immunities']);
+    expect(labels).toEqual(['Source', 'CR', 'Creature type', 'Size', 'Damage immunities', 'Condition immunities']);
     expect(names()).toContain('Scree Pika');
   });
 
@@ -146,6 +146,37 @@ describe('the filter buttons', () => {
 });
 
 describe('the active filters bar', () => {
+  it('names each immunity on its chip, keeps the other on removal, and restores focus', () => {
+    mount('?f.stats.immunities.damage=poison&f.stats.immunities.conditions=condition/poisoned');
+    expect(chipLabels()).toEqual(['Damage immunities: Poison', 'Condition immunities: Poisoned']);
+    const remove = (name: string) => act(() => {
+      const chip = button(name, root.querySelector('.active-filters')!);
+      chip.focus();
+      chip.click();
+    });
+    remove('Damage immunities:');
+    expect(chipLabels()).toEqual(['Condition immunities: Poisoned']);
+    expect(document.activeElement).toBe(button('Condition immunities:', root.querySelector('.active-filters')!));
+    remove('Condition immunities:');
+    expect(chipLabels()).toEqual([]);
+    expect(document.activeElement).toBe(root.querySelector('#gallery-q'));
+  });
+
+  it('clears an empty query from the results, keeping sort and returning focus to the name field', () => {
+    mount('?q=xyzzy&sort=name:desc');
+    expect(names()).toEqual([]);
+    act(() => button('Clear all', root.querySelector('.no-results')!).click());
+    expect(names()).toEqual(['Troll', 'Scree Pika', 'Ogre', 'Lich', 'Goblin', 'Chimera']);
+    expect(document.activeElement).toBe(root.querySelector('#gallery-q'));
+    expect(root.querySelector<HTMLInputElement>('#gallery-q')!.value).toBe('');
+  });
+
+  it('separates numeric levels from their counts', () => {
+    mount('', 'spell');
+    open('Level');
+    expect(button('Level 3', popover()!).querySelector('.count')?.textContent).toBe('1 entry');
+  });
+
   it('shows a chip per active value, each removing its value', () => {
     mount('?q=r&f.stats.cr=1..10&f.stats.creatureType=giant,monstrosity');
     expect(chipLabels()).toEqual(['“r”', 'CR 1–10', 'Giant', 'Monstrosity']);
@@ -193,6 +224,21 @@ describe('the active filters bar', () => {
 });
 
 describe('sorting by a header', () => {
+  it('starts beside the grouped spell level, then keeps a manual choice and follows its trigger', () => {
+    mount('', 'spell');
+    const picker = () => root.querySelector<HTMLButtonElement>('.list-table__picker-button')!;
+    expect(root.querySelectorAll('.list-table__group-title')).toHaveLength(2);
+    expect(picker().textContent).toContain('School');
+    act(() => picker().click());
+    act(() => popover()!.querySelector<HTMLInputElement>('input[id="list-column-stats-level"]')!.click());
+    expect(popover()).toBeNull();
+    expect(picker().textContent).toContain('Level');
+    expect(document.activeElement).toBe(picker());
+    act(() => root.querySelector<HTMLButtonElement>('.toolbar__direction')!.click());
+    expect(picker().textContent).toContain('Level');
+    expect(names()).toEqual(['Fireball', 'Bless']);
+  });
+
   it('sorts ascending, then descending, marking the column with aria-sort', () => {
     mount();
     const head = () => [...root.querySelectorAll<HTMLElement>('th[scope="col"]')].find((th) => th.textContent?.startsWith('Name'))!;
@@ -209,6 +255,8 @@ describe('sorting by a header', () => {
     act(() => button('Sort').click());
     const dialog = popover()!;
     expect(dialog.getAttribute('aria-label')).toBe('Sort by');
+    expect(dialog.textContent).toContain('Damage immunities');
+    expect(dialog.textContent).toContain('Condition immunities');
     expect(document.activeElement).toBe(dialog);
     const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
     expect(radios.length).toBeGreaterThan(1);
@@ -317,7 +365,7 @@ describe('class segmented filter, ability strip, and legend', () => {
     expect(cardNames()).toEqual(['Wizard']);
     expect(options.find((b) => b.textContent?.trim() === 'Full')!.getAttribute('aria-pressed')).toBe('true');
     expect(window.location.search).toBe('?f.derived.casterType=full');
-    expect(chipLabels()).toEqual(['Full']);
+    expect(chipLabels()).toEqual(['Magic: Full']);
 
     act(() => options[0]!.click());
     expect(cardNames()).toEqual(['Fighter', 'Paladin', 'Warlock', 'Wizard']);
@@ -327,7 +375,7 @@ describe('class segmented filter, ability strip, and legend', () => {
 
     act(() => options.find((b) => b.textContent?.trim() === 'Pact')!.click());
     expect(cardNames()).toEqual(['Warlock']);
-    act(() => button('Pact', root.querySelector('.active-filters')!).click());
+    act(() => button('Magic: Pact', root.querySelector('.active-filters')!).click());
     expect(cardNames()).toEqual(['Fighter', 'Paladin', 'Warlock', 'Wizard']);
     expect(window.location.search).toBe('');
     window.history.replaceState(null, '', '/');

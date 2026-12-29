@@ -25,6 +25,23 @@
         animation-timeline: scroll(self block);
       }
 
+      /* A capped table has a sticky head. Only its foot needs a vertical cue. */
+      :is(.sheet, [data-mode='screen']) .md-table[data-scroll] {
+        --cue-bottom: 0%;
+
+        mask-image:
+          linear-gradient(to right, transparent, currentcolor var(--cue-before), currentcolor calc(100% - var(--cue-after)), transparent),
+          linear-gradient(to bottom, currentcolor calc(100% - var(--cue-bottom)), transparent);
+        mask-composite: intersect;
+        animation-name: scroll-cue, scroll-cue-bottom;
+        animation-timeline: scroll(self inline), scroll(self block);
+      }
+
+      @keyframes scroll-cue-bottom {
+        0%, 99.9% { --cue-bottom: var(--cue-edge); }
+        100% { --cue-bottom: 0%; }
+      }
+
       @keyframes scroll-cue {
         0% { --cue-after: var(--cue-edge); }
         0.1%, 99.9% {

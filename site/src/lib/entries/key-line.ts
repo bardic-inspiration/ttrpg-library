@@ -29,7 +29,10 @@ function slotValue(def: FilterDef, stored: unknown): string | undefined {
     const items = stored.map((item) => slotValue(def, item)).filter((item): item is string => item !== undefined);
     return items.length > 0 ? toPlain(list(items, 'and')) : undefined;
   }
-  if (def.path === 'derived.xp' && isSpan(stored)) return formatXp([stored.min, stored.max]);
+  if (def.path === 'derived.xp') {
+    if (isSpan(stored)) return formatXp([stored.min, stored.max]);
+    if (typeof stored === 'number') return formatXp(stored);
+  }
   if (def.path === 'derived.costGp' && typeof stored === 'number') {
     // Only the GP value travels in the index. Use the largest ordinary coin that needs no fraction.
     for (const unit of ['gp', 'sp', 'cp'] as const) {

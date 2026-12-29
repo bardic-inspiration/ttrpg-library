@@ -3,7 +3,7 @@
 //    type's registry `columns`, then Source. Each header but the flags sorts by its column. Priority
 //    columns hide as the table's container narrows; narrower still, Name shows with one column, which
 //    its header's menu picks. Without `onSort` and `onCollect`, it's the table the page shows without
-//    JavaScript: no sort buttons, no bookmarks, and the first column on narrow screens.
+//    JavaScript: no sort buttons or bookmarks, with the same initial narrow column.
 //  - `static`: a read-only table of `columns` and `rows`, with the markdown tables' head and box.
 //  - `ability-strip`: the six ability scores as a strip of boxes on screen, a plain table in print; with
 //    `skills`, each box also lists the skills that use its ability, proficiency in bold.
@@ -17,7 +17,7 @@ import Die from '#site/icons/Die.tsx';
 import { Chip, Radio, SortButton } from './Controls.tsx';
 import Popover from './Popover.tsx';
 import ChevronDownIcon from '#site/icons/ChevronDown.tsx';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import Tag from './Tag.tsx';
 import type { ComponentChildren, JSX } from 'preact';
 import Count from './Count.tsx';
@@ -81,12 +81,13 @@ interface Choice {
 
 /**
  * The column a narrow table shows beside Name: the reader's pick, until the sort moves to another column;
- * else the sorted column; else the first.
+ * else the sorted column, or the first other column when the sort already heads each group.
  */
-export function narrowColumn(choices: Choice[], sortPath: string, picked?: { path: string; sort: string }): string | undefined {
+export function narrowColumn(choices: Choice[], sortPath: string, picked?: { path: string; sort: string }, groupPath?: string): string | undefined {
   const sorted = choices.find((c) => c.path === sortPath);
   const own = picked && choices.find((c) => c.path === picked.path);
   if (own && (picked!.sort === sortPath || !sorted)) return own.path;
+  if (sortPath === groupPath) return (choices.find((c) => c.path !== groupPath) ?? sorted)?.path;
   return (sorted ?? choices[0])?.path;
 }
 
@@ -96,6 +97,7 @@ function ColumnPicker({ choices, value, direction, onChange }: { choices: Choice
   return (
     <Popover
       id="list-column"
+      panelClass="scroll-cue-block"
       label="Show column"
       class="list-table__picker"
       buttonClass="list-table__sort list-table__picker-button"
@@ -131,7 +133,10 @@ function ColumnPicker({ choices, value, direction, onChange }: { choices: Choice
 }
 
 /** A cell a `static` table's row holds: a gallery cell, markup from the markdown renderer, or a link. */
-export type DataCell = Cell | { kind: 'html'; html: string } | { kind: 'link'; href: string; text: string; class?: string };
+export type DataCell =
+  | Cell
+  | { kind: 'html'; html: string }
+  | { kind: 'link'; href: string; text: string; class?: string; flags?: Extract<Cell, { kind: 'flags' }>['flags'] };
 
 /** How each kind of cell renders: a new kind is an entry here, not a prop. */
 const CELLS: { [K in DataCell['kind']]: (value: Extract<DataCell, { kind: K }>) => ComponentChildren } = {
@@ -177,9 +182,16 @@ const CELLS: { [K in DataCell['kind']]: (value: Extract<DataCell, { kind: K }>) 
   text: (value) => <>{value.text}</>,
   html: (value) => <span dangerouslySetInnerHTML={{ __html: value.html }} />,
   link: (value) => (
-    <a class={(value.class ?? 'ref-link') || undefined} href={value.href}>
-      {value.text}
-    </a>
+    <>
+      <a class={(value.class ?? 'ref-link') || undefined} href={value.href}>
+        {value.text}
+      </a>
+      {value.flags && value.flags.length > 0 && (
+        <span class="data-table__inline-flags">
+          <CellView value={{ kind: 'flags', flags: value.flags }} />
+        </span>
+      )}
+    </>
   ),
 };
 
@@ -227,11 +239,60 @@ function Header({
   );
 }
 
+const narrowClass = (path: string, shown?: string) => (path === shown ? ' list-table__col--shown' : ' list-table__col--rest');
+
+function columnClass(column: ColumnDef, index: number, shown?: string) {
+  const numeric = column.def?.kind === 'range' || column.rating;
+  return `${priorityClass(column.priority)}${narrowClass(column.path, shown)}${index === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`;
+}
+
+interface ListCellsProps {
+  record: LibraryRecord;
+  columns: ColumnDef[];
+  shown?: string;
+  source: string;
+  subtitle?: string;
+  collected: boolean;
+  onCollect?: ListTableProps['onCollect'];
+  onFollow?: RowHandlers['onFollow'];
+}
+
+// Focus and preview selection change the row, leaving its cells alone.
+function ListCells({ record, columns, shown, source, subtitle, collected, onCollect, onFollow }: ListCellsProps) {
+  return useMemo(() => (
+    <>
+      {onCollect && (
+        <td class="list-table__bookmark">
+          <Bookmark name={record.name} collected={collected} onChange={(on) => onCollect(record, on)} />
+        </td>
+      )}
+      <th scope="row" class="list-table__name">
+        <a href={record.url} onClick={onFollow && (() => onFollow(record))}>
+          {record.name}
+        </a>
+        {subtitle && <span class="list-table__subtitle" title={subtitle}>{subtitle}</span>}
+      </th>
+      {columns.map((column, i) => (
+        <td key={column.path} class={`list-table__cell${columnClass(column, i, shown)}`}>
+          <CellView value={cell(column, record)} />
+        </td>
+      ))}
+      <td class={`list-table__cell list-table__source list-table__col--p1${narrowClass(SOURCE, shown)}`} title={source}>
+        {isHomebrew(record) && <Tag variant="short" official={false} class="list-table__hb" />}
+        <span class="list-table__source-name">{source}</span>
+      </td>
+    </>
+  ), [record, columns, shown, source, subtitle, collected, onCollect, onFollow]);
+}
+
 function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy, groupNoun, collected, onCollect, rows }: ListTableProps) {
   const bookmarks = onCollect !== undefined;
   const firstUrl = records[0]?.url;
   const colSpan = (bookmarks ? 1 : 0) + 2 + columns.length;
-  const groups = groupBy && sort.path === groupBy.path ? groupRecords(records, groupBy, groupNoun) : undefined;
+  const groups = useMemo(
+    () => groupBy && sort.path === groupBy.path ? groupRecords(records, groupBy, groupNoun) : undefined,
+    [records, groupBy, groupNoun, sort.path],
+  );
   // The narrow table shows Name and one column, which the reader picks from its header (docs/site/gallery.md#gallery "The table").
   const [picked, setPicked] = useState<{ path: string; sort: string }>();
   // The menu moves to the picked column's header, so focus follows it there.
@@ -243,8 +304,7 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
     table.current?.querySelector<HTMLElement>('.list-table__picker-button')?.focus();
   });
   const choices: Choice[] = [...columns.map(({ path, label }) => ({ path, label })), { path: SOURCE, label: 'Source' }];
-  const shownPath = onSort ? narrowColumn(choices, sort.path, picked) : choices[0]?.path;
-  const narrowClass = (path: string) => (path === shownPath ? ' list-table__col--shown' : ' list-table__col--rest');
+  const shownPath = narrowColumn(choices, sort.path, picked, groupBy?.path);
   const picker = (path: string) =>
     onSort && path === shownPath ? <ColumnPicker choices={choices} value={path} direction={sort.path === path ? sort.dir : undefined} onChange={(to) => {
           refocus.current = true;
@@ -252,43 +312,20 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
         }}
       /> : undefined;
 
-  const renderRow = (record: LibraryRecord) => {
-    const source = sources.get(record.url) ?? '';
-    const subtitle = subtitles[record.url];
-    return (
-      <tr key={record.url} data-type={record.type} {...rowProps(rows, record, record.url === firstUrl, 'aria-selected')}>
-        {bookmarks && (
-          <td class="list-table__bookmark">
-            <Bookmark name={record.name} collected={collected?.has(collectionKey(record)) ?? false} onChange={(on) => onCollect(record, on)} />
-          </td>
-        )}
-        <th scope="row" class="list-table__name">
-          <a href={record.url} onClick={rows && (() => rows.onFollow(record))}>
-            {record.name}
-          </a>
-          {subtitle && <span class="list-table__subtitle">{subtitle}</span>}
-        </th>
-        {columns.map((column, i) => {
-          const value = cell(column, record);
-          const numeric = (value.kind === 'text' && value.numeric) || value.kind === 'rating';
-          return (
-            <td
-              key={column.path}
-              class={`list-table__cell${priorityClass(column.priority)}${narrowClass(column.path)}${i === 0 ? ' list-table__first' : ''}${numeric ? ' list-table__number' : ''}`}
-            >
-              <CellView value={value} />
-            </td>
-          );
-        })}
-        <td class={`list-table__cell list-table__source list-table__col--p1${narrowClass(SOURCE)}`} title={source}>
-          {isHomebrew(record) && (
-            <Tag variant="short" official={false} class="list-table__hb" />
-          )}
-          <span class="list-table__source-name">{source}</span>
-        </td>
-      </tr>
-    );
-  };
+  const renderRow = (record: LibraryRecord) => (
+    <tr key={record.url} data-type={record.type} {...rowProps(rows, record, record.url === firstUrl, 'aria-selected')}>
+      <ListCells
+        record={record}
+        columns={columns}
+        shown={shownPath}
+        source={sources.get(record.url) ?? ''}
+        subtitle={subtitles[record.url]}
+        collected={collected?.has(collectionKey(record)) ?? false}
+        onCollect={onCollect}
+        onFollow={rows?.onFollow}
+      />
+    </tr>
+  );
 
   return (
     <table ref={table} class="list-table">
@@ -307,11 +344,11 @@ function ListTable({ records, columns, subtitles, sources, sort, onSort, groupBy
               path={sortable(column) ? column.path : undefined}
               sort={sort}
               onSort={onSort}
-              extra={`${priorityClass(column.priority)}${narrowClass(column.path)}${i === 0 ? ' list-table__first' : ''}${column.def?.kind === 'range' || column.rating ? ' list-table__number' : ''}`}
+              extra={columnClass(column, i, shownPath)}
               picker={picker(column.path)}
             />
           ))}
-          <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra={` list-table__source list-table__col--p1${narrowClass(SOURCE)}`} picker={picker(SOURCE)} />
+          <Header label="Source" path={SOURCE} sort={sort} onSort={onSort} extra={` list-table__source list-table__col--p1${narrowClass(SOURCE, shownPath)}`} picker={picker(SOURCE)} />
         </tr>
       </thead>
       {groups ? (
@@ -372,6 +409,8 @@ export interface StaticTableProps {
   /** Row styles of the layout: striping, or a hover highlight. */
   zebra?: boolean;
   hover?: boolean;
+  /** A visible title above the head. */
+  caption?: string;
   /** Names the table for its scroll box (`Table: ...`). */
   label?: string;
   /** Caps the box's height; the head sticks as the rows scroll. */
@@ -389,9 +428,9 @@ const content = (value: DataCell | ComponentChildren) => (isCell(value) ? <CellV
 const alignClass = (column: StaticColumn, own = false) =>
   [column.align && `md-table__cell--${column.align}`, column.nowrap && 'md-table__cell--nowrap', own && column.class].filter(Boolean).join(' ') || undefined;
 
-function StaticTable({ columns, rows, rowHeader = false, density = 'regular', zebra = false, hover = false, label, scroll = false, class: className, attrs }: StaticTableProps) {
+function StaticTable({ columns, rows, rowHeader = false, density = 'regular', zebra = false, hover = false, label, caption, scroll = false, class: className, attrs }: StaticTableProps) {
   const heads = columns.map((column) => column.label);
-  const aria = label ?? heads.filter((head): head is string => typeof head === 'string').join(', ');
+  const aria = label ?? caption ?? heads.filter((head): head is string => typeof head === 'string').join(', ');
   return (
     <div
       class={`md-table data-table${className ? ` ${className}` : ''}`}
@@ -405,6 +444,7 @@ function StaticTable({ columns, rows, rowHeader = false, density = 'regular', ze
       {...attrs}
     >
       <table>
+        {caption && <caption>{caption}</caption>}
         <thead>
           <tr>
             {columns.map((column) => (

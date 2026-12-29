@@ -54,6 +54,13 @@ describe('the list', () => {
     expect(render({ records: undefined })).toContain('Loading the library');
   });
 
+  it('reserves the active bar for a filtered loading state and collapses it on a fresh phone list', () => {
+    const loading = (initialQuery: string) => renderToString(h(Gallery, { indexUrl: '/library.json', base: '/', ruleset: 'dnd-5e-2024', type: 'spell', initialQuery }));
+    expect(loading('')).toContain('<div class="active-filters" data-empty aria-hidden="true">');
+    expect(loading('?f.stats.level=3')).toContain('<div class="active-filters" aria-hidden="true">');
+    expect(loading('?q=fire')).toContain('role="status">Loading the library');
+  });
+
   it('opens in its registry view: the creature table, the class cards', () => {
     const creatures = render({});
     expect(rows(creatures)).toBe(1);
@@ -126,11 +133,15 @@ describe('the list', () => {
     expect(html).toContain('<div class="active-filters" data-empty></div>');
   });
 
-  it('reads “No <plural> match” with a Clear filters button when nothing matches', () => {
-    const html = render({ initialQuery: '?q=zzzzqqq' });
-    expect(html).toContain('<p class="no-results__title">No creatures match</p><p>Try removing a filter.</p>');
-    expect(html).toContain('>Clear filters</button>');
-    expect(rows(html)).toBe(0);
+  it('names the query for a name alone, with one reset action for either empty state', () => {
+    const name = render({ initialQuery: '?q=zzzzqqq&f.author=publisher,homebrew' });
+    const filtered = render({ initialQuery: '?q=zzzzqqq&f.stats.cr=1..2' });
+    expect(name).toContain('<p class="no-results__title">No creatures match “zzzzqqq”</p>');
+    expect(filtered).toContain('<p class="no-results__title">No creatures match</p>');
+    for (const html of [name, filtered]) {
+      expect(html.match(/>Clear all<\/button>/g)).toHaveLength(2);
+      expect(rows(html)).toBe(0);
+    }
   });
 
   it('reads the repo’s chip fields from its schemas (docs/content-model.md#display)', () => {
@@ -161,7 +172,7 @@ describe('the table (docs/site/gallery.md#gallery "The table")', () => {
   it('reads a row’s cells: the name linking to its page with its subtitle, numbers right-aligned, the first column bold, the HB tag', () => {
     const html = render({ subtitles: { '/dnd-5e-2024/creature/cinder-hound/': 'Medium Monstrosity, Unaligned' } });
     const hound = row(html, 'Cinder Hound');
-    expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle">Medium Monstrosity, Unaligned</span></th>');
+    expect(hound).toContain('<th scope="row" class="list-table__name"><a href="/dnd-5e-2024/creature/cinder-hound/">Cinder Hound</a><span class="list-table__subtitle" title="Medium Monstrosity, Unaligned">Medium Monstrosity, Unaligned</span></th>');
     expect(hound).toContain('<td class="list-table__cell list-table__col--shown list-table__first list-table__number">2</td>');
     expect(hound).toContain('<td class="list-table__cell list-table__col--rest">Monstrosity</td>');
     expect(hound).toContain('<span class="tag tag--short tag--homebrew list-table__hb" title="Homebrew"><span aria-hidden="true">HB</span><span class="visually-hidden">Homebrew</span></span>');
@@ -193,7 +204,7 @@ describe('the table (docs/site/gallery.md#gallery "The table")', () => {
 
   it('reads the spell’s school glyph, cast pill, and class abbreviation pills with accessible names, and a missing value as a dash', () => {
     const lance = row(render({ initialQuery: '?f.type=spell' }), 'Frost Lance');
-    expect(lance).toContain('<span class="school-glyph" data-school="evocation" title="Evocation"><span aria-hidden="true">E</span><span class="visually-hidden">Evocation</span></span>');
+    expect(lance).toContain('<span class="school-glyph" data-school="evocation" title="Evocation"><span aria-hidden="true">Ev</span><span class="visually-hidden">Evocation</span></span>');
     expect(lance).toContain('<span class="chip chip--neutral" data-cast="action">Action</span>');
     expect(lance).toContain('<span class="chip chip--neutral chip--abbr" title="Sorcerer"><span aria-hidden="true">So</span><span class="visually-hidden">Sorcerer</span></span>');
     expect(lance).toContain('<span class="chip chip--neutral chip--abbr" title="Wizard"><span aria-hidden="true">Wz</span><span class="visually-hidden">Wizard</span></span>');
@@ -229,7 +240,7 @@ describe('the table (docs/site/gallery.md#gallery "The table")', () => {
     const state = parseQuery(whole('?f.type=spell'), config);
     const school = libraryMenu(config, state, records).filters.find((n) => n.def.path === 'stats.school')!;
     const html = renderToString(h(FilterControl, { node: school, filters: state.filters, onEnum: () => {}, onRange: () => {} }));
-    expect(html).toContain('class="school-glyph school-glyph--chip" data-school="evocation" aria-hidden="true">E</span>Evocation');
+    expect(html).toContain('class="school-glyph school-glyph--chip" data-school="evocation" aria-hidden="true">Ev</span>Evocation');
   });
 
   it('renders statically without sort buttons or bookmarks, as the page does without JavaScript', () => {

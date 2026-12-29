@@ -74,6 +74,16 @@ describe('source pages', () => {
     expect(html).not.toContain('class="card__foot"');
   });
 
+  it('allows repeated cards in one roster without sharing accessibility IDs', () => {
+    const props = { record: record({ id: 'bandit', name: 'Bandit' }), keyLine: 'Creature', collected: false };
+    const html = renderToString(h('div', null, h(Card, props), h(Card, { ...props, nameId: 'second-bandit' })));
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    const labels = [...html.matchAll(/<article[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
+    expect(labels).toEqual(['card-creature-bandit-name', 'second-bandit']);
+    expect(ids).toEqual(expect.arrayContaining(labels));
+  });
+
   it('keeps each available credit, note and rating and omits a wholly absent footer', () => {
     const card = (facets = {}, extra = {}) => renderToString(h(Card, { record: record({ id: 'a', facets }), keyLine: 'Key', collected: false, ...extra }));
     expect(card()).not.toContain('card__footer');

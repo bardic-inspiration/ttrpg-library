@@ -28,7 +28,10 @@ ruleset's records from it. Each entry's subtitle comes from the build as an
 island prop (`entrySubtitle` in `site/src/rulesets/dnd-5e-2024/lib/subtitle.ts`), and so does its
 source band for the preview pane (`entrySource` in
 `site/src/lib/shell/sidebar-load.ts`), since `library.json` holds neither. Until it
-arrives, the list shows its hero over blank blocks in the shape of the toolbar and rows. Without JavaScript, the page shows the table
+arrives, the list announces loading and shows its hero over blank blocks in
+the shape of the toolbar and rows. The placeholder reserves the active bar on
+phones when the incoming URL narrows the list. The first results already
+reflect its filters, search and sort. Without JavaScript, the page shows the table
 of the type's entries from every source, in its `defaultSort`, each name
 linking to its page, or a primitive's to its rules page section; the filters,
 Sort, and Collection need JavaScript.
@@ -54,9 +57,11 @@ Sort, and Collection need JavaScript.
 2. **The toolbar**, the hero's foot, sticky under the top bar: the name field, a search field
    (`role="search"`, placeholder "Filter creatures by name") with a search
    icon, **Sort**, a popover of radios for the
-   sort choices with a Ghost button that reverses the direction ("Sort"
-   below), and the filter buttons ("Filters" below) in a row of their own, so
-   every type's toolbar has the same rows.
+   sort choices with a bordered icon button that reverses the direction ("Sort"
+   below), and the filter buttons ("Filters" below) in a row of their own.
+   At every width the row scrolls sideways to reveal more filters. The filter
+   row, chip row and Sort menu fade only the edges with more options beyond
+   them where scroll timelines are available.
 3. **The active filters bar** ("Active filters" below).
 4. **The results:** the table or the cards, with the preview pane beside them
    from `69rem` ("The preview pane"). The hero, toolbar, and bar stay across
@@ -70,11 +75,11 @@ results drop the sheet, and the cards sit on the desk. The Collection button
 sits in the top bar ([Page header](shell.md#page-header)), and the ruleset's types and
 rules pages in the contents sidebar ([Contents sidebar](shell.md#contents-sidebar)).
 
-**Phones (below `40rem`).** The name field takes the toolbar's full width; Sort
-sits under it with the Table | Cards switch as icons at its end, then the filter buttons in one row that scrolls sideways without a
-scrollbar. The active filters bar wraps, and hides while it's
-empty. A row or card opens its entry's page rather than the preview. The breakpoint and the toolbar's knobs are tokens in
-`tokens/components.css` ([styling.md](../styling.md#tokens)).
+**Phones (below `40rem`).** Name, Sort, direction and the Table | Cards icons
+share the first sticky row. The second holds the filters. The active bar
+collapses when empty. A tap on a row or card opens the entry's page directly.
+The breakpoints and toolbar sizes live in `tokens/components.css`
+([styling.md](../styling.md#tokens)).
 
 **The table** (`components/shared/DataTable.tsx`, layout `list`). One row per entry. Its
 columns: the bookmark ([The Collection](collection.md#the-collection)), **Name**, the
@@ -86,15 +91,20 @@ type's registry `columns`, **Rating** for a type with a homebrew entry
   its stat block's header shows ("Large Aberration, Lawful Evil"; a spell's
   "Level 2 Evocation (Wizard)"). A template whose header names only the type
   reads the type's label; one with no subtitle of its own (an encounter's, a
-  module's) reads the summary.
+  module's) reads the summary. A long subtitle ellipsizes and keeps the full
+  text as its title. Equipment shows its full group name in the Group cell
+  alone, even when the filter tree uses a shorter name under a parent.
 - **Cells** read facet values as the type's filters do (formats,
-  vocabularies, ref names; `cell` in `list.ts`). A number is tabular and
-  right-aligned, its header too; a rarity reads as a colored dot
-  (`data-rarity`) and its label; a spell school reads as a circular glyph
-  (`data-school`) with its full name; a casting-time unit reads as a pill
-  (`data-cast`); a column with an `abbr` vocabulary reads as circular
-  abbreviation pills with full names; a true boolean reads "Yes"; a missing or
-  false value is a dash. The first column after Name is bold, in ink.
+  vocabularies and ref names in `cell` in `list.ts`). A numeric column aligns
+  its tabular numbers, missing values and header to the right. A rarity reads
+  as colored text (`data-rarity`) here and in its filter, with Varies in
+  neutral ink. Creature sizes use "or" as in the subtitle. A spell school
+  reads as a circular glyph (`data-school`), Ev for Evocation and En for
+  Enchantment, with the full name in a title and for assistive technology.
+  Casting-time units use a pill (`data-cast`). An `abbr` column shows abbreviation
+  pills with full names, up to four per line or two below `60rem` of results
+  width. A true boolean reads "Yes". A missing or false value is a dash.
+  The first column after Name is bold, in ink.
 - **Flags** read as small lettered squares (`data-flag`), one per
   toggle filter that's true ("C", "R"), each titled with its filter's label
   and read by it.
@@ -111,16 +121,18 @@ type's registry `columns`, **Rating** for a type with a homebrew entry
   ([Components](components.md#component-reference)): it sorts by its
   column ascending, and again descending; the sorted column carries
   `aria-sort` and reads in ink with an arrow after its label.
-- **Narrow tables** hide priority 2 columns below a `46rem` results
-  container. Below `34rem` the table shows the bookmark, Name, and one other
-  column, so it never scrolls sideways; the subtitle ellipsizes. That
-  column's header is a menu ("Show column") of the type's columns and
-  Source, in place of its sort button. It shows the reader's pick until the
-  sort moves to another column, else the sorted column, else the first;
-  choosing one keeps focus on the menu's button. Without JavaScript it's the
-  first column.
-- **No results:** "No <plural> match", "Try removing a filter.", and a
-  **Clear filters** button, which does what Clear all does.
+- **Narrow tables** hide priority 2 columns, including Rating, below a
+  `52rem` results container. Below `46rem` the table shows the bookmark,
+  Name and one more column. Its header becomes a "Show column" menu of
+  the type's columns and Source. A manual pick holds until the sort moves
+  to another available column. Otherwise the table shows the sorted column
+  or the first when the sort has no column. When group headings already
+  name the sort it starts at the first other column, such as School under
+  spell levels. Selection returns focus to the current column's menu button.
+  The static table uses the same initial choice without a menu or bookmarks.
+- **No results.** A name search alone includes the query in the message.
+  Other filters give "No <plural> match". Both offer **Clear all**, the
+  same reset as the active bar.
 
 **Cards** (`components/shared/Card.tsx`, in a `CardGallery`). A grid of up to four columns, one
 on phones. A card shows its type's label as an eyebrow
@@ -134,11 +146,13 @@ up to three lines; when configured in `card`, a 6-cell ability strip
 throws dotted, a legend in the hero, and a screen-reader summary) and
 a metadata footer line; and a footer over a thin rule with its source, as the
 Source column names it, and for homebrew a "Homebrew" tag and "· by
-<author>", then a compact rating at its end for an entry with reviews. The strip
-and the footer lines are pinned to the card's foot, so they line up across a row. A map's diagram is a thumbnail from its record's `diagram` in an
-inset box: the shapes colored as on its page, without the labels, which are
-too small to read, and hidden from assistive technology, since the card's
-name says what it is. Its name links to its page; a click elsewhere on it
+<author>", then a compact rating at its end for an entry with reviews. The
+credit wraps to keep the source and author visible. The ruled foot appears
+only with a source, a note or a rating. Ability strips and metadata can
+stand alone. The strip and footer lines are pinned to the card's foot.
+A map's diagram is a thumbnail from its record's `diagram` in an
+equal-height inset box. The thumbnail uses the map's colors and omits
+labels at that scale. The card name identifies the map to assistive technology. Its name links to its page; a click elsewhere on it
 previews it ("The preview pane"), so a list's card isn't one whole-card link,
 as the style guide's static card is ([Components](components.md#component-reference)). Neither
 rows nor cards show a type badge or an official star: a list holds one type,
@@ -156,8 +170,9 @@ or Enter on a focused row, opens its entry in the pane:
 
 - **From `69rem`:** a region beside the results, named by the entry's name,
   sticky under the toolbar and scrolling on its own. The results narrow
-  beside it, hiding columns by priority ("The table"). Focus stays on the
-  row, so ↑ and ↓ keep stepping.
+  beside it, hiding columns by priority ("The table"). The pane starts level
+  with the results. Focus stays on the row, so ↑ and ↓ keep stepping.
+  Filtering out that entry closes its preview.
 - **Below `69rem`:** a sheet over the page, the shared Dialog risen from the
   bottom to `10vh` from the top, modal over the ink scrim
   ([Components](components.md#component-reference) "Dialog"), with the same
@@ -174,9 +189,9 @@ icon, and the Collection button, a detail page's as a small secondary button
 ([The Collection](collection.md#the-collection)). Then the summary in italics in the muted
 ink, the entry's stat block from its preview fragment (a class's and a spell's
 are built from the same parts as their pages: Facts `tiles` for the traits, read
-from the data the hero strip and the spell sheet read), and a foot on the
-raised sheet in Alegreya Sans at `0.78rem`: its source as the Source column
-names it, "· by <author>" for homebrew, and "Esc closes". Beside the results
+from the data the hero strip and the spell sheet read). An entry with
+a linked source band needs no footer. Otherwise `footSource` supplies the
+source and the homebrew author's credit in the foot. Beside the results
 it's `22rem` to `34rem` wide, on the sheet with a thin-rule border, a `10px`
 radius, and the float shadow. The pane's knobs are tokens in
 `tokens/components.css`, and its `69rem` breakpoint is `PANE_QUERY` in
@@ -225,14 +240,16 @@ then one removable chip per active value (`activeChips` in `list.ts`), in
 order: the search ("“drag”"), Sources that differ from the default ("Source:
 Official", "Source: Homebrew", "Source: <source, author, or ruleset name>"),
 ranges ("CR 5–10"), then each value by its name, a toggle by its label, and a
-number under chips with its filter's label ("Level 1"). Removing a chip
-removes its value; removing the last Sources chip returns Sources to the
-default. Then **Clear all**, a link button, which clears the search and the
-filters and returns Sources to the default, keeping the type and the sort.
-While the list shows 1 to 150 entries (`ADD_LIMIT` in
-`site/src/lib/collection/view.ts`), **Add <n> to collection**, a secondary button
-with a plus, sits at the bar's end. A fresh list's bar is empty and keeps its
-height. Chips that don't fit its one row scroll sideways.
+number under chips with its filter's label ("Level 1"). Chips for Magic,
+Damage immunities and Condition immunities include their facet labels.
+Removing one leaves focus on a neighboring chip or, after the last chip,
+on the name field. Removing the last Sources chip restores default Sources.
+**Clear all** clears the search and the filters, restores default Sources
+and keeps the type and sort. While the list shows 1 to 150 entries
+(`ADD_LIMIT` in `site/src/lib/collection/view.ts`), the secondary button
+**Add <n> to collection** sits at the bar's end. Phones shorten it to **Add <n>**. The bar reserves its
+height on wider screens even when empty. Chips scroll sideways in one row,
+keeping both actions in reach.
 
 **Adding many.** Add to collection adds every entry the list shows at once:
 each goes to the end of the Collection in the list's order, skipping those
@@ -252,10 +269,12 @@ adding their circular school glyph (`data-school`) before each school name. A
 button shows its label, then the count of values chosen in a pill, or a range filter's range
 ("5–10", "17…" or "…4" for an open end), then a chevron, and takes the type's
 accent while active (`data-active`). Source is active only while Sources
-differ from the default. Opening a popover moves focus to its Find field, else
-its range Min, else its first value; changing a value applies at once and keeps
-it open; Escape closes it and returns focus to its button, and a click outside
-closes it. Values with no matches show dimmed (`data-empty`). Nothing in the
+differ from the default. Opening a popover focuses the panel. Tab reaches Find
+when present, or the first focusable control. Changing a value applies at
+once and keeps the panel open. Escape closes it and returns focus to its
+button. Clicking outside closes it. Values with no matches stay selectable
+in their declared order, with muted labels and readable counts (`data-empty`).
+Numeric spell levels carry their label before the count. Nothing in the
 filters groups by ruleset, since a Library holds one. Sources, with the ruleset filter the
 page and old links set, are the **ruleset set**, which is additive: it chooses
 which entries are in the results at all. The type and its filters narrow
@@ -296,8 +315,8 @@ Homebrew also reads checked while a value under it is.
     redirects from type galleries do ([Redirects](../site.md#redirects)). It has no box,
     so Official reads unchecked while it alone shows the official entries.
   - **Default.** A fresh Library has Official and Homebrew checked, so it
-    shows every entry. Clear all, and the no-results Clear filters, clear the
-    search and the type's filters and return the set to this default, keeping
+    shows every entry. Clear all in either place clears the search and
+    the type's filters and restores this default, keeping
     the type and the sort.
   - **Counts.** Official, Homebrew, a source, or an author counts what checking it adds:
     its entries under the search and the other filters, whatever else in the
@@ -398,7 +417,10 @@ guide's gallery always writes it. An old Library link's query reads the same
 on the type's page it's sent to ([Redirects](../site.md#redirects)).
 
 **Scale.** The index is loaded once and filtered in memory, sized for a few
-thousand entries. Past about 2,000, revisit the index size.
+thousand entries. The list reuses menu counts, row cells and card content
+across focus and preview changes, keeping every result in the document
+for browser Find, keyboard navigation and opening a set. Past about 2,000,
+revisit the index size.
 
 ### Key lines
 
@@ -413,9 +435,13 @@ the last part of its path (`stats.creatureType` is `{creatureType}`).
   names, its groups, or its `format`. A number with none of those is grouped
   by thousands ("1,250"), a span reads as its bounds ("5–7", or one number
   when they're equal), and a list of values is joined with "and".
+  Equipment costs use a whole amount in GP, SP or CP. The index keeps its
+  numeric GP value. Encounter XP uses the same grouped numbers and ranges
+  as its budget.
 - **A variant**, `keyLine.<type>.<slot>.<value>`, takes the type's place when
   that facet's stored value matches: `keyLine.spell.level.0` reads a cantrip
-  as "Evocation cantrip" rather than "Level 0 Evocation".
+  as "Evocation cantrip". Equal bounds use the `.single` variant when one
+  exists, so the campaign and module key lines and card lines read "Level 5".
 - **A type without one**, or an entry missing a slot's facet, reads as the
   type's label ("Condition").
 
@@ -426,7 +452,7 @@ the last part of its path (`stats.creatureType` is `{creatureType}`).
 | creature | `CR {cr} · {creatureType}` | "CR 14 · Dragon" |
 | spell | `Level {level} {school}`, or `{school} cantrip` at level 0 | "Level 2 Evocation", "Evocation cantrip" |
 | item | `{rarity} {category:lower}`, or `{category}, rarity varies` when its rarity varies | "Rare armor", "Armor, rarity varies" |
-| equipment | `{group} · {costGp} gp` | "Adventuring Gear · 25 gp" |
+| equipment | `{group} · {costGp}` | "Adventuring Gear · 25 GP" |
 | feat | `{category} feat` | "General feat" |
 | subclass | `{class} subclass` | "Fighter subclass" |
 | class | `{hitDie:lower} hit die` | "d6 hit die" |

@@ -78,7 +78,8 @@ export function groupInfo(tree: GroupTree): GroupInfo[] {
   const out: GroupInfo[] = [];
   const walk = (parent: string | undefined) => {
     for (const group of tree.children(parent)) {
-      out.push({ id: group.id, label: groupLabel(group), ...(group.parent !== undefined && { parent: group.parent }), leaves: leaves(group) });
+      const label = groupLabel(group);
+      out.push({ id: group.id, label, ...(label !== group.name && { name: group.name }), ...(group.parent !== undefined && { parent: group.parent }), leaves: leaves(group) });
       if (!group.union) walk(group.id);
     }
   };

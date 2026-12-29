@@ -92,8 +92,10 @@ function useMatches(query: string, given: boolean | undefined): boolean {
 }
 
 const registry = registryJson as unknown as Registry;
+const noSubtitles: Record<string, string> = {};
+const onCollect = (record: LibraryRecord, on: boolean) => collect(collectionKey(record), record.name, on);
 
-export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = {}, tableSubtitles = subtitles, bands = {}, chapter, createHref, media }: GalleryProps) {
+export default function Gallery({ indexUrl, base, records: given, initialQuery, facetData, ruleset, type: fixed, subtitles = noSubtitles, tableSubtitles = subtitles, bands = {}, chapter, createHref, media }: GalleryProps) {
   const own = useMemo(() => rulesetRegistry(registry, ruleset), [ruleset]);
   const config = useMemo(() => {
     const library = galleryConfig(own, facetData);
@@ -125,6 +127,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   }, []);
   const collection = useCollection();
   const sheet = useRef<HTMLDivElement>(null);
+  const query = useRef<HTMLInputElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLElement>(null);
   // The previewed entry's URL, and the row that takes Tab focus (docs/site/gallery.md#gallery "Keyboard").
@@ -142,7 +145,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
     const observer = new ResizeObserver(() => sheet.current?.style.setProperty('--toolbar-block-size', `${bar.offsetHeight}px`));
     observer.observe(bar);
     return () => observer.disconnect();
-  });
+  }, [all, info]);
 
   useEffect(() => {
     if (given) return;
@@ -167,6 +170,23 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
   const shown = useMemo(() => computeView(records ?? [], config, state).results, [records, config, state]);
   const ofType = useMemo(() => (records ?? []).filter((r) => info !== undefined && r.ruleset === info.ruleset && r.type === info.type), [records, info]);
   const sources = useMemo(() => sourceNames(ofType, own), [ofType, own]);
+  // Counts depend on the query and filters, independently of sort, row focus and preview.
+  const menu = useMemo(() => records && libraryMenu(config, state, records), [records, config, state.filters, state.q]);
+  const chips = useMemo(() => info ? activeChips(config, info.filters, state, ofType) : [], [config, info, state.filters, state.q, ofType]);
+  const choices = useMemo(() => sortChoices(config, state.filters), [config, state.filters]);
+  const countText = useMemo(() => info && countLine(info.label, info.plural, shown.length, ofType, own), [info, shown.length, ofType, own]);
+  const collected = useMemo(() => new Set(collection), [collection]);
+  const book = useMemo(() => info && phraseBook(info.ruleset), [info]);
+  const cards = useMemo(() => view === 'cards' && info ? shown.map((record) => ({
+    record,
+    subtitle: libraryCardSubtitle(book, info, record, subtitles[record.url]),
+    toggle: (on: boolean) => onCollect(record, on),
+  })) : [], [view, info, shown, book, subtitles]);
+
+  const preview = canPreview && previewed !== undefined ? shown.find((r) => r.url === previewed) : undefined;
+  useEffect(() => {
+    if (!preview) setPreviewed(undefined);
+  }, [preview]);
 
   useEffect(() => {
     if (refocus.current === undefined) return;
@@ -206,21 +226,22 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       </div>
     );
   }
-  if (!records || !info) return <GalleryPlaceholder type={fixed} hero={hero} />;
+  const isNarrowed = narrowed(state);
+  if (!menu || !info) return <GalleryPlaceholder type={fixed} hero={hero} narrowed={isNarrowed} />;
 
   const update = (change: (next: GalleryState) => GalleryState | void) =>
     setState((current) => {
-      const draft = { ...current, filters: new Map(current.filters) };
+      const draft = { ...current };
       const next = change(draft) ?? draft;
       return { ...next, sort: validSort(config, next.sort, next.filters) };
     });
   const setFilter = (path: string, value: FilterValue) =>
     update((next) => {
+      next.filters = new Map(next.filters);
       if (isActive(value)) next.filters.set(path, value);
       else next.filters.delete(path);
     });
 
-  const menu = libraryMenu(config, state, records);
   // In the style guide's gallery, changing type clears the filters of the type it leaves, keeps the
   // search and Sources, and returns the sort to the new type's default (docs/site/gallery.md#gallery "Changing type").
   const changeType = (key: string) =>
@@ -231,13 +252,11 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       next.sort = to?.defaultSort ?? config.defaultSort;
       if (to && readViewMode() === undefined) setViewState(to.view);
     });
-  const collected = new Set(collection);
-  const choices = sortChoices(config, state.filters);
-  const book = phraseBook(info.ruleset);
   const plural = info.plural;
-  const isNarrowed = narrowed(state);
-  const chips = activeChips(config, info.filters, state, ofType);
-  const onCollect = (record: LibraryRecord, on: boolean) => collect(collectionKey(record), record.name, on);
+  const reset = () => {
+    update(clearAll);
+    query.current?.focus();
+  };
   const nameId = 'gallery-q';
 
   // The row or card of an entry, to move focus to it.
@@ -267,7 +286,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       if (!onControl(event.target)) openPage(record);
     },
     onFocus: (record) => setCurrent(record.url),
-    onFollow: () => handOff(),
+    onFollow: handOff,
     onKeyDown: (record, event) => {
       if (event.target !== event.currentTarget) return;
       const index = shown.findIndex((r) => r.url === record.url);
@@ -288,11 +307,10 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
       }
     },
   };
-  const preview = canPreview && previewed !== undefined ? records.find((r) => r.url === previewed) : undefined;
 
   const count = (
     <span role="status" class="type-list__count">
-      {countLine(info.label, plural, shown.length, ofType, own)}
+      {countText}
     </span>
   );
   // Beside Create where there's room, and beside Sort on a phone; only one shows (tokens/components.css).
@@ -340,8 +358,9 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             class="toolbar__name"
             landmark
             id={nameId}
+            inputRef={query}
             label={`Filter ${plural.toLowerCase()} by name`}
-            placeholder={`Filter ${plural.toLowerCase()} by name`}
+            placeholder={canPreview ? `Filter ${plural.toLowerCase()} by name` : 'Name'}
             value={state.q}
             onInput={(q) => setState((current) => (current.q === q ? current : { ...current, q }))}
           />
@@ -356,7 +375,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               }
             />
             <Button
-              variant="ghost"
+              variant="icon"
               class="toolbar__direction"
               label={state.sort.dir === 'asc' ? 'Sorted ascending; sort descending' : 'Sorted descending; sort ascending'}
               onClick={() =>
@@ -369,7 +388,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
             </Button>
             {layout('narrow')}
           </div>
-          <div class="toolbar__filters">
+          <div class="toolbar__filters scroll-cue-inline">
             {fixed === undefined && <TypeSelect types={menu.types} onChange={changeType} />}
             <FilterButtons
               menu={menu}
@@ -385,8 +404,11 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
           chips={chips}
           narrowed={isNarrowed}
           count={shown.length}
-          onRemove={(chip) => update((next) => chip.remove(next))}
-          onClear={() => update((next) => clearAll(next))}
+          onRemove={(chip) => {
+            update(chip.remove);
+            if (chips.length === 1) query.current?.focus();
+          }}
+          onClear={reset}
           onAddAll={() => collectAll(shown.map(collectionKey))}
         />
 
@@ -394,9 +416,10 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
           <section ref={results} class="type-list__results" aria-label="Results">
             {shown.length === 0 ? (
               <div class="no-results">
-                <p class="no-results__title">No {plural.toLowerCase()} match</p>
-                <p>Try removing a filter.</p>
-                <Button onClick={() => update((next) => clearAll(next))}>Clear filters</Button>
+                <p class="no-results__title">
+                  No {plural.toLowerCase()} match{state.q.trim() && !narrowed({ ...state, q: '' }) ? ` “${state.q.trim()}”` : ''}
+                </p>
+                <Button onClick={reset}>Clear all</Button>
               </div>
             ) : view === 'table' ? (
               <DataTable
@@ -407,7 +430,7 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
                 sources={sources}
                 sort={state.sort}
                 groupBy={info.groupBy}
-                groupNoun={{ label: info.label, plural: info.plural }}
+                groupNoun={info}
                 onSort={(sort) => update((next) => ({ ...next, sort }))}
                 collected={collected}
                 onCollect={onCollect}
@@ -415,16 +438,16 @@ export default function Gallery({ indexUrl, base, records: given, initialQuery, 
               />
             ) : (
               <CardGallery>
-                {shown.map((record, index) => (
+                {cards.map(({ record, subtitle, toggle }, index) => (
                   <li key={record.url}>
                     <Card
                       record={record}
                       keyLine={info.label}
-                      subtitle={libraryCardSubtitle(book, info, record, subtitles[record.url])}
+                      subtitle={subtitle}
                       source={sources.get(record.url) ?? ''}
                       imageSrc={record.image ? `${base}${record.image}` : undefined}
                       collected={collected.has(collectionKey(record))}
-                      onCollect={(on) => onCollect(record, on)}
+                      onCollect={toggle}
                       rows={rows}
                       first={index === 0}
                       card={info.card}

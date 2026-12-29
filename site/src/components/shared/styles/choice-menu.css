@@ -68,6 +68,8 @@
     & > label {
       display: flex;
       flex: 1;
+      align-items: center;
+      min-block-size: var(--filter-button-height);
       justify-content: space-between;
       gap: var(--space-xs);
       min-inline-size: 0;

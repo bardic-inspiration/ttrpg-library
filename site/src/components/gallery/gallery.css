@@ -49,7 +49,7 @@
   .gallery-placeholder__block--sort {
     flex: var(--toolbar-sort-flex);
     inline-size: var(--gallery-placeholder-filter-width);
-    block-size: var(--filter-button-height);
+    block-size: max(var(--button-height), var(--filter-button-height));
   }
 
   .gallery-placeholder__rows {
@@ -105,6 +105,7 @@
    * drop the sheet, and the cards sit on the desk.
    */
   .type-list__sheet {
+    container: gallery / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -137,9 +138,8 @@
 
   /* The pane sticks under the toolbar, which stays across the whole sheet. */
   .type-list__body > .preview-pane--pane {
-    inset-block-start: calc(var(--top-bar-block-size) + var(--toolbar-block-size) + var(--space-2xs));
+    inset-block-start: calc(var(--top-bar-block-size) + var(--toolbar-block-size));
     max-block-size: calc(100dvb - var(--top-bar-block-size) - var(--toolbar-block-size) - var(--space-s));
-    margin-block-start: var(--space-s);
   }
 
   /* The corner's buttons sit at its top and a legend at its foot, level with the count line. */
@@ -184,6 +184,10 @@
 
   .toolbar__name {
     flex: 1 1 var(--toolbar-name-width);
+
+    & input {
+      text-overflow: ellipsis;
+    }
   }
 
   .toolbar__filters {
@@ -196,7 +200,6 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-x: var(--toolbar-filters-overflow);
-    scrollbar-width: none;
   }
 
   .toolbar__sort {
@@ -204,7 +207,6 @@
     align-items: center;
     gap: var(--space-3xs);
     flex: var(--toolbar-sort-flex);
-    flex-wrap: wrap;
 
     & label {
       display: inline-flex;
@@ -242,10 +244,10 @@
     padding-inline-start: var(--menu-indent);
   }
 
-  /* Values with no matches show dimmed. */
+  /* Zero counts stay selectable and legible. */
   [data-empty] > label,
   [data-empty] > .chip {
-    opacity: 0.55;
+    color: var(--color-text-muted);
   }
 
   .menu__chips {
@@ -305,7 +307,6 @@
     margin: 0;
     padding: 0;
     overflow-x: auto;
-    scrollbar-width: none;
     list-style: none;
 
     & > li {
@@ -322,6 +323,74 @@
     margin-inline-start: auto;
   }
 
+  .active-filters__short {
+    display: none;
+  }
+
+  /* The scrolling strips keep a full focus ring inside the clip. */
+  :is(.toolbar__filters, .active-filters__chips) button:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  @supports (animation-timeline: scroll(self inline)) {
+    .toolbar__filters,
+    .active-filters__chips {
+      scrollbar-width: none;
+    }
+  }
+
+  /* Keep Sort and Layout beside the field, and short selections beside the actions. */
+  @container gallery (width < 40rem) {
+    .gallery-placeholder__block--sort,
+    .gallery-placeholder__filters .gallery-placeholder__block--filter {
+      block-size: var(--size-touch);
+    }
+
+    .toolbar__sort-label,
+    .active-filters__label {
+      position: absolute;
+      inline-size: var(--border-width);
+      block-size: var(--border-width);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .toolbar__sort .filter-button {
+      justify-content: center;
+      inline-size: var(--button-height);
+      padding-inline: 0;
+    }
+
+    .toolbar__sort .filter-button > :last-child,
+    .active-filters__full {
+      display: none;
+    }
+
+    .active-filters__short {
+      display: inline;
+    }
+
+    .active-filters__add {
+      padding-inline: var(--space-2xs);
+    }
+  }
+
+  @container gallery (width < 24rem) {
+    .toolbar__sort .segmented__option {
+      padding-inline: var(--space-2xs);
+    }
+
+    .toolbar__name {
+      padding-inline: var(--space-3xs);
+    }
+
+    .toolbar__name > svg,
+    .active-filters__add > svg {
+      display: none;
+    }
+  }
+
   /* The results: the bottom of the sheet in the table view; the table narrows by its own width. */
   .type-list__results {
     container: type-list / inline-size;
@@ -333,11 +402,14 @@
     box-shadow: var(--sheet-shadow);
   }
 
-  .type-list__sheet[data-view='cards'] .type-list__results {
+  .type-list__sheet[data-view='cards'] .type-list__body {
     padding-block-start: var(--space-s);
+    border-block-start: var(--sheet-border);
+  }
+
+  .type-list__sheet[data-view='cards'] .type-list__results {
     background: transparent;
     border: 0;
-    border-block-start: var(--sheet-border);
     border-radius: 0;
     box-shadow: none;
   }
@@ -375,13 +447,21 @@
     color: var(--label-color);
     white-space: nowrap;
 
+    &:has(.list-table__sort) {
+      padding: 0;
+    }
+
     &[data-sorted] {
       color: var(--color-text);
     }
   }
 
   .list-table__sort {
-    padding: 0;
+    display: block;
+    inline-size: 100%;
+    padding: var(--space-2xs) var(--space-xs);
+    text-align: inherit;
+    white-space: nowrap;
     border: 0;
     background: none;
     color: inherit;
@@ -392,7 +472,7 @@
 
     &:focus-visible {
       outline: var(--focus-ring);
-      outline-offset: var(--focus-ring-offset);
+      outline-offset: calc(-1 * var(--focus-ring-width));
     }
   }
 
@@ -500,8 +580,14 @@
   }
 
   .list-table tbody th.list-table__name {
-    padding-inline-start: var(--list-bookmark-padding);
     font-weight: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Align Name with the hero where the bookmark fits inside the hero inset. */
+  .list-table__bookmark + .list-table__name .list-table__sort,
+  .list-table tbody .list-table__bookmark + .list-table__name {
+    padding-inline-start: max(var(--list-bookmark-padding), var(--hero-padding-inline) - var(--bookmark-size) - var(--list-bookmark-padding));
   }
 
   .list-table__missing {
@@ -526,7 +612,11 @@
 
   .list-table__col--shown {
     display: var(--list-shown-display, var(--list-own-display, table-cell));
-    white-space: var(--list-shown-white-space);
+  }
+
+  /* Long lists of values wrap before they can crowd Name off a phone. */
+  .list-table td.list-table__col--shown:not(.list-table__source) {
+    max-inline-size: var(--list-shown-max-width);
   }
 
   .list-table__wide-head {
@@ -620,6 +710,13 @@
     color: var(--accent);
   }
 
+  /* Keep a selected rarity's text in its own ink on a light ground. */
+  .menu__chips .chip[aria-pressed='true']:has([data-rarity]) {
+    background: var(--sheet-bg);
+    color: var(--color-text);
+    outline: var(--border-width) solid var(--accent);
+  }
+
   /* No results. */
   .no-results {
     display: grid;
@@ -631,6 +728,7 @@
   }
 
   .no-results__title {
+    overflow-wrap: anywhere;
     font-family: var(--font-display);
     font-size: var(--text-h4);
     color: var(--color-text);
