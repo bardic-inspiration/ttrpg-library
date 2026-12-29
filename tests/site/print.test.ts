@@ -2,7 +2,11 @@
 // entry selection, the injected `@page` rules, the width breakpoint, loading a
 // run, the print fragment, and the print exporter.
 import { describe, expect, it } from 'vitest';
+import { Window } from 'happy-dom';
 import { readFile } from 'node:fs/promises';
+import { deriveClass } from '#rulesets/dnd-5e-2024/classes.ts';
+import { tables } from '#rulesets/dnd-5e-2024/index.ts';
+import type { ClassStats } from '#rulesets/dnd-5e-2024/types.ts';
 import { print } from '#site/exporters/print.ts';
 import type { ExportItem } from '#site/exporters/types.ts';
 import { facetData } from '#site/lib/gallery/facet-data.ts';
@@ -188,6 +192,35 @@ describe('loadPrintRun', () => {
 });
 
 describe('print fragment (docs/export.md#print)', () => {
+  it.each(['full', 'half', 'pact'] as const)('keeps every %s progression column with its level on smaller paper', async (progression) => {
+    const { createContainer } = await import('#tests/support/container.ts');
+    const { default: PrintEntry } = await import('#site/components/print/PrintEntry.astro');
+    const source = lib.byId('wizard');
+    const stats: ClassStats = {
+      ...(source.entry.stats as ClassStats),
+      columns: [{ name: 'Points', values: Array.from({ length: 20 }, (_, i) => String(i + 1)) }],
+      spellcasting: { ability: 'int', progression, prepared: Array(20).fill(3), cantrips: Array(20).fill(2) },
+    };
+    const loaded = {
+      ...source,
+      entry: { ...source.entry, stats },
+      derived: { ...source.derived, ...deriveClass(stats, tables) },
+    };
+    const html = await (await createContainer()).renderToString(PrintEntry, { props: { loaded, names: lib.names } });
+    const page = new Window().document.createElement('div');
+    page.innerHTML = html;
+    const [full, features, casting] = [...page.querySelectorAll('#section-progression table')].map((table) =>
+      [...table.querySelectorAll('tr')].map((row) => [...row.cells].map((cell) => cell.textContent)),
+    );
+    expect(full).toHaveLength(21);
+    expect(features).toHaveLength(full!.length);
+    expect(casting).toHaveLength(full!.length);
+    for (const [i, row] of full!.entries()) {
+      expect(casting![i]![0]).toBe(features![i]![0]);
+      expect([...features![i]!, ...casting![i]!.slice(1)]).toEqual(row);
+    }
+  });
+
   it('renders the template in print mode, with no page shell', async () => {
     const { createContainer } = await import('#tests/support/container.ts');
     const { default: PrintEntry } = await import('#site/components/print/PrintEntry.astro');

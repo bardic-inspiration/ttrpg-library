@@ -64,10 +64,6 @@ export const classWords = (className: string) => ({
 export const subclassLevelsNote = (levels: number[]): string =>
   sayText('class.subclassLevelsNote', { levels: levels.join(' · ') });
 
-/** "Read Evoker" for a subclass card's link. */
-export const subclassReadLabel = (subclassName: string): string =>
-  sayText('class.subclassRead', { name: subclassName });
-
 /** The level a feature is described at: its first. */
 export const featureLevel = (s: ClassFeatureStats): number => {
   const first = s.levels[0]!;
@@ -106,12 +102,20 @@ const dash = (): string => sayText('class.noFeature');
  * columns run to the highest spell level with a slot, so a half caster prints levels 1–5.
  */
 export function featuresTable(className: string, s: ClassStats, derived: DerivedClass & LinkedClass): string {
+  return featuresTableData(className, s, derived).full;
+}
+
+/** Print can divide a wide table at the casting columns. Both halves repeat the level. */
+export function featuresTableData(className: string, s: ClassStats, derived: DerivedClass & LinkedClass) {
   const slotLevels = Math.max(0, ...(derived.spellSlots ?? []).map((row) => row.length));
-  const header = [
+  const core = [
     'Level',
     'Proficiency Bonus',
     'Class Features',
     ...(s.columns ?? []).map((c) => c.name),
+  ];
+  const header = [
+    ...core,
     ...(s.spellcasting?.cantrips ? ['Cantrips'] : []),
     ...(s.spellcasting ? ['Prepared Spells'] : []),
     ...Array.from({ length: slotLevels }, (_, i) => sayText('class.slotLevel', { level: String(i + 1) })),
@@ -131,7 +135,19 @@ export function featuresTable(className: string, s: ClassStats, derived: Derived
       ...(derived.pactSlots ? [String(derived.pactSlots[i]!.slots), String(derived.pactSlots[i]!.slotLevel)] : []),
     ];
   });
-  return table(sayText('class.featuresTable', { class: className }), header, rows);
+  const title = sayText('class.featuresTable', { class: className });
+  return {
+    full: table(title, header, rows),
+    split(): string[] {
+      if (core.length === header.length) return [];
+      const casting = (cells: string[]) => [cells[0]!, ...cells.slice(core.length)];
+      const slots = derived.pactSlots ? sayText('class.progressionPactSlots') : sayText('class.progressionSpellSlots');
+      return [
+        table(title, core, rows.map((row) => row.slice(0, core.length))),
+        table(`${className} · ${slots}`, casting(header), rows.map(casting)),
+      ];
+    },
+  };
 }
 
 /** The spell list, one titled table per spell level: Spell, School, and Special (C, R, M, or "—"). */

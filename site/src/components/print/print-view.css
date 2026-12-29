@@ -7,6 +7,7 @@
    * column, which widens the sheet for every entry in the set.
    */
   .print-view {
+    margin-block-start: var(--flow-block);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-m);
@@ -41,8 +42,81 @@
       display: none;
     }
 
-    .print-view__entries {
+    /* The paper already has a margin. Flow entries, embedded cards and long
+       spell lists as blocks so the browser can paginate inside them. */
+    .site-main:has(.print-view) {
+      padding: 0;
+    }
+
+    .print-view,
+    .print-view__entries,
+    .print-entry .part-cards,
+    .print-entry .part-card,
+    .print-entry .accordion__body {
       display: block;
+    }
+
+    .print-view {
+      margin: 0;
+    }
+
+    .print-entry .part-card,
+    .print-entry .part-card .statblock {
+      break-inside: auto;
+    }
+
+    .print-entry .part-card + .part-card,
+    .print-entry .accordion__body > * + *,
+    .print-entry .print-progression__split + .print-progression__split {
+      margin-block-start: var(--flow-text);
+    }
+
+    .print-entry .md-table {
+      overflow: visible;
+      font-size: var(--print-small-size);
+      line-height: var(--leading-snug);
+      --table-cell-padding-block: calc(var(--space-3xs) / 2);
+      --table-cell-padding-inline: calc(var(--space-3xs) / 2);
+    }
+
+    .print-entry .md-table :is(th, td) {
+      white-space: normal;
+    }
+
+    .print-entry .md-table tr {
+      break-inside: avoid;
+    }
+
+    .print-entry .md-table :is(caption, thead) {
+      break-after: avoid;
+    }
+
+    .print-entry .md-table thead {
+      break-inside: avoid;
+    }
+
+    .print-entry .class-progression table {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .print-entry .class-progression th {
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-strong);
+    }
+
+    .print-entry .class-progression :is(th, td) {
+      padding-inline: var(--border-width);
+      text-align: center;
+    }
+
+    /* The feature names are the only prose column. */
+    .print-entry .class-progression .class-table:not(.print-progression__casting) :is(th, td):nth-child(3) {
+      text-align: start;
+    }
+
+    .print-view a,
+    .print-page__attribution a {
+      text-decoration: none;
     }
 
     .print-view__entry + .print-view__entry {
